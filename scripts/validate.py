@@ -56,6 +56,17 @@ try:
     assert approved['tests']['insights_site_create_install_migrate'] == 'passed'
 except Exception as exc:
     issues.append(f'release/verified-staging.json: {exc}')
+# Release manifests for the Frappe 16 suite with the two CETECH apps.
+for path in sorted((root / 'release' / 'manifests').glob('*.json')):
+    try:
+        m = json.loads(path.read_text())
+        assert re.fullmatch(r'ghcr\.io/wb-devworld/cetech-frappe-suite-pim@sha256:[0-9a-f]{64}', m['base']), m['base']
+        assert set(m['apps']) == {'cetech_pim', 'cetech_commerce_bridge'}, m['apps']
+        for tag in m['apps'].values():
+            assert re.fullmatch(r'v\d+\.\d+\.\d+', tag), tag
+        assert m['image'] is None or re.fullmatch(r'ghcr\.io/wb-devworld/cetech-frappe-suite-pim@sha256:[0-9a-f]{64}', m['image']), m['image']
+    except Exception as exc:
+        issues.append(f'{path.relative_to(root)}: {exc}')
 if issues:
     print('\n'.join('FAIL '+i for i in issues), file=sys.stderr)
     sys.exit(1)

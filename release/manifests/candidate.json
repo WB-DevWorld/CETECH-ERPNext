@@ -1,0 +1,11 @@
+{
+  "name": "candidate",
+  "purpose": "First Frappe 16 suite image with both CETECH apps, built in CETECH-ERPNext. Goes to the new staging first; production only after staging ran it clean.",
+  "base": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:043b0e7bc7356aadbf004a3808e7e4a231055c8289dce770ca57b435042ff751",
+  "base_note": "full-base-frappe-16.60.2-0dc6c5ba, built 19 Nov 2026 from base/full/APPS",
+  "apps": {
+    "cetech_pim": "v0.20.4",
+    "cetech_commerce_bridge": "v0.14.0"
+  },
+  "image": null
+}
