@@ -44,7 +44,7 @@ try:
     expected_images = approved['images']
     for flavor in ('suite', 'insights'):
         uri = expected_images[flavor]
-        assert re.fullmatch(r'ghcr\.io/ben-001-sys/frappie-' + flavor + r'@sha256:[0-9a-f]{64}', uri), uri
+        assert re.fullmatch(r'ghcr\.io/(ben-001-sys|wb-devworld)/frappie-' + flavor + r'@sha256:[0-9a-f]{64}', uri), uri
     for path, flavor, name in [
         ('env/application.env.example', 'suite', 'FRAPPE_SUITE_IMAGE'),
         ('env/workers.env.example', 'suite', 'FRAPPE_SUITE_IMAGE'),
