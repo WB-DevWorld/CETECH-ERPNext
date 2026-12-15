@@ -13,8 +13,8 @@ user default on >REPLACE_WITH_STRONG_SECRET ~* &* +@all
 Set both URLs in Dokploy's Application environment, URI-encoding passwords where necessary:
 
 ```text
-REDIS_CACHE_URL=redis://:URL_ENCODED_CACHE_PASSWORD@10.20.0.20:6379
-REDIS_QUEUE_URL=redis://:URL_ENCODED_QUEUE_PASSWORD@10.20.0.20:6380
+REDIS_CACHE_URL=redis://:URL_ENCODED_CACHE_PASSWORD@192.0.2.20:6379
+REDIS_QUEUE_URL=redis://:URL_ENCODED_QUEUE_PASSWORD@192.0.2.20:6380
 ```
 
 Restrict both ports to the private network and authorized application hosts. Container admins may inspect environment URLs, so restrict Docker and Dokploy access.
