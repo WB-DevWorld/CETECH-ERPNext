@@ -1,4 +1,12 @@
-# Frappie-prod
+# CETECH-ERPNext
+
+The suite repository of CETECH: base image, suite images, Dokploy Compose, site scripts, ERPNext set-up and the architecture of all three CETECH repositories. Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/MIGRATION.md](docs/MIGRATION.md) and [AGENTS.md](AGENTS.md).
+
+**This repository is public.** No real server address, host name, site setting or key goes in it; those live in Dokploy only ([ADR-0008](docs/adr/0008-public-and-safe.md)). `scripts/check_public_safe.py` checks every pull request.
+
+What follows describes the Frappe 15 suite as it runs today. It is replaced, step by step, by the Frappe 16 suite with the two CETECH apps ([MIGRATION](docs/MIGRATION.md)).
+
+## Today's Frappe 15 suite (from Frappie-prod)
 
 Source repository for CETECH-style Frappe Suite multi-host infrastructure and image builds.
 

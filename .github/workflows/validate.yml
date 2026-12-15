@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Public-safety check (no real addresses, hosts or secrets)
+        run: python scripts/check_public_safe.py
       - name: Install YAML parser
         run: python -m pip install 'PyYAML==6.0.2'
       - name: Validate version manifests and Compose files
