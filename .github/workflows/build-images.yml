@@ -50,7 +50,7 @@ jobs:
           file: ./upstream/frappe_docker/images/layered/Containerfile
           platforms: linux/amd64
           push: true
-          tags: ghcr.io/ben-001-sys/frappie-${{ matrix.flavor }}:sha-${{ github.sha }}
+          tags: ghcr.io/wb-devworld/frappie-${{ matrix.flavor }}:sha-${{ github.sha }}
           secret-files: |
             apps_json=./apps/${{ matrix.flavor }}.json
           build-args: |
@@ -68,5 +68,5 @@ jobs:
           GIT_SHA: ${{ github.sha }}
         run: |
           echo "### Published ${FLAVOR} image" >> "$GITHUB_STEP_SUMMARY"
-          echo "ghcr.io/ben-001-sys/frappie-${FLAVOR}@${IMAGE_DIGEST}" >> "$GITHUB_STEP_SUMMARY"
+          echo "ghcr.io/wb-devworld/frappie-${FLAVOR}@${IMAGE_DIGEST}" >> "$GITHUB_STEP_SUMMARY"
           echo "Source commit: ${GIT_SHA}" >> "$GITHUB_STEP_SUMMARY"

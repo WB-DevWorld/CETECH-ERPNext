@@ -33,7 +33,7 @@ jobs:
           FLAVOR: ${{ matrix.flavor }}
         run: |
           set -euo pipefail
-          IMAGE="ghcr.io/ben-001-sys/frappie-${FLAVOR}:sha-${IMAGE_SHA}"
+          IMAGE="ghcr.io/wb-devworld/frappie-${FLAVOR}:sha-${IMAGE_SHA}"
           docker pull "$IMAGE"
           docker run --rm -e FLAVOR="$FLAVOR" --entrypoint bash "$IMAGE" -lc '
             set -euo pipefail

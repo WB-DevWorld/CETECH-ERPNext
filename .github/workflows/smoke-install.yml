@@ -27,7 +27,7 @@ jobs:
         flavor: [suite, insights]
     env:
       FLAVOR: ${{ matrix.flavor }}
-      TEST_IMAGE: ghcr.io/ben-001-sys/frappie-${{ matrix.flavor }}:sha-${{ github.event_name == 'workflow_dispatch' && inputs.image_sha || github.event.workflow_run.head_sha }}
+      TEST_IMAGE: ghcr.io/wb-devworld/frappie-${{ matrix.flavor }}:sha-${{ github.event_name == 'workflow_dispatch' && inputs.image_sha || github.event.workflow_run.head_sha }}
       TEST_DB_PASSWORD: smoke_test_only_root_pw_3B2c8a
       TEST_ADMIN_PASSWORD: smoke_test_only_admin_pw_7G9d2h
       SMOKE_SITE: smoke.local
