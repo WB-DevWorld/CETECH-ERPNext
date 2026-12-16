@@ -34,7 +34,7 @@ jobs:
       - name: Validate the staging Compose services
         run: |
           set -euo pipefail
-          for component in database workers application; do
+          for component in database workers application insights; do
             echo "Checking staging service: $component"
             docker compose --env-file deploy/staging/staging.env.example \
               -f "deploy/staging/$component/compose.yml" config --quiet

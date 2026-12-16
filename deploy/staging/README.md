@@ -9,7 +9,7 @@ share. Staging uses a private Docker network and one shared Docker volume for th
 | Database | `database` | `deploy/staging/database/compose.yml` |
 | Workers (Redis, queues, scheduler) | `workers` | `deploy/staging/workers/compose.yml` |
 | Application (web, websocket) | `application` | `deploy/staging/application/compose.yml` |
-| Insights | `insights` (later) | `compose/insights/compose.yml` |
+| Insights (separate server) | `insights` | `deploy/staging/insights/compose.yml` |
 
 Rules: placeholders only in this repository. Image digests come from `release/manifests/`.
 Host names, passwords and keys are typed into Dokploy. Staging shares its server with other
@@ -29,7 +29,21 @@ projects, so every service has a memory limit.
 5. Set `COMPOSE_PROFILES=site-ready` on `workers` and deploy it again. The scheduler has its own
    profile (`scheduler`) and stays off on a copy of production until email and shop links are checked.
 
-## A copy of production (the v15 to v16 rehearsal)
+## Insights
+
+Production keeps Insights apart: its own server, its own Frappe site and database. Staging does the
+same in the `insights` service: its own database, Redis and site volume, on the suite image (which
+carries the Insights app). Its backend also joins the staging network, so Insights can read the
+staging ERPNext database (`staging-db`) as a data source.
+
+1. In Dokploy, create the `insights` Compose service (path `deploy/staging/insights/compose.yml`),
+   set its Environment from `staging.env.example`, point the Insights host name at `frontend:8080`.
+2. Deploy, then create the site in its backend container (password typed there):
+   `bench new-site <insights host> --db-host staging-insights-db --mariadb-user-host-login-scope='%'`
+   then `bench --site <insights host> install-app insights`.
+3. Set `COMPOSE_PROFILES=site-ready` and deploy again for the background worker.
+
+## A copy of production (the update rehearsal)
 
 - Source: Frappe's own nightly backup on production (database, public and private files).
   Copy it; nothing new is run on production.
