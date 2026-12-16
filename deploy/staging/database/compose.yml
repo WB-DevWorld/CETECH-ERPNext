@@ -1,0 +1,34 @@
+# Staging database: the production database service, on the one staging server.
+# Reached only on the private staging network as "staging-db"; no port is published.
+services:
+  mariadb:
+    image: ${MARIADB_IMAGE:?Same MariaDB version as production}
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Set in Dokploy only}
+      MARIADB_ROOT_HOST: "%"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --innodb-buffer-pool-size=${DB_BUFFER_POOL:-768M}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      staging:
+        aliases: [staging-db]
+    mem_limit: ${DB_MEM_LIMIT:-2g}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  mariadb_data:
+
+networks:
+  staging:
+    name: cetech-erpnext-staging
+    external: true

@@ -1,0 +1,64 @@
+# Staging workers: Redis and the background workers, like production's worker server.
+# The sites folder is a shared Docker volume here instead of production's NFS share.
+x-frappe-worker: &frappe-worker
+  image: ${FRAPPE_SUITE_IMAGE:?Same pinned suite digest as the application}
+  restart: unless-stopped
+  environment:
+    NLTK_DATA: /home/frappe/frappe-bench/sites/.nltk_data
+  volumes:
+    - sites:/home/frappe/frappe-bench/sites
+  networks: [staging]
+  mem_limit: ${WORKER_MEM_LIMIT:-1g}
+
+services:
+  redis-cache:
+    image: ${REDIS_IMAGE:?Set Redis image version}
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    networks:
+      staging:
+        aliases: [staging-redis-cache]
+    mem_limit: 384m
+
+  redis-queue:
+    image: ${REDIS_IMAGE:?Set Redis image version}
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    volumes:
+      - redis_queue_data:/data
+    networks:
+      staging:
+        aliases: [staging-redis-queue]
+    mem_limit: 256m
+
+  # Workers and the scheduler start only once the site exists (COMPOSE_PROFILES=site-ready).
+  # On a copy of production, keep the scheduler off until email and the shop links are checked.
+  queue-short:
+    <<: *frappe-worker
+    profiles: ["site-ready"]
+    command: ["bench", "worker", "--queue", "short,default"]
+    depends_on: [redis-queue]
+
+  queue-long:
+    <<: *frappe-worker
+    profiles: ["site-ready"]
+    command: ["bench", "worker", "--queue", "long,default,short"]
+    depends_on: [redis-queue]
+
+  scheduler:
+    <<: *frappe-worker
+    profiles: ["scheduler"]
+    command: ["bench", "schedule"]
+    depends_on: [redis-queue]
+    mem_limit: 512m
+
+volumes:
+  redis_queue_data:
+  sites:
+    name: cetech-erpnext-staging-sites
+    external: true
+
+networks:
+  staging:
+    name: cetech-erpnext-staging
+    external: true
