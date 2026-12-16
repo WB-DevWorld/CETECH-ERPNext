@@ -1,0 +1,28 @@
+name: Staging deploy
+
+# Deploys the image in release/manifests/candidate.json to staging, updates the site, then runs
+# read-only checks. Production is never touched here; it is deployed on Frank's Deploy only.
+on:
+  push:
+    branches: [main]
+    paths: ["release/manifests/candidate.json"]
+  workflow_dispatch:
+
+concurrency:
+  group: staging-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to staging, update the site, check it
+        env:
+          DOKPLOY_STAGING_URL: ${{ secrets.DOKPLOY_STAGING_URL }}
+          DOKPLOY_STAGING_TOKEN: ${{ secrets.DOKPLOY_STAGING_TOKEN }}
+        run: python3 scripts/staging_deploy.py

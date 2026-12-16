@@ -29,6 +29,15 @@ projects, so every service has a memory limit.
 5. Set `COMPOSE_PROFILES=site-ready` on `workers` and deploy it again. The scheduler has its own
    profile (`scheduler`) and stays off on a copy of production until email and shop links are checked.
 
+## Automatic deploys
+
+`.github/workflows/staging-deploy.yml` runs `scripts/staging_deploy.py` whenever
+`release/manifests/candidate.json` changes on `main` (or by hand from the Actions tab). It puts the
+manifest image into `workers`, `application` and `insights`, deploys them, runs the staging Dokploy
+schedule "Staging update: migrate the site" (a Deploy alone does not migrate), then checks that the
+site answers. It uses two repository secrets, `DOKPLOY_STAGING_URL` and `DOKPLOY_STAGING_TOKEN`
+(a key that only sees the staging project). Production is never deployed from here.
+
 ## A copy of production (the v15 to v16 rehearsal)
 
 - Source: Frappe's own nightly backup on production (database, public and private files).
