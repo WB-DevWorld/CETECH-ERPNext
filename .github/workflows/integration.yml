@@ -1,0 +1,125 @@
+name: Integration
+
+# Runs both CETECH app suites together inside a built suite image: the exact image staging and
+# production would run (the manifest's `image`, by digest), on a throwaway site with ERPNext,
+# offsite_backups, cetech_pim and cetech_commerce_bridge installed. The app repositories test
+# each app on its own; this checks that the two released versions work side by side on the
+# frozen Frappe base.
+#
+# This repository is public and the image holds private code, so:
+#   - it never runs on a pull request;
+#   - the log shows counts and the names of failing tests only, never tracebacks or source
+#     lines; the full output stays inside the runner and is thrown away.
+# It deploys nothing and writes nothing outside the runner.
+
+on:
+  workflow_run:
+    workflows: ["Suite image"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: "Manifest in release/manifests/ whose image to test, for example candidate"
+        required: true
+        default: candidate
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: integration-${{ inputs.manifest || 'candidate' }}
+  cancel-in-progress: false
+
+jobs:
+  suites:
+    name: Both app suites on the suite image
+    if: >-
+      github.repository_owner == 'WB-DevWorld' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      MANIFEST: release/manifests/${{ inputs.manifest || 'candidate' }}.json
+      NET: cetech-integration
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          ref: main
+
+      - name: Read the image from the manifest
+        run: |
+          test -f "$MANIFEST"
+          image="$(jq -r '.image // empty' "$MANIFEST")"
+          case "$image" in ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:*) ;; *) echo "The manifest has no built image yet: '$image'"; exit 1;; esac
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          echo "Image: $image"
+          echo "cetech_pim $(jq -r .apps.cetech_pim "$MANIFEST"), cetech_commerce_bridge $(jq -r .apps.cetech_commerce_bridge "$MANIFEST")"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Start a database and caches
+        run: |
+          docker pull -q "$IMAGE" > /dev/null
+          docker network create "$NET"
+          docker run -d --name mariadb --network "$NET" -e MARIADB_ROOT_PASSWORD=root mariadb:11.8 \
+            --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --skip-character-set-client-handshake
+          docker run -d --name redis --network "$NET" redis:8.6-alpine
+          for i in $(seq 1 60); do
+            docker exec mariadb healthcheck.sh --connect --innodb_initialized > /dev/null 2>&1 && break
+            sleep 2
+          done
+          docker exec mariadb healthcheck.sh --connect --innodb_initialized
+
+      - name: Make a throwaway site with both apps
+        run: |
+          docker run -d --name bench --network "$NET" --entrypoint sleep "$IMAGE" infinity
+          docker exec bench bash -lc '
+            set -e
+            cd /home/frappe/frappe-bench
+            bench set-config -g db_host mariadb
+            bench set-config -g redis_cache redis://redis:6379
+            bench set-config -g redis_queue redis://redis:6379
+            bench set-config -g redis_socketio redis://redis:6379
+            bench new-site test_site --db-root-password root --admin-password admin \
+              --mariadb-user-host-login-scope=% > /tmp/new-site.log 2>&1 || { tail -5 /tmp/new-site.log; exit 1; }
+            for app in erpnext offsite_backups cetech_pim cetech_commerce_bridge; do
+              if [ -d "apps/$app" ]; then
+                bench --site test_site install-app "$app" > "/tmp/install-$app.log" 2>&1 \
+                  || { echo "install-app $app failed"; exit 1; }
+                echo "installed $app"
+              fi
+            done
+            bench --site test_site set-config allow_tests true
+            bench --site test_site list-apps
+          '
+
+      - name: Run the two suites
+        run: |
+          status=0
+          for app in cetech_pim cetech_commerce_bridge; do
+            echo "== $app"
+            if docker exec bench bash -lc "cd /home/frappe/frappe-bench && bench --site test_site run-tests --app $app" > "run-$app.log" 2>&1; then
+              echo "passed"
+            else
+              echo "FAILED"
+              status=1
+            fi
+            # Only the summary and the names of failing tests: no tracebacks, no source lines.
+            grep -E '^(Ran [0-9]+ tests|OK|FAILED \(|(FAIL|ERROR): test)' "run-$app.log" | head -60 || true
+          done
+          rm -f run-*.log
+          exit "$status"
+
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f bench mariadb redis > /dev/null 2>&1 || true
+          docker network rm "$NET" > /dev/null 2>&1 || true
+          rm -f run-*.log

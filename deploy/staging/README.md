@@ -43,6 +43,15 @@ staging ERPNext database (`staging-db`) as a data source.
    then `bench --site <insights host> install-app insights`.
 3. Set `COMPOSE_PROFILES=site-ready` and deploy again for the background worker.
 
+## Automatic deploys
+
+`.github/workflows/staging-deploy.yml` runs `scripts/staging_deploy.py` whenever
+`release/manifests/candidate.json` changes on `main` (or by hand from the Actions tab). It puts the
+manifest image into `workers`, `application` and `insights`, deploys them, runs the staging Dokploy
+schedule "Staging update: migrate the site" (a Deploy alone does not migrate), then checks that the
+site answers. It uses two repository secrets, `DOKPLOY_STAGING_URL` and `DOKPLOY_STAGING_TOKEN`
+(a key that only sees the staging project). Production is never deployed from here.
+
 ## A copy of production (the update rehearsal)
 
 - Source: Frappe's own nightly backup on production (database, public and private files).
