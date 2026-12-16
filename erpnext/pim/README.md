@@ -32,12 +32,12 @@ From the bench's `sites` folder, as plain Python (never through `bench console`)
 
 ### Held steps
 
+B2 (till prices tax-included, Q11) and E3 (purchase order and receipt before a supplier bill, Q55) were held up to 16 Dec 2026. Frank answered "yes to every default" of the 78 questions on 11 Dec 2026, which covers both, so they now run with the other steps. Like every step, they reach production only on Frank's word (`docs/plans/ERPNEXT_SETUP.md`).
+
 A held step is written and tried, and a dry run shows what it would change, but `--apply` leaves it out unless `--include-held` is given. The plan says a setting that waits for Frank keeps its current value on the copy until he answers.
 
 | Step | Held because |
 | --- | --- |
-| B2 (Q11) | One of the ten answers the plan will not guess: till prices tax-included |
-| E3 (Q55) | One of the ten: purchase order and receipt before a supplier bill |
 | F2 (item 6) | ERPNext 16 sends each person, at their first sign-in after it is on, an email with the link that sets up their authenticator app. Production has no outgoing email account (item 34, waits for Q56), and the copy has email muted, so those people could not sign in. It needs outgoing email first, and each person's phone |
 | G4 (item 9) | The plan switches it on at go-live, after the opening entries |
 
@@ -68,7 +68,7 @@ The store app's go-live set-up (`erpnext/bridge/ghana_setup.py` in `cetech_comme
 | Step | Q / item | What it sets | Default | How to undo |
 | --- | --- | --- | --- | --- |
 | B1 | Q12, item 15 | The tax-added template "Exclusive - Ghana Standard Sales 2026" becomes the default, so desk sales get tax added | Yes | Untick Default on the template |
-| B2 | Q11, item 19 | **Held.** Till profile: Taxes and Charges = "Inclusive - Ghana Standard Sales 2026" (the till charges tax inside the shelf price) | Yes (same as B8) | Clear Taxes and Charges on the till profile |
+| B2 | Q11, item 19 | Till profile: Taxes and Charges = "Inclusive - Ghana Standard Sales 2026" (the till charges tax inside the shelf price) | Yes (same as B8) | Clear Taxes and Charges on the till profile |
 | B3 | Q13, plan 7.1 | Price list "B2B Users", the general wholesale list, for selling, in GHS, with no prices in it. It carries the name of its customer group, as every wholesale group's list does; "Wholesale" is only the heading of the customer group tree (plan of 5 Dec 2026, section 7). Up to 6 Dec 2026 this step called the list "Wholesale": a list of that name on a site is left as it is, never renamed or removed, and shown in a **held** line with its prices counted, for Frank to decide | Made. The name "B2B Users" is the plan's recommendation; Frank has not confirmed it | Untick Enabled, or delete it while it holds no price |
 | B4 | item 25 | Customer "Walk in": customer group Individual; the till profile's default customer = Walk in | As the plan | Clear the group; clear Customer on the till profile |
 | B5 | item 26 | Selling Settings: default customer group Individual, default territory Ghana | As the plan | Clear both boxes |
@@ -92,7 +92,7 @@ The store app's go-live set-up (`erpnext/bridge/ghana_setup.py` in `cetech_comme
 | --- | --- | --- | --- | --- |
 | E1 | Q47 | Accounts Import Duty, Freight Inwards, Clearing Charges, Inland Transport (under Stock Expenses, type "Expenses Included In Valuation"), for import costs added to stock | Duty, freight, clearing, inland transport | Delete while they hold no entry, or disable |
 | E2 | Q50, item 21 | Till profile write-off of small change: account Write Off (was Cost of Goods Sold), cost centre Shared Operations (was Hardware Shop), limit GHS 0.50 (was 1) | GHS 0.50 | Set the three back |
-| E3 | Q55, item 30 | **Held.** Buying Settings: a purchase order is needed before a receipt or bill, and a receipt before a bill | Yes / Yes | Set both back to No |
+| E3 | Q55, item 30 | Buying Settings: a purchase order is needed before a receipt or bill, and a receipt before a bill | Yes / Yes | Set both back to No |
 | E4 | Q49 | An approval rule: a purchase order above GHS 5,000 can be submitted only by the approver. Needs `--purchase-approver <login>` (Frank's); without it the step is skipped | Frank, above GHS 5,000 | Delete the Authorization Rule |
 
 ### F. People and access

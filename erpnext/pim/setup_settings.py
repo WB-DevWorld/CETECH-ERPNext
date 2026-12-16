@@ -574,7 +574,6 @@ def b1_exclusive_default(run):
 	"B2",
 	"Q11, item 19",
 	"The till charges tax inside its shelf prices",
-	held="waits for Frank's answer to question 11",
 )
 def b2_till_inclusive(run):
 	name = run.full(INCLUSIVE)
@@ -900,7 +899,6 @@ def e2_till_write_off(run):
 	"E3",
 	"Q55, item 30",
 	"A supplier bill needs a purchase order and a receipt first",
-	held="waits for Frank's answer to question 55",
 )
 def e3_po_pr_required(run):
 	set_fields(run, "Buying Settings", None, {"po_required": "Yes", "pr_required": "Yes"}, "Buying Settings")
