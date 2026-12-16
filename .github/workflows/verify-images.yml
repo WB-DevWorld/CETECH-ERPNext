@@ -1,4 +1,7 @@
 name: Verify published Frappe images
+# Legacy (16 Dec 2026): the first Frappie-prod images (apps/*.json). Not used for the suite
+# image. Kept until production runs the suite image (docs/MIGRATION.md, step 8), then removed
+# with apps/; the Insights part moves to its own workflow then.
 on:
   workflow_run:
     workflows: ["Build Frappe images to GHCR"]
