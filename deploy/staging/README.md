@@ -37,3 +37,19 @@ projects, so every service has a memory limit.
   run the upgrade. Email is muted (`mute_emails`) and the scheduler stays off.
 - It holds real staff and customer records: keep it behind the staff sign-in and delete it when
   the rehearsal is done.
+
+## Rehearsal 1 (16 Dec 2026): what it found
+
+- **Production already runs Frappe 16** (frappe 16.54.0, ERPNext and HRMS 16.53.0), not 15. The step
+  to production is a v16 update (to 16.60) plus installing the two CETECH apps, not a major upgrade.
+- **Loading a backup on Frappe 16 needs an existing site.** `bench restore` refuses an unknown site,
+  and Dokploy's web terminal garbles typed answers. What worked: `bench new-site` once, then load the
+  SQL with the site's own login (`bench --site <site> mariadb`), unpack `files.tar` and
+  `private-files.tar` with `--strip-components=3`, and copy `encryption_key` from the backup's
+  site config. No root password is needed after the site exists.
+- **Production has an app the suite image lacks: `offsite_backups`.** `migrate` stops with
+  "No module named 'offsite_backups'". On the copy it was taken off the installed list with SQL
+  (the `remove-from-installed-apps` command fails before migrate). Production needs a decision before
+  its update: carry that app into the image, or replace it with Dokploy's own backups.
+- With that done, `migrate` from 16.54 to 16.60 took **71 seconds**. Installing `cetech_pim` 0.20.4
+  and `cetech_commerce_bridge` 0.14.0 afterwards went through. No new Error Log entries.
