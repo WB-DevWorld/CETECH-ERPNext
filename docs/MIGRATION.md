@@ -111,7 +111,7 @@ Holds `frappe-suite/docker-compose.yml`, which the Dokploy project on the stagin
 
 | | Today | Target |
 |---|---|---|
-| Production | The production Dokploy, four OVH servers, Frappe 16.54.0 with ERPNext and HRMS 16.53.0, plus `offsite_backups`; no CETECH apps | Same Dokploy and servers, the suite image from a manifest (Frappe 16.60 with both CETECH apps), no `offsite_backups` |
+| Production | The production Dokploy, four OVH servers, Frappe 16.54.0 with ERPNext and HRMS 16.53.0, plus `offsite_backups`; no CETECH apps | Same Dokploy and servers, the suite image from a manifest (Frappe 16.60 with both CETECH apps and `offsite_backups`) |
 | Staging (suite) | Dokploy project on the old staging server, four Compose services mimicking production | Own Dokploy project on the staging server, four services mirroring production, same manifest as production will get |
 | Staging (apps) | the PIM practice site, Dokploy PIM project on the staging server, single-server, PIM 0.20.3 + Bridge 0.13.2 on Frappe 16 | Retired once the new staging runs both apps; its PIM data (staff test products) is not carried over unless Frank asks |
 | Shop staging | the staging shop | Unchanged |
@@ -134,4 +134,4 @@ Each step ends with something that works; each needs Frank's word where it touch
 
 Step 6 is the hard one: production's real data, nine apps, from Frappe 16.54 to 16.60 with the two CETECH apps installed. (Production was already on Frappe 16 when checked live on 16 Dec 2026; earlier notes that said 15 read the repository, not the servers.) Plan several rehearsals.
 
-`offsite_backups` (0.0.1, production only, its uploads stopped on 30 Nov) is not carried into the suite image. The swap takes it off the site's app list, as `cetech_pim/dev/rebuild` already does for the PIM practice site, and switches its records off. Production's backups are then the nightly `bench backup` plus a copy off the server to a bucket (`cetech_pim` backup-copy work, waiting for the bucket from Frank). Until that bucket exists production has no off-server copy, as it has had none since 30 Nov.
+`offsite_backups` (Frappe's official app, branch `version-16`, 0.0.1) is carried in the suite image. The manifest pins it by commit under `frappe_apps`, and the Suite image workflow fetches exactly that commit from GitHub and installs it in the image layer, beside the CETECH apps. Production keeps its S3 Backup Settings and its daily uploads to a bucket. Its uploads seem to have stopped on 30 Nov while the job still runs; that is looked into on staging, with a staging bucket and key from Frank.

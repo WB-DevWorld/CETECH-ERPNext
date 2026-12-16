@@ -7,6 +7,10 @@
 #
 #   ctx/cetech_pim/                 git archive of cetech_pim at its tag (no CLAUDE.md, .github, dev)
 #   ctx/cetech_commerce_bridge/     git archive of cetech_commerce_bridge at its tag (same)
+#   ctx/frappe_apps/<app>/          each extra Frappe app the manifest names (frappe_apps), at its
+#                                   pinned commit; today offsite_backups, which production uses.
+#                                   Its Python dependencies are installed without changing any
+#                                   package already in the base (constraints = the base's versions).
 ARG BASE
 FROM ${BASE}
 ARG PIM_VERSION
@@ -19,6 +23,15 @@ RUN rm -rf apps/cetech_pim apps/cetech_commerce_bridge assets/cetech_commerce_br
  && mkdir apps/cetech_pim apps/cetech_commerce_bridge
 COPY --chown=frappe:root ctx/cetech_pim/ apps/cetech_pim/
 COPY --chown=frappe:root ctx/cetech_commerce_bridge/ apps/cetech_commerce_bridge/
+COPY --chown=frappe:root ctx/frappe_apps/ /tmp/frappe_apps/
+RUN set -e; for dir in /tmp/frappe_apps/*/; do \
+      [ -d "$dir" ] || continue; app="$(basename "$dir")"; \
+      rm -rf "apps/$app" env/lib/python3.*/site-packages/${app}-*.dist-info; cp -r "$dir" "apps/$app"; \
+      env/bin/python -m pip freeze --exclude-editable | grep '==' > /tmp/base-constraints.txt; \
+      env/bin/python -m pip install --no-cache-dir -c /tmp/base-constraints.txt -e "apps/$app"; \
+      grep -qx "$app" sites/apps.txt || echo "$app" >> sites/apps.txt; \
+      env/bin/python -c "import $app"; \
+    done; rm -rf /tmp/frappe_apps /tmp/base-constraints.txt
 RUN env/bin/python -m pip install --no-cache-dir --no-deps -e apps/cetech_pim -e apps/cetech_commerce_bridge \
  && for app in cetech_pim cetech_commerce_bridge; do \
       { test -L assets/$app || ln -s /home/frappe/frappe-bench/apps/$app/$app/public assets/$app; } \

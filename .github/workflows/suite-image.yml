@@ -103,6 +103,18 @@ jobs:
               | tar -x -C "$RUNNER_TEMP/build/ctx/$app"
           done
           rm -rf src
+          # Extra Frappe apps (public repositories), each at its pinned commit.
+          mkdir -p "$RUNNER_TEMP/build/ctx/frappe_apps"
+          jq -r '.frappe_apps // {} | to_entries[] | "\(.key) \(.value.repository) \(.value.commit)"' "$MANIFEST" |
+          while read -r app repo commit; do
+            dir="$RUNNER_TEMP/fa/$app"
+            git init -q "$dir"
+            git -C "$dir" fetch -q --depth 1 "https://github.com/$repo" "$commit"
+            [ "$(git -C "$dir" rev-parse FETCH_HEAD)" = "$commit" ]
+            mkdir -p "$RUNNER_TEMP/build/ctx/frappe_apps/$app"
+            git -C "$dir" archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/build/ctx/frappe_apps/$app"
+            echo "$app at $commit"
+          done
 
       - name: Sign in to the registry
         if: env.HAS_KEYS == 'true'
@@ -117,18 +129,18 @@ jobs:
             --build-arg "BRIDGE_VERSION=$BRIDGE_VERSION" \
             -t "$PACKAGE:$IMAGE_TAG" "$RUNNER_TEMP/build"
 
-      - name: Check that only the two CETECH apps changed
+      - name: Check that only the CETECH apps and the manifest's extra apps changed
         if: env.HAS_KEYS == 'true'
         run: |
           list() {
             docker run --rm --network none --entrypoint bash "$1" -c \
-              'cd /home/frappe/frappe-bench && find apps -path apps/cetech_pim -prune -o -path apps/cetech_commerce_bridge -prune -o -type f -printf "%s %p\n" | sort | sha256sum'
+              'cd /home/frappe/frappe-bench && find apps -path apps/cetech_pim -prune -o -path apps/cetech_commerce_bridge -prune -o -path apps/offsite_backups -prune -o -type f -printf "%s %p\n" | sort | sha256sum'
           }
           before="$(list "$BASE_IMAGE")"; after="$(list "$PACKAGE:$IMAGE_TAG")"
           echo "other apps before: $before"; echo "other apps after:  $after"
           [ "$before" = "$after" ]
           docker run --rm --network none --entrypoint bash "$PACKAGE:$IMAGE_TAG" -c \
-            'cd /home/frappe/frappe-bench && env/bin/python -c "import frappe, erpnext, cetech_pim, cetech_commerce_bridge, cetech_pim.hooks, cetech_commerce_bridge.hooks; print(\"frappe\", frappe.__version__, \"erpnext\", erpnext.__version__, \"cetech_pim\", cetech_pim.__version__, \"cetech_commerce_bridge\", cetech_commerce_bridge.__version__)" && env/bin/python -m compileall -q apps/cetech_pim/cetech_pim apps/cetech_commerce_bridge/cetech_commerce_bridge && cat sites/apps.txt'
+            'cd /home/frappe/frappe-bench && env/bin/python -c "import frappe, erpnext, offsite_backups, cetech_pim, cetech_commerce_bridge, cetech_pim.hooks, cetech_commerce_bridge.hooks; print(\"frappe\", frappe.__version__, \"erpnext\", erpnext.__version__, \"cetech_pim\", cetech_pim.__version__, \"cetech_commerce_bridge\", cetech_commerce_bridge.__version__)" && env/bin/python -m compileall -q apps/cetech_pim/cetech_pim apps/cetech_commerce_bridge/cetech_commerce_bridge && cat sites/apps.txt'
 
       - name: Publish
         if: env.HAS_KEYS == 'true'
