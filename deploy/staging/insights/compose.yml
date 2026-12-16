@@ -1,0 +1,153 @@
+# Staging Insights: its own Frappe site with its own database, like production's separate Insights server.
+# It runs the same suite image (which carries the Insights app) and can read the staging ERPNext
+# database as a data source over the private staging network. Dokploy routes the Insights host name
+# to frontend:8080 (set the domain in Dokploy, never here).
+x-insights-common: &insights-common
+  image: ${FRAPPE_SUITE_IMAGE:?Set the pinned suite digest from release/manifests}
+  restart: unless-stopped
+  volumes:
+    - insights_sites:/home/frappe/frappe-bench/sites
+  networks: [insights]
+
+services:
+  insights-db:
+    image: ${MARIADB_IMAGE:?Same MariaDB version as production}
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: $INSIGHTS_DB_ROOT_PASSWORD  # set in Dokploy only; MariaDB refuses to start without it
+      MARIADB_ROOT_HOST: "%"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --innodb-buffer-pool-size=${INSIGHTS_DB_BUFFER_POOL:-256M}
+    volumes:
+      - insights_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      insights:
+        aliases: [staging-insights-db]
+    mem_limit: ${INSIGHTS_DB_MEM_LIMIT:-768m}
+
+  redis-cache:
+    image: ${REDIS_IMAGE:?Redis with the search module, as production}
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    networks:
+      insights:
+        aliases: [staging-insights-redis-cache]
+    mem_limit: 192m
+
+  redis-queue:
+    image: ${REDIS_IMAGE:?Redis with the search module, as production}
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - insights_queue_data:/data
+    networks:
+      insights:
+        aliases: [staging-insights-redis-queue]
+    mem_limit: 128m
+
+  configurator:
+    <<: *insights-common
+    restart: "no"
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        cd /home/frappe/frappe-bench
+        ls -1 apps > sites/apps.txt
+        if [ ! -e sites/common_site_config.json ]; then
+          (umask 077; printf '{}\n' > sites/common_site_config.json)
+        fi
+        bench set-config -g db_host staging-insights-db
+        bench set-config -gp db_port 3306
+        bench set-config -g redis_cache redis://staging-insights-redis-cache:6379
+        bench set-config -g redis_queue redis://staging-insights-redis-queue:6379
+        bench set-config -g redis_socketio redis://staging-insights-redis-queue:6379
+        bench set-config -gp socketio_port 9000
+        bench set-config -gp mute_emails 1
+    depends_on:
+      insights-db:
+        condition: service_healthy
+      redis-cache:
+        condition: service_started
+      redis-queue:
+        condition: service_started
+
+  backend:
+    <<: *insights-common
+    command: ["start.sh"]
+    environment:
+      GUNICORN_WORKERS: ${INSIGHTS_GUNICORN_WORKERS:-2}
+      GUNICORN_THREADS: ${INSIGHTS_GUNICORN_THREADS:-2}
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+    # Also on the staging network, so Insights can read the staging ERPNext database ("staging-db").
+    networks:
+      insights:
+        aliases: [insights-backend]
+      staging: {}
+    mem_limit: ${INSIGHTS_BACKEND_MEM_LIMIT:-1g}
+
+  websocket:
+    <<: *insights-common
+    command: ["node", "/home/frappe/frappe-bench/apps/frappe/socketio.js"]
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+    networks:
+      insights:
+        aliases: [insights-websocket]
+    mem_limit: 192m
+
+  frontend:
+    <<: *insights-common
+    command: ["nginx-entrypoint.sh"]
+    environment:
+      BACKEND: insights-backend:8000
+      SOCKETIO: insights-websocket:9000
+      FRAPPE_SITE_NAME_HEADER: ${INSIGHTS_SITE_NAME:?Set the Insights host name in Dokploy}
+    expose: ["8080"]
+    depends_on: [backend, websocket]
+    networks: [insights, dokploy-network]
+    mem_limit: 192m
+
+  # Background jobs: start them once the site exists (COMPOSE_PROFILES=site-ready).
+  queue:
+    <<: *insights-common
+    profiles: ["site-ready"]
+    command: ["bench", "worker", "--queue", "long,default,short"]
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+    mem_limit: 512m
+
+  scheduler:
+    <<: *insights-common
+    profiles: ["scheduler"]
+    command: ["bench", "schedule"]
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+    mem_limit: 192m
+
+volumes:
+  insights_sites:
+  insights_db_data:
+  insights_queue_data:
+
+networks:
+  insights:
+  staging:
+    name: cetech-erpnext-staging
+    external: true
+  dokploy-network:
+    external: true
