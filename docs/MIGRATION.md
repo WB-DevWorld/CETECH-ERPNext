@@ -1,6 +1,6 @@
 # Migration into three repositories
 
-Status: **PROPOSED** (15 Dec 2026). No step has been taken. Each step is a pull request or a setting; nothing is merged, renamed, archived or deployed without Frank's word. Frank's instruction: nothing old needs preserving. Even so, every move below is a **copy, then delete in a later pull request**, so no step loses work while the next one is checked.
+Status: **ACCEPTED** (Frank, 15 Dec 2026) and **in progress**; see "Where each step stands" below the step table. Each step is a pull request or a setting; nothing is renamed, archived or deployed to production without Frank's word. Frank's instruction: nothing old needs preserving. Even so, every move below is a **copy, then delete in a later pull request**, so no step loses work while the next one is checked.
 
 ## 1. Target layout of CETECH-ERPNext
 
@@ -131,6 +131,20 @@ Each step ends with something that works; each needs Frank's word where it touch
 | 6 | New staging project on the staging server from the four-service Compose, with a copy of production's data, upgraded to the manifest's image with both apps installed; rehearsed repeatedly (rehearsal 1, 16 Dec: migrate 71 s, both apps installed) | Frank (Dokploy, server) | Checks pass on an upgraded copy of production; staff can sign in |
 | 7 | Retire the PIM practice site, archive `cetech-platform` and `cetech-erp`, retire janelove-tech | Frank | — |
 | 8 | Production: backup, Deploy the manifest that passed staging, migrate, install both apps, checks | Frank presses Deploy | Production on the manifest's image with both apps, everything switched off until each switch is approved |
+
+Where each step stands (16 Dec 2026):
+
+| Step | State |
+|---|---|
+| 0 | Done: public-safety check in CI (PR 5); old branches naming real servers deleted by Frank |
+| 1 | Done: ARCHITECTURE, ADRs (accepted), MIGRATION, AGENTS.md in all three repositories, `CONNECTIONS.md`, `contracts/README.md` |
+| 2 | Done: base, image, manifest and Suite image workflow (PRs 6 to 15); candidate image recorded in `release/manifests/candidate.json`. The Integration workflow runs both suites on it |
+| 3 | Done: `sites/` and `erpnext/` (PR 19) |
+| 4 | Started: PIM `api.py` (the Bridge moves to it next); the old copies in the apps are removed after staging runs clean from here |
+| 5 | Not started; after step 4 |
+| 6 | In progress: staging deploys from `deploy/staging/` on `main` with the candidate image |
+| 7 | `cetech-platform` being folded in, then Frank archives it; the practice site and `cetech-erp` after staging |
+| 8 | Not started; Frank presses Deploy |
 
 Step 6 is the hard one: production's real data, nine apps, from Frappe 16.54 to 16.60 with the two CETECH apps installed. (Production was already on Frappe 16 when checked live on 16 Dec 2026; earlier notes that said 15 read the repository, not the servers.) Plan several rehearsals.
 
