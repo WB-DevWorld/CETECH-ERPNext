@@ -53,3 +53,12 @@ projects, so every service has a memory limit.
   its update: carry that app into the image, or replace it with Dokploy's own backups.
 - With that done, `migrate` from 16.54 to 16.60 took **71 seconds**. Installing `cetech_pim` 0.20.4
   and `cetech_commerce_bridge` 0.14.0 afterwards went through. No new Error Log entries.
+
+## Rehearsal 2 (16 Dec 2026)
+
+- Image with `offsite_backups` added (pulled by the tag's index digest; two digests reported by the
+  build could not be pulled, so check with `docker buildx imagetools inspect <tag>`).
+- Fresh load of the same production copy, nothing removed: `migrate` 69 s, both CETECH apps 36 s.
+  S3 Backup Settings load after the update and keep production's values (switched off on staging).
+- Redis needs the search module (Helpdesk builds its index with `FT.CREATE`); `redis:7.4-alpine`
+  failed, `redis:8.6-alpine` has it built in, as production's setup does.
