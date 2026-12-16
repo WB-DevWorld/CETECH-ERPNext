@@ -64,6 +64,10 @@ for path in sorted((root / 'release' / 'manifests').glob('*.json')):
         assert set(m['apps']) == {'cetech_pim', 'cetech_commerce_bridge'}, m['apps']
         for tag in m['apps'].values():
             assert re.fullmatch(r'v\d+\.\d+\.\d+', tag), tag
+        for app, spec in m.get('frappe_apps', {}).items():
+            assert re.fullmatch(r'[a-z_]+', app), app
+            assert re.fullmatch(r'frappe/[a-z_]+', spec['repository']), spec
+            assert re.fullmatch(r'[0-9a-f]{40}', spec['commit']), spec
         assert m['image'] is None or re.fullmatch(r'ghcr\.io/wb-devworld/cetech-frappe-suite-pim@sha256:[0-9a-f]{64}', m['image']), m['image']
     except Exception as exc:
         issues.append(f'{path.relative_to(root)}: {exc}')
