@@ -31,6 +31,15 @@ jobs:
             docker compose --env-file "env/$component.env.example" \
               -f "compose/$component/compose.yml" config --quiet
           done
+      - name: Validate the staging Compose services
+        run: |
+          set -euo pipefail
+          for component in database workers application; do
+            echo "Checking staging service: $component"
+            docker compose --env-file deploy/staging/staging.env.example \
+              -f "deploy/staging/$component/compose.yml" config --quiet
+          done
+          bash -n deploy/staging/prepare-host.sh
       - name: Check shell syntax
         run: |
           for script in scripts/*.sh; do bash -n "$script"; done
