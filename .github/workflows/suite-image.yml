@@ -105,6 +105,7 @@ jobs:
           rm -rf src
           # Extra Frappe apps (public repositories), each at its pinned commit.
           mkdir -p "$RUNNER_TEMP/build/ctx/frappe_apps"
+          cp image/missing_deps.py "$RUNNER_TEMP/build/ctx/missing_deps.py"
           jq -r '.frappe_apps // {} | to_entries[] | "\(.key) \(.value.repository) \(.value.commit)"' "$MANIFEST" |
           while read -r app repo commit; do
             dir="$RUNNER_TEMP/fa/$app"

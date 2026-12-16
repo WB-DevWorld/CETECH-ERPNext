@@ -24,14 +24,19 @@ RUN rm -rf apps/cetech_pim apps/cetech_commerce_bridge assets/cetech_commerce_br
 COPY --chown=frappe:root ctx/cetech_pim/ apps/cetech_pim/
 COPY --chown=frappe:root ctx/cetech_commerce_bridge/ apps/cetech_commerce_bridge/
 COPY --chown=frappe:root ctx/frappe_apps/ /tmp/frappe_apps/
+COPY --chown=frappe:root ctx/missing_deps.py /tmp/missing_deps.py
 RUN set -e; for dir in /tmp/frappe_apps/*/; do \
       [ -d "$dir" ] || continue; app="$(basename "$dir")"; \
       rm -rf "apps/$app" env/lib/python3.*/site-packages/${app}-*.dist-info; cp -r "$dir" "apps/$app"; \
       env/bin/python -m pip freeze --exclude-editable | grep '==' > /tmp/base-constraints.txt; \
-      env/bin/python -m pip install --no-cache-dir -c /tmp/base-constraints.txt -e "apps/$app"; \
+      env/bin/python -m pip install --no-cache-dir --no-deps -e "apps/$app"; \
+      env/bin/python /tmp/missing_deps.py "apps/$app/pyproject.toml" > /tmp/missing-deps.txt; \
+      if [ -s /tmp/missing-deps.txt ]; then \
+        env/bin/python -m pip install --no-cache-dir -c /tmp/base-constraints.txt -r /tmp/missing-deps.txt; \
+      fi; \
       grep -qx "$app" sites/apps.txt || echo "$app" >> sites/apps.txt; \
       env/bin/python -c "import $app"; \
-    done; rm -rf /tmp/frappe_apps /tmp/base-constraints.txt
+    done; rm -rf /tmp/frappe_apps /tmp/base-constraints.txt /tmp/missing-deps.txt /tmp/missing_deps.py
 RUN env/bin/python -m pip install --no-cache-dir --no-deps -e apps/cetech_pim -e apps/cetech_commerce_bridge \
  && for app in cetech_pim cetech_commerce_bridge; do \
       { test -L assets/$app || ln -s /home/frappe/frappe-bench/apps/$app/$app/public assets/$app; } \
