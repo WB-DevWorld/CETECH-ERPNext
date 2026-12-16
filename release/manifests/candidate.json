@@ -7,6 +7,6 @@
     "cetech_pim": "v0.20.4",
     "cetech_commerce_bridge": "v0.14.0"
   },
-  "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:8a5959a2e95fabcbd87f393f575d1a917a93b0b9e74f7bedc124e99dc87a66a3",
-  "image_note": "suite-pim-0.20.4-bridge-0.14.0-on-043b0e7b, Suite image run 49763897005, 16 Dec 2026: Frappe 16.60.2, ERPNext 16.60.0, cetech_pim 0.20.4, cetech_commerce_bridge 0.14.0; only the two CETECH apps differ from the base. Not yet run on staging."
+  "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:49579e280eb74dfb6e0f810bb08bdb01153aceb04a9463c03e6b76090465a6fb",
+  "image_note": "suite-pim-0.20.4-bridge-0.14.0-on-043b0e7b, Suite image run 49763897005, 16 Dec 2026: Frappe 16.60.2, ERPNext 16.60.0, cetech_pim 0.20.4, cetech_commerce_bridge 0.14.0; only the two CETECH apps differ from the base. Corrected 16 Dec: the digest first recorded (8a5959...) was not pullable; this is the digest the tag points at, used by the new staging."
 }

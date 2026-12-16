@@ -134,7 +134,12 @@ jobs:
         if: env.HAS_KEYS == 'true'
         run: |
           docker push --quiet "$PACKAGE:$IMAGE_TAG"
-          published="$(docker image inspect --format '{{index .RepoDigests 0}}' "$PACKAGE:$IMAGE_TAG")"
+          # Ask the registry for the digest the tag now points at (the one that can be pulled).
+          # docker image inspect's RepoDigests can give a platform manifest's digest instead.
+          digest="$(docker buildx imagetools inspect "$PACKAGE:$IMAGE_TAG" --format '{{.Manifest.Digest}}')"
+          case "$digest" in sha256:*) ;; *) echo "no digest from the registry: $digest"; exit 1;; esac
+          docker manifest inspect "$PACKAGE@$digest" > /dev/null
+          published="$PACKAGE@$digest"
           # The digest is not secret; it goes in the log too, so it can be read without the summary page.
           echo "PUBLISHED_IMAGE=$published"
           {
