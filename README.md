@@ -4,9 +4,9 @@ The suite repository of CETECH: base image, suite images, Dokploy Compose, site 
 
 **This repository is public.** No real server address, host name, site setting or key goes in it; those live in Dokploy only ([ADR-0008](docs/adr/0008-public-and-safe.md)). `scripts/check_public_safe.py` checks every pull request.
 
-What follows describes the Frappe 15 suite as it runs today. It is replaced, step by step, by the Frappe 16 suite with the two CETECH apps ([MIGRATION](docs/MIGRATION.md)).
+What follows is the original Frappie-prod notes for the first multi-server suite. Production has since moved to Frappe 16 (16.54.0 on 16 Dec 2026); these notes are replaced, step by step, by the suite image with the two CETECH apps ([MIGRATION](docs/MIGRATION.md)).
 
-## Today's Frappe 15 suite (from Frappie-prod)
+## Original Frappie-prod notes
 
 Source repository for CETECH-style Frappe Suite multi-host infrastructure and image builds.
 
