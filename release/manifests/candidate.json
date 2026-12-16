@@ -7,8 +7,8 @@
     "cetech_pim": "v0.20.4",
     "cetech_commerce_bridge": "v0.14.0"
   },
-  "image": null,
-  "image_note": "Rebuilt with offsite_backups; set when the Suite image run publishes. Previous candidate without offsite_backups: ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:49579e280eb74dfb6e0f810bb08bdb01153aceb04a9463c03e6b76090465a6fb",
+  "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:e766e663c7b748c2d2c1c544177638b673419db759fe03f42a9586898f6e7f91",
+  "image_note": "Built 16 Dec 2026 by Suite image run 49817296215: full base 043b0e7b, cetech_pim v0.20.4, cetech_commerce_bridge v0.14.0, offsite_backups 0.0.1 at 4764d43. Index digest read from the registry. Replaces 49579e28 (no offsite_backups).",
   "frappe_apps": {
     "offsite_backups": {
       "repository": "frappe/offsite_backups",
