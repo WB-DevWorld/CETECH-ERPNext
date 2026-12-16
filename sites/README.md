@@ -1,0 +1,22 @@
+# Scripts run against a site
+
+Moved here on 16 Dec 2026 from `cetech_pim/dev/practice_site`, `cetech_pim/dev/rebuild` and `cetech_commerce_bridge/dev/practice_site`. Only the scripts still in use came across; the one-off scripts of November's pilot stay in the apps' history.
+
+This repository is public, so no real name is written here. Each script reads the real values from the server's environment (keep them in a file only root reads, such as `/etc/cetech/site.env`):
+
+| Variable | Meaning |
+|---|---|
+| `SITE` | the site's name |
+| `PROJECT` | the Dokploy compose project whose containers run it (`<project>-backend-1` and so on) |
+| `BACKEND` | for `rebuild/` only: the backend container of the real site |
+| `SHOP_URL_LIVE`, `SHOP_URL_STAGING` | for `rebuild/` only: the shop addresses put on the store records |
+
+| File | What it does | Changes the site? |
+|---|---|---|
+| `rehearse_on_copy.sh` | Rehearses an upgrade on a throwaway copy made from a backup | No (the live stack is only read) |
+| `upgrade_site.sh` | After a Deploy: backup, install the store app if missing, migrate, compare counts, run the checks | **Yes**, on the owner's word only |
+| `nightly_backup.sh` | The nightly backup, started by cron | Makes a backup |
+| `checks/` | Read-only checks run by the two scripts above (`check_after_migrate.py`, `check_send_list.py`, `try_examples_on_copy.py`, which refuses any site not named `rehearse*`) | No |
+| `rebuild/` | Rebuilds the PIM site from production's backup in storage; see its README | Only `swap`, with `--confirm` |
+
+Rules: production is never contacted (the source is its backup); nothing here holds a key; a change to a real site waits for the owner's word.

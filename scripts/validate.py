@@ -71,8 +71,20 @@ for path in sorted((root / 'release' / 'manifests').glob('*.json')):
         assert m['image'] is None or re.fullmatch(r'ghcr\.io/wb-devworld/cetech-frappe-suite-pim@sha256:[0-9a-f]{64}', m['image']), m['image']
     except Exception as exc:
         issues.append(f'{path.relative_to(root)}: {exc}')
+# Site and ERPNext scripts: Python must parse; shell scripts must pass `bash -n`.
+import subprocess
+for folder in ('sites', 'erpnext'):
+    for path in sorted((root / folder).rglob('*.py')):
+        try:
+            compile(path.read_text(), str(path), 'exec')
+        except SyntaxError as exc:
+            issues.append(f'{path.relative_to(root)}: {exc}')
+    for path in sorted((root / folder).rglob('*.sh')):
+        done = subprocess.run(['bash', '-n', str(path)], capture_output=True, text=True)
+        if done.returncode:
+            issues.append(f'{path.relative_to(root)}: {done.stderr.strip()}')
 if issues:
     print('\n'.join('FAIL '+i for i in issues), file=sys.stderr)
     sys.exit(1)
 
-print('Static validation passed: app manifests, release images, Compose syntax, and workflow YAML.')
+print('Static validation passed: app manifests, release images, Compose syntax, workflow YAML, and site and ERPNext scripts.')
