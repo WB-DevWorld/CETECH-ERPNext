@@ -62,3 +62,7 @@ projects, so every service has a memory limit.
   S3 Backup Settings load after the update and keep production's values (switched off on staging).
 - Redis needs the search module (Helpdesk builds its index with `FT.CREATE`); `redis:7.4-alpine`
   failed, `redis:8.6-alpine` has it built in, as production's setup does.
+- Off-site backup test into a staging-only bucket: a full backup (database, site config, public and
+  private files, 1.2 GB) uploaded in 25 s. S3 Backup Settings needs a notification address to save.
+  The scheduled job catches every error and only emails the notification address; it writes no
+  Error Log, so a failing upload is invisible on the site itself.
