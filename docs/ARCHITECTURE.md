@@ -207,7 +207,7 @@ Otherwise it waits and the agent tells Frank in one line.
 | Gate | Why |
 |---|---|
 | Production deploy, and anything run on the production servers | Real customers and money |
-| Frappe or ERPNext major upgrade on production (v15 to v16) | Largest risk; rehearsed on staging first |
+| Frappe, ERPNext or other suite app upgrade on production (today 16.54 to 16.60, with the two CETECH apps installed) | Rehearsed on staging with a copy of production's data first |
 | Switching on anything that writes to a shop, sends email or messages, or takes payments | Reaches customers |
 | Keys, passwords, tokens, Dokploy and GitHub settings, repository visibility, renames, archiving | Security and access |
 | Business rules and product decisions (the D table), prices, deleting real data | Owner decisions |

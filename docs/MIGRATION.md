@@ -81,9 +81,9 @@ After a rename, update: the Bridge's CI (it clones the PIM with the deploy key `
 
 | Path | Action |
 |---|---|
-| `compose/application`, `workers`, `database`, `insights` | Keep as `deploy/production/`. This is the four-server layout production follows. Change the suite image from `frappie-suite` (v15) to the new suite image (v16 with both apps). |
+| `compose/application`, `workers`, `database`, `insights` | Keep as `deploy/production/`. This is the four-server layout production follows. Change the suite image to the suite image built here (Frappe 16.60 with both apps). |
 | `env/*.env.example` | Keep as `deploy/env/` |
-| `apps/suite.json` (v15 branches) | Replace by `base/APPS` (v16, pinned by commit) |
+| `apps/suite.json` (branch list of the first Frappie-prod images) | Replace by `base/APPS` (v16, pinned by commit) |
 | `apps/insights.json` | Keep under `insights/`; move Insights to a v16 release with the base |
 | `scripts/` (NFS and connectivity checks, init, smoke-install, validate) | Keep under `deploy/scripts/`; `smoke-install` runs on the v16 image |
 | `docs/` (ARCHITECTURE, DEPLOYMENT_PREFLIGHT, IMAGES, OVH_STAGING_PROVISIONING, RELEASE, SECRETS, STAGING_FIRST_RUN) | Keep what describes the four servers; rewrite IMAGES and RELEASE for the manifest; old ARCHITECTURE.md replaced by the canonical one (its points go into §8 there) |
@@ -111,8 +111,8 @@ Holds `frappe-suite/docker-compose.yml`, which the Dokploy project on the stagin
 
 | | Today | Target |
 |---|---|---|
-| Production | Dokploy the production Dokploy, four OVH servers, Frappe **15** suite, no CETECH apps | Same Dokploy and servers, Frappe **16** suite with both CETECH apps, from a manifest |
-| Staging (suite) | Dokploy project on the old staging server, four Compose services mimicking production, Frappe 15 | Own Dokploy project on the staging server, four services mirroring production, same manifest as production will get |
+| Production | The production Dokploy, four OVH servers, Frappe 16.54.0 with ERPNext and HRMS 16.53.0, plus `offsite_backups`; no CETECH apps | Same Dokploy and servers, the suite image from a manifest (Frappe 16.60 with both CETECH apps), no `offsite_backups` |
+| Staging (suite) | Dokploy project on the old staging server, four Compose services mimicking production | Own Dokploy project on the staging server, four services mirroring production, same manifest as production will get |
 | Staging (apps) | the PIM practice site, Dokploy PIM project on the staging server, single-server, PIM 0.20.3 + Bridge 0.13.2 on Frappe 16 | Retired once the new staging runs both apps; its PIM data (staff test products) is not carried over unless Frank asks |
 | Shop staging | the staging shop | Unchanged |
 
@@ -128,8 +128,10 @@ Each step ends with something that works; each needs Frank's word where it touch
 | 3 | Site scripts, ERPNext set-up, laptop stack into CETECH-ERPNext | Engineering | Scripts run from the new place on the laptop |
 | 4 | Remove the moved folders and workflows from both apps; the Bridge pins the PIM by tag; PIM `api.py` started | Engineering, Frank merges | Apps hold no Dockerfile or server script; their CI green |
 | 5 | Rename the two app repositories; update CI keys, clones, workflows | Frank | Old addresses redirect; all CI green |
-| 6 | New staging project on the staging server from the four-service Compose, with a copy of production's data, upgraded v15 to v16 with both apps; rehearsed repeatedly | Frank (Dokploy, server) | Checks pass on a v16 copy of production; staff can sign in |
+| 6 | New staging project on the staging server from the four-service Compose, with a copy of production's data, upgraded to the manifest's image with both apps installed; rehearsed repeatedly (rehearsal 1, 16 Dec: migrate 71 s, both apps installed) | Frank (Dokploy, server) | Checks pass on an upgraded copy of production; staff can sign in |
 | 7 | Retire the PIM practice site, archive `cetech-platform` and `cetech-erp`, retire janelove-tech | Frank | — |
-| 8 | Production: backup, Deploy the manifest that passed staging, upgrade v15 to v16, checks | Frank presses Deploy | Production on Frappe 16 with both apps, everything switched off until each switch is approved |
+| 8 | Production: backup, Deploy the manifest that passed staging, migrate, install both apps, checks | Frank presses Deploy | Production on the manifest's image with both apps, everything switched off until each switch is approved |
 
-Step 6 is the hard one: Frappe 15 to 16 on production's real data, with nine apps. Plan several rehearsals.
+Step 6 is the hard one: production's real data, nine apps, from Frappe 16.54 to 16.60 with the two CETECH apps installed. (Production was already on Frappe 16 when checked live on 16 Dec 2026; earlier notes that said 15 read the repository, not the servers.) Plan several rehearsals.
+
+`offsite_backups` (0.0.1, production only, its uploads stopped on 30 Nov) is not carried into the suite image. The swap takes it off the site's app list, as `cetech_pim/dev/rebuild` already does for the PIM practice site, and switches its records off. Production's backups are then the nightly `bench backup` plus a copy off the server to a bucket (`cetech_pim` backup-copy work, waiting for the bucket from Frank). Until that bucket exists production has no off-server copy, as it has had none since 30 Nov.
