@@ -1,6 +1,6 @@
 # ADR-0003: Keep the PIM and the Bridge as separate app repositories; no monorepo
 
-- Status: Proposed (15 Dec 2026). Becomes Accepted on Frank's approval.
+- Status: Accepted (Frank, 15 Dec 2026: "plan approved"; "you can go ahead and do what ever you think best").
 - Date: 2026-12-15
 
 ## Context

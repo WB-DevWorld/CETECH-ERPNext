@@ -1,6 +1,6 @@
 # ADR-0004: CETECH-ERPNext builds the one suite image from a release manifest
 
-- Status: Proposed (15 Dec 2026). Becomes Accepted on Frank's approval.
+- Status: Accepted (Frank, 15 Dec 2026: "plan approved"; "you can go ahead and do what ever you think best").
 - Date: 2026-12-15
 
 ## Context
