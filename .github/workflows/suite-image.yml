@@ -135,6 +135,8 @@ jobs:
         run: |
           docker push --quiet "$PACKAGE:$IMAGE_TAG"
           published="$(docker image inspect --format '{{index .RepoDigests 0}}' "$PACKAGE:$IMAGE_TAG")"
+          # The digest is not secret; it goes in the log too, so it can be read without the summary page.
+          echo "PUBLISHED_IMAGE=$published"
           {
             echo "### Suite image published"
             echo ""
