@@ -1,0 +1,3 @@
+# ERPNext configuration as code
+
+Moved here on 16 Dec 2026 from `cetech_pim/dev/erpnext_setup` (now `pim/`) and `cetech_commerce_bridge/dev/go_live` (now `bridge/`). Each folder's README says what its script sets and in what order. Both scripts are a dry run unless given `--apply`, and both are run after the last catch-up from production, on the owner's word.
