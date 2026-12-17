@@ -4,7 +4,7 @@
   "base": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:043b0e7bc7356aadbf004a3808e7e4a231055c8289dce770ca57b435042ff751",
   "base_note": "full-base-frappe-16.60.2-0dc6c5ba, built 19 Nov 2026 from base/full/APPS",
   "apps": {
-    "cetech_pim": "v0.20.4",
+    "cetech_pim": "v0.21.0",
     "cetech_commerce_bridge": "v0.14.2"
   },
   "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:ae01b9862c0a0fb7bc61f3d005b0904569cbb631f4027cc251d0364757bbc852",
