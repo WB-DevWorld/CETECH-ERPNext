@@ -24,9 +24,10 @@ TOKEN = os.environ["DOKPLOY_STAGING_TOKEN"]
 IMAGE_SERVICES = ["workers", "application", "insights"]
 MIGRATE_SCHEDULE = "Staging update: migrate the site"
 WAIT_SECONDS = 20 * 60
-# A freshly published digest can take several minutes to resolve from the staging server
-# ("manifest unknown / No such image", seen twice on 17 Dec 2026), so a failed deploy is
-# tried again after a pause before the run gives up.
+# A failed service deploy is tried again after a pause before the run gives up. Note: the
+# "manifest unknown / No such image" failures of 17 Dec 2026 were not registry lag but Dokploy's
+# ghcr login on the staging host lacking read:packages (403 read_package); retries do not fix
+# that, the Dokploy registry token does. Retries stay for short-lived Dokploy or registry errors.
 DEPLOY_ATTEMPTS = 3
 RETRY_PAUSE_SECONDS = 5 * 60
 
