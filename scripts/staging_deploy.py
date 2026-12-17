@@ -24,6 +24,11 @@ TOKEN = os.environ["DOKPLOY_STAGING_TOKEN"]
 IMAGE_SERVICES = ["workers", "application", "insights"]
 MIGRATE_SCHEDULE = "Staging update: migrate the site"
 WAIT_SECONDS = 20 * 60
+# A freshly published digest can take several minutes to resolve from the staging server
+# ("manifest unknown / No such image", seen twice on 17 Dec 2026), so a failed deploy is
+# tried again after a pause before the run gives up.
+DEPLOY_ATTEMPTS = 3
+RETRY_PAUSE_SECONDS = 5 * 60
 
 
 def mask(value):
@@ -54,15 +59,27 @@ def latest(deployments):
 
 
 def wait_for(list_path, before_id, what):
+    """Wait for the next deployment after before_id; True when it is done, False when it failed."""
     deadline = time.time() + WAIT_SECONDS
     while time.time() < deadline:
         newest = latest(call(list_path) or [])
         if newest and newest.get("deploymentId") != before_id and newest.get("status") in ("done", "error"):
-            if newest["status"] != "done":
-                sys.exit(f"{what}: failed in Dokploy (see its deployment log)")
-            return
+            return newest["status"] == "done"
         time.sleep(10)
     sys.exit(f"{what}: still running after {WAIT_SECONDS // 60} minutes")
+
+
+def deploy(cid, what):
+    list_path = f"deployment.allByCompose?composeId={cid}"
+    for attempt in range(1, DEPLOY_ATTEMPTS + 1):
+        before = latest(call(list_path) or [])
+        call("compose.deploy", {"composeId": cid, "title": "Staging deploy from the release manifest"})
+        if wait_for(list_path, before and before["deploymentId"], what):
+            return
+        if attempt < DEPLOY_ATTEMPTS:
+            print(f"{what}: failed in Dokploy, trying again in {RETRY_PAUSE_SECONDS // 60} minutes")
+            time.sleep(RETRY_PAUSE_SECONDS)
+    sys.exit(f"{what}: failed in Dokploy {DEPLOY_ATTEMPTS} times (see its deployment log)")
 
 
 def image_from_manifest():
@@ -95,11 +112,9 @@ def main():
         new_env = re.sub(r"(?m)^FRAPPE_SUITE_IMAGE=.*$", f"FRAPPE_SUITE_IMAGE={image}", env_text)
         if "FRAPPE_SUITE_IMAGE=" not in new_env:
             sys.exit(f"{name}: no FRAPPE_SUITE_IMAGE line in its Dokploy environment")
-        before = latest(call(f"deployment.allByCompose?composeId={cid}") or [])
         if new_env != env_text:
             call("compose.update", {"composeId": cid, "env": new_env})
-        call("compose.deploy", {"composeId": cid, "title": "Staging deploy from the release manifest"})
-        wait_for(f"deployment.allByCompose?composeId={cid}", before and before["deploymentId"], f"Deploy {name}")
+        deploy(cid, f"Deploy {name}")
         print(f"- {name}: deployed")
 
     app_id = services["application"]["composeId"]
@@ -109,7 +124,8 @@ def main():
     sid = schedules[MIGRATE_SCHEDULE]["scheduleId"]
     before = latest(call(f"deployment.allByType?id={sid}&type=schedule") or [])
     call("schedule.runManually", {"scheduleId": sid})
-    wait_for(f"deployment.allByType?id={sid}&type=schedule", before and before["deploymentId"], "Site update (migrate)")
+    if not wait_for(f"deployment.allByType?id={sid}&type=schedule", before and before["deploymentId"], "Site update (migrate)"):
+        sys.exit("Site update (migrate): failed in Dokploy (see its deployment log)")
     print("- site updated (migrate)")
 
     hosts = [d["host"] for d in call(f"domain.byComposeId?composeId={app_id}") or []]
