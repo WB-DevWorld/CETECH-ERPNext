@@ -6,7 +6,7 @@ Status: **PROPOSED, not adopted** (15 Dec 2026). It becomes canonical when Frank
 
 ## 1. The picture
 
-CETECH runs **one Frappe site** (one database) on Frappe 16 with ERPNext and the other Frappe apps, plus two custom CETECH apps. Insights is a second Frappe site on its own server with read-only access. Outside are the WooCommerce shop and the services the shop uses.
+CETECH runs **one Frappe site** (one database) on Frappe 16 with ERPNext and the other Frappe apps, plus two custom CETECH apps. Insights is a second Frappe site on its own server with read-only access. Outside are the WooCommerce shops, the Medusa commerce core (a second store kind, ADR-0009; built elsewhere) and the services the shops use.
 
 ```mermaid
 flowchart LR
@@ -21,7 +21,9 @@ flowchart LR
   INS["Insights site (own server, own database)"] -. "read only" .-> SUITE
   SHOP["WooCommerce shop<br/>staging shop / live shop"]
   ENG["Delivery Engine plugin"]
+  MED["Medusa commerce core<br/>(built elsewhere; ADR-0009)"]
   BR <-->|"REST over HTTPS, one key per store"| SHOP
+  BR <-. "planned: stock, draft Sales Orders" .-> MED
   BR -. "planned" .-> ENG
 ```
 
@@ -77,7 +79,7 @@ One writer for each kind of information; everyone else copies. Sources: the 11 D
 | Prices, price lists, tiers, wholesale groups | ERPNext | Shop | Bridge, hourly, off by default | ERPNext wins |
 | Stock | ERPNext | Shop | Bridge, hourly, off by default | ERPNext wins; the shop never writes stock |
 | Order as placed | Shop | ERPNext draft Sales Order | Bridge reads, then webhooks | Source id kept; never a second order |
-| Payment outcome | Payment method at the shop | ERPNext reference | With the order | No Payment Entry (Frank, 20 Nov) |
+| Payment outcome | Payment method at the shop | ERPNext draft Payment Entry, submitted by a person | With the order, off by default per connection | ADR-0010 (Frank, 17 Dec; replaces "no Payment Entry" of 20 Nov) |
 | Web customers | Shop | ERPNext Customer, Contact, Address | Bridge, duplicate check | Match by email or phone |
 | Fulfilment and dispatch | ERPNext | Shop, Delivery Engine | Bridge document events | ERPNext wins |
 | Which shop record is which PIM record | PIM table `PIM External Entity Mapping`, written only by `record_external_identity` | Bridge | Bridge calls the PIM | One reference per record per store; a clash stops for a person |
@@ -96,11 +98,11 @@ One writer for each kind of information; everyone else copies. Sources: the 11 D
 
 | Contract | Owner | Defined in | Consumers |
 |---|---|---|---|
-| Publication snapshot payload, version 1.4 | PIM | `cetech_pim/publication/__init__.py` (`CONTRACT_VERSION`), `contract.py`, `canonical.py` | Bridge |
+| Publication snapshot payload, version 1.5 (from cetech_pim PR 50) | PIM | `cetech_pim/publication/__init__.py` (`CONTRACT_VERSION`), `contract.py`, `canonical.py` | Bridge |
 | Hook `pim_publication_adapters` | PIM declares, Bridge fills | `cetech_pim/publication/adapter.py` | Bridge |
 | Hook `pim_store_systems` | PIM declares, Bridge fills | D28 | Bridge |
 | PIM public functions (proposed) | PIM | `cetech_pim/api.py`, `cetech_pim/testing.py` | Bridge |
-| Store-facing contracts (WooCommerce, B2BKing, WoodMart, engine) | Bridge | `cetech_commerce_bridge/docs/` | — |
+| Store-facing contracts (WooCommerce, B2BKing, WoodMart, engine, Medusa) | Bridge | `cetech_commerce_bridge/docs/` | — |
 
 Rules: a function, hook or payload field the Bridge uses is public; changing it needs a changelog line, and if it breaks something, an ADR and the procedure in §9. After a breaking change the PIM keeps reading the old snapshot version for one release. The Bridge has a test that fails if it imports anything outside the public surface.
 

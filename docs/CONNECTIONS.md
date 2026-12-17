@@ -4,7 +4,7 @@ One row for each connection between the CETECH site and anything outside it (ARC
 
 Environments are named by role only (ADR-0008). Real addresses, buckets and keys live in Dokploy and in the site's own encrypted fields.
 
-State on 16 Dec 2026.
+State on 17 Dec 2026.
 
 | # | Connection | Owner | Direction | Trigger | Retries and failure | Alert | Personal data | State |
 |---|---|---|---|---|---|---|---|---|
@@ -18,6 +18,8 @@ State on 16 Dec 2026.
 | 8 | AI write-ups (Anthropic, OpenAI) | PIM | Out (product facts), in (draft text) | A PIM Manager starts a run | Run marked failed; nothing written to the product without a person | — | None: prices and staff notes are not sent | Off; monthly and per-run spending caps |
 | 9 | Off-site backups to object storage | Site (`offsite_backups`, S3 Backup Settings) | Out | Daily (production: a Dokploy schedule) | Next night | Bucket lifecycle; checked by hand | Whole database | On in production; staging needs its own bucket and key from Frank |
 | 10 | Outgoing email | Site | Out | Frappe email queue | Frappe's own retries | Email queue | Recipients' addresses | Production has no outgoing account yet; staging email muted |
+| 12 | Bridge to the Medusa commerce core: stock out, paid orders in (ADR-0009) | Bridge (`medusa/`) | Both | Send list for stock; order reading when switched on | As row 3 for stock; each order kept by Medusa id, never a second Sales Order | Overview counts and hourly alert | Orders and customers: names, emails, phones, addresses | Off: not merged (Bridge PR 22); needs a key from Frank and his word |
+| 13 | Payment records for paid online orders (ADR-0010) | Bridge | Inside the site (draft Payment Entry) | With each draft Sales Order of a paid order | A failure leaves the order waiting for a person | As row 2 | Payer's reference | Off by default per connection; not built yet |
 | 11 | Image registry | CETECH-ERPNext workflows; Dokploy | Out (publish), in (pull) | Suite image workflow; Frank's Deploy | Workflow fails; nothing deployed | GitHub | None | On |
 
 When a row's state changes, change it here in the same pull request as the switch or the code.
