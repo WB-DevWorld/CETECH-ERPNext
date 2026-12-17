@@ -5,7 +5,7 @@
   "base_note": "full-base-frappe-16.60.2-0dc6c5ba, built 19 Nov 2026 from base/full/APPS",
   "apps": {
     "cetech_pim": "v0.20.4",
-    "cetech_commerce_bridge": "v0.14.1"
+    "cetech_commerce_bridge": "v0.14.2"
   },
   "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:a0be31a3eda20b11408c4af309c3068f64b01e5fcb8363678ebd947d301a32db",
   "image_note": "Built 16 Dec 2026 by Suite image run 49818589925 (push after PR 14): full base 043b0e7b, cetech_pim v0.20.4, cetech_commerce_bridge v0.14.0, offsite_backups 0.0.1 at 4764d43. The tag was then the old one without a recipe suffix; e766e663 from run 49817296215 was overwritten by this run and can no longer be pulled.",
