@@ -7,8 +7,8 @@
     "cetech_pim": "v0.20.4",
     "cetech_commerce_bridge": "v0.14.2"
   },
-  "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:a0be31a3eda20b11408c4af309c3068f64b01e5fcb8363678ebd947d301a32db",
-  "image_note": "Built 16 Dec 2026 by Suite image run 49818589925 (push after PR 14): full base 043b0e7b, cetech_pim v0.20.4, cetech_commerce_bridge v0.14.0, offsite_backups 0.0.1 at 4764d43. The tag was then the old one without a recipe suffix; e766e663 from run 49817296215 was overwritten by this run and can no longer be pulled.",
+  "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:ae01b9862c0a0fb7bc61f3d005b0904569cbb631f4027cc251d0364757bbc852",
+  "image_note": "Built 17 Dec 2026 by Suite image run 50057377248 (second attempt, after the tag v0.14.2 was made): tag suite-pim-0.20.4-bridge-0.14.2-on-043b0e7b-rbdb5b929; full base 043b0e7b, cetech_pim v0.20.4, cetech_commerce_bridge v0.14.2, offsite_backups 0.0.1 at 4764d43. Digest read from the registry and proven by a pull.",
   "frappe_apps": {
     "offsite_backups": {
       "repository": "frappe/offsite_backups",
