@@ -116,6 +116,7 @@ Rules: a function, hook or payload field the Bridge uses is public; changing it 
 | Sign-in lands on the PIM | PIM | `hooks.py` `on_login`, `doc_events.User` |
 | Delivery Note submit, cancel and delete tell the store | Bridge | `doc_events."Delivery Note"` |
 | Draft Sales Order, Customer, Contact, Address, Delivery Note created | Bridge | `woocommerce/orders.py`, `delivery.py` |
+| Desk Sales Invoice refused for a cashier-only user (till sales untouched) | Bridge | `tills.py`, `doc_events."Sales Invoice".validate` |
 | Accounts, price lists, groups, go-live set-up | CETECH-ERPNext | `erpnext/` (moved from the two apps) |
 
 A new row is a cross-repository change (§9).
