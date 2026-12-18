@@ -62,8 +62,10 @@ TWO_FACTOR_ROLES = ("System Manager", "Accounts Manager", "Sales Manager")
 # wholesale group's list does; "Wholesale" stays only as the heading of the customer group tree (plan of
 # 5 Dec 2026, section 7, "Names"). The store app's go-live set-up (erpnext/bridge/ghana_setup.py) makes and
 # expects the same list. Up to 6 Dec 2026 this script called it "Wholesale".
-GENERAL_LIST = "B2B Users"
-EARLIER_LIST = "Wholesale"
+# Frank, 18 Dec 2026: each selling list's name says whether its prices include VAT, so the general list is
+# "B2B Users (before VAT)". Lists under the earlier names are reported, never renamed or removed here.
+GENERAL_LIST = "B2B Users (before VAT)"
+EARLIER_LISTS = ("Wholesale", "B2B Users")
 # Frank's answer 43 (5 Dec 2026): Delivery Income has ERPNext's Account Type "Chargeable", so that ERPNext
 # offers it when a delivery charge is added by hand to a Sales Order's taxes and charges.
 DELIVERY_INCOME = "Delivery Income"
@@ -598,6 +600,13 @@ def b3_wholesale_list(run):
 			{"selling": 1, "enabled": 1, "currency": currency},
 			f"price list {GENERAL_LIST}",
 		)
+	elif exists("Price List", EARLIER_LISTS[-1]):
+		run.line(
+			f"price list {GENERAL_LIST}",
+			HELD,
+			f"missing, but {EARLIER_LISTS[-1]} exists under its name before 18 Dec 2026: a System Manager renames "
+			"it with ERPNext's Rename (prices and links follow), so that no second list is made",
+		)
 	else:
 		run.change(f"price list {GENERAL_LIST}: missing -> made, for selling, in {currency}, with no prices")
 		if run.writes():
@@ -612,7 +621,14 @@ def b3_wholesale_list(run):
 				}
 			).insert()
 	# The list made under its earlier name is never renamed or removed here: it may hold prices.
-	earlier = frappe.db.get_value("Price List", EARLIER_LIST, ["name", "enabled"], as_dict=True)
+	for earlier_name in EARLIER_LISTS:
+		b3_earlier(run, earlier_name)
+
+
+def b3_earlier(run, earlier_name):
+	import frappe
+
+	earlier = frappe.db.get_value("Price List", earlier_name, ["name", "enabled"], as_dict=True)
 	if earlier:
 		prices = frappe.db.count("Item Price", {"price_list": earlier.name})
 		run.line(

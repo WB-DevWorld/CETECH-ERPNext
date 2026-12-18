@@ -43,7 +43,7 @@ The market Ghana:
 | Sales Tax Template | Inclusive - Ghana Standard Sales 2026 - CETECH | Q16: production's template with tax included in the price |
 | Account for Delivery Charges | Delivery Income - CETECH | B13 |
 | Account for Tax | empty | **To confirm**: the set-up keeps VAT, NHIL and GETFund in three accounts and names none for a store's tax. Empty: an order the store charged tax on waits for a person. The shops work out no tax today (read 4 Dec), so the template does the tax |
-| Price List for the Store's Prices | Standard Selling | B12 |
+| Price List for the Store's Prices | Standard Selling (incl. VAT) | B12 |
 | Price List for Sale Prices | empty | **To confirm**: not in the answers; empty keeps the shops' own sale prices |
 | Sales Region | Ghana | Q19. Named with `--sales-region`; `--sales-region ""` leaves the box empty and makes no accounting dimension, so no order is tagged and ERPNext's record types are left as they are |
 
@@ -51,7 +51,7 @@ Also **to confirm**: the name of the general wholesale list, **B2B Users**. Each
 
 **A price list called Wholesale** (the general list's name up to 6 Dec 2026, for instance on a site where an earlier version of either set-up ran) is never renamed or removed, and the script gives it to no group. It is listed as **differs**, with exit code 2, until a person decides with Frank whether its prices move to B2B Users and whether it is then switched off. A B2B Users group that already has it as its Default Price List keeps it and is listed as differs too; a B2BKing group a person paired with it is left as it is.
 
-The company, the warehouses, the template and Standard Selling are not made: they come from the site. A run refuses, saying which, when one is missing or does not fit (another company's, a template that adds tax on top, a list not for selling in GHS).
+The company, the warehouses, the template and Standard Selling (incl. VAT) are not made: they come from the site. A run refuses, saying which, when one is missing or does not fit (another company's, a template that adds tax on top, a list not for selling in GHS).
 
 The PIM session's ERPNext set-up (`cetech_pim/erpnext/pim/setup_settings.py`) also makes the general list B2B Users (its step B3) and Delivery Income, with the Account Type Chargeable (step B9), in the same place. Either may run first: each finds the other's as already there and makes nothing twice (tried both ways on the laptop on 6 Dec 2026). The PIM's set-up up to its version of 5 Dec 2026 (PIM 0.20.3) still makes a list called Wholesale and a Delivery Income with no Account Type: run with that one, this script lists the Wholesale list as differs, and sets Chargeable on Delivery Income in one line marked would be set, then set.
 
@@ -69,7 +69,9 @@ An ERPNext accounting dimension is a tag ERPNext writes on every ledger line bes
 ### What the site must hold first, or the run refuses
 
 - **No customer with the name of the heading or of one of the eight groups.** ERPNext 16.60 does not allow a Customer Group and a customer of one name, either way round: it refuses a new Customer Group named like a customer, and a customer named like a group, and it saves no change to a group while a customer has its name (so a group that exists with an empty Default Price List cannot be given one). The dry run names both; Frank decides which is renamed. Afterwards, a new store customer called exactly "VIP" or "Retailer" (a shop's company or person name) would be refused by ERPNext too, and that order would wait for a person.
-- **A Default Price List in Selling Settings.** When it is empty, ERPNext makes the first new selling list the default for every new quotation, order and till. The new site's set-up wizard sets Standard Selling.
+- **A Default Price List in Selling Settings.** When it is empty, ERPNext makes the first new selling list the default for every new quotation, order and till. The new site's set-up wizard sets Standard Selling; rename it Standard Selling (incl. VAT) with ERPNext's Rename.
+
+**Price list names (Frank, 18 Dec 2026).** Each selling list says whether its prices include VAT: the store's list is "Standard Selling (incl. VAT)", each wholesale group's "<group> (before VAT)". A list under its old name is reported as **differs** and never renamed or doubled by this script: a System Manager renames it with ERPNext's Rename, which carries its prices and links. Staging was renamed so on 18 Dec 2026; production is renamed the same way on Frank's go, before this script runs there.
 - **An income group for the account**, in the company's own chart, and **no companies under CETECH Ghana**: ERPNext would make the account in each of them as well, or, when it exists with no Account Type, change theirs too.
 - An existing Delivery Income must be an income account of the company, not a group, not switched off. With no Account Type it is given Chargeable; with another type it is left and listed as differs.
 - **A store app with Sales Regions** (the version after 0.13.3 that brings them). With an older one the run refuses, saying the store app is upgraded first.
