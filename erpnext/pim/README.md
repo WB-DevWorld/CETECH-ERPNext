@@ -45,7 +45,7 @@ Two steps can also end in a **held** line of their own, on every run, with or wi
 
 ### The store app's set-up
 
-The store app's go-live set-up (`erpnext/bridge/ghana_setup.py` in `cetech_commerce_bridge`) makes the same price list "B2B Users" and the same Delivery Income, Chargeable, in the same place. Either script may run first: the second finds the first's as already right and makes nothing twice. A price list "Wholesale" left from before is shown by the store app's set-up as **differs** (exit code 2).
+The store app's go-live set-up (`erpnext/bridge/ghana_setup.py` in `cetech_commerce_bridge`) makes the same price list "B2B Users (before VAT)" and the same Delivery Income, Chargeable, in the same place. Either script may run first: the second finds the first's as already right and makes nothing twice. A price list "Wholesale" left from before is shown by the store app's set-up as **differs** (exit code 2).
 
 ## The steps
 
@@ -69,7 +69,7 @@ The store app's go-live set-up (`erpnext/bridge/ghana_setup.py` in `cetech_comme
 | --- | --- | --- | --- | --- |
 | B1 | Q12, item 15 | The tax-added template "Exclusive - Ghana Standard Sales 2026" becomes the default, so desk sales get tax added | Yes | Untick Default on the template |
 | B2 | Q11, item 19 | Till profile: Taxes and Charges = "Inclusive - Ghana Standard Sales 2026" (the till charges tax inside the shelf price) | Yes (same as B8) | Clear Taxes and Charges on the till profile |
-| B3 | Q13, plan 7.1 | Price list "B2B Users", the general wholesale list, for selling, in GHS, with no prices in it. It carries the name of its customer group, as every wholesale group's list does; "Wholesale" is only the heading of the customer group tree (plan of 5 Dec 2026, section 7). Up to 6 Dec 2026 this step called the list "Wholesale": a list of that name on a site is left as it is, never renamed or removed, and shown in a **held** line with its prices counted, for Frank to decide | Made. The name "B2B Users" is the plan's recommendation; Frank has not confirmed it | Untick Enabled, or delete it while it holds no price |
+| B3 | Q13, plan 7.1 | Price list "B2B Users (before VAT)" (since 18 Dec 2026 each selling list's name says whether its prices include VAT; a site that still has "B2B Users" is told to rename it with ERPNext's Rename, in a **held** line, and no second list is made), the general wholesale list, for selling, in GHS, with no prices in it. It carries the name of its customer group, as every wholesale group's list does; "Wholesale" is only the heading of the customer group tree (plan of 5 Dec 2026, section 7). Up to 6 Dec 2026 this step called the list "Wholesale": a list of that name on a site is left as it is, never renamed or removed, and shown in a **held** line with its prices counted, for Frank to decide | Made. The name "B2B Users" is the plan's recommendation; Frank has not confirmed it | Untick Enabled, or delete it while it holds no price |
 | B4 | item 25 | Customer "Walk in": customer group Individual; the till profile's default customer = Walk in | As the plan | Clear the group; clear Customer on the till profile |
 | B5 | item 26 | Selling Settings: default customer group Individual, default territory Ghana | As the plan | Clear both boxes |
 | B6 | item 27 | Stock Settings: "Auto insert Item Price if missing" off, so no sale or purchase writes a price by itself | Off | Tick it again |

@@ -81,7 +81,8 @@ GHANA = {
 	# Q16: "its selling warehouses for stock". Not decided, as above.
 	"stock_warehouses": ("Stores",),
 	# B12.
-	"store_price_list": "Standard Selling",
+	# Frank, 18 Dec 2026: each selling list says in its name whether its prices include VAT.
+	"store_price_list": "Standard Selling (incl. VAT)",
 	# Not in the answers. Empty: the stores keep their own sale prices (docs/PRICES.md). To confirm.
 	"sale_price_list": None,
 	# Q16: "the Ghana tax template from the set-up with tax included in the price": production's own.
@@ -99,19 +100,33 @@ GHANA = {
 	# 2026, section 7, "Names"; the name "B2B Users" for the general list is to confirm with Frank).
 	"heading": "Wholesale",
 	"groups": (
-		("B2B Users", "B2B Users"),
-		("Distributor", "Distributor"),
-		("Wholesaler", "Wholesaler"),
-		("Reseller", "Reseller"),
-		("Retailer", "Retailer"),
-		("Contractor", "Contractor"),
-		("Corporate", "Corporate"),
-		("VIP", "VIP"),
+		("B2B Users", "B2B Users (before VAT)"),
+		("Distributor", "Distributor (before VAT)"),
+		("Wholesaler", "Wholesaler (before VAT)"),
+		("Reseller", "Reseller (before VAT)"),
+		("Retailer", "Retailer (before VAT)"),
+		("Contractor", "Contractor (before VAT)"),
+		("Corporate", "Corporate (before VAT)"),
+		("VIP", "VIP (before VAT)"),
 	),
 	# Lists made under a name used before, with the list that took over: up to 6 Dec 2026 both set-ups
 	# called the general wholesale list "Wholesale". One that is on a site is listed as differs and left
 	# as it is: never renamed, never removed, given to no group.
-	"earlier_lists": (("Wholesale", "B2B Users"),),
+	# And from 18 Dec 2026 each list's name says whether its prices include VAT (Frank): the store's list
+	# is "Standard Selling (incl. VAT)", each group's "<group> (before VAT)". A site with a list under
+	# its old name is told to rename it with ERPNext's Rename (links and prices follow), never a second.
+	"earlier_lists": (
+		("Wholesale", "B2B Users (before VAT)"),
+		("Standard Selling", "Standard Selling (incl. VAT)"),
+		("B2B Users", "B2B Users (before VAT)"),
+		("Distributor", "Distributor (before VAT)"),
+		("Wholesaler", "Wholesaler (before VAT)"),
+		("Reseller", "Reseller (before VAT)"),
+		("Retailer", "Retailer (before VAT)"),
+		("Contractor", "Contractor (before VAT)"),
+		("Corporate", "Corporate (before VAT)"),
+		("VIP", "VIP (before VAT)"),
+	),
 	# Q19, answered 5 Dec 2026 15:56 UTC: revenue, cost and profit for each place a sale is made. The
 	# plan of that day, section 1: one Sales Region for each place, Ghana for the Ghana market.
 	"sales_region": "Ghana",
@@ -681,9 +696,11 @@ def plan_price_lists(run, names, currency):
 		run.line(
 			f"price list {existing}",
 			DIFFERS,
-			f"Up to 6 Dec 2026 the general wholesale list was called {earlier}; it is now {now}, named as "
-			"its group. This one is left as it is: not renamed, not removed, and given to no group. Ask "
-			f"Frank whether its prices move to {now} and whether it is then switched off (Enabled unticked)",
+			f"This is the earlier name of {now} (since 18 Dec 2026 a list's name says whether its prices "
+			"include VAT; up to 6 Dec 2026 the general wholesale list was called Wholesale). It is left as "
+			"it is here: not renamed, not removed, given to no group. If no list of the new name exists yet, "
+			"a System Manager renames this one with ERPNext's Rename, which carries its prices and links; "
+			"otherwise ask Frank whether its prices move and it is switched off",
 		)
 	# ERPNext makes a new selling list the default of Selling Settings when it has none
 	# (`price_list.py`, set_default_if_missing): this script would then change a setting.
@@ -693,7 +710,7 @@ def plan_price_lists(run, names, currency):
 			REFUSED,
 			f"It is empty. ERPNext would make the first new list, {to_make[0]}, which holds no prices, the "
 			"default for every new quotation, order and till. A System Manager sets Selling Settings' "
-			"Default Price List first (ask Frank which; ERPNext's set-up sets Standard Selling). Then the "
+			"Default Price List first (ask Frank which; ERPNext's set-up makes Standard Selling, renamed Standard Selling (incl. VAT)). Then the "
 			"script is run again",
 		)
 	return lists
