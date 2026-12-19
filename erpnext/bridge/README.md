@@ -182,3 +182,18 @@ On 6 December 2026, with the general list called B2B Users in both set-ups (stor
 The list of output files is `RESULTS.md` in that folder.
 
 Tests: `cetech_commerce_bridge/tests/test_go_live_setup.py`.
+
+# Sales Channel: where the order was placed (19 Dec 2026)
+
+`sales_channels.py <site>` (dry run unless `--apply`; a second run changes nothing) sets up Frank's decision of 19 December 2026: the cost centre stays the shop or business that earns the sale (from the Item), and where the customer placed the order is a separate tag, an accounting dimension on the store app's record type Sales Channel. See cetech_commerce_bridge `docs/SALES_CHANNELS.md`.
+
+| Step | What |
+| --- | --- |
+| 1 | The Sales Channels **Shop till, Desk, CETECH web store, Matlao app, WooCommerce** (needs the store app after 0.15.2) |
+| 2 | The accounting dimension **Sales Channel**, required on no entry. ERPNext adds its box in the background: run again a minute later for step 3 |
+| 3 | Each enabled till (POS Profile) with no Sales Channel gets **Shop till** |
+| `--mandatory` | Only after the one-week trial on staging (Frank, 19 Dec): an Accounting Dimension Filter per company making Sales Channel mandatory on its income accounts (the leaf accounts under the group of its Default Income Account). Not yet tried on a site |
+
+Then, by hand on each store's Store Connection: **Sales Channel** (WooCommerce: WooCommerce), and for the Medusa store, **Sales Channel for Each Medusa Sales Channel**: the Matlao channel's `sc_...` id to Matlao app, the CETECH Next.js channel's to CETECH web store. Desk invoices: staff pick Desk (or set it as the company's default under the dimension's Defaults, which ERPNext fills on its own screens only).
+
+Run like the other scripts: copy into the backend container, then from `sites`: `../env/bin/python /tmp/sales_channels.py <site>`. Tests of its plain parts: `python -m unittest erpnext/bridge/test_sales_channels.py`.
