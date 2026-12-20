@@ -16,7 +16,7 @@ really went back, then submits the debit note and the credit note.
 
 Run from the bench's `sites` folder, as plain Python (never with bench console), after a backup:
 
-        ../env/bin/python /path/to/returns.py <site> --invoice ACC-SINV-2027-00012 --return "CT-000123=2,CT-000124=1"
+        ../env/bin/python /path/to/returns.py <site> --invoice ACC-SINV-2027-00012 --return "PIM-000123=2,PIM-000124=1"
         ... --apply
 
 Exit codes: 0 finished; 1 refused or failed, nothing written.
@@ -30,7 +30,7 @@ def say(text):
 
 
 def parse_lines(text):
-    """'CT-1=2,CT-2=1' -> {'CT-1': 2.0, 'CT-2': 1.0}; quantities above zero only."""
+    """'PIM-1=2,PIM-2=1' -> {'PIM-1': 2.0, 'PIM-2': 1.0}; quantities above zero only."""
     wanted = {}
     for part in (text or "").split(","):
         if not part.strip():
