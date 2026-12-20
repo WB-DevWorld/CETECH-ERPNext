@@ -36,6 +36,12 @@ class Plan(unittest.TestCase):
 		self.assertEqual(sets, [("BOX", 90, Decimal("95.00"))])
 		self.assertEqual({i for i, _ in listed}, {"LAMP", "BRUSH"})
 
+	def test_a_template_is_listed_not_priced(self):
+		sets, right, listed = tp.plan({"SHIRT": "KingSales"}, {"SHIRT": 120}, {"KingSales": 3}, {}, True, {"SHIRT"})
+		self.assertEqual((sets, right), ([], []))
+		self.assertEqual([i for i, _ in listed], ["SHIRT"])
+		self.assertIn("template", listed[0][1])
+
 
 class Parse(unittest.TestCase):
 	def test_defaults_and_options(self):
