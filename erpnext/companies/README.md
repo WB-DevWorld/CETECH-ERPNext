@@ -26,7 +26,7 @@ Order on a site, after a backup:
    Placeholder TINs (C0000000001 to C0000000007) are put on the seven when their Tax ID is empty;
    replace each with the real TIN on the Company form before production, because receipts print it.
 3. `../consolidated/business_split.py <site> cost-centres`, then `--apply`.
-4. `item_owners.py <site>`, then `--apply`: owners and Item Defaults (shop's own and other businesses' goods first, with `--owner`).
+4. `item_owners.py <site>`, then `--apply`: owners and Item Defaults (shop's own and other businesses' goods first, with `--owner`). Saving a template Item no longer copies the template onto its variants (`dont_update_variants`): before this fix, the staging rehearsal of 20 Dec 2026 saw 370 variants changed that way.
 5. `fiscal_year.py <site>`, then `--apply`: the 2026 and 2027 financial years for every company.
 6. `transfer_prices.py <site>` (dry run), then `--apply`, once the items have their Owning business
    and the shop's retail prices are in; run again after any change of retail price or commission.

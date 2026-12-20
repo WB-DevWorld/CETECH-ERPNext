@@ -174,6 +174,11 @@ def main(argv):
                     for field, value in values.items():
                         row.set(field, value)
                 doc.flags.ignore_permissions = True
+                # Saving a template makes ERPNext copy its fields onto every variant (Item Variant
+                # Settings). The staging rehearsal of 20 Dec 2026 saw that change 370 variants (stock
+                # item, country of origin, a disabled one enabled, suppliers dropped). Only the owner
+                # and the defaults rows are written here, so no variant is updated.
+                doc.flags.dont_update_variants = True
                 doc.save()
         verb = "" if apply else "would be "
         say(f"Items read: {len(items)}; already right: {right}")

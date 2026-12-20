@@ -15,7 +15,7 @@ invoice. The tax section per business discussed on 20 Dec belongs to a till wher
 invoices the customer itself, which ADR-0011 does not use. When E-VAT starts, the shop's E-VAT code is
 added to both.
 
-`receipt_templates.py` installs them (dry run unless `--apply`; the docstring has the commands):
+`receipt_templates.py` installs them (dry run unless `--apply`; the docstring has the commands). It reads `shop_receipt.html` and `shop_receipt_by_business.html` from its own folder, so on a server copy all three files into the container together.
 
 1. the field **Owning business** on Item (the supplying company; the PIM is to fill it). Lines of an
    item with none are grouped by their business cost centre (Matlao WareHouse Sorter, Waterhouse
