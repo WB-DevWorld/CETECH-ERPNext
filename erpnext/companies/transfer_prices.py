@@ -51,12 +51,16 @@ def transfer_price(retail, commission, vat_inside):
 	return (net * (Decimal(100) - Decimal(str(commission))) / Decimal(100)).quantize(CENT, rounding=ROUND_HALF_UP)
 
 
-def plan(items, retail_prices, commissions, transfer_prices, vat_inside):
-	"""items: {item: owner}; retail_prices / transfer_prices: {item: rate}; commissions: {company: % or None}.
+def plan(items, retail_prices, commissions, transfer_prices, vat_inside, templates=()):
+	"""items: {item: owner}; retail_prices / transfer_prices: {item: rate}; commissions: {company: % or None};
+	templates: items with variants, which ERPNext gives no Item Price (their variants are priced).
 
 	Returns (sets, right, listed): sets [(item, old or None, new)], right [item], listed [(item, why)]."""
 	sets, right, listed = [], [], []
 	for item, owner in sorted(items.items()):
+		if item in templates:
+			listed.append((item, "a template; ERPNext prices its variants, not the template"))
+			continue
 		commission = commissions.get(owner)
 		if commission is None:
 			listed.append((item, f"{owner} has no Shop commission % set"))
@@ -94,6 +98,9 @@ def run(frappe, shop, retail, before_vat, apply):
 		for r in frappe.get_all("Item", filters={OWNER_FIELD: ["is", "set"], "disabled": 0}, fields=["name", OWNER_FIELD])
 		if r.get(OWNER_FIELD) != shop
 	}
+	# Staging rehearsal, 20 Dec 2026: 8 template Items had a retail price (imported), and ERPNext
+	# refuses an Item Price on a template, so --apply failed. Templates are listed and left.
+	templates = set(frappe.get_all("Item", filters={"has_variants": 1, "name": ["in", list(items) or [""]]}, pluck="name"))
 	def prices(price_list):
 		return {
 			r.item_code: r.price_list_rate
@@ -102,7 +109,7 @@ def run(frappe, shop, retail, before_vat, apply):
 	owners = set(items.values())
 	commissions = {c: frappe.db.get_value("Company", c, COMMISSION_FIELD) for c in owners}
 	commissions = {c: (v if v not in (None, "") else None) for c, v in commissions.items()}
-	sets, right, listed = plan(items, prices(retail), commissions, prices(TRANSFER_LIST), vat_inside)
+	sets, right, listed = plan(items, prices(retail), commissions, prices(TRANSFER_LIST), vat_inside, templates)
 	for item, old, new in sets:
 		say(f"{item} ({items[item]}, {commissions[items[item]]}%): {old if old is not None else 'none'} -> {new}: {'set' if apply else 'would be set'}")
 		if apply:
