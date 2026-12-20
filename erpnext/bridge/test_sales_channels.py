@@ -9,16 +9,21 @@ import sales_channels as sc
 
 
 class Channels(unittest.TestCase):
-    def test_the_five_channels_of_19_dec(self):
+    def test_the_five_channels_of_20_dec(self):
         self.assertEqual(
-            sc.CHANNELS, ("Shop till", "Desk", "CETECH web store", "Matlao app", "WooCommerce")
+            sc.CHANNELS, ("Shop till", "Desk", "CETECH web store", "Matlao app", "CETECH Woo")
         )
+
+    def test_woocommerce_of_the_first_run_is_renamed_once(self):
+        self.assertEqual(sc.renames(["Desk", "WooCommerce"]), [("WooCommerce", "CETECH Woo")])
+        self.assertEqual(sc.renames(["WooCommerce", "CETECH Woo"]), [])
+        self.assertEqual(sc.renames(["CETECH Woo"]), [])
 
     def test_only_missing_channels_are_made(self):
         self.assertEqual(sc.channels_to_make([]), list(sc.CHANNELS))
         self.assertEqual(
             sc.channels_to_make(["Shop  till", "Desk", "Other"]),
-            ["CETECH web store", "Matlao app", "WooCommerce"],
+            ["CETECH web store", "Matlao app", "CETECH Woo"],
         )
         self.assertEqual(sc.channels_to_make(list(sc.CHANNELS)), [])
 

@@ -2,8 +2,12 @@
 
 The cost centre stays the shop or business that earns the sale (from the Item's Selling Cost Center).
 Where the order was placed is a separate tag: an ERPNext accounting dimension on the store app's
-record type Sales Channel. Channels: Shop till, Desk, CETECH web store, Matlao app, WooCommerce.
-See cetech_commerce_bridge `docs/SALES_CHANNELS.md`.
+record type Sales Channel. Channels: Shop till, Desk, CETECH web store, Matlao app, CETECH Woo.
+A channel is a storefront, never a platform (Frank, 20 Dec 2026: the WooCommerce shop is "CETECH Woo",
+and more WooCommerce storefronts will follow: staff add one Sales Channel for each and choose it on its
+Store Connection). A site that still has the channel "WooCommerce" from the first run has it renamed
+to "CETECH Woo" (every entry that carries it follows). The platform is a separate field, made by
+`order_tags.py`. See cetech_commerce_bridge `docs/SALES_CHANNELS.md`.
 
 Run from the bench's `sites` folder, as plain Python (never with bench console):
 
@@ -15,7 +19,7 @@ Without --apply it only reads, and says what it would change. With --apply it wr
 step fails, nothing is kept. A second run changes nothing.
 
 Steps:
-  1. the five Sales Channel records (needs the store app with Sales Channel, cetech_commerce_bridge
+  1. the five Sales Channel records (renaming "WooCommerce" to "CETECH Woo") (needs the store app with Sales Channel, cetech_commerce_bridge
      after 0.15.2);
   2. the accounting dimension on Sales Channel, required on no entry. ERPNext adds its box to about
      fifty record types in the background after the run is written: run again a minute later for
@@ -34,7 +38,8 @@ Nothing here prints a password, a key, an account number or a customer's details
 import sys
 
 CHANNEL = "Sales Channel"
-CHANNELS = ("Shop till", "Desk", "CETECH web store", "Matlao app", "WooCommerce")
+CHANNELS = ("Shop till", "Desk", "CETECH web store", "Matlao app", "CETECH Woo")
+RENAMED = {"WooCommerce": "CETECH Woo"}  # 19 Dec name -> 20 Dec name (a platform is not a storefront)
 TILL = "Shop till"
 DIMENSION = "Accounting Dimension"
 FILTER = "Accounting Dimension Filter"
@@ -83,6 +88,12 @@ def till_plan(tills, field):
     return plan
 
 
+def renames(have):
+    """``[(old, new)]``: channels of the first run to rename, when the new name is not taken yet."""
+    tidy = {" ".join(name.split()) for name in have}
+    return [(old, new) for old, new in RENAMED.items() if old in tidy and new not in tidy]
+
+
 def accounts_to_require(income_accounts, already):
     """The income accounts still to be made mandatory, in order, leaving those a filter already has."""
     return [account for account in sorted(income_accounts) if account not in already]
@@ -95,6 +106,12 @@ def ensure_channels(run):
     import frappe
 
     have = frappe.get_all(CHANNEL, pluck="name")
+    for old, new in renames(have):
+        run.change(f"Sales Channel {old}: renamed -> {new} (a storefront, not a platform)")
+        if run.apply:
+            frappe.rename_doc(CHANNEL, old, new, force=True)
+            frappe.db.set_value(CHANNEL, new, "channel_name", new)
+        have = [new if name == old else name for name in have]
     missing = channels_to_make(have)
     for name in CHANNELS:
         if name in missing:

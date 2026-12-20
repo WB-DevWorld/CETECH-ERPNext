@@ -189,11 +189,25 @@ Tests: `cetech_commerce_bridge/tests/test_go_live_setup.py`.
 
 | Step | What |
 | --- | --- |
-| 1 | The Sales Channels **Shop till, Desk, CETECH web store, Matlao app, WooCommerce** (needs the store app after 0.15.2) |
+| 1 | The Sales Channels **Shop till, Desk, CETECH web store, Matlao app, CETECH Woo** (needs the store app after 0.15.2). A channel is a storefront: "WooCommerce" from the first run is renamed "CETECH Woo" (Frank, 20 Dec 2026) |
 | 2 | The accounting dimension **Sales Channel**, required on no entry. ERPNext adds its box in the background: run again a minute later for step 3 |
 | 3 | Each enabled till (POS Profile) with no Sales Channel gets **Shop till** |
 | `--mandatory` | Only after the one-week trial on staging (Frank, 19 Dec): an Accounting Dimension Filter per company making Sales Channel mandatory on its income accounts (the leaf accounts under the group of its Default Income Account). Not yet tried on a site |
 
-Then, by hand on each store's Store Connection: **Sales Channel** (WooCommerce: WooCommerce), and for the Medusa store, **Sales Channel for Each Medusa Sales Channel**: the Matlao channel's `sc_...` id to Matlao app, the CETECH Next.js channel's to CETECH web store. Desk invoices: staff pick Desk (or set it as the company's default under the dimension's Defaults, which ERPNext fills on its own screens only).
+Then, by hand on each store's Store Connection: **Sales Channel** (the WooCommerce shop: CETECH Woo; each WooCommerce storefront connected later gets a Sales Channel of its own, made by staff on the Sales Channel list), and for the Medusa store, **Sales Channel for Each Medusa Sales Channel**: the Matlao channel's `sc_...` id to Matlao app, the CETECH Next.js channel's to CETECH web store. Desk invoices: staff pick Desk (or set it as the company's default under the dimension's Defaults, which ERPNext fills on its own screens only).
 
 Run like the other scripts: copy into the backend container, then from `sites`: `../env/bin/python /tmp/sales_channels.py <site>`. Tests of its plain parts: `python -m unittest erpnext/bridge/test_sales_channels.py`.
+
+# Order tags: storefront, commerce platform, store order number (20 Dec 2026)
+
+Frank, 20 Dec 2026: every order must say clearly which storefront and which commerce platform it came from, and each business must see its own online orders. `order_tags.py <site>` (dry run unless `--apply`; a second run changes nothing; it never removes a field or an option) makes:
+
+| What | Where |
+| --- | --- |
+| **Commerce platform** (Select: ERPNext till, ERPNext desk, Medusa, WooCommerce; staff may add more under Customize Form, a second run keeps them) | Sales Order, Delivery Note, Sales Invoice, POS Invoice, Payment Entry, Purchase Order, Purchase Receipt, Purchase Invoice |
+| **Store order number** (searchable, a standard filter) | the same eight |
+| **Supplies the shop per online order** (tick box, off) | Company |
+
+The storefront is the Sales Channel (`sales_channels.py`, above): one per storefront, so each Medusa sales channel and each WooCommerce connection names its own. The store app fills the platform and the number on the orders it makes, and ERPNext copies them to the documents made from them. Ticking "Supplies the shop per online order" on a supplying business makes the store app order that business's goods of each online order from it (a Purchase Order in the shop, the matching Sales Order in the business); not ticked, the shop sells from its shelf and the business reads its sales in the report "Shop sales of our goods". Both need the store app after 0.15.3.
+
+Tried on the throwaway ERPNext 16 site, 20 Dec 2026: dry run 17 changes, `--apply`, a second dry run 0 changes and 17 right. Tests: `python -m unittest erpnext/bridge/test_order_tags.py`.
