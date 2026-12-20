@@ -23,7 +23,7 @@ Run from the bench's `sites` folder, as plain Python (never with bench console),
 
         ../env/bin/python /path/to/item_owners.py <site>                      # dry run
         ../env/bin/python /path/to/item_owners.py <site> --apply
-        ../env/bin/python /path/to/item_owners.py <site> --owner KingSales --only CT-000123,CT-000124 --apply
+        ../env/bin/python /path/to/item_owners.py <site> --owner KingSales --only PIM-000123,PIM-000124 --apply
 
 Options: --owner "<company>" (default CETECH Ghana); --shop "<company>" (default Consolidated
 Businesses); --only <codes, comma separated>; --item-group "<group>". Run it again after new Items
