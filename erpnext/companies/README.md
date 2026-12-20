@@ -26,8 +26,13 @@ Order on a site, after a backup:
    Placeholder TINs (C0000000001 to C0000000007) are put on the seven when their Tax ID is empty;
    replace each with the real TIN on the Company form before production, because receipts print it.
 3. `../consolidated/business_split.py <site> cost-centres`, then `--apply`.
-4. `transfer_prices.py <site>` (dry run), then `--apply`, once the items have their Owning business
+4. `fiscal_year.py <site>`, then `--apply`: the 2026 and 2027 financial years for every company.
+5. `transfer_prices.py <site>` (dry run), then `--apply`, once the items have their Owning business
    and the shop's retail prices are in; run again after any change of retail price or commission.
+
+## Financial year
+
+Frank, 20 Dec 2026: every company keeps a calendar financial year, 1 January to 31 December, and the new set-up starts on 1 January 2027 (rehearsal on staging 21 to 30 December, close and stock count 31 December, opening stock and balances 1 January, tills open 2 January). `fiscal_year.py <site>` (dry run unless `--apply`; `--years 2026,2027` by default) makes each year's Fiscal Year when missing, with no company list so that every company, including later ones, uses it; adds missing companies where a year lists some; and lists, without making anything, a year that overlaps other dates. The accountant should confirm that no company has a different year agreed with GRA. Tried on the throwaway site, 20 Dec 2026: 2026 right, 2027 made, a second run 0. Tests: `python -m unittest erpnext/companies/test_fiscal_year.py`.
 
 ## Transfer prices
 
