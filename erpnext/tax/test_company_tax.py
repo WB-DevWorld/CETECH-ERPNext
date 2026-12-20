@@ -75,5 +75,17 @@ class Switch(unittest.TestCase):
         self.assertNotIn("POS Profile", [p[0] for p in plan])
 
 
+class PurchaseRows(unittest.TestCase):
+    def test_input_taxes_on_net_total_added(self):
+        import company_tax as ct
+
+        rows = ct.purchase_rows([("Input VAT Recoverable - CB", 15.0), ("Input NHIL Recoverable - CB", 2.5)])
+        self.assertEqual([r["rate"] for r in rows], [15.0, 2.5])
+        for r in rows:
+            self.assertEqual((r["charge_type"], r["category"], r["add_deduct_tax"]), ("On Net Total", "Total", "Add"))
+        self.assertEqual(rows[0]["description"], "Input VAT Recoverable")
+        self.assertEqual(sum(r for _, r in ct.INPUT_TAXES), sum(r for _, r in ct.OUTPUT_TAXES))
+
+
 if __name__ == "__main__":
     unittest.main()
