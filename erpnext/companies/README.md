@@ -21,8 +21,10 @@ later without renaming; `--businesses` overrides them before the first `--apply`
 Order on a site, after a backup:
 
 1. `business_companies.py <site>` (dry run), then `--apply`.
-2. `../tax/company_tax.py <site> --company "<name>"` for each new company, then `--apply`; add
-   `--vat off` for a company that is not VAT-registered.
+2. `../tax/company_tax.py <site> --company "<name>"` for each new company, then `--apply`. Frank, 20
+   Dec 2026: every company starts VAT-registered; `--vat off` and `--vat on` switch one company later.
+   Placeholder TINs (C0000000001 to C0000000007) are put on the seven when their Tax ID is empty;
+   replace each with the real TIN on the Company form before production, because receipts print it.
 3. `../consolidated/business_split.py <site> cost-centres`, then `--apply`.
 
 ## How a business supplies the shop

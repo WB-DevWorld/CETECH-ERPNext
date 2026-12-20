@@ -38,6 +38,12 @@ class CompanyPlan(unittest.TestCase):
 	def test_abbreviations_are_unique(self):
 		self.assertEqual(len({a for _, a in bc.BUSINESSES}), len(bc.BUSINESSES))
 
+	def test_dummy_tins_one_per_business_unique(self):
+		self.assertEqual(set(bc.DUMMY_TINS), {n for n, _ in bc.BUSINESSES})
+		self.assertEqual(len(set(bc.DUMMY_TINS.values())), 7)
+		for tin in bc.DUMMY_TINS.values():
+			self.assertRegex(tin, r"^C\d{10}$")
+
 	def test_franks_abbreviations(self):
 		self.assertEqual(
 			[a for _, a in bc.BUSINESSES],
