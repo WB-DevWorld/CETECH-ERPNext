@@ -13,10 +13,10 @@ trade with the shop. Dry run unless `--apply`; a second run changes
 nothing; it never renames or removes. It also adds "Shop commission %" to the Company form and puts 3
 on each supplying company that has none (Frank, 20 Dec 2026); staff change it there later. The docstring has the commands and options.
 
-Default abbreviations: KingSales KS, FLAIROC FLR, Matlao Supplier MTS, Majestic Mane MJM, DesignJenius
-DJ, Fullfix FFX, Cosmic Electronics CEL. They become part of every account, warehouse and cost centre
-name ("Stores - KS") and cannot be changed later without renaming, so change them with `--businesses`
-before the first `--apply` if others are wanted.
+Abbreviations (Frank, 20 Dec 2026): KingSales KINGSALES, FLAIROC FLAIROC, Matlao Supplier MATSUP,
+Majestic Mane MAJESTIC, DesignJenius DESIGNJ, Fullfix FULLFIX, Cosmic Electronics COSMIC. They become
+part of every account, warehouse and cost centre name ("Stores - KINGSALES") and cannot be changed
+later without renaming; `--businesses` overrides them before the first `--apply`.
 
 Order on a site, after a backup:
 
@@ -52,6 +52,6 @@ inter-company invoices so both sides agree to the cent.
   is right, abbreviation clashes, options).
 - Throwaway ERPNext 16.67 site with CETECH Ghana and Consolidated Businesses, 20 Dec 2026: dry run 28
   changes; `--apply` made them; a second dry run 0 changes, 29 right. Then a KingSales Sales Invoice to
-  the shop (stock out of Stores - KS), the Inter Company Purchase Invoice (stock into Stores - CB), and
+  the shop (stock out of its Stores; that run used the first abbreviations, KS), the Inter Company Purchase Invoice (stock into Stores - CB), and
   a mixed till sale in the shop (a KingSales tin and a Matlao WareHouse Sorter box, GHS 360 tax
   included, cash 400, change 40) all submitted.

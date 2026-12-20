@@ -21,7 +21,7 @@ class CompanyPlan(unittest.TestCase):
 		self.assertEqual(len(right), 7)
 
 	def test_other_abbreviation_is_left_for_a_person(self):
-		make, right, differs = bc.company_plan([("KingSales", "KS")], {"KingSales": "KSL"})
+		make, right, differs = bc.company_plan([("KingSales", "KINGSALES")], {"KingSales": "KSL"})
 		self.assertEqual((make, right), ([], []))
 		self.assertIn("KSL", differs[0][1])
 
@@ -37,6 +37,12 @@ class CompanyPlan(unittest.TestCase):
 
 	def test_abbreviations_are_unique(self):
 		self.assertEqual(len({a for _, a in bc.BUSINESSES}), len(bc.BUSINESSES))
+
+	def test_franks_abbreviations(self):
+		self.assertEqual(
+			[a for _, a in bc.BUSINESSES],
+			["KINGSALES", "FLAIROC", "MATSUP", "MAJESTIC", "DESIGNJ", "FULLFIX", "COSMIC"],
+		)
 
 
 class Rows(unittest.TestCase):

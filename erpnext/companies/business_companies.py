@@ -46,13 +46,14 @@ import sys
 
 SHOP = "Consolidated Businesses"
 BUSINESSES = (
-	("KingSales", "KS"),
-	("FLAIROC", "FLR"),
-	("Matlao Supplier", "MTS"),
-	("Majestic Mane", "MJM"),
-	("DesignJenius", "DJ"),
-	("Fullfix", "FFX"),
-	("Cosmic Electronics", "CEL"),
+	# abbreviations chosen by Frank, 20 Dec 2026
+	("KingSales", "KINGSALES"),
+	("FLAIROC", "FLAIROC"),
+	("Matlao Supplier", "MATSUP"),
+	("Majestic Mane", "MAJESTIC"),
+	("DesignJenius", "DESIGNJ"),
+	("Fullfix", "FULLFIX"),
+	("Cosmic Electronics", "COSMIC"),
 )
 # Companies that already exist and also supply the shop, beside selling from their own tills (Frank,
 # 20 Dec 2026: the shop's till sells CETECH Ghana goods too; every item copied from the old production
