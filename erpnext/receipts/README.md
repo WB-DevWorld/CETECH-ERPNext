@@ -34,3 +34,8 @@ The `.html` files here are the templates' source.
 
 - `python -m unittest erpnext/receipts/test_receipt_templates.py`: the names, that the shop's TIN is the
   only one printed, the grouping, the options.
+- Throwaway ERPNext 16.67 site, 20 Dec 2026: installed (5 changes), both templates rendered for a mixed
+  till sale. "By business" printed "KingSales: Paint Tin 240.00, Subtotal 240.00" and "Matlao WareHouse
+  Sorter: Sorter Box 120.00, Subtotal 120.00", then Total 360.00 with VAT 45.00, NHIL 7.50 and GETFund
+  7.50 included, Cash 400.00, Change 40.00. The PDF/print view itself was not tried (no built assets on
+  that site).
