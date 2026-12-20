@@ -26,9 +26,14 @@ Order on a site, after a backup:
    Placeholder TINs (C0000000001 to C0000000007) are put on the seven when their Tax ID is empty;
    replace each with the real TIN on the Company form before production, because receipts print it.
 3. `../consolidated/business_split.py <site> cost-centres`, then `--apply`.
-4. `fiscal_year.py <site>`, then `--apply`: the 2026 and 2027 financial years for every company.
-5. `transfer_prices.py <site>` (dry run), then `--apply`, once the items have their Owning business
+4. `item_owners.py <site>`, then `--apply`: owners and Item Defaults (shop's own and other businesses' goods first, with `--owner`).
+5. `fiscal_year.py <site>`, then `--apply`: the 2026 and 2027 financial years for every company.
+6. `transfer_prices.py <site>` (dry run), then `--apply`, once the items have their Owning business
    and the shop's retail prices are in; run again after any change of retail price or commission.
+
+## Item owners and defaults
+
+Frank, 20 Dec 2026: every Item copied from the old production belongs to CETECH Ghana. `item_owners.py <site>` (dry run unless `--apply`) gives each enabled Item with no Owning business the owner named (`--owner`, default CETECH Ghana); an owner already set is never changed. It then adds or completes, never overwrites, two Item Defaults rows: one for the owner (Default Warehouse "Stores - <abbr>") and, unless the owner is the shop, one for the shop (Default Warehouse "Stores - CB", Default Supplier the owner's internal Supplier). No cost centre, price, stock or account is touched. Order: first mark the shop's own goods (Matlao WareHouse Sorter, Waterhouse Company) and other businesses' goods, for example `--owner "Consolidated Businesses" --only <codes> --apply` or `--item-group`, then run it plain for the rest, which become CETECH Ghana's. Run it again after new Items are made. Tried on the throwaway site, 20 Dec 2026: 3 Items, 1 owner set, 6 rows added, a second run 0. Tests: `python -m unittest erpnext/companies/test_item_owners.py`.
 
 ## Financial year
 
