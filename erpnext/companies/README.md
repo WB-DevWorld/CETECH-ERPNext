@@ -26,12 +26,24 @@ Order on a site, after a backup:
    Placeholder TINs (C0000000001 to C0000000007) are put on the seven when their Tax ID is empty;
    replace each with the real TIN on the Company form before production, because receipts print it.
 3. `../consolidated/business_split.py <site> cost-centres`, then `--apply`.
+4. `transfer_prices.py <site>` (dry run), then `--apply`, once the items have their Owning business
+   and the shop's retail prices are in; run again after any change of retail price or commission.
+
+## Transfer prices
+
+`transfer_prices.py` sets each item's price on "Shop transfer (before VAT)" for every item whose
+Owning business is a company other than the shop: the price on the shop's retail list ("Standard
+Selling (incl. VAT)") divided by 1.20 while the shop's VAT is on, less that company's Shop commission
+%, to the cent. A GHS 240 tin at 3% is 200.00 before VAT, so 194.00. Items with an owner but no retail
+price, and owners with no commission, are listed and left (exit code 2). Prices already right are left;
+the list is worked out, so staff change the retail price or the commission and run it again, never type
+transfer prices by hand. `--retail` and `--retail-before-vat` name another list.
 
 ## How a business supplies the shop
 
 1. In the business's company: a Sales Invoice to the customer "Consolidated Businesses" with Update
    Stock ticked, the "Exclusive - Ghana Standard Sales 2026" taxes when the business is VAT-registered, priced from "Shop transfer (before VAT)": the shop's retail price before VAT less the company's shop
-commission (3% to start). Filling that price list from the retail prices is still to be built. The goods leave the business's warehouse.
+commission (3% to start), filled by `transfer_prices.py` (below). The goods leave the business's warehouse.
 2. On that invoice: Create, Inter Company Purchase Invoice. ERPNext fills the shop's Purchase Invoice
    from the business's supplier; the shop receives the goods into its shelf warehouse.
 3. Unsold goods back: a return (credit note) in the business and the matching debit note in the shop.
@@ -50,6 +62,11 @@ receivable from the shop and the shop's payable to KingSales both 233.00. (Befor
 shop's invoice had no tax rows and the two sides differed.)
 
 ## Tested
+
+- `python -m unittest erpnext/companies/test_transfer_prices.py`: the arithmetic (240 at 3% is 194.00,
+  215 is 173.79, VAT off) and what is set, left and listed. On the throwaway site, 20 Dec 2026: the
+  KingSales tin at 3% was right at 194.00; commission 5% gave 190.00 (set), back to 3% gave 194.00, an
+  owned item with no retail price was listed, and a second run set nothing.
 
 - `python -m unittest erpnext/companies/test_business_companies.py`: the decisions (what to make, what
   is right, abbreviation clashes, options).
