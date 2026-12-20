@@ -30,3 +30,15 @@ Tested by hand on staging, 18 Dec 2026, for CETECH Ghana (till included) and Con
 script itself runs on staging before production, and production only on Frank's go.
 
 Tests of the plain parts: `python -m unittest erpnext/tax/test_company_tax.py`.
+
+## Purchases and trade between the companies (20 Dec 2026, ADR-0011)
+
+The set-up also makes, for the company: Input VAT Recoverable, Input NHIL Recoverable and Input GETFund
+Recoverable (type Tax, under Duties and Taxes); the purchase template "Ghana Standard Purchase 2026"
+(the three on the net total, added; the company's default); and, when the "Internal" customer and
+supplier groups exist (`../companies/business_companies.py`), a Sales Tax Rule for customer group
+Internal (Exclusive template) and a Purchase Tax Rule for supplier group Internal (purchase template).
+`--vat off` also disables the purchase template; `--vat on` enables it again (tried: off 5 changes, on 5, then a dry run with 0). Tried on a throwaway
+ERPNext 16.67 site for Consolidated Businesses and KingSales: 6 changes each, then a matching
+inter-company pair (see `../companies/README.md`).
+

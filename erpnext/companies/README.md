@@ -38,15 +38,16 @@ commission (3% to start). Filling that price list from the retail prices is stil
 4. Payment: a Payment Entry in the shop to the business's supplier, and the receipt in the business.
    A settlement run that drafts these weekly is still to be built.
 
-## Known gap: input VAT on the shop's side
+## VAT between a business and the shop
 
-Tried on a throwaway ERPNext 16.67 site (20 Dec 2026): KingSales' invoice to the shop carried VAT, NHIL
-and GETFund (net 388.00, tax 77.60), but ERPNext's "Make Inter Company Purchase Invoice" brought no tax
-rows into the shop's Purchase Invoice (388.00, not 466.00), because no company has a purchase tax
-template with input VAT accounts yet (`company_tax.py` only reports purchase templates). Until that
-step exists, the Accounts lead adds the input tax rows by hand and checks both totals match. Next step:
-input VAT, NHIL and GETFund accounts and a purchase template per company, and rounding switched off on
-inter-company invoices so both sides agree to the cent.
+`../tax/company_tax.py` (run for every company, after this script) makes each company's input VAT,
+NHIL and GETFund accounts, the purchase template "Ghana Standard Purchase 2026", and two Tax Rules for
+the "Internal" groups: a business's invoice to the shop takes the Exclusive sales template, and the
+shop's Inter Company Purchase Invoice takes the purchase template by itself. Tried 20 Dec 2026 on the
+throwaway site: KingSales' invoice for one tin, net 194.00 + VAT and levies 38.80 = 232.80 (rounded
+233.00); the shop's Purchase Invoice made from it, the same 194.00 + 38.80, rounded 233.00; KingSales'
+receivable from the shop and the shop's payable to KingSales both 233.00. (Before this step, the
+shop's invoice had no tax rows and the two sides differed.)
 
 ## Tested
 

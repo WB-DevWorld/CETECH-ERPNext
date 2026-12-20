@@ -21,18 +21,28 @@ Set-up (no --vat):
      default) and "Inclusive - Ghana Standard Sales 2026" (tax inside the price, for tills);
   3. ERPNext's own "Ghana Tax" sales template for the company is disabled and stops being the default;
      its "Ghana Tax" item tax template gets the three rows; a "Ghana Tax" purchase template is only
-     reported (purchases are another step);
+     reported (the purchase set-up is step 6);
   4. a Tax Rule: Sales, customer group Wholesale (and so its sub-groups), the Exclusive template,
      priority 0, so invoices and orders a script makes for trade customers get tax;
-  5. each till (POS Profile) of the company with no template gets the Inclusive one.
+  5. each till (POS Profile) of the company with no template gets the Inclusive one;
+  6. purchases (Frank, 20 Dec 2026: the shop buys from the businesses, ADR-0011): the accounts Input VAT
+     Recoverable, Input NHIL Recoverable and Input GETFund Recoverable (type Tax, same group), and the
+     purchase template "Ghana Standard Purchase 2026" with the three on the net total, the company's
+     default. The levies are input-deductible under the VAT Act 2025;
+  7. two Tax Rules for trade between the companies (made when the "Internal" groups exist, see
+     erpnext/companies/business_companies.py): Sales to customer group Internal -> the Exclusive
+     template, and Purchase from supplier group Internal -> the purchase template. So a business's
+     invoice to the shop carries VAT, and ERPNext's "Make Inter Company Purchase Invoice" gives the
+     shop the matching input VAT.
   A company whose VAT is switched off is set up with the templates switched off.
 
 --vat off: each till of the company that names the Inclusive template is emptied; then the Exclusive
-template stops being the default and is disabled, and the Inclusive one is disabled. ERPNext ignores
+template stops being the default and is disabled, and the Inclusive one and the purchase template are
+disabled (a company that is not VAT-registered cannot reclaim input VAT). ERPNext ignores
 a Tax Rule whose template is disabled, so the rule stays. New invoices then carry no tax; invoices
 already made do not change.
 
---vat on: the reverse: both templates enabled, Exclusive the default again, each till of the company
+--vat on: the reverse: the three templates enabled, Exclusive the default again, each till of the company
 with no template gets the Inclusive one.
 
 Nothing here prints a password, a key, an account number or a customer's details.
@@ -48,6 +58,14 @@ OUTPUT_TAXES = (
     ("Output NHIL Payable", 2.5),
     ("Output GETFund Payable", 2.5),
 )
+INPUT_TAXES = (
+    ("Input VAT Recoverable", 15.0),
+    ("Input NHIL Recoverable", 2.5),
+    ("Input GETFund Recoverable", 2.5),
+)
+PURCHASE = "Ghana Standard Purchase 2026"
+PURCHASE_TEMPLATE = "Purchase Taxes and Charges Template"
+INTERNAL = "Internal"
 TAX_GROUP = "Duties and Taxes"
 WHOLESALE = "Wholesale"
 SALES_TEMPLATE = "Sales Taxes and Charges Template"
@@ -146,7 +164,7 @@ class Run:
 # ---------------------------------------------------------------- set-up steps
 
 
-def ensure_accounts(run):
+def ensure_accounts(run, taxes=OUTPUT_TAXES):
     import frappe
 
     parent = frappe.db.get_value(
@@ -155,7 +173,7 @@ def ensure_accounts(run):
         "name",
     )
     accounts = []
-    for name, rate in OUTPUT_TAXES:
+    for name, rate in taxes:
         found = frappe.db.get_value(
             "Account",
             {"company": run.company, "account_name": name, "is_group": 0},
@@ -287,7 +305,7 @@ def tidy_erpnext_own(run, accounts):
     if purchase:
         run.note(
             f"purchase tax template {purchase}",
-            "ERPNext's own, VAT only; purchases are another step",
+            "ERPNext's own, VAT only; not used (step 6 makes the right one)",
         )
 
 
@@ -327,6 +345,92 @@ def ensure_rule(run, exclusive):
                 "priority": 0,
             }
         ).insert()
+
+
+def purchase_rows(accounts):
+    """The rows of the purchase template: one per input tax, each on the net total, added."""
+    return [
+        {
+            "charge_type": "On Net Total",
+            "account_head": account,
+            "rate": rate,
+            "description": account.rsplit(" - ", 1)[0],
+            "category": "Total",
+            "add_deduct_tax": "Add",
+        }
+        for account, rate in accounts
+    ]
+
+
+def ensure_purchase_template(run, accounts, vat_on):
+    import frappe
+
+    name = run.full(PURCHASE)
+    want_rows = purchase_rows(accounts)
+    if not frappe.db.exists(PURCHASE_TEMPLATE, name):
+        run.change(
+            f"purchase tax template {name}: missing -> made, input VAT 15%, NHIL 2.5%, GETFund 2.5%"
+            + (", default" if vat_on else ", disabled (VAT is off)")
+        )
+        if run.apply:
+            frappe.get_doc(
+                {
+                    "doctype": PURCHASE_TEMPLATE,
+                    "title": PURCHASE,
+                    "company": run.company,
+                    "is_default": 1 if vat_on else 0,
+                    "disabled": 0 if vat_on else 1,
+                    "taxes": want_rows,
+                }
+            ).insert()
+        return name
+    doc = frappe.get_doc(PURCHASE_TEMPLATE, name)
+    have = sorted((r.account_head, float(r.rate), r.charge_type, r.add_deduct_tax) for r in doc.taxes)
+    want = sorted((r["account_head"], float(r["rate"]), r["charge_type"], r["add_deduct_tax"]) for r in want_rows)
+    changed = False
+    if have != want:
+        run.change(f"purchase tax template {name}: rows -> input VAT 15%, NHIL 2.5%, GETFund 2.5%")
+        doc.set("taxes", want_rows)
+        changed = True
+    else:
+        run.ok(f"purchase tax template {name}, rows")
+    if vat_on and not doc.is_default and not doc.disabled:
+        run.change(f"purchase tax template {name}, default: no -> yes")
+        doc.is_default = 1
+        changed = True
+    if changed and run.apply:
+        doc.save()
+    return name
+
+
+def ensure_internal_rules(run, exclusive, purchase):
+    """Tax Rules for trade between the group's companies (ADR-0011)."""
+    import frappe
+
+    wanted = (
+        ("Sales", "customer_group", "Customer Group", "sales_tax_template", exclusive),
+        ("Purchase", "supplier_group", "Supplier Group", "purchase_tax_template", purchase),
+    )
+    for tax_type, group_field, group_doctype, template_field, template in wanted:
+        if not frappe.db.exists(group_doctype, INTERNAL):
+            run.note(
+                f"tax rule for {group_doctype.lower()} {INTERNAL}",
+                "no such group yet (business_companies.py makes it); no rule made",
+            )
+            continue
+        filters = {"tax_type": tax_type, "company": run.company, group_field: INTERNAL}
+        found = frappe.db.get_value("Tax Rule", filters, ["name", template_field], as_dict=True)
+        if found and found.get(template_field) == template:
+            run.ok(f"tax rule {found.name} ({tax_type}, {INTERNAL}, {template})")
+            continue
+        if found:
+            run.note(f"tax rule {found.name} ({tax_type}, {INTERNAL})", f"names {found.get(template_field)}; left")
+            continue
+        run.change(f"tax rule: {tax_type}, {group_doctype.lower()} {INTERNAL}, {template}: missing -> made")
+        if run.apply:
+            frappe.get_doc(
+                {"doctype": "Tax Rule", "tax_type": tax_type, "company": run.company, group_field: INTERNAL, template_field: template, "priority": 0}
+            ).insert()
 
 
 def company_tills(run):
@@ -379,6 +483,9 @@ def setup(run):
     tidy_erpnext_own(run, accounts)
     ensure_rule(run, exclusive)
     ensure_tills(run, inclusive, vat_on)
+    input_accounts = ensure_accounts(run, INPUT_TAXES)
+    purchase = ensure_purchase_template(run, input_accounts, vat_on)
+    ensure_internal_rules(run, exclusive, purchase)
 
 
 def switch(run, vat):
@@ -400,6 +507,19 @@ def switch(run, vat):
             "is_default": int(values.is_default),
         }
     plan = switch_plan(vat, templates, company_tills(run))
+    purchase = run.full(PURCHASE)
+    if frappe.db.exists(PURCHASE_TEMPLATE, purchase):
+        p = frappe.db.get_value(PURCHASE_TEMPLATE, purchase, ["disabled", "is_default"], as_dict=True)
+        if vat == "off":
+            if p.is_default:
+                plan.append((PURCHASE_TEMPLATE, purchase, "is_default", 0))
+            if not p.disabled:
+                plan.append((PURCHASE_TEMPLATE, purchase, "disabled", 1))
+        else:
+            if p.disabled:
+                plan.append((PURCHASE_TEMPLATE, purchase, "disabled", 0))
+            if not p.is_default:
+                plan.append((PURCHASE_TEMPLATE, purchase, "is_default", 1))
     if not plan:
         run.ok(f"VAT for {run.company} is {vat}")
         return
