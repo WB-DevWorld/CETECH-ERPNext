@@ -30,13 +30,17 @@ What it makes, when missing (it never renames, moves or removes anything; a seco
      CETECH Ghana is never made here (it exists, with its own till); --also "A,B" names other
      existing companies that supply the shop, --also "" none;
   6. both get "Shop transfer (before VAT)" as their price list when they have none;
-  7. the field "Shop commission %" on the Company form, and 3 on each supplying company that has no
+  7. a placeholder Tax ID (C0000000001 to C0000000007) on each of the seven companies whose Tax ID is
+     empty (Frank, 20 Dec 2026: dummy TINs for now); never over a value staff typed. Replace before
+     production;
+  8. the field "Shop commission %" on the Company form, and 3 on each supplying company that has no
      value yet (Frank, 20 Dec 2026: "Use 3% for now, it should be editable"). A value staff have
      typed is never changed.
 
 ERPNext then offers "Make Inter Company Purchase Invoice" on each business's invoice to the shop, and
-the reverse for returns. VAT is not touched: run erpnext/tax/company_tax.py for each company (and
---vat off for a company that is not VAT-registered).
+the reverse for returns. VAT is not set here. Frank, 20 Dec 2026: every company starts VAT-registered, easy to switch. After
+this script, for each company: erpnext/tax/company_tax.py <site> --company "<name>" --apply (VAT on);
+later --vat off / --vat on switches one company.
 
 With --apply it writes in one go: if a step fails, nothing is kept. Exit codes: 0 finished; 1 refused
 or failed, nothing written; 2 finished with differences listed (left as they are, for a person).
@@ -59,6 +63,18 @@ BUSINESSES = (
 # 20 Dec 2026: the shop's till sells CETECH Ghana goods too; every item copied from the old production
 # belongs to CETECH Ghana). Linked to the shop like the seven; never made here.
 ALSO_SUPPLY = ("CETECH Ghana",)
+# Frank, 20 Dec 2026: "set them all up as vat-registered ... use any dummy tin". Placeholders in the
+# Ghana TIN shape (letter + 10 digits), given only to a company whose Tax ID is empty and never over a
+# real one. Replace each with the real TIN on the Company form before production: tills print it.
+DUMMY_TINS = {
+	"KingSales": "C0000000001",
+	"FLAIROC": "C0000000002",
+	"Matlao Supplier": "C0000000003",
+	"Majestic Mane": "C0000000004",
+	"DesignJenius": "C0000000005",
+	"Fullfix": "C0000000006",
+	"Cosmic Electronics": "C0000000007",
+}
 TRANSFER_LIST = "Shop transfer (before VAT)"
 # Frank, 20 Dec 2026: the shop keeps 3% for now, editable later. Kept per supplying company, on the
 # Company form, so staff change it there; the transfer price is the shop's retail price before VAT less
@@ -245,6 +261,20 @@ def ensure_party(frappe, run, doctype, represents, allowed):
 		doc.save()
 
 
+def ensure_tins(frappe, run, names):
+	for name in names:
+		dummy = DUMMY_TINS.get(name)
+		if not dummy:
+			continue
+		have = frappe.db.get_value("Company", name, "tax_id") if frappe.db.exists("Company", name) else None
+		if have:
+			run.ok(f"{name}: Tax ID {'placeholder ' if have in DUMMY_TINS.values() else ''}{have}")
+			continue
+		run.change(f"{name}: placeholder Tax ID {dummy} (replace with the real TIN before production)")
+		if run.apply:
+			frappe.db.set_value("Company", name, "tax_id", dummy)
+
+
 def ensure_commission(frappe, run, companies):
 	if not frappe.db.exists("Custom Field", {"dt": "Company", "fieldname": COMMISSION_FIELD}):
 		run.change("field Shop commission % on Company")
@@ -295,8 +325,9 @@ def run_all(frappe, run, shop, wanted, chart, also=ALSO_SUPPLY):
 		ensure_party(frappe, run, "Customer", shop, companies)
 	for name in companies:
 		ensure_party(frappe, run, "Supplier", name, [shop])
+	ensure_tins(frappe, run, [n for n, _ in wanted if n in companies])
 	ensure_commission(frappe, run, companies)
-	say("Next, for each company: company_tax.py (VAT on, or --vat off if not VAT-registered).")
+	say("Next, for each company: company_tax.py <site> --company \"<name>\" --apply (VAT on; --vat off/on switches).")
 
 
 def parse(argv):
