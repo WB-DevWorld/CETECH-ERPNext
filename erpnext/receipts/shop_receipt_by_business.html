@@ -1,0 +1,67 @@
+{#- Shop receipt, by business: the same receipt under the shop's name, with the items grouped under the
+business that supplies them and a subtotal each (ADR-0011). The shop is the seller of every item, so the
+tax lines and the TIN are the shop's own and appear once; no business's TIN is shown, because a TIN next
+to tax on a receipt reads as that business's tax invoice. -#}
+{%- set company = frappe.get_doc("Company", doc.company) -%}
+{%- set groups = {} -%}
+{%- set order = [] -%}
+{%- for item in doc.items -%}
+	{%- set owner = frappe.db.get_value("Item", item.item_code, "owning_company") if item.item_code else None -%}
+	{%- if owner and owner != doc.company -%}
+		{%- set label = owner -%}
+	{%- elif item.cost_center and frappe.db.get_value("Cost Center", item.cost_center, "parent_cost_center") and (frappe.db.get_value("Cost Center", frappe.db.get_value("Cost Center", item.cost_center, "parent_cost_center"), "cost_center_name") == "Businesses") -%}
+		{%- set label = frappe.db.get_value("Cost Center", item.cost_center, "cost_center_name") -%}
+	{%- else -%}
+		{%- set label = doc.company -%}
+	{%- endif -%}
+	{%- if label not in groups -%}{%- set _ = groups.update({label: []}) -%}{%- set _ = order.append(label) -%}{%- endif -%}
+	{%- set _ = groups[label].append(item) -%}
+{%- endfor -%}
+<div class="shop-receipt">
+<style>
+	.shop-receipt { font-family: monospace; font-size: 12px; width: 72mm; margin: 0 auto; }
+	.shop-receipt .c { text-align: center; }
+	.shop-receipt .r { text-align: right; }
+	.shop-receipt table { width: 100%; border-collapse: collapse; }
+	.shop-receipt td { padding: 1px 0; vertical-align: top; }
+	.shop-receipt .line { border-top: 1px dashed #000; margin: 4px 0; }
+	.shop-receipt .big { font-size: 14px; font-weight: bold; }
+	.shop-receipt .group { font-weight: bold; padding-top: 4px; }
+</style>
+<div class="c big">{{ doc.company }}</div>
+{%- if company.tax_id %}<div class="c">TIN {{ company.tax_id }}</div>{% endif %}
+<div class="c">{{ _("Receipt") }} {{ doc.name }}</div>
+<div class="c">{{ frappe.utils.format_date(doc.posting_date) }} {{ (doc.posting_time or "")|string|truncate(8, True, "") }}</div>
+{%- if doc.customer_name %}<div>{{ _("Customer") }}: {{ doc.customer_name }}</div>{% endif %}
+{%- if doc.is_return %}<div class="big c">{{ _("REFUND") }}{% if doc.return_against %} {{ _("of") }} {{ doc.return_against }}{% endif %}</div>{% endif %}
+<div class="line"></div>
+<table>
+{%- for label in order %}
+	<tr><td colspan="2" class="group">{{ label }}</td></tr>
+	{%- set ns = namespace(sub=0) %}
+	{%- for item in groups[label] %}
+	{%- set ns.sub = ns.sub + (item.amount or 0) %}
+	<tr><td colspan="2">{{ item.item_name }}</td></tr>
+	<tr><td>{{ item.get_formatted("qty") }} x {{ item.get_formatted("rate") }}</td><td class="r">{{ item.get_formatted("amount") }}</td></tr>
+	{%- endfor %}
+	<tr><td>{{ _("Subtotal") }}</td><td class="r">{{ frappe.format_value(ns.sub, {"fieldtype": "Currency", "options": "currency"}, doc) }}</td></tr>
+{%- endfor %}
+</table>
+<div class="line"></div>
+<table>
+	{%- if doc.discount_amount %}<tr><td>{{ _("Discount") }}</td><td class="r">-{{ doc.get_formatted("discount_amount") }}</td></tr>{% endif %}
+	<tr class="big"><td>{{ _("Total") }}</td><td class="r">{{ doc.get_formatted("rounded_total") if doc.rounded_total else doc.get_formatted("grand_total") }}</td></tr>
+	{%- for tax in doc.taxes if tax.tax_amount %}
+	<tr><td>{{ tax.description }}{% if tax.included_in_print_rate %} ({{ _("included") }}){% endif %}</td><td class="r">{{ tax.get_formatted("tax_amount") }}</td></tr>
+	{%- endfor %}
+</table>
+<div class="line"></div>
+<table>
+	{%- for p in doc.payments if p.amount %}
+	<tr><td>{{ p.mode_of_payment }}</td><td class="r">{{ p.get_formatted("amount") }}</td></tr>
+	{%- endfor %}
+	{%- if doc.change_amount %}<tr><td>{{ _("Change") }}</td><td class="r">{{ doc.get_formatted("change_amount") }}</td></tr>{% endif %}
+</table>
+<div class="line"></div>
+<div class="c">{{ _("Thank you for shopping with us") }}</div>
+</div>

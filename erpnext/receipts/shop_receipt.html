@@ -1,0 +1,43 @@
+{#- Shop receipt: every item together, under the shop's name (ADR-0011). Till paper about 80 mm. -#}
+{%- set company = frappe.get_doc("Company", doc.company) -%}
+<div class="shop-receipt">
+<style>
+	.shop-receipt { font-family: monospace; font-size: 12px; width: 72mm; margin: 0 auto; }
+	.shop-receipt .c { text-align: center; }
+	.shop-receipt .r { text-align: right; }
+	.shop-receipt table { width: 100%; border-collapse: collapse; }
+	.shop-receipt td { padding: 1px 0; vertical-align: top; }
+	.shop-receipt .line { border-top: 1px dashed #000; margin: 4px 0; }
+	.shop-receipt .big { font-size: 14px; font-weight: bold; }
+</style>
+<div class="c big">{{ doc.company }}</div>
+{%- if company.tax_id %}<div class="c">TIN {{ company.tax_id }}</div>{% endif %}
+<div class="c">{{ _("Receipt") }} {{ doc.name }}</div>
+<div class="c">{{ frappe.utils.format_date(doc.posting_date) }} {{ (doc.posting_time or "")|string|truncate(8, True, "") }}</div>
+{%- if doc.customer_name %}<div>{{ _("Customer") }}: {{ doc.customer_name }}</div>{% endif %}
+{%- if doc.is_return %}<div class="big c">{{ _("REFUND") }}{% if doc.return_against %} {{ _("of") }} {{ doc.return_against }}{% endif %}</div>{% endif %}
+<div class="line"></div>
+<table>
+{%- for item in doc.items %}
+	<tr><td colspan="2">{{ item.item_name }}</td></tr>
+	<tr><td>{{ item.get_formatted("qty") }} x {{ item.get_formatted("rate") }}</td><td class="r">{{ item.get_formatted("amount") }}</td></tr>
+{%- endfor %}
+</table>
+<div class="line"></div>
+<table>
+	{%- if doc.discount_amount %}<tr><td>{{ _("Discount") }}</td><td class="r">-{{ doc.get_formatted("discount_amount") }}</td></tr>{% endif %}
+	<tr class="big"><td>{{ _("Total") }}</td><td class="r">{{ doc.get_formatted("rounded_total") if doc.rounded_total else doc.get_formatted("grand_total") }}</td></tr>
+	{%- for tax in doc.taxes if tax.tax_amount %}
+	<tr><td>{{ tax.description }}{% if tax.included_in_print_rate %} ({{ _("included") }}){% endif %}</td><td class="r">{{ tax.get_formatted("tax_amount") }}</td></tr>
+	{%- endfor %}
+</table>
+<div class="line"></div>
+<table>
+	{%- for p in doc.payments if p.amount %}
+	<tr><td>{{ p.mode_of_payment }}</td><td class="r">{{ p.get_formatted("amount") }}</td></tr>
+	{%- endfor %}
+	{%- if doc.change_amount %}<tr><td>{{ _("Change") }}</td><td class="r">{{ doc.get_formatted("change_amount") }}</td></tr>{% endif %}
+</table>
+<div class="line"></div>
+<div class="c">{{ _("Thank you for shopping with us") }}</div>
+</div>
