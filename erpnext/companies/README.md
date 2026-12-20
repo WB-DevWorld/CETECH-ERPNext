@@ -20,7 +20,7 @@ later without renaming; `--businesses` overrides them before the first `--apply`
 
 Order on a site, after a backup:
 
-1. `business_companies.py <site>` (dry run), then `--apply`.
+1. `business_companies.py <site>` (dry run), then `--apply`. Where the site already has an ordinary Supplier (or Customer) with a company's name, the dry run lists it as DIFFERS; `--apply --adopt` turns it into that company's internal Supplier (group Internal, allowed to trade with the shop), keeping its Item Supplier rows. Staging and production have Suppliers KingSales and Fullfix made by staff in November 2026 (found in the staging rehearsal of 20 Dec 2026, which stopped on the name clash).
 2. `../tax/company_tax.py <site> --company "<name>"` for each new company, then `--apply`. Frank, 20
    Dec 2026: every company starts VAT-registered; `--vat off` and `--vat on` switch one company later.
    Placeholder TINs (C0000000001 to C0000000007) are put on the seven when their Tax ID is empty;
