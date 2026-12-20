@@ -115,7 +115,7 @@ def supplies_field(after):
         "fieldtype": "Check",
         "default": "0",
         "insert_after": after,
-        "description": "Ticked: for each online order with this company's goods, the store app makes a Purchase Order in the shop and the matching Sales Order here, so this company delivers and invoices that order. Not ticked: the shop sells from its own shelf; see the report Shop sales of our goods.",
+        "description": "TICK only if this business keeps the stock for its online sales and delivers them to the shop itself: for each online order with its goods, the shop sends it a Purchase Order and it gets a draft Sales Order here to deliver and invoice. LEAVE UNTICKED if the shop sells its goods from the shop's own shelf (goods the shop has already bought from it): no order is sent, and its sales show in the report Shop Sales of Our Goods. Either way, a sale is invoiced to the shop only once.",
     }
 
 
@@ -137,6 +137,12 @@ def ensure_field(frappe, run, doctype, wanted):
                 frappe.db.set_value("Custom Field", name, "options", new)
                 frappe.clear_cache(doctype=doctype)
             return
+    if (frappe.db.get_value("Custom Field", name, "description") or "") != wanted["description"]:
+        run.change(f"{label}: help text under the field -> today's")
+        if run.apply:
+            frappe.db.set_value("Custom Field", name, "description", wanted["description"])
+            frappe.clear_cache(doctype=doctype)
+        return
     run.ok(label)
 
 
