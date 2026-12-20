@@ -59,13 +59,15 @@ class Rows(unittest.TestCase):
 
 class Parse(unittest.TestCase):
 	def test_defaults(self):
-		site, apply, shop, wanted, chart, also = bc.parse(["s"])
+		site, apply, shop, wanted, chart, also, adopt = bc.parse(["s"])
+		self.assertFalse(adopt)
 		self.assertEqual((site, apply, shop, chart), ("s", False, "Consolidated Businesses", "existing"))
 		self.assertEqual(also, ["CETECH Ghana"])
 		self.assertEqual(wanted, list(bc.BUSINESSES))
 
 	def test_businesses_option(self):
-		_, apply, _, wanted, chart, also = bc.parse(["s", "--businesses", "KingSales=KS, Fullfix=FX", "--chart", "standard", "--apply", "--also", ""])
+		_, apply, _, wanted, chart, also, adopt = bc.parse(["s", "--businesses", "KingSales=KS, Fullfix=FX", "--chart", "standard", "--apply", "--also", "", "--adopt"])
+		self.assertTrue(adopt)
 		self.assertEqual(also, [])
 		self.assertEqual(wanted, [("KingSales", "KS"), ("Fullfix", "FX")])
 		self.assertTrue(apply)

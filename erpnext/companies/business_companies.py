@@ -10,6 +10,8 @@ Run from the bench's `sites` folder, as plain Python (never with bench console),
 
         ../env/bin/python /path/to/business_companies.py <site>            # dry run: reads only
         ../env/bin/python /path/to/business_companies.py <site> --apply    # makes what is missing
+        ../env/bin/python /path/to/business_companies.py <site> --apply --adopt  # also turns an ordinary
+            # Customer or Supplier that has a company's name into its internal one (a dry run lists them)
 
 Options: --shop "<name>" (default Consolidated Businesses); --businesses "Name=ABBR,Name=ABBR" (default
 the seven below with their abbreviations); --chart standard (the companies get ERPNext's Standard chart
@@ -144,8 +146,9 @@ def parse_businesses(text):
 
 
 class Run:
-	def __init__(self, apply):
+	def __init__(self, apply, adopt=False):
 		self.apply = apply
+		self.adopt = adopt
 		self.changes = self.right = self.differs = 0
 
 	def change(self, text):
@@ -225,6 +228,36 @@ def ensure_party(frappe, run, doctype, represents, allowed):
 	"""One internal Customer or Supplier representing `represents`, allowed to trade with `allowed`."""
 	flag = "is_internal_customer" if doctype == "Customer" else "is_internal_supplier"
 	name = _party(frappe, doctype, flag, represents)
+	if not name and frappe.db.exists(doctype, represents):
+		# An ordinary Customer or Supplier of the same name already exists (staging and production
+		# have Suppliers KingSales and Fullfix, made by staff in Nov 2026). Making a new one would
+		# clash on the name, so it is only used with --adopt, keeping its Item Supplier rows.
+		have = frappe.db.get_value(
+			doctype, represents, [flag, "represents_company", "disabled"], as_dict=True
+		)
+		if have.get(flag) and have.represents_company and have.represents_company != represents:
+			run.differ(f"{doctype} {represents}", f"internal, but represents {have.represents_company}; left")
+			return
+		if not run.adopt:
+			run.differ(
+				f"{doctype} {represents}",
+				"an ordinary one of this name exists; run with --adopt to make it the internal "
+				f"{doctype} (its group becomes {INTERNAL_GROUP}, its item rows stay), or rename it first",
+			)
+			return
+		run.change(f"{doctype} {represents} (exists): made the internal {doctype} of {represents} (allowed: {', '.join(allowed)})")
+		if run.apply:
+			doc = frappe.get_doc(doctype, represents)
+			doc.set(flag, 1)
+			doc.represents_company = represents
+			doc.set(frappe.scrub(doctype) + "_group", INTERNAL_GROUP)
+			doc.disabled = 0
+			if not doc.default_price_list:
+				doc.default_price_list = TRANSFER_LIST
+			for c in missing_rows([r.company for r in doc.companies], allowed):
+				doc.append("companies", {"company": c})
+			doc.save()
+		return
 	if not name:
 		label = f"internal {doctype} {represents} (allowed: {', '.join(allowed)})"
 		run.change(label)
@@ -332,10 +365,13 @@ def run_all(frappe, run, shop, wanted, chart, also=ALSO_SUPPLY):
 
 def parse(argv):
 	site, apply, shop, wanted, chart, also = None, False, SHOP, list(BUSINESSES), "existing", list(ALSO_SUPPLY)
+	adopt = False
 	it = iter(argv)
 	for a in it:
 		if a == "--apply":
 			apply = True
+		elif a == "--adopt":
+			adopt = True
 		elif a == "--shop":
 			shop = next(it, "") or SHOP
 		elif a == "--businesses":
@@ -357,17 +393,17 @@ def parse(argv):
 	if shop in [n for n, _ in wanted] or shop in also:
 		raise SystemExit("the shop cannot be one of the businesses")
 	also = [n for n in also if n not in dict(wanted)]
-	return site, apply, shop, wanted, chart, also
+	return site, apply, shop, wanted, chart, also, adopt
 
 
 def main(argv):
-	site, apply, shop, wanted, chart, also = parse(argv)
+	site, apply, shop, wanted, chart, also, adopt = parse(argv)
 	import frappe
 
 	frappe.init(site=site, sites_path=".")
 	frappe.connect()
 	frappe.set_user("Administrator")
-	run = Run(apply)
+	run = Run(apply, adopt)
 	try:
 		say(f"site {site}, shop {shop}: {'APPLY' if apply else 'DRY RUN (reading only)'}")
 		try:
