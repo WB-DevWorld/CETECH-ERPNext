@@ -35,6 +35,10 @@ Order on a site, after a backup:
 
 Frank, 20 Dec 2026: every Item copied from the old production belongs to CETECH Ghana. `item_owners.py <site>` (dry run unless `--apply`) gives each enabled Item with no Owning business the owner named (`--owner`, default CETECH Ghana); an owner already set is never changed. It then adds or completes, never overwrites, two Item Defaults rows: one for the owner (Default Warehouse "Stores - <abbr>") and, unless the owner is the shop, one for the shop (Default Warehouse "Stores - CB", Default Supplier the owner's internal Supplier). No cost centre, price, stock or account is touched. Order: first mark the shop's own goods (Matlao WareHouse Sorter, Waterhouse Company) and other businesses' goods, for example `--owner "Consolidated Businesses" --only <codes> --apply` or `--item-group`, then run it plain for the rest, which become CETECH Ghana's. Run it again after new Items are made. Tried on the throwaway site, 20 Dec 2026: 3 Items, 1 owner set, 6 rows added, a second run 0. Tests: `python -m unittest erpnext/companies/test_item_owners.py`.
 
+## Weekly settlement and returns: tried
+
+Throwaway site, 20 Dec 2026: FLAIROC invoiced the shop 2 tins (200.00 + 40.00 VAT = 240.00), the shop's Inter Company Purchase Invoice 240.00; one tin back (credit note and debit note, -120.00 each). The statement showed both books at 120.00 and `--apply` made the two drafts (shop pays 120.00, FLAIROC receives 120.00, each allocated to the invoice and its return); submitted, both invoices were paid off; a second run made nothing. `returns.py` refused a quantity above what was left and made matching drafts (-120.00 each). Where FLAIROC had no sales VAT set up but the shop booked input VAT, the statement listed the 20.00 difference and made no draft. Tests: `test_settlement.py`, `test_returns.py`.
+
 ## Financial year
 
 Frank, 20 Dec 2026: every company keeps a calendar financial year, 1 January to 31 December, and the new set-up starts on 1 January 2027 (rehearsal on staging 21 to 30 December, close and stock count 31 December, opening stock and balances 1 January, tills open 2 January). `fiscal_year.py <site>` (dry run unless `--apply`; `--years 2026,2027` by default) makes each year's Fiscal Year when missing, with no company list so that every company, including later ones, uses it; adds missing companies where a year lists some; and lists, without making anything, a year that overlaps other dates. The accountant should confirm that no company has a different year agreed with GRA. Tried on the throwaway site, 20 Dec 2026: 2026 right, 2027 made, a second run 0. Tests: `python -m unittest erpnext/companies/test_fiscal_year.py`.
@@ -56,9 +60,15 @@ transfer prices by hand. `--retail` and `--retail-before-vat` name another list.
 commission (3% to start), filled by `transfer_prices.py` (below). The goods leave the business's warehouse.
 2. On that invoice: Create, Inter Company Purchase Invoice. ERPNext fills the shop's Purchase Invoice
    from the business's supplier; the shop receives the goods into its shelf warehouse.
-3. Unsold goods back: a return (credit note) in the business and the matching debit note in the shop.
-4. Payment: a Payment Entry in the shop to the business's supplier, and the receipt in the business.
-   A settlement run that drafts these weekly is still to be built.
+3. Unsold goods back: `returns.py <site> --invoice <the business's Sales Invoice> --return "ITEM=QTY,..."`
+   (dry run, then `--apply`) drafts the credit note in the business and the matching debit note in
+   the shop, same prices and taxes; a person submits both once the goods are back. (ERPNext makes an
+   Inter Company Purchase Invoice only from a sale, so each return is made from its own side.)
+4. Payment, weekly: `settlement.py <site> --to <day>` prints each business's statement for the 7 days
+   to that day (invoiced, returned, sold by the shop, still owed invoice by invoice) and with
+   `--apply` drafts two Payment Entries for what is owed: the shop pays (its bank account, else cash,
+   or `--pay-from`), the business receives. Nothing is submitted. A business whose two books differ,
+   or that owes the shop (more returned than invoiced), is listed and gets no draft.
 
 ## VAT between a business and the shop
 
