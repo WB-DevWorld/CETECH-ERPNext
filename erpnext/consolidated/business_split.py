@@ -1,11 +1,13 @@
 """Consolidated Businesses: the businesses' cost centres, and the monthly split of cash and VAT.
 
-Consolidated Businesses is one ERPNext company that holds several businesses. They share one
-location, one set of shelves and one till, so a customer can buy from several businesses in one
-sale. Each business is a cost centre under the group "Businesses" of that company. ERPNext puts the
-cost centre on every income and expense line, so profit and loss is already split per business.
-A sale has one cash line and one VAT line, though, so the balance sheet is not. This script splits
-it once a month (Frank, 18 Dec 2026, option A).
+Consolidated Businesses is the shop company: it owns the till and sells everything on the shared
+shelves (Frank, 20 Dec 2026). Some of the businesses it sells for are companies of their own that
+supply the shop (erpnext/companies/); their goods are the shop's own stock and income, and stay on
+the shop's shared cost centre. The others are parts of Consolidated Businesses itself: each is a
+cost centre under the group "Businesses" of that company. ERPNext puts the cost centre on every
+income and expense line, so profit and loss is already split per business. A sale has one cash line
+and one VAT line, though, so the balance sheet is not. This script splits it once a month (Frank, 18
+Dec 2026, option A).
 
 Run on the server, inside the site's backend container, as the container's own user (never as
 root), from the bench's `sites` folder, as plain Python. It acts as Administrator. Take a backup
@@ -17,7 +19,7 @@ first.
 	../env/bin/python -W ignore /tmp/business_split.py <site> split 2026-12 --apply   a DRAFT Journal Entry
 
 Options: --company <name> (default Consolidated Businesses); for cost-centres, --businesses "A,B"
-(default the seven named by Frank on 18 Dec 2026).
+(default the two named by Frank on 20 Dec 2026).
 
 cost-centres makes, when missing, the group cost centre "Businesses" under the company's top cost
 centre, and one cost centre per business under it. It never renames, moves or removes one. A cost
@@ -53,7 +55,10 @@ from decimal import ROUND_HALF_UP, Decimal
 
 COMPANY = "Consolidated Businesses"
 GROUP = "Businesses"
-BUSINESSES = ("KingSales", "FLAIROC", "Matlao", "Majestic Mane", "DesignJenius", "Fullfix", "Cosmic Electronics")
+# Frank, 20 Dec 2026: the businesses that stay cost centres of Consolidated Businesses. The other seven
+# (KingSales, FLAIROC, Matlao Supplier, Majestic Mane, DesignJenius, Fullfix, Cosmic Electronics) are
+# companies of their own that supply the shop (erpnext/companies/).
+BUSINESSES = ("Matlao WareHouse Sorter", "Waterhouse Company")
 SALES_VOUCHERS = ("Sales Invoice", "POS Invoice")
 MOVED_ACCOUNT_TYPES = ("Cash", "Bank", "Tax")
 CENT = Decimal("0.01")

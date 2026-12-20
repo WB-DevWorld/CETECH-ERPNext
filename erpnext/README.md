@@ -3,3 +3,5 @@
 Moved here on 16 Dec 2026 from `cetech_pim/dev/erpnext_setup` (now `pim/`) and `cetech_commerce_bridge/dev/go_live` (now `bridge/`). Each folder's README says what its script sets and in what order. Both scripts are a dry run unless given `--apply`, and both are run after the last catch-up from production, on the owner's word.
 
 `tax/` (18 Dec 2026): Ghana sales tax for any named company and its VAT switch (`company_tax.py`, dry run unless `--apply`).
+
+`companies/` (20 Dec 2026, ADR-0011): the seven businesses that supply the shop company Consolidated Businesses, as companies of their own, with the inter-company customer and suppliers (`business_companies.py`, dry run unless `--apply`). `consolidated/`: the two businesses that stay cost centres of the shop, and the monthly split.
