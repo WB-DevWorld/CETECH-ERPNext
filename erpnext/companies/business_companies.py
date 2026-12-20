@@ -220,6 +220,19 @@ def ensure_group(frappe, run, doctype, field, root):
 		frappe.get_doc({"doctype": doctype, field: INTERNAL_GROUP, "parent_" + frappe.scrub(doctype): root, "is_group": 0}).insert()
 
 
+# The shop's Inter Company Purchase Invoice is made from the business's Sales Invoice, with no
+# Purchase Order or Receipt before it. Where Buying Settings require them (staging and production
+# do), each internal Supplier is allowed without them; outside suppliers still need both.
+WITHOUT_ORDER_AND_RECEIPT = (
+	"allow_purchase_invoice_creation_without_purchase_order",
+	"allow_purchase_invoice_creation_without_purchase_receipt",
+)
+
+
+def _unticked(doc, doctype):
+	return [f for f in WITHOUT_ORDER_AND_RECEIPT if doctype == "Supplier" and doc.meta.has_field(f) and not doc.get(f)]
+
+
 def _party(frappe, doctype, flag, represents):
 	return frappe.db.get_value(doctype, {flag: 1, "represents_company": represents, "disabled": 0}, "name")
 
@@ -256,6 +269,8 @@ def ensure_party(frappe, run, doctype, represents, allowed):
 				doc.default_price_list = TRANSFER_LIST
 			for c in missing_rows([r.company for r in doc.companies], allowed):
 				doc.append("companies", {"company": c})
+			for field in _unticked(doc, doctype):
+				doc.set(field, 1)
 			doc.save()
 		return
 	if not name:
@@ -274,23 +289,30 @@ def ensure_party(frappe, run, doctype, represents, allowed):
 			}
 			if doctype == "Customer":
 				doc["territory"] = frappe.db.get_single_value("Selling Settings", "territory") or "All Territories"
+			else:
+				doc.update(dict.fromkeys(WITHOUT_ORDER_AND_RECEIPT, 1))
 			frappe.get_doc(doc).insert()
 		return
 	doc = frappe.get_doc(doctype, name)
 	add = missing_rows([r.company for r in doc.companies], allowed)
 	no_list = not doc.default_price_list
-	if not add and not no_list:
+	unticked = _unticked(doc, doctype)
+	if not add and not no_list and not unticked:
 		run.ok(f"internal {doctype} {name} (represents {represents})")
 		return
 	if add:
 		run.change(f"internal {doctype} {name}: allowed to trade with {', '.join(add)}")
 	if no_list:
 		run.change(f"internal {doctype} {name}: price list {TRANSFER_LIST}")
+	if unticked:
+		run.change(f"internal {doctype} {name}: Purchase Invoice allowed without Purchase Order and Receipt")
 	if run.apply:
 		for c in add:
 			doc.append("companies", {"company": c})
 		if no_list:
 			doc.default_price_list = TRANSFER_LIST
+		for field in unticked:
+			doc.set(field, 1)
 		doc.save()
 
 
