@@ -1,6 +1,6 @@
 # CETECH ERPNext architecture (canonical)
 
-Status: **PROPOSED, not adopted** (15 Dec 2026). It becomes canonical when Frank approves it and it is merged as `CETECH-ERPNext/docs/ARCHITECTURE.md` (ADR-0001). Every repository's `AGENTS.md` points here. Where a repository disagrees with this file about a boundary, this file wins and the disagreement is a bug.
+Status: **canonical** (adopted 15 Dec 2026, ADR-0001 and ADR-0002; Frank: "plan approved"). Every repository's `AGENTS.md` points here. Where a repository disagrees with this file about a boundary, this file wins and the disagreement is a bug.
 
 ---
 
@@ -62,7 +62,7 @@ flowchart TB
 ```
 
 1. Arrows point one way. The PIM never imports the Bridge and names no store (`cetech_commerce_bridge/tests/test_bridge_app.py` holds this; keep it).
-2. The Bridge uses the PIM **only** through `cetech_pim/api.py` and `cetech_pim/testing.py` (ADR-0005). Today it imports 18 internal PIM modules and writes some PIM records directly; that is closed step by step.
+2. The Bridge uses the PIM **only** through `cetech_pim/api.py` (ADR-0005); its tests may also use the PIM's test base and factories. `cetech_commerce_bridge/tests/test_pim_public_surface.py` fails on any other import (none today). The Bridge still reads a few PIM records by name (for example `woocommerce/plan.py`) and writes none.
 3. The apps never contain build or deploy files. CETECH-ERPNext knows the apps only by tag.
 4. Upstream apps are never patched. Changes go through hooks in a CETECH app and are listed in §7.
 
@@ -193,7 +193,7 @@ flowchart LR
 | Continuous development | Small slices on short branches; every slice has its tests, changelog line and guide line (rule 11 of the PIM). |
 | Continuous integration | Every pull request and every push to `main` runs CI in its repository. `main` is never red for long: a red `main` is the first job of whoever broke it. |
 | Continuous testing | App suites (Python, JS, lint, wording list) in each app; both suites together on the real candidate image in CETECH-ERPNext; read-only site checks after every staging deploy. |
-| Continuous delivery | An app tag produces a candidate manifest and suite image automatically in CETECH-ERPNext. Every green manifest is deployable. |
+| Continuous delivery | A release pull request that bumps an app's `__version__` and changelog is tagged by the app's `release-tag.yml` once CI passes on `main` (Frank, 21 Dec 2026). The tag goes into the candidate manifest, and the Suite image is built. Every green manifest is deployable. |
 | Continuous deployment | Staging is deployed from each green manifest automatically, then rehearsal checks run. Production is deployed from a manifest that passed staging, on Frank's Deploy. |
 
 ### 12.2 Merging without Frank
@@ -206,6 +206,8 @@ GitHub Free cannot protect branches on private repositories, so merging is done 
 
 Otherwise it waits and the agent tells Frank in one line.
 
+`release/manifests/candidate.json` is an exception to the `release/` gate (Frank, 21 Dec 2026): it only ever reaches staging, so its pull requests merge when green, and the workflow then starts the Suite image build and, when the image changed, the Staging deploy. `release/manifests/production.json` records what production runs and stays gated.
+
 ### 12.3 What still needs Frank (gated)
 
 | Gate | Why |
@@ -215,7 +217,7 @@ Otherwise it waits and the agent tells Frank in one line.
 | Switching on anything that writes to a shop, sends email or messages, or takes payments | Reaches customers |
 | Keys, passwords, tokens, Dokploy and GitHub settings, repository visibility, renames, archiving | Security and access |
 | Business rules and product decisions (the D table), prices, deleting real data | Owner decisions |
-| Changes to `tests/test_safety_boundary.py`, permission hooks, `deploy/production/`, production manifests | They hold the rules above |
+| Changes to `tests/test_safety_boundary.py`, permission hooks, `deploy/production/`, `release/manifests/production.json` | They hold the rules above |
 
 Everything else (code, tests, docs, staging, app releases, image builds) proceeds on its own and is reported afterwards in plain English: done, next, left.
 
