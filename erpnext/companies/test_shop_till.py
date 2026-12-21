@@ -35,7 +35,7 @@ class PaymentRows(unittest.TestCase):
         self.assertEqual([r["default"] for r in rows], [1, 0])
 
     def test_default_name(self):
-        self.assertEqual(st.default_till_name("CB"), "Shop till - CB")
+        self.assertEqual(st.default_till_name("Consolidated Businesses"), "Consolidated Businesses Till")
 
 
 class Parse(unittest.TestCase):

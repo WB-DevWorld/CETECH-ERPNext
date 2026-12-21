@@ -8,7 +8,7 @@ Run from the bench's `sites` folder, as plain Python (never with bench console):
 
         ../env/bin/python /path/to/shop_till.py <site>                      # dry run
         ../env/bin/python /path/to/shop_till.py <site> --apply
-        options: --company "Consolidated Businesses"  --name "Shop till - CB"
+        options: --company "Consolidated Businesses"  --name "Consolidated Businesses Till"
                  --copy-from "Nmai Dzorn Branch"  --warehouse "Stores - CB"
 
 Without --apply it only reads. With --apply it writes in one go: if a step fails, nothing is kept.
@@ -42,8 +42,8 @@ def say(text):
     print(text, flush=True)
 
 
-def default_till_name(abbr):
-    return f"Shop till - {abbr}"
+def default_till_name(company):
+    return f"{company} Till"
 
 
 def payment_rows(source_rows, accounts, mode_types, cash_account):
@@ -223,7 +223,7 @@ def main():
         if not frappe.db.exists("Company", company):
             raise SystemExit(f"FAILED: no company {company} on {site}; nothing done")
         abbr = frappe.get_cached_value("Company", company, "abbr")
-        name = opts["--name"] or default_till_name(abbr)
+        name = opts["--name"] or default_till_name(company)
         warehouse = opts["--warehouse"] or f"Stores - {abbr}"
         say(f"site {site}, company {company} ({abbr}), till {name}: {'APPLY' if apply else 'DRY RUN (reading only)'}")
         try:

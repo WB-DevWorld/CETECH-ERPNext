@@ -30,7 +30,7 @@ Order on a site, after a backup:
 5. `fiscal_year.py <site>`, then `--apply`: the 2026 and 2027 financial years for every company.
 6. `transfer_prices.py <site>` (dry run), then `--apply`, once the items have their Owning business
    and the shop's retail prices are in; run again after any change of retail price or commission.
-7. `shop_till.py <site>` (dry run), then `--apply`: the shop's till, "Shop till - CB" (Frank, 21 Dec 2026).
+7. `shop_till.py <site>` (dry run), then `--apply`: the shop's till, "Consolidated Businesses Till" (Frank, 21 Dec 2026; made by hand on staging the same day, so a run there only checks it).
    Made from the shop company's own warehouse, cost centre and write-off account, with "Standard Selling
    (incl. VAT)", the shop's Inclusive tax template, the payment methods of "Nmai Dzorn Branch", the
    "Shop receipt" print format and Sales Channel "Shop till" where they exist. A payment method with no
