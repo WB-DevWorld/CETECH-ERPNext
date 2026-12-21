@@ -20,8 +20,10 @@ The till gets: the company, its warehouse, its main cost centre and write-off ac
 the payment methods of the --copy-from till with the same default, the print format "Shop receipt" when
 it exists (erpnext/receipts), and Sales Channel "Shop till" when that field exists
 (erpnext/bridge/sales_channels.py). A payment method needs an account for the company (Mode of
-Payment Account): a Cash method missing one gets the company's default cash account; any other
-missing one stops the run and is named, for staff to fill in on the Mode of Payment.
+Payment Account): one missing gets the company's account of the same name as the copied till's
+company uses (MTN Mobile Money - CETECH -> MTN Mobile Money - CB; make them first with
+copy_accounts.py), else, for Cash, the company's default cash account; any other missing one stops
+the run and is named.
 
 Cashiers are not added: staff add them under "Applicable for Users" on the till.
 
@@ -46,24 +48,36 @@ def default_till_name(company):
     return f"{company} Till"
 
 
-def payment_rows(source_rows, accounts, mode_types, cash_account):
+def payment_rows(source_rows, accounts, candidates):
     """The till's payment rows, and what is missing.
 
     source_rows: [(mode, default)] from the till copied from; accounts: {mode: account for the
-    company or ""}; mode_types: {mode: "Cash" | "Bank" | ...}. Returns (rows, accounts_to_add,
-    missing): rows as dicts; accounts_to_add [(mode, account)] for Cash methods given the cash
-    account; missing [mode] that have no account and cannot be given one.
+    company or ""}; candidates: {mode: the company's account to use when it has none, or ""} (the
+    company's account of the same name as the copied till's company uses, else for a Cash method its
+    default cash account). Returns (rows, accounts_to_add, missing): rows as dicts; accounts_to_add
+    [(mode, account)]; missing [mode] that have no account and no candidate.
     """
     rows, add, missing = [], [], []
     have_default = any(d for _, d in source_rows)
     for i, (mode, default) in enumerate(source_rows):
         if not accounts.get(mode):
-            if mode_types.get(mode) == "Cash" and cash_account:
-                add.append((mode, cash_account))
+            if candidates.get(mode):
+                add.append((mode, candidates[mode]))
             else:
                 missing.append(mode)
         rows.append({"mode_of_payment": mode, "default": 1 if (default or (not have_default and i == 0)) else 0})
     return rows, add, missing
+
+
+def candidate_for(source_account, abbr, exists, mode_type, cash_account):
+    """The target company's account for a payment method: same account name, else cash for Cash."""
+    if source_account and " - " in source_account:
+        name = f"{source_account.rsplit(' - ', 1)[0]} - {abbr}"
+        if exists(name):
+            return name
+    if mode_type == "Cash" and cash_account:
+        return cash_account
+    return ""
 
 
 class Run:
@@ -140,13 +154,24 @@ def make(run, name, company, abbr, copy_from, warehouse):
         or ""
         for m in modes
     }
-    mode_types = {m: frappe.db.get_value("Mode of Payment", m, "type") for m in modes}
-    rows, add, missing = payment_rows(source_rows, accounts, mode_types, comp.default_cash_account)
+    candidates = {}
+    for m in modes:
+        source_account = frappe.db.get_value(
+            "Mode of Payment Account", {"parent": m, "company": src.company}, "default_account"
+        )
+        candidates[m] = candidate_for(
+            source_account,
+            abbr,
+            lambda n: frappe.db.exists("Account", {"name": n, "company": company, "is_group": 0}),
+            frappe.db.get_value("Mode of Payment", m, "type"),
+            comp.default_cash_account,
+        )
+    rows, add, missing = payment_rows(source_rows, accounts, candidates)
     if missing:
         raise SystemExit(
             "FAILED: these payment methods have no account for "
-            f"{company}: {', '.join(missing)}. Add one on each Mode of Payment (Accounts table), then run "
-            "again. Nothing done."
+            f"{company}: {', '.join(missing)}. Run copy_accounts.py first, or add one on each Mode of "
+            "Payment (Accounts table), then run again. Nothing done."
         )
     for mode, account in add:
         run.change(f"payment method {mode}: account for {company} empty -> {account}")
