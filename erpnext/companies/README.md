@@ -30,11 +30,16 @@ Order on a site, after a backup:
 5. `fiscal_year.py <site>`, then `--apply`: the 2026 and 2027 financial years for every company.
 6. `transfer_prices.py <site>` (dry run), then `--apply`, once the items have their Owning business
    and the shop's retail prices are in; run again after any change of retail price or commission.
-7. `shop_till.py <site>` (dry run), then `--apply`: the shop's till, "Consolidated Businesses Till" (Frank, 21 Dec 2026; made by hand on staging the same day, so a run there only checks it).
+7. `copy_accounts.py <site> --to "Consolidated Businesses"` (dry run), then `--apply`: every account
+   CETECH Ghana has that the shop lacks (MTN Mobile Money, Card Settlement Clearing, Paystack Clearing,
+   Till Cash, Petty Cash, Gateway Charges, withholding tax ...), same name, type and group (Frank, 21 Dec
+   2026: "create all the financial accounts needed"). A real bank account of CETECH Ghana is left out:
+   the shop gets its own when it has one. Can be run for any company. Tests: `test_copy_accounts.py`.
+8. `shop_till.py <site>` (dry run), then `--apply`: the shop's till, "Consolidated Businesses Till" (Frank, 21 Dec 2026; made by hand on staging the same day, so a run there only checks it).
    Made from the shop company's own warehouse, cost centre and write-off account, with "Standard Selling
    (incl. VAT)", the shop's Inclusive tax template, the payment methods of "Nmai Dzorn Branch", the
    "Shop receipt" print format and Sales Channel "Shop till" where they exist. A payment method with no
-   account for the shop stops the run and is named (Cash gets the shop's cash account). Staff add the
+   account for the shop gets the shop's account of the same name (from step 7), else stops the run. Staff add the
    cashiers on the till. Tests: `python -m unittest erpnext/companies/test_shop_till.py`.
 
 ## Item owners and defaults
