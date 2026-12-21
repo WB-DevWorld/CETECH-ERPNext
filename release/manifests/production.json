@@ -1,0 +1,25 @@
+{
+  "name": "production",
+  "purpose": "What production runs now, and what to go back to. Written after each production deploy (review finding C1, 21 Dec 2026). Production only ever gets an image that ran clean on staging (AGENTS.md rule 2).",
+  "base": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:043b0e7bc7356aadbf004a3808e7e4a231055c8289dce770ca57b435042ff751",
+  "base_note": "full-base-frappe-16.60.2-0dc6c5ba, built 19 Nov 2026 from base/full/APPS",
+  "apps": {
+    "cetech_pim": "v0.21.0",
+    "cetech_commerce_bridge": "v0.15.2"
+  },
+  "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:943de49fdeddb14ace0a75c0811b143aa0fd97e5c1283ec6b48aec2649973764",
+  "image_note": "Built 19 Dec 2026 by Suite image run 50476049439 (tag suite-pim-0.21.0-bridge-0.15.2-on-043b0e7b-r2e8b268c); ran on staging first (deploy run 50478422973). The production servers cannot pull from the registry, so the image was copied to them by hand and runs under the local tag launch-943de49f (Dokploy setting FRAPPE_SUITE_IMAGE). Recorded from the desktop session's notes of 20 Dec 2026; check it against the servers at the next deploy.",
+  "rollback": {
+    "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:e4499f63409fc5cac563f245973d366d714affeb1f9ff9913fb335af3106fbff",
+    "note": "The launch image of 18 Dec 2026 (cetech_pim v0.21.0, cetech_commerce_bridge v0.15.1). An older image does not undo a migrated database: going back means this image together with the backup taken just before the deploy (runbooks/FROM_CETECH_PLATFORM.md section 1)."
+  },
+  "frappe_apps": {
+    "offsite_backups": {
+      "repository": "frappe/offsite_backups",
+      "branch": "version-16",
+      "commit": "4764d4312fe15204fbff0726a44e02c9947ab26c",
+      "version": "0.0.1",
+      "note": "On production (S3 Backup Settings: daily Backblaze backups). Added in the suite image layer, not the full base; pinned by commit."
+    }
+  }
+}
