@@ -20,7 +20,7 @@ name: Auto-merge
 
 on:
   workflow_run:
-    workflows: ["Validate infrastructure"]
+    workflows: ["Validate infrastructure", "ERPNext scripts"]
     types: [completed]
 
 permissions:
