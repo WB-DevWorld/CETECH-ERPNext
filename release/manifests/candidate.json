@@ -7,8 +7,8 @@
     "cetech_pim": "v0.24.0",
     "cetech_commerce_bridge": "v0.18.0"
   },
-  "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:8e45a04955476ec2eb00424adace348c989464825db313885b9075574644377c",
-  "image_note": "Built 21 Dec 2026 by Suite image run 50833917431: tag suite-pim-0.23.0-bridge-0.17.0-on-043b0e7b-r05b53c73; full base 043b0e7b, cetech_pim v0.23.0, cetech_commerce_bridge v0.17.0, offsite_backups 0.0.1 at 4764d43. Digest read from the run log (PUBLISHED_IMAGE).",
+  "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:e116151037af3f37cedc6f6dbf2b0e9057ca675b5b213e63d946fc90bdd7d01d",
+  "image_note": "Built 21 Dec 2026 by Suite image run 50909787680: tag suite-pim-0.24.0-bridge-0.18.0-on-043b0e7b-r1c3ee080; full base 043b0e7b, cetech_pim v0.24.0, cetech_commerce_bridge v0.18.0, offsite_backups 0.0.1 at 4764d43. Digest read from the run log (PUBLISHED_IMAGE).",
   "frappe_apps": {
     "offsite_backups": {
       "repository": "frappe/offsite_backups",
