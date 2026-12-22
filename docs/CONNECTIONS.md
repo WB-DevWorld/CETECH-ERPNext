@@ -4,7 +4,7 @@ One row for each connection between the CETECH site and anything outside it (ARC
 
 Environments are named by role only (ADR-0008). Real addresses, buckets and keys live in Dokploy and in the site's own encrypted fields.
 
-State on 17 Dec 2026.
+State on 17 Dec 2026; row 14 added 22 Dec 2026.
 
 | # | Connection | Owner | Direction | Trigger | Retries and failure | Alert | Personal data | State |
 |---|---|---|---|---|---|---|---|---|
@@ -20,6 +20,7 @@ State on 17 Dec 2026.
 | 10 | Outgoing email | Site | Out | Frappe email queue | Frappe's own retries | Email queue | Recipients' addresses | Production has no outgoing account yet; staging email muted |
 | 12 | Bridge to the Medusa commerce core: products, prices and sales channels out (from the PIM's approved listings, one sales surface per company), stock out, paid orders in, fulfilment back (ADR-0009) | Bridge (`medusa/`) | Both | Send list for products, stock and fulfilments; order reading when switched on | As row 3 for stock; each order kept by Medusa id, never a second Sales Order; each product found again by its PIM code (`external_id`), never made twice; nothing deleted at Medusa | Overview counts and hourly alert | Orders and customers: names, emails, phones, addresses | Off. Stock and orders built (Bridge 0.14.2); fulfilment back (Bridge PR 34) and products (Bridge PR 36) built, off by default, waiting for Frank. Needs a Medusa key from Frank and his word |
 | 13 | Payment records for paid online orders (ADR-0010) | Bridge | Inside the site (draft Payment Entry) | With each draft Sales Order of a paid order | A failure leaves the order waiting for a person | As row 2 | Payer's reference | Off by default per connection; not built yet |
+| 14 | Bridge to the public picture store: copies of approved product pictures, in the sizes shops need, on Cloudflare R2 (S3 API); one test file read back from the public address | Bridge (`picture_store/`) | Out | A product prepared for a shop is worked out; then a background round, at least every five minutes while pictures wait | Trouble with the store stops the round and is tried again at the next one, with no try used up; one picture that cannot be copied gets five tries, then stops for a person; nothing deleted | Hourly alert counts failed pictures; trouble with the store itself shows on the Picture Store page | None: product pictures only, public by design. A bucket of its own, never the backups' | Off. Built (Bridge `docs/PICTURE_STORE.md`); needs a bucket, a public address and a key limited to that bucket from Frank, and his word |
 | 11 | Image registry | CETECH-ERPNext workflows; Dokploy | Out (publish), in (pull) | Suite image workflow; Frank's Deploy | Workflow fails; nothing deployed | GitHub | None | On |
 
 When a row's state changes, change it here in the same pull request as the switch or the code.
