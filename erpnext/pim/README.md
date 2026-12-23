@@ -10,6 +10,7 @@ Set-up records and settings only. Nothing here makes an Item, a price, a stock e
 | --- | --- |
 | `setup_settings.py` | The settings, as 31 steps in the groups of the question sheet (A tax, B selling, C payments, E stock and buying, F people and access, G books, H technical). Dry run unless `--apply` |
 | `laptop_fixture.py` | Laptop only: makes a fresh site look like production in the parts the steps touch, so a fresh site can stand in for the copy. Refuses a site whose name does not end in `.localhost`, or one that holds an invoice or a ledger entry |
+| `pim_first.py` | Checks that a site is ready for the PIM to make the ERPNext Items, and switches it on with the shop cost centre rule. Dry run unless `--apply`. Its own section is at the end |
 | `launch_products.py` | Loads chosen products from a prepared content file into the PIM, on Items that exist: families, details, categories, text, picture links, one offer of one stock unit and a listing. Drafts only; `--send` puts complete ones up for review. Dry run unless `--apply`. Its own section is at the end |
 
 ## How to run
@@ -174,3 +175,11 @@ For products whose words and facts were prepared outside the PIM, first used for
 - Approval is always a person's. Undo: delete the draft products in the PIM. The families, details, categories and brands may stay.
 
 Tried on 23 Dec 2026 on a throwaway site (ERPNext 16.60.0, PIM 0.28.0) with made-up Items: 28 products loaded and sent, a second run made nothing, products lacking a required detail stayed drafts, and a second person could approve everything that was sent and prepare it for a shop.
+
+## PIM first
+
+Frank, 22 Dec 2026: products start in the PIM, which makes the ERPNext Item with its shop's cost centre, and the rule "Every Item Needs a Shop or Business Cost Centre" is on. `pim_first.py <site> --unit <stock unit> --owner "<company>"` (dry run unless `--apply`) sets PIM Settings for that, and refuses while an enabled Item has no shop that counts, or the unit, item group or owner for new Items is missing. It writes PIM Settings only. "Editors Too" is shown, never changed. `--off --apply` switches both off again.
+
+Order on a site: PIM 0.27.0 or later; backup; `../companies/item_shops.py` until it ends with 0 Items without a shop; this script, dry run then `--apply`; a second run says 0 changes. Then make one trial product as a draft and look at its Items.
+
+Tried on a throwaway site with PIM 0.29.1, 23 Dec 2026: refused with no unit, no owner and an unknown unit; 4 changes written; a second run 0; switched off again; refused, with nothing written, once one Item had no shop. Tests: `python -m unittest erpnext/pim/test_pim_first.py`.
