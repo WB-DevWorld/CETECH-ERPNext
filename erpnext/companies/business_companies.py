@@ -14,7 +14,8 @@ Run from the bench's `sites` folder, as plain Python (never with bench console),
             # Customer or Supplier that has a company's name into its internal one (a dry run lists them)
 
 Options: --shop "<name>" (default Consolidated Businesses); --businesses "Name=ABBR,Name=ABBR" (default
-the seven below with their abbreviations); --chart standard (the companies get ERPNext's Standard chart
+the seven below with their abbreviations; "none" makes no company and links only those that exist, see
+--also: for goods CETECH Ghana sells to the shop before the seven are made); --chart standard (the companies get ERPNext's Standard chart
 of accounts instead of a copy of the shop's chart, the default).
 
 What it makes, when missing (it never renames, moves or removes anything; a second run changes nothing):
@@ -126,6 +127,8 @@ def missing_rows(have, want):
 
 
 def parse_businesses(text):
+	if text.strip().lower() == "none":
+		return []
 	out = []
 	for part in text.split(","):
 		part = part.strip()

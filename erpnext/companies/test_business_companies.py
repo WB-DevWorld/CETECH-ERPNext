@@ -35,6 +35,14 @@ class CompanyPlan(unittest.TestCase):
 		self.assertEqual(make, [("A", "X")])
 		self.assertEqual(differs[0][0], "B")
 
+	def test_none_links_only_the_companies_that_exist(self):
+		site, _, _, wanted, _, also, _ = bc.parse(["s", "--businesses", "none"])
+		self.assertEqual((site, wanted, also), ("s", [], ["CETECH Ghana"]))
+
+	def test_an_empty_list_of_businesses_is_refused(self):
+		with self.assertRaises(SystemExit):
+			bc.parse(["s", "--businesses", ""])
+
 	def test_abbreviations_are_unique(self):
 		self.assertEqual(len({a for _, a in bc.BUSINESSES}), len(bc.BUSINESSES))
 

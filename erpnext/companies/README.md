@@ -110,3 +110,17 @@ shop's invoice had no tax rows and the two sides differed.)
   the shop (stock out of its Stores; that run used the first abbreviations, KS), the Inter Company Purchase Invoice (stock into Stores - CB), and
   a mixed till sale in the shop (a KingSales tin and a Matlao WareHouse Sorter box, GHS 360 tax
   included, cash 400, change 40) all submitted.
+
+## The company that sells Matlao's plans
+
+`plan_seller.py` (Frank, 23 Dec 2026) makes BPA CETECH GLOBAL LTD (abbreviation BPA) with a copy of the
+shop's chart, one Item per plan (MATLAO-PLAN-BASIC, -PLUS, -PRO, -MAX, -ULTRA; services, not kept in
+stock) and the Sales Channel "Matlao plans". Dry run unless `--apply`. It is not one of the businesses
+that supply the shop, so it gets no internal Customer or Supplier. Its docstring lists what follows:
+VAT with `../tax/company_tax.py`, the lines on the store app's Medusa connection, and the settlement of
+plan money, which arrives in the shop's Paystack account.
+
+## Only CETECH Ghana, before the seven
+
+`business_companies.py <site> --businesses none` links CETECH Ghana to the shop and makes no company, so
+CETECH Ghana can sell goods to the shop before the cut-over. A later run without the option adds the seven.
