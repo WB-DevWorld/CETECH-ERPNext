@@ -78,15 +78,21 @@ def read_rows(rows):
 	return out
 
 
-def count_plan(rows, there, taken):
-	"""there: {item: quantity in the owner's stores}. taken: {item: the draft count or
-	the sale to the shop it is already on}. Returns (book, right, listed)."""
+def count_plan(rows, there, taken, costs):
+	"""there: {item: quantity in the owner's stores}; costs: {item: the cost of one on record there}.
+	taken: {item: the draft count or the sale to the shop it is already on}. Returns (book, right, listed).
+
+	Goods in stock at a cost of 0 are booked again with the cost of the list: sold as they are, they would
+	show the whole price as profit. Another cost than the list's is left for a person."""
 	book, right, listed = [], [], []
-	for item, (counted, _cost, _to_shop) in rows.items():
+	for item, (counted, cost, _to_shop) in rows.items():
 		now = Decimal(str(there.get(item, 0)))
+		on_record = Decimal(str(costs.get(item) or 0))
 		if item in taken:
 			listed.append((item, f"already on {taken[item]}"))
-		elif now == counted:
+		elif now == counted and on_record and abs(on_record - cost) > Decimal("0.005"):
+			listed.append((item, "the count is right, but its cost on record is not the one in the list"))
+		elif now == counted and on_record:
 			right.append(item)
 		else:
 			book.append(item)
@@ -139,10 +145,10 @@ def stores(frappe, company):
 	return name
 
 
-def in_stock(frappe, warehouse, items):
+def in_stock(frappe, warehouse, items, field="actual_qty"):
 	return {
-		r.item_code: r.actual_qty
-		for r in frappe.get_all("Bin", filters={"warehouse": warehouse, "item_code": ["in", items]}, fields=["item_code", "actual_qty"])
+		r.item_code: r[field]
+		for r in frappe.get_all("Bin", filters={"warehouse": warehouse, "item_code": ["in", items]}, fields=["item_code", field])
 	}
 
 
@@ -199,7 +205,8 @@ def step_count(frappe, run, rows, owner, shop):
 	customer = internal(frappe, "Customer", shop, owner)
 	taken = on_documents(frappe, "Sales Invoice", list(rows), company=owner, customer=customer, docstatus=["<", 2], is_return=0)
 	taken.update(on_documents(frappe, "Stock Reconciliation", list(rows), company=owner, docstatus=0))
-	book, right, listed = count_plan(rows, in_stock(frappe, warehouse, list(rows)), taken)
+	costs = in_stock(frappe, warehouse, list(rows), "valuation_rate")
+	book, right, listed = count_plan(rows, in_stock(frappe, warehouse, list(rows)), taken, costs)
 	for item in right:
 		run.ok(f"{item}: the count is already in {warehouse}")
 	for item, why in listed:
