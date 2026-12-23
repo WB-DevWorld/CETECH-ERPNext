@@ -10,6 +10,7 @@ Each contract between the two CETECH apps, or between an app and something outsi
 | Hook `pim_store_systems` | PIM declares, Bridge fills | `cetech_pim/services/external.py` (D28) | Bridge | — |
 | Store identity table (`PIM External Entity Mapping`) | PIM, written only by `record_external_identity` | `cetech_pim/publication/identity.py` | Bridge | — |
 | WooCommerce, B2BKing, WoodMart, delivery engine | Bridge | `cetech_commerce_bridge/docs/` | — | — |
+| Delivery HQ (proposed 0.1, ADR-0012) | Delivery Engine team (HQ side); clients: Bridge, Medusa connector, WooCommerce add-on | `docs/contracts/delivery-hq/` (`openapi.yaml`, conformance `examples/`) | Bridge, Medusa connector, WooCommerce add-on | 0.1 |
 | Release manifest | CETECH-ERPNext | `release/manifests/*.json`, checked by `scripts/validate.py` | Suite image and Integration workflows, Dokploy | — |
 
 Guards that keep these honest:
