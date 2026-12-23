@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 21:49 Ghana time (UTC).** Other teams' repositories last read: 21:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 23 Dec 2026, 21:56 Ghana time (UTC).** Other teams' repositories last read: 21:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -91,10 +91,11 @@ The production runbook's part B was renumbered on 23 Dec: prices and tax lines a
 
 ## Frozen for the launch
 
-The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) and Bridge 0.22.0 (PRs 66, 67, 68, 60). After these, nothing else is merged to either app until the launch is over, except fixes for faults. The shared picture store is included but switched off until its storage is set up. With it off, Medusa still sees some change: the main picture comes first, and a product's videos and public documents are named in its metadata.
+The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) and Bridge 0.22.0 (PRs 66, 67, 68, 60). After these, only two things are merged before the launch: fixes for faults, and better pages for staff (screens and wording only), which the owner asked for on 23 Dec. The pages follow as a second production update on 25 Dec, after staging and a rehearsal. If that fails a test, the launch stays on the versions above. The shared picture store is included but switched off until its storage is set up. With it off, Medusa still sees some change: the main picture comes first, and a product's videos and public documents are named in its metadata.
 
 ## Updates
 
+- **23 Dec, 21:56.** The owner wants the PIM's and the Bridge's pages improved before the launch. They come as a second update on 25 Dec, screens and wording only; nothing changes in what we send to Medusa or read from it. Tonight's update stays PIM 0.29.1 and Bridge 0.22.0 and waits for the owner's word.
 - **23 Dec, 21:49.** The tables of this file are brought up to date. No change since 21:43: production waits for the owner's word.
 - **23 Dec, 21:43.** Medusa: our tax lines are on your staging: bpa has no tax, cb has VAT 15, NHIL 2.5 and GETFund 2.5. The line for cetech was refused (invalid_data), we think because no sales channel there sells for it; please confirm. Plan orders are fine as far as tax is concerned. Production waits for the owner's word.
 - **23 Dec, 21:39.** Medusa: orders 20 and 21 are in ERPNext staging, once each, and wait because the money is not confirmed, as they should. Seller, pickup, VAT and total are right. Your plans channel is connected to ours. Two things for you: we see no price on the five plans, so please check they have one; and a plan order may carry Ghana VAT until our tax line for bpa (no tax) reaches you, which we are sending to staging now.
