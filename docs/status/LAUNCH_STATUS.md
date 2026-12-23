@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 10:40 Ghana time (UTC).** Other teams' repositories last read: 10:38. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 10:36 Ghana time (UTC).** Other teams' repositories last read: 10:35. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -31,7 +31,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 
 | What | State |
 |---|---|
-| The launch stock script on staging, and a check of which staging goods can be used for practice orders | Started 23 Dec, 10:36 |
+| The launch stock script on staging, and a check of which staging goods can be used for practice orders | Started 23 Dec, 10:35 |
 
 ## Outstanding, in order
 
@@ -71,7 +71,7 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
-## Read in the other repositories, 23 Dec, 10:38
+## Read in the other repositories, 23 Dec, 10:35
 
 - **CETECH_Medusa** (`main` 70f6658; [its live status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)): delivery choices (PR 32) and plan payments (PR 34, switched off) are merged. Manual Mobile Money (PR 33) is green and waits for the owner. Its production update was rehearsed on a throwaway database. It needs from us: the production update, the counted launch goods, practice orders.
 - **ContentDomains** (`main` 7f0bdd2): the delivery choices with Mobile Money (M-151) and plan payments through Medusa (M-150) are on branches, not merged. We found no launch status page there yet.
@@ -92,6 +92,6 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
-- **23 Dec, 10:40.** PR 90 merged, checks green. Medusa's new status page read: its needs from us match this page.
-- **23 Dec, 10:36.** Production update rehearsed on a copy, clean. Runbook corrected with what the rehearsal found (tax rules between the two companies; the sales channel script runs twice). Launch stock script built and tried.
+- **23 Dec, 10:36.** PR 90 merged, checks green. Medusa's new status page read: its needs from us match this page.
+- **23 Dec, 10:34.** Production update rehearsed on a copy, clean. Runbook corrected with what the rehearsal found (tax rules between the two companies; the sales channel script runs twice). Launch stock script built and tried.
 - **23 Dec, 10:31.** First version. Four repositories read. Rehearsal running.
