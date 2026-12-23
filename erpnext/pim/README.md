@@ -174,3 +174,15 @@ For products whose words and facts were prepared outside the PIM, first used for
 - Approval is always a person's. Undo: delete the draft products in the PIM. The families, details, categories and brands may stay.
 
 Tried on 23 Dec 2026 on a throwaway site (ERPNext 16.60.0, PIM 0.28.0) with made-up Items: 28 products loaded and sent, a second run made nothing, products lacking a required detail stayed drafts, and a second person could approve everything that was sent and prepare it for a shop.
+
+## Tidying Items brought in from elsewhere (`item_corrections.py`)
+
+`item_corrections.py <site> <list.csv>` (dry run unless `--apply`) writes what was decided for Items after they were brought in: Item Group, brand, active or disabled, and a first price. The list is business data and stays out of this repository. Its columns are `item_code` and any of `item_group`, `brand`, `status`, `price`; an empty cell changes nothing.
+
+- A group somebody chose, a brand that is set and a price that is there are never overwritten. A price that differs is listed.
+- `item_group` may be a path; the last level that exists on the site is used. No group is made. Missing brands are made.
+- A variant of a disabled template can't be made active on its own: list the template as `active` too.
+- `--created-from "YYYY-MM-DD HH:MM"` leaves every older Item alone. `--price-list` is needed when the list has prices.
+- It writes 50 Items at a time. If one fails, the run stops and says how many were written; run it again to go on.
+
+Tried on 23 Dec 2026 on a throwaway site (ERPNext 16.60.0) with 68 lines: 63 groups, 63 brands, 3 disabled Items made active and 2 prices written; a second run wrote nothing; variants kept their own names and descriptions when their template was saved; an Item older than the moment given was left alone; a line made to fail as the 56th stopped the run with the first 50 kept. Tests: `python -m unittest erpnext/pim/test_item_corrections.py`.
