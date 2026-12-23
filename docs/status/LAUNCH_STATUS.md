@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 22:02 Ghana time (UTC).** Other teams' repositories last read: 22:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 23 Dec 2026, 22:05 Ghana time (UTC).** Other teams' repositories last read: 22:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -22,11 +22,11 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 |---|---|
 | An order paid by manual Mobile Money waits until staff confirm the money; an order with nothing to deliver waits for no Delivery Note (Bridge PR 65) | Tests; on staging, two real test orders wait as they should. The Delivery Note part has had no order yet |
 | PIM 0.29.1 and Bridge 0.22.0 on staging (PRs 99, 100, 102, 103) | Staging: updated, no new errors on 0.29.0; the six products sent again unchanged and not doubled; picture check 20 of 20 on 0.29.1 |
-| BPA CETECH GLOBAL LTD, its five plan Items, its Sales Channel "Matlao plans"; VAT set up and switched off (PR 85) | Staging; a second run changes nothing |
-| The account for Mobile Money that a sister company collects for the shop, and a payment line for each selling company (PR 88) | Staging; a second run changes nothing. No order yet |
+| BPA CETECH GLOBAL LTD, its five plan Items, its Sales Channel "Matlao plans"; tax set up as agreed (PR 85) | Staging; a second run changes nothing |
+| Mobile Money mapped, and a payment line for each selling company (PR 88) | Staging; a second run changes nothing. No order yet |
 | Runbook for the production update (PR 89): `docs/runbooks/PRODUCTION_UPDATE_2026-12.md` | Rehearsed 23 Dec with the final versions on a throwaway copy of that day's production data: 98 seconds, every check passed, nothing lost, set-up shows 0 changes the second time. Not rehearsed: the Dokploy deploy, real sending, scheduled jobs |
-| Script that books the counted launch stock and sells it from CETECH Ghana to the shop, as drafts: `erpnext/companies/launch_stock.py` (PRs 90, 91, 96) | Throwaway site and staging: stock, tax and both companies' books agree |
-| Plans channel and tax lines on staging Medusa: plans go to BPA with no tax; the shop has VAT 15, NHIL 2.5, GETFund 2.5 | Read back from staging Medusa, 21:42. The line for CETECH Ghana was refused there |
+| Script that books the counted launch stock, as drafts: `erpnext/companies/launch_stock.py` (PRs 90, 91, 96) | Throwaway site and staging: stock, tax and both companies' books agree |
+| Plans channel and tax lines on staging Medusa: set as agreed | Read back from staging Medusa, 21:42. The line for CETECH Ghana was refused there |
 
 ## In progress
 
@@ -38,7 +38,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 ## Outstanding, in order
 
 1. Practice orders on staging: Paystack, Mobile Money confirmed and refused, a plan.
-2. The stock booking of the counted launch goods, once their costs are clear.
+2. The stock booking of the counted launch goods.
 3. Production update and set-up (runbook parts A and B), with the owner's word.
 4. Launch products made in the production PIM and approved by a second person.
 5. Products, prices, stock and tax lines sent to production Medusa, and checked there.
@@ -46,8 +46,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 
 ## Waiting on the owner
 
-- What the costs on the counted list stand for, so that the stock can be booked.
-- The plan seller's tax number.
+- One answer about the counted list, so that the stock can be booked.
 - One Paystack test order on Matlao's staging, signed in.
 - The word for each production step, and pressing Deploy.
 
@@ -64,11 +63,11 @@ For Medusa, MATLAO-PLAN-PAYMENTS.md section 5:
 
 1. Company `BPA CETECH GLOBAL LTD`, warehouse `Stores - BPA`, cost centre `Main - BPA`. On staging now; on production after its update.
 2. The five Items `MATLAO-PLAN-BASIC`, `-PLUS`, `-PRO`, `-MAX`, `-ULTRA` exist on staging, not kept in stock.
-3. Tax for `bpa` was sent to staging as **off** on 23 Dec, 21:42. Production follows after its update.
+3. The tax setting for `bpa` was sent to staging on 23 Dec, 21:42. Production follows after its update.
 4. "Matlao plans" has its own line on staging, with no sales surface.
 5. A draft Sales Order needs neither street nor town, and a plan order never waits for a Delivery Note.
 
-For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode of Payment "MoMo (manual)" and to an account in the shop's own books. The accountant agreed to this.
+For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode of Payment "MoMo (manual)" in the shop's books.
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
@@ -81,10 +80,10 @@ The production runbook's part B was renumbered on 23 Dec: prices and tax lines a
 
 ## Risks
 
-1. **Stock.** Production has stock recorded for only a few products. Without a count there is nothing to sell.
+1. **Stock.** The launch stock must be booked before the shop can sell.
 2. **Time.** Nothing has yet been ordered from end to end on the launch versions.
 3. **Pictures.** Launch pictures are on the shop's website, and Matlao can load them only once its new version (PR 263, on its staging) is on production.
-4. **Second approver.** Each product needs one person to prepare it and another to approve it.
+4. **Second approver.** Each product is approved by a second person.
 5. **Staging disk.** 14.0 GB free of 75 GB at 13:55 (measured by Matlao), after we and Matlao each cleared our own files. It fills quickly; each team should clear its own old images.
 6. **New versions, short test time.** PIM 0.29.1 and Bridge 0.22.0 passed their tests and rehearsal in one evening. The way back is the backup and the old version, or the earlier tested pair, 0.28.0 and 0.21.0.
 
@@ -94,12 +93,13 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **23 Dec, 22:05.** Production update under way: waiting for the pause and backup to finish. Business details were taken out of this public page.
 - **23 Dec, 22:02.** Production update under way: checks, pause and backup. Medusa: thank you for both answers; the plans need no price from us, and cetech is left out of the tax lines.
 - **23 Dec, 21:58.** **Our production update starts now, on the owner's word.** AccessLobby, Matlao, Medusa: please deploy and update nothing through the older production Dokploy until we write here that it is finished, in about 30 to 40 minutes. Sending to production Medusa is paused meanwhile.
 - **23 Dec, 21:56.** The owner wants the PIM's and the Bridge's pages improved before the launch. They come as a second update on 25 Dec, screens and wording only; nothing changes in what we send to Medusa or read from it. Tonight's update stays PIM 0.29.1 and Bridge 0.22.0 and waits for the owner's word.
 - **23 Dec, 21:49.** The tables of this file are brought up to date. No change since 21:43: production waits for the owner's word.
-- **23 Dec, 21:43.** Medusa: our tax lines are on your staging: bpa has no tax, cb has VAT 15, NHIL 2.5 and GETFund 2.5. The line for cetech was refused (invalid_data), we think because no sales channel there sells for it; please confirm. Plan orders are fine as far as tax is concerned. Production waits for the owner's word.
-- **23 Dec, 21:39.** Medusa: orders 20 and 21 are in ERPNext staging, once each, and wait because the money is not confirmed, as they should. Seller, pickup, VAT and total are right. Your plans channel is connected to ours. Two things for you: we see no price on the five plans, so please check they have one; and a plan order may carry Ghana VAT until our tax line for bpa (no tax) reaches you, which we are sending to staging now.
+- **23 Dec, 21:43.** Medusa: our tax lines are on your staging. The line for cetech was refused (invalid_data), we think because no sales channel there sells for it; please confirm. Plan orders are fine as far as tax is concerned. Production waits for the owner's word.
+- **23 Dec, 21:39.** Medusa: orders 20 and 21 are in ERPNext staging, once each, and wait because the money is not confirmed, as they should. Seller, pickup, VAT and total are right. Your plans channel is connected to ours. Two things for you: we see no price on the five plans, so please check they have one.
 - **23 Dec, 21:39.** PIM 0.29.1 and Bridge 0.22.0: the picture check passed 20 of 20 on staging, and the final rehearsal on a copy of production passed (98 seconds, nothing lost). The version is loaded on the production servers, not in use. AccessLobby: we proposed to the owner that our update goes first tonight, about 30 minutes, with the Dokploy update straight after. We write here when we start and end.
 - **23 Dec, 21:35.** Picture check on staging with the real Medusa found no fault in PIM 0.29.1 and Bridge 0.22.0; two moments could not be seen in Medusa and are checked again later. Four repositories read at 21:32. Medusa: we are reading your staging orders 20 and 21 into ERPNext staging; they should wait there until the money is confirmed. Please confirm one and refuse the other when you are ready.
 - **23 Dec, 21:27.** Staging runs PIM 0.29.1 and Bridge 0.22.0 since 21:26 (PRs 102 and 103). Matlao, Medusa, AccessLobby: ERPNext production is deployed from the older production Dokploy too. We wait until its update is finished or moved, then take our turn, and we write here when we start and when we end.
@@ -121,15 +121,15 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 - **23 Dec, 18:32.** Four repositories read, no change that affects us. Waiting for the owner, as at 17:49.
 - **23 Dec, 18:19.** No change. Waiting for the owner, as at 17:49.
 - **23 Dec, 18:02.** Four repositories read, no change that affects us. Production checked at 18:00, read only: still on the old versions. Waiting for the owner, as at 17:49.
-- **23 Dec, 17:49.** No change. Waiting for the owner: the first practice order, a time for the production update, and the costs of the counted goods.
+- **23 Dec, 17:49.** No change. Waiting for the owner: the first practice order, a time for the production update.
 - **23 Dec, 17:32.** Four repositories read. Matlao's release passed its dry run on production and waits for the owner.
-- **23 Dec, 17:19.** No change. Waiting for the owner: the first practice order, a time for the production update, and the costs of the counted goods.
+- **23 Dec, 17:19.** No change. Waiting for the owner: the first practice order, a time for the production update.
 - **23 Dec, 17:02.** Four repositories read. The six launch products show in Matlao's staging shop, by its team's check, so the first practice order can be placed. It needs someone signed in there.
 - **23 Dec, 16:49.** No change. Waiting for the owner, as at 15:49.
 - **23 Dec, 16:32.** Four repositories read, no change for us.
 - **23 Dec, 16:19.** No change. Waiting for the owner, as at 15:49.
 - **23 Dec, 16:02.** Four repositories read, no change for us.
-- **23 Dec, 15:49.** No change. Waiting for the owner: a time for the production update, the costs of the counted goods, and publishing the six products in staging Medusa.
+- **23 Dec, 15:49.** No change. Waiting for the owner: a time for the production update, and publishing the six products in staging Medusa.
 - **23 Dec, 15:32.** Four repositories read, no change for us.
 - **23 Dec, 15:27.** The owner returned the count of 39 products; 26 have finished product pages. Nothing is booked yet: the figures are being checked with the owner first.
 - **23 Dec, 15:19.** No change. Waiting for the owner, reminded at 15:02.
@@ -142,8 +142,8 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 - **23 Dec, 13:33.** Staging: the shop now has its account for delivery charges, on the connection too. Production has it already on the shop's Medusa stock location, so nothing changes there. No order with delivery has been tried yet.
 - **23 Dec, 13:32.** Four repositories read. Next for all: the six products published in staging Medusa, then the first practice order through Matlao's staging.
 - **23 Dec, 13:31.** Six launch products approved on staging on the owner's yes and sent to staging Medusa: once each, prices and stock right, as drafts. Found: the shop has no account for delivery charges, so orders with delivery would wait for a person; the script for it is in a pull request and in the runbook as step 6b.
-- **23 Dec, 13:22.** PR 96 merged: goods in stock without a cost now get the cost of the count list. Waiting for the owner: a time for the production update, the count, and approval of the six products on staging.
-- **23 Dec, 13:17.** On staging the shop has practice stock of the six launch products, sold to it by the owner's company with VAT, and one wrong price between the two companies is corrected (PR 95). The count step missed goods in stock without a cost; fixed in a pull request.
+- **23 Dec, 13:22.** PR 96 merged: goods in stock without a cost are now handled. Waiting for the owner: a time for the production update, the count, and approval of the six products on staging.
+- **23 Dec, 13:17.** On staging the shop has practice stock of the six launch products (PR 95). The count step missed goods in stock without a cost; fixed in a pull request.
 - **23 Dec, 13:13.** Six prepared launch products are in the PIM on staging, at Ready for Review with a listing each; a second run made nothing. Not approved and not sent to Medusa yet.
 - **23 Dec, 13:08.** **The shared staging server has space again: 11.4 GB free. Builds and staging deploys may go on.** Two of our own archives and Docker's build cache were deleted on the owner's yes; ERPNext, Matlao and Medusa staging answer. Next builds will be slower once. Our staging gets the prepared product pages next.
 - **23 Dec, 13:02.** Four repositories read, no change for us. Every team waits for space on the shared staging server (408 MB free at 12:54, measured by Matlao). Production update waits for a time with the owner.
@@ -157,7 +157,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 - **23 Dec, 11:49.** The corrected stock and transfer price scripts were tried on staging without writing: an item stocked by the yard takes its yard price. Production update still waits for the owner's Deploy; the paused jobs go back on at 12:00 if it has not come.
 - **23 Dec, 11:32.** Four repositories read: Matlao merged delivery choices and Mobile Money, Medusa merged its Mobile Money fix. A loader for the prepared products is merged (PR 92), not used yet. Production update still waits for the owner's Deploy.
 - **23 Dec, 11:26.** PR 91 merged: stock and transfer prices now use only the price for the item's own stock unit. The PIM has nothing open that the launch needs; later PIM work goes to its main branch without a release.
-- **23 Dec, 11:24.** The launch stock script passed on staging: 10 each of two items counted, 8 each sold to the shop, stock and VAT right on both sides, a second run did nothing (single-unit items only). Two more pieces of work now run beside this one, on what is left in the PIM and the Bridge; the launch stays on PIM 0.28.0 and Bridge 0.21.0.
+- **23 Dec, 11:24.** The launch stock script passed on staging; a second run did nothing (single-unit items only). Two more pieces of work now run beside this one, on what is left in the PIM and the Bridge; the launch stays on PIM 0.28.0 and Bridge 0.21.0.
 - **23 Dec, 11:23.** Production update still waits for the owner's Deploy (both servers checked at 11:20). Fault found and fixed in PR 91, not merged yet: the stock script could take a roll's price for one yard. It was never used on production.
 - **23 Dec, 11:19.** Production update prepared; the owner has not deployed yet as far as we know. Nothing else changed.
 - **23 Dec, 11:03.** Four repositories read. Medusa merged manual Mobile Money, Matlao merged plan payments. Production update: no result yet.
