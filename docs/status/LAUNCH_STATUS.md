@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 11:26 Ghana time (UTC).** Other teams' repositories last read: 11:03. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 11:32 Ghana time (UTC).** Other teams' repositories last read: 11:32. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -9,7 +9,7 @@ Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest c
 | Part | State | What is missing |
 |---|---|---|
 | Goods on Matlao | **Not ready** | Production not updated (rehearsed; approved by the owner; under way); no launch stock booked; no launch products in the production PIM; no practice order |
-| Manual Mobile Money | **Not ready** | Medusa's part is merged and its fix for one fault waits for the owner; Matlao's PR 263 not merged; no test order yet |
+| Manual Mobile Money | **Not ready** | Medusa's and Matlao's parts are merged; no test order yet |
 | Plan payments | **Not ready** | The plan seller and plans channel are not on Medusa staging; Matlao's side is merged and switched off; no test order yet |
 
 ## What we own
@@ -55,8 +55,8 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 | Team | Need |
 |---|---|
 | Medusa | On staging, run `add-company.js` for `bpa` and then `matlao-plans.js` (MATLAO-PLAN-PAYMENTS.md, section 6). Until both have run, the Bridge can neither connect the plans channel nor send "no tax" for plans |
-| Medusa | Manual Mobile Money with its fix on staging, then part B of the staging test with us |
-| Matlao | PR 263, which also allows product pictures from the shop's website. Launch products will use pictures from that website only |
+| Medusa | Proof that staging runs its newest version (waits for the owner's change in Dokploy), then part B of the staging test with us |
+| Matlao | Its new version, which also allows product pictures from the shop's website, on staging and then on production |
 
 ## Answers to the other teams
 
@@ -72,18 +72,18 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
-## Read in the other repositories, 23 Dec, 11:03
+## Read in the other repositories, 23 Dec, 11:32
 
-- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 0ee34fd): manual Mobile Money is merged (PR 33). Until its fix is in, staff must use only **Confirm** on the MoMo page, never Medusa's own capture button. The plan company and the plans on staging wait for the owner.
-- **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 2617dd5): plan payments are merged. Delivery choices, Mobile Money and the picture addresses are in PR 263, not merged.
+- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 82d68a0): manual Mobile Money and its fix are merged (PRs 33, 39), and a delivery price check (PR 40). Its staging can't yet be proven to run the newest version. The plan company on staging waits for the owner.
+- **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 1b92290): delivery choices, Mobile Money and the picture addresses are merged (PR 263), not on staging yet. Its shop list on staging takes about 14 seconds; its team is looking for the cause.
 - **AccessLobby**: nothing found that changes our work.
-- **[Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)**: not part of this launch. Its page says the Mobile Money account waits for the accountant: that is settled, and the account is set up on staging.
+- **[Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)**: not part of this launch.
 
 ## Risks
 
 1. **Stock.** Production has stock recorded for only a few products. Without a count there is nothing to sell.
 2. **Time.** Nothing has yet been ordered from end to end on the launch versions.
-3. **Pictures.** Launch pictures are on the shop's website, and Matlao can load them only once its PR 263 is live.
+3. **Pictures.** Launch pictures are on the shop's website, and Matlao can load them only once its new version (PR 263, merged) is live.
 4. **Second approver.** Each product needs one person to prepare it and another to approve it.
 5. **Staging disk.** 5.4 GB free of 75 GB (93% full) on 23 Dec. The server is shared, so we removed nothing.
 
@@ -93,6 +93,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 11:32.** Four repositories read: Matlao merged delivery choices and Mobile Money, Medusa merged its Mobile Money fix. A loader for the prepared products is merged (PR 92), not used yet. Production update still waits for the owner's Deploy.
 - **23 Dec, 11:26.** PR 91 merged: stock and transfer prices now use only the price for the item's own stock unit. The PIM has nothing open that the launch needs; later PIM work goes to its main branch without a release.
 - **23 Dec, 11:24.** The launch stock script passed on staging: 10 each of two items counted, 8 each sold to the shop, stock and VAT right on both sides, a second run did nothing (single-unit items only). Two more pieces of work now run beside this one, on what is left in the PIM and the Bridge; the launch stays on PIM 0.28.0 and Bridge 0.21.0.
 - **23 Dec, 11:23.** Production update still waits for the owner's Deploy (both servers checked at 11:20). Fault found and fixed in PR 91, not merged yet: the stock script could take a roll's price for one yard. It was never used on production.
