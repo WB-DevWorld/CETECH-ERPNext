@@ -10,6 +10,7 @@ Set-up records and settings only. Nothing here makes an Item, a price, a stock e
 | --- | --- |
 | `setup_settings.py` | The settings, as 31 steps in the groups of the question sheet (A tax, B selling, C payments, E stock and buying, F people and access, G books, H technical). Dry run unless `--apply` |
 | `laptop_fixture.py` | Laptop only: makes a fresh site look like production in the parts the steps touch, so a fresh site can stand in for the copy. Refuses a site whose name does not end in `.localhost`, or one that holds an invoice or a ledger entry |
+| `launch_products.py` | Loads chosen products from a prepared content file into the PIM, on Items that exist: families, details, categories, text, picture links, one offer of one stock unit and a listing. Drafts only; `--send` puts complete ones up for review. Dry run unless `--apply`. Its own section is at the end |
 
 ## How to run
 
@@ -154,3 +155,22 @@ On 6 Dec 2026, on the laptop, after the list became "B2B Users" and Delivery Inc
 - **A price list "Wholesale" on the site**: B3 says "held" on the dry run and on each `--apply`, and changes nothing; the store app's set-up shows it as differs, exit code 2. The list stayed as it was, and no Item, price, stock or ledger entry was made by either script.
 
 The outputs are kept outside the repository, in `Claude outputs/lanes_2026-12-06/evidence_names/`.
+
+## Loading prepared products (`launch_products.py`)
+
+For products whose words and facts were prepared outside the PIM, first used for the 26 December 2026 launch. The content file is business data and stays out of this repository. It is one JSON object:
+
+| Key | Holds |
+| --- | --- |
+| `attribute_group` | `[code, name]` of the group new details go in |
+| `attributes` | `code`, `name`, `type` (Text, Long Text, Integer, Decimal, Boolean, URL, Select, Measurement), `units`, `options` as `[code, label]` pairs |
+| `families` | `code`, `name`, `attributes` as `{attribute, required}` |
+| `categories` | `code`, `name`, `parent`, `is_group` |
+| `products` | `item` (Item code), `name`, `title`, `short_description`, `long_description` (HTML), `family`, `category`, `brand`, `manufacturer_model`, `offer`, `details`, `pictures` (https addresses, the first is the main one), `verdict` |
+
+- An Item that already has a product is left alone, so a second run makes nothing twice. To change a loaded product, use the PIM.
+- `required` details hold a product back: with `--send`, one that lacks a required detail stays a draft and the run names what is missing.
+- The run also names an Item with no price in its own unit, no shop or no Owning business, because a shop would get no price or the sale would land on no shop.
+- Approval is always a person's. Undo: delete the draft products in the PIM. The families, details, categories and brands may stay.
+
+Tried on 23 Dec 2026 on a throwaway site (ERPNext 16.60.0, PIM 0.28.0) with made-up Items: 28 products loaded and sent, a second run made nothing, products lacking a required detail stayed drafts, and a second person could approve everything that was sent and prepare it for a shop.
