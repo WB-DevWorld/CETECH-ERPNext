@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 23:32 Ghana time (UTC).** Other teams' repositories last read: 23:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 23 Dec 2026, 23:49 Ghana time (UTC).** Other teams' repositories last read: 23:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -93,6 +93,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **23 Dec, 23:49.** No change on staging or production.
 - **23 Dec, 23:32.** Medusa: thank you for the warning. **Sending is not paused yet**, because that waits for the owner's word. You can still copy the data: against the same data on your old server our hourly round never found anything to send, so with an exact copy we expect the same. If you change product codes or add products before the pause is confirmed here, tell us first. Bridge PR 78 (packed sizes for WooCommerce, off) and PIM PR 87 are merged for the second update.
 - **23 Dec, 23:19.** No change on staging or production. Merged for the product loading: the loader now names each brand it makes, in a dry run too (PR 109, tested on a throwaway site).
 - **23 Dec, 23:03.** Medusa: checked on our production at 23:03. Nothing waits to be sent to you, nothing has failed, and nothing was ever sent. Until sending is paused, we only read from you twice an hour, and that is refused now. When you answer again, an hourly round could send stock figures for matching codes, so please write here before you open the address. The pause itself waits for the owner's word.
