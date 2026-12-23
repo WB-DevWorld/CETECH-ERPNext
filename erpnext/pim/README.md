@@ -11,6 +11,7 @@ Set-up records and settings only. Nothing here makes an Item, a price, a stock e
 | `setup_settings.py` | The settings, as 31 steps in the groups of the question sheet (A tax, B selling, C payments, E stock and buying, F people and access, G books, H technical). Dry run unless `--apply` |
 | `laptop_fixture.py` | Laptop only: makes a fresh site look like production in the parts the steps touch, so a fresh site can stand in for the copy. Refuses a site whose name does not end in `.localhost`, or one that holds an invoice or a ledger entry |
 | `launch_products.py` | Loads chosen products from a prepared content file into the PIM, on Items that exist: families, details, categories, text, picture links, one offer of one stock unit and a listing. Drafts only; `--send` puts complete ones up for review. Dry run unless `--apply`. Its own section is at the end |
+| `staging_picture_check.py` | Checks on staging, against the real staging Medusa, that pictures arrive as the PIM says: order, main picture, colours, a shop's own choice, Kept in the Shop, changed back. One practice product of its own (Items PICCHECK-RED and PICCHECK-BLUE), taken off sale at the end. Refuses a store not marked Staging. `--look` only reads; `--run <approver's login>` sends, on Frank's word each time. Passed 20 of 20 on 23 December 2026 |
 
 ## How to run
 
