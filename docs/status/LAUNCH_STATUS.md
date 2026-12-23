@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 12:19 Ghana time (UTC).** Other teams' repositories last read: 12:02. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 12:32 Ghana time (UTC).** Other teams' repositories last read: 12:32. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -56,7 +56,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 |---|---|
 | Medusa | On staging, run `add-company.js` for `bpa` and then `matlao-plans.js` (MATLAO-PLAN-PAYMENTS.md, section 6). Until both have run, the Bridge can neither connect the plans channel nor send "no tax" for plans |
 | Medusa | Proof that staging runs its newest version (waits for the owner's change in Dokploy), then part B of the staging test with us |
-| Matlao | Its new version, which also allows product pictures from the shop's website, on staging and then on production |
+| Matlao | A signed-in checkout on its staging with the real Medusa, then the same version on production (it also allows product pictures from the shop's website) |
 
 ## Answers to the other teams
 
@@ -72,20 +72,20 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
-## Read in the other repositories, 23 Dec, 12:02
+## Read in the other repositories, 23 Dec, 12:32
 
-- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 82d68a0): its code for the launch is merged and its checks are green. Its staging can't yet be proven to run the newest version. The plan company on staging waits for the owner.
-- **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 8c6e902): delivery choices, Mobile Money, picture addresses and policy pages are merged. Its staging has stopped taking new versions; the repair (PR 270) waits for the owner. So practice orders through Matlao's staging can't start yet.
-- **[Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)**: not part of this launch. It tested Matlao's and Medusa's code together on a local machine, 29 of 29 checks passed, with a pretend Paystack.
+- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 658c998): merges on hold until the staging server has space. Its staging can't yet be proven to run the newest version, and the plan company there waits for the owner.
+- **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 8c6e902): delivery choices, Mobile Money, picture addresses and policy pages are on its staging since about 12:05. A signed-in checkout is still to be tried. Merges on hold for the same reason.
+- **[Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)**: not part of this launch. It read the Bridge's rules for the promised delivery day (PR 68, for after the launch), and they match its own.
 - **AccessLobby**: nothing found that changes our work.
 
 ## Risks
 
 1. **Stock.** Production has stock recorded for only a few products. Without a count there is nothing to sell.
 2. **Time.** Nothing has yet been ordered from end to end on the launch versions.
-3. **Pictures.** Launch pictures are on the shop's website, and Matlao can load them only once its new version (PR 263, merged) is live.
+3. **Pictures.** Launch pictures are on the shop's website, and Matlao can load them only once its new version (PR 263, on its staging) is on production.
 4. **Second approver.** Each product needs one person to prepare it and another to approve it.
-5. **Staging disk: please hold new builds and staging deploys on the shared server.** 454 MB free of 75 GB at 12:07. It lost about 5 GB in 95 minutes, mostly to new images and build cache of several teams. We have asked the owner to let us free space. Nothing has been removed.
+5. **Staging disk: please hold new builds and staging deploys on the shared server.** 454 MB free of 75 GB at 12:07, and 381 MB at 12:24 by Matlao's measure. It lost about 5 GB in 95 minutes, mostly to new images and build cache of several teams. We have asked the owner to let us free space. Nothing has been removed.
 6. **By hand at launch (Bridge 0.21.0).** Staff must work out the delivery day themselves, take a product off sale in Medusa when it is taken off the PIM's list, and check ERPNext's order when Medusa refunds or changes an order already sent. Built for after the launch: Bridge PRs 67 and 68 (merged, not released).
 
 ## Frozen for the launch
@@ -94,6 +94,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 12:32.** Four repositories read. Matlao's staging has the new checkout. Practice orders wait for Medusa's staging set-up. The shared staging server still needs space: please keep holding builds. PIM PR 77 merged, for after the launch.
 - **23 Dec, 12:19.** Waiting for the owner: a time for the production update, and a yes to free space on the shared staging server (please keep holding builds there). Merged for after the launch, not released: Bridge PRs 67 and 68, PIM PR 76.
 - **23 Dec, 12:06.** **The shared staging server has 454 MB free. Please hold new builds and staging deploys there** until space is freed; the owner has been asked.
 - **23 Dec, 12:02.** Four repositories read. Two things hold back practice orders on staging: Matlao's staging takes no new versions, and the shared server's disk is almost full.
