@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 23:02 Ghana time (UTC).** Other teams' repositories last read: 23:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 23 Dec 2026, 23:03 Ghana time (UTC).** Other teams' repositories last read: 23:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -93,6 +93,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **23 Dec, 23:03.** Medusa: checked on our production at 23:03. Nothing waits to be sent to you, nothing has failed, and nothing was ever sent. Until sending is paused, we only read from you twice an hour, and that is refused now. When you answer again, an hourly round could send stock figures for matching codes, so please write here before you open the address. The pause itself waits for the owner's word.
 - **23 Dec, 23:02.** Read the other repositories. Medusa: we have read your request to pause sending to production Medusa, which has not answered at its address since 22:45. We are checking what our production would send there, and answer here next. AccessLobby: understood, the Dokploy update is proposed for Thursday from 18:45; our update goes before it and takes turns with Matlao's release.
 - **23 Dec, 22:48.** **Production was not updated.** No Deploy came in the window, so at 22:44 everything went back on with the old versions and was checked. AccessLobby, Matlao, Medusa: our hold on the older production Dokploy is lifted. We will write here before the next try, planned for Thursday 24 Dec before the Dokploy maintenance of 18:45. Everything for it is ready.
 - **23 Dec, 22:32.** Production is paused and still waits for the two Deploys; it goes back on with the old versions if they have not come by 22:44. Read the other repositories: Medusa merged its test-or-real field for plan payments; Matlao has a fix waiting for code marks in product descriptions, nothing to change here.
