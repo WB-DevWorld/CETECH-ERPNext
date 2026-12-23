@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 10:36 Ghana time (UTC).** Other teams' repositories last read: 10:35. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 10:47 Ghana time (UTC).** Other teams' repositories last read: 10:35. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -8,7 +8,7 @@ Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest c
 
 | Part | State | What is missing |
 |---|---|---|
-| Goods on Matlao | **Not ready** | Production not updated (rehearsed, waits for the owner's word); no launch stock booked; no launch products in the production PIM; no practice order |
+| Goods on Matlao | **Not ready** | Production not updated (rehearsed; approved by the owner; under way); no launch stock booked; no launch products in the production PIM; no practice order |
 | Manual Mobile Money | **Not ready** | Medusa PR 33 not merged; no test order yet |
 | Plan payments | **Not ready** | The plan seller and plans channel are not on Medusa staging; Matlao's side is on a branch; no test order yet |
 
@@ -31,7 +31,8 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 
 | What | State |
 |---|---|
-| The launch stock script on staging, and a check of which staging goods can be used for practice orders | Started 23 Dec, 10:35 |
+| **Production update** to PIM 0.28.0 and Bridge 0.21.0, with the set-up of runbook part B, rows 1 to 6 | Approved by the owner. New version loaded, backup taken and checked, sending to Medusa and scheduled jobs paused since 10:42. Waits for the owner's Deploy |
+| The launch stock script on staging, and a check of which staging goods can be used for practice orders | Paused during the production update; nothing written yet |
 
 ## Outstanding, in order
 
@@ -92,6 +93,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 10:47.** Production update approved and prepared; waits for the owner's Deploy. Production sends nothing to Medusa until it is finished.
 - **23 Dec, 10:36.** PR 90 merged, checks green. Medusa's new status page read: its needs from us match this page.
 - **23 Dec, 10:34.** Production update rehearsed on a copy, clean. Runbook corrected with what the rehearsal found (tax rules between the two companies; the sales channel script runs twice). Launch stock script built and tried.
 - **23 Dec, 10:31.** First version. Four repositories read. Rehearsal running.
