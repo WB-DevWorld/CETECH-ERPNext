@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 10:47 Ghana time (UTC).** Other teams' repositories last read: 10:35. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 11:03 Ghana time (UTC).** Other teams' repositories last read: 11:03. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -9,8 +9,8 @@ Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest c
 | Part | State | What is missing |
 |---|---|---|
 | Goods on Matlao | **Not ready** | Production not updated (rehearsed; approved by the owner; under way); no launch stock booked; no launch products in the production PIM; no practice order |
-| Manual Mobile Money | **Not ready** | Medusa PR 33 not merged; no test order yet |
-| Plan payments | **Not ready** | The plan seller and plans channel are not on Medusa staging; Matlao's side is on a branch; no test order yet |
+| Manual Mobile Money | **Not ready** | Medusa's part is merged and its fix for one fault waits for the owner; Matlao's PR 263 not merged; no test order yet |
+| Plan payments | **Not ready** | The plan seller and plans channel are not on Medusa staging; Matlao's side is merged and switched off; no test order yet |
 
 ## What we own
 
@@ -55,8 +55,8 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 | Team | Need |
 |---|---|
 | Medusa | On staging, run `add-company.js` for `bpa` and then `matlao-plans.js` (MATLAO-PLAN-PAYMENTS.md, section 6). Until both have run, the Bridge can neither connect the plans channel nor send "no tax" for plans |
-| Medusa | Merge PR 33 and release it to staging, then run part B of the staging test with us |
-| Matlao | `img-src` must allow the address the product pictures come from; `apps/web/next.config.ts` on `main` does not allow the shop's website yet |
+| Medusa | Manual Mobile Money with its fix on staging, then part B of the staging test with us |
+| Matlao | PR 263, which also allows product pictures from the shop's website. Launch products will use pictures from that website only |
 
 ## Answers to the other teams
 
@@ -72,18 +72,18 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
-## Read in the other repositories, 23 Dec, 10:35
+## Read in the other repositories, 23 Dec, 11:03
 
-- **CETECH_Medusa** (`main` 70f6658; [its live status](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)): delivery choices (PR 32) and plan payments (PR 34, switched off) are merged. Manual Mobile Money (PR 33) is green and waits for the owner. Its production update was rehearsed on a throwaway database. It needs from us: the production update, the counted launch goods, practice orders.
-- **ContentDomains** (`main` 7f0bdd2): the delivery choices with Mobile Money (M-151) and plan payments through Medusa (M-150) are on branches, not merged. We found no launch status page there yet.
+- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 0ee34fd): manual Mobile Money is merged (PR 33). Until its fix is in, staff must use only **Confirm** on the MoMo page, never Medusa's own capture button. The plan company and the plans on staging wait for the owner.
+- **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 2617dd5): plan payments are merged. Delivery choices, Mobile Money and the picture addresses are in PR 263, not merged.
 - **AccessLobby**: nothing found that changes our work.
-- **cetech-woocommerce-delivery-engine**: not part of this launch.
+- **[Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)**: not part of this launch. Its page says the Mobile Money account waits for the accountant: that is settled, and the account is set up on staging.
 
 ## Risks
 
 1. **Stock.** Production has stock recorded for only a few products. Without a count there is nothing to sell.
 2. **Time.** Nothing has yet been ordered from end to end on the launch versions.
-3. **Pictures.** Launch pictures are on the shop's website, and it is not known that Matlao can load them.
+3. **Pictures.** Launch pictures are on the shop's website, and Matlao can load them only once its PR 263 is live.
 4. **Second approver.** Each product needs one person to prepare it and another to approve it.
 5. **Staging disk.** 5.4 GB free of 75 GB (93% full) on 23 Dec. The server is shared, so we removed nothing.
 
@@ -93,6 +93,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 11:03.** Four repositories read. Medusa merged manual Mobile Money, Matlao merged plan payments. Production update: no result yet.
 - **23 Dec, 10:47.** Production update approved and prepared; waits for the owner's Deploy. Production sends nothing to Medusa until it is finished.
 - **23 Dec, 10:36.** PR 90 merged, checks green. Medusa's new status page read: its needs from us match this page.
 - **23 Dec, 10:34.** Production update rehearsed on a copy, clean. Runbook corrected with what the rehearsal found (tax rules between the two companies; the sales channel script runs twice). Launch stock script built and tried.
