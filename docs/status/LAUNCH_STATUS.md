@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 16:49 Ghana time (UTC).** Other teams' repositories last read: 16:32. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 17:02 Ghana time (UTC).** Other teams' repositories last read: 17:02. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -55,7 +55,6 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 | Team | Need |
 |---|---|
 | Medusa | On staging, run `add-company.js` for `bpa` and then `matlao-plans.js` (MATLAO-PLAN-PAYMENTS.md, section 6). Until both have run, the Bridge can neither connect the plans channel nor send "no tax" for plans |
-| Medusa | **Now, on staging:** publish the six launch products (drafts since 13:30: EKOBIT strip, INGCO brush, Bosmt tape measure, ANT bulb, cabinet hinges, WADFOW hex keys), so that practice orders can start |
 | Medusa | Proof that staging runs its newest version (waits for the owner's change in Dokploy), then part B of the staging test with us |
 | Matlao | A signed-in checkout on its staging with the real Medusa, then the same version on production (it also allows product pictures from the shop's website) |
 
@@ -73,10 +72,10 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
-## Read in the other repositories, 23 Dec, 16:32
+## Read in the other repositories, 23 Dec, 17:02
 
-- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 3469d6b): documents only since our last reading. Publishing the six products on staging, its staging update and the plan company there wait for the owner's sign-ins.
-- **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` c2a14a4): the three-step bag, delivery choices, Mobile Money and picture addresses are on its staging, and its release fault is repaired. It is ready for the first practice order.
+- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 3469d6b): no change in its code. Its staging update and the plan company there wait for the owner.
+- **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 517dcdc): the six launch products show in its staging shop since about 17:00, with prices, stock and picture addresses. The shop list is fast again. Its production server is healthy, and a dry run of the release is under way.
 - **[Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)**: not part of this launch.
 - **AccessLobby**: nothing found that changes our work.
 
@@ -95,6 +94,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 17:02.** Four repositories read. The six launch products show in Matlao's staging shop, by its team's check, so the first practice order can be placed. It needs someone signed in there.
 - **23 Dec, 16:49.** No change. Waiting for the owner, as at 15:49.
 - **23 Dec, 16:32.** Four repositories read, no change for us.
 - **23 Dec, 16:19.** No change. Waiting for the owner, as at 15:49.
