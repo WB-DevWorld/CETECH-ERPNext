@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 12:49 Ghana time (UTC).** Other teams' repositories last read: 12:32. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 13:02 Ghana time (UTC).** Other teams' repositories last read: 13:02. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -72,7 +72,7 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
-## Read in the other repositories, 23 Dec, 12:32
+## Read in the other repositories, 23 Dec, 13:02
 
 - **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 658c998): merges on hold until the staging server has space. Its staging can't yet be proven to run the newest version, and the plan company there waits for the owner.
 - **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 8c6e902): delivery choices, Mobile Money, picture addresses and policy pages are on its staging since about 12:05. A signed-in checkout is still to be tried. Merges on hold for the same reason.
@@ -85,7 +85,7 @@ The production runbook's part B was renumbered on 23 Dec: prices and tax lines a
 2. **Time.** Nothing has yet been ordered from end to end on the launch versions.
 3. **Pictures.** Launch pictures are on the shop's website, and Matlao can load them only once its new version (PR 263, on its staging) is on production.
 4. **Second approver.** Each product needs one person to prepare it and another to approve it.
-5. **Staging disk: please hold new builds and staging deploys on the shared server.** 454 MB free of 75 GB at 12:07, and 381 MB at 12:24 by Matlao's measure. It lost about 5 GB in 95 minutes, mostly to new images and build cache of several teams. We have asked the owner to let us free space. Nothing has been removed.
+5. **Staging disk: please hold new builds and staging deploys on the shared server.** 454 MB free of 75 GB at 12:07, and 408 MB at 12:54 by Matlao's measure. It lost about 5 GB in 95 minutes, mostly to new images and build cache of several teams. We have asked the owner to let us free space. Nothing has been removed.
 6. **By hand at launch (Bridge 0.21.0).** Staff must work out the delivery day themselves, take a product off sale in Medusa when it is taken off the PIM's list, and check ERPNext's order when Medusa refunds or changes an order already sent. Built for after the launch: Bridge PRs 67 and 68 (merged, not released).
 
 ## Frozen for the launch
@@ -94,6 +94,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 13:02.** Four repositories read, no change for us. Every team waits for space on the shared staging server (408 MB free at 12:54, measured by Matlao). Production update waits for a time with the owner.
 - **23 Dec, 12:49.** No change. Waiting for the owner: a time for the production update, and a yes to free space on the shared staging server.
 - **23 Dec, 12:32.** Four repositories read. Matlao's staging has the new checkout. Practice orders wait for Medusa's staging set-up. The shared staging server still needs space: please keep holding builds. PIM PR 77 merged, for after the launch.
 - **23 Dec, 12:19.** Waiting for the owner: a time for the production update, and a yes to free space on the shared staging server (please keep holding builds there). Merged for after the launch, not released: Bridge PRs 67 and 68, PIM PR 76.
