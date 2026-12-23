@@ -175,7 +175,19 @@ class Check:
 		got = self.send("5. shared again")
 		self.say(self.pictures(got) == [main, red, other], "5. the shared pictures are back, in order", self.pictures(got))
 
-		from cetech_commerce_bridge.medusa.products import queue_products
+		from cetech_commerce_bridge.medusa.products import channel_gates, queue_products
+
+		other_shop = next(((c, g) for c, g in channel_gates(self.store).items() if g and g != self.surface), None)
+		if other_shop:
+			channel, surface = other_shop
+			shop_media.choose(self.model, surface, pictures="Own Choice", chosen=json.dumps([self.placed[0]]))
+			self.keep()
+			got = self.send("5b. own choice for another shop on the same Medusa", prepare=False)
+			sets = (got.get("metadata") or {}).get("cetech_media_by_channel") or {}
+			self.say([row["url"] for row in (sets.get(channel) or {}).get("cetech_pictures", [])] == [red], "5b. that shop's own picture is in the product's data", sets)
+			self.say(self.pictures(got) == [main, red, other], "5b. the first shop's pictures did not change", self.pictures(got))
+		else:
+			print("note: no other shop on this Medusa has a surface of its own, so 5b was left out")
 
 		counts = queue_products(self.store, product=self.model, commit=self.commit)
 		self.say(counts.listed == 0 and counts.unchanged == 1, "6. nothing is sent when nothing changed", dict(counts))
