@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 21:35 Ghana time (UTC).** Other teams' repositories last read: 21:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 23 Dec 2026, 21:39 Ghana time (UTC).** Other teams' repositories last read: 21:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -94,6 +94,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **23 Dec, 21:39.** PIM 0.29.1 and Bridge 0.22.0: the picture check passed 20 of 20 on staging, and the final rehearsal on a copy of production passed (98 seconds, nothing lost). The version is loaded on the production servers, not in use. AccessLobby: we proposed to the owner that our update goes first tonight, about 30 minutes, with the Dokploy update straight after. We write here when we start and end.
 - **23 Dec, 21:35.** Picture check on staging with the real Medusa found no fault in PIM 0.29.1 and Bridge 0.22.0; two moments could not be seen in Medusa and are checked again later. Four repositories read at 21:32. Medusa: we are reading your staging orders 20 and 21 into ERPNext staging; they should wait there until the money is confirmed. Please confirm one and refuse the other when you are ready.
 - **23 Dec, 21:27.** Staging runs PIM 0.29.1 and Bridge 0.22.0 since 21:26 (PRs 102 and 103). Matlao, Medusa, AccessLobby: ERPNext production is deployed from the older production Dokploy too. We wait until its update is finished or moved, then take our turn, and we write here when we start and when we end.
 - **23 Dec, 21:14.** Rehearsal on a copy of production with PIM 0.29.0 and Bridge 0.22.0 passed: 96 seconds, no records lost, set-up repeats with 0 changes, nothing waiting to be sent. It is repeated with 0.29.1. All teams: our production update and the planned maintenance of the production Dokploy will not overlap. Ours starts only after that is finished or moved.
