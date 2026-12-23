@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 13:31 Ghana time (UTC).** Other teams' repositories last read: 13:02. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 13:32 Ghana time (UTC).** Other teams' repositories last read: 13:32. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -73,11 +73,11 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
-## Read in the other repositories, 23 Dec, 13:02
+## Read in the other repositories, 23 Dec, 13:32
 
-- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 658c998): its merges were on hold for the server's space, which is now free. Its staging can't yet be proven to run the newest version, and the plan company there waits for the owner.
-- **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 8c6e902): delivery choices, Mobile Money, picture addresses and policy pages are on its staging since about 12:05. A signed-in checkout is still to be tried. Its merges were on hold for the same reason.
-- **[Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)**: not part of this launch. It read the Bridge's rules for the promised delivery day (PR 68, for after the launch), and they match its own.
+- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 658c998): no change in its code. Its staging update waits for access to Dokploy, so it can't yet be proven to run the newest version, and the plan company is not set up there.
+- **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` d95e905): the bag, delivery and payment are now three steps (PR 267), not on staging yet. Delivery choices, Mobile Money and picture addresses are on its staging.
+- **[Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)**: not part of this launch.
 - **AccessLobby**: nothing found that changes our work.
 
 ## Risks
@@ -95,6 +95,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 13:32.** Four repositories read. Next for all: the six products published in staging Medusa, then the first practice order through Matlao's staging.
 - **23 Dec, 13:31.** Six launch products approved on staging on the owner's yes and sent to staging Medusa: once each, prices and stock right, as drafts. Found: the shop has no account for delivery charges, so orders with delivery would wait for a person; the script for it is in a pull request and in the runbook as step 6b.
 - **23 Dec, 13:22.** PR 96 merged: goods in stock without a cost now get the cost of the count list. Waiting for the owner: a time for the production update, the count, and approval of the six products on staging.
 - **23 Dec, 13:17.** On staging the shop has practice stock of the six launch products, sold to it by the owner's company with VAT, and one wrong price between the two companies is corrected (PR 95). The count step missed goods in stock without a cost; fixed in a pull request.
