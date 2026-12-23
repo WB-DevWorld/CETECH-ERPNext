@@ -8,9 +8,9 @@ From PIM 0.21.0 and Bridge 0.15.2 to the versions in `release/manifests/candidat
 
 | # | Check | State on 23 Dec 2026 |
 |---|---|---|
-| 1 | The image runs clean on staging | Yes: Staging deploy run 51307677173, 23 Dec. Its Error Log is still to be read |
-| 2 | The same image migrated a **fresh** copy of production's data without an error, record counts explained (`sites/rehearse_on_copy.sh`) | Not done |
-| 3 | Part B was run in this order on that copy, with every second run at 0 changes | Not done together; each script was tried on a throwaway site or on staging |
+| 1 | The image runs clean on staging | Yes: Staging deploy run 51307677173, 23 Dec. No new error in its Error Log |
+| 2 | The same image migrated a **fresh** copy of production's data without an error, record counts explained (`sites/rehearse_on_copy.sh`) | Yes, 23 Dec, on that night's backup: migrate 39 seconds, exit code 0, every check passed. Items, prices, invoices, stock entries and users the same before and after |
+| 3 | Part B was run in this order on that copy, with every second run at 0 changes | Rows 1, 2 and 4 to 6: yes, 23 Dec, 0 changes the second time. Row 3: dry run only (4 changes for CETECH Ghana, 6 for the shop) |
 | 4 | A practice order of each kind passed on staging: Paystack, Mobile Money confirmed, Mobile Money refused, a plan | Not done |
 | 5 | The count of launch goods is back, and Frank approved the stock booking | Not done |
 | 6 | Last night's off-site backup exists | Check on the day |
@@ -26,9 +26,9 @@ The scheduled links to the store keep their settings. Do this while the tills ar
 3. **Stop outgoing work**: scheduler off for the site, and the store connection's sending off. Wait until the queues are empty.
 4. **Backup** with files, check it reads to the end, and copy it off the server with the site's encryption key. Write its stamp down.
 5. **Frank**: in Dokploy, change `FRAPPE_SUITE_IMAGE` to the new local name on `production-workers` and `production-application`, save, and press Deploy on workers first, then application. `production-mariadb` is not touched. Auto Deploy stays off.
-6. **Upgrade the site** with `sites/upgrade_site.sh` from the application server. It makes one more backup, migrates and runs the checks. A failed migrate is not run again by itself: read the log first.
-7. **Check**: sign-in page, a list, an Item, the till page, the workers, the Error Log.
-8. **Scheduler and sending** go back to what step 2 noted.
+7. **Upgrade the site** with `sites/upgrade_site.sh` from the application server. It makes one more backup, migrates and runs the checks. A failed migrate is not run again by itself: read the log first.
+8. **Check**: sign-in page, a list, an Item, the till page, the workers, the Error Log.
+9. **Scheduler and sending** go back to what step 2 noted.
 9. Write the result in `release/manifests/production.json`: new image, and the old one under `rollback`.
 
 **Way back.** Before step 6: put the old image name back and Deploy. After step 6: the old image **and** the backup of step 4 together, because the old code cannot run on the migrated database. After the first real order the way back would lose it, so from then on faults are corrected forward.
@@ -39,28 +39,29 @@ Copy `erpnext/` into one folder in the backend container. Each script is first r
 
 | # | Script | What for |
 |---|---|---|
-| 1 | `bridge/sales_channels.py <site>` then `bridge/order_tags.py <site>` | Storefront, platform and store order number on every order. Not `--mandatory` |
+| 1 | `bridge/sales_channels.py <site>` then `bridge/order_tags.py <site>` | Storefront, platform and store order number on every order. Not `--mandatory`. Run `sales_channels.py` once more when ERPNext's background job has finished (a minute or two): only then can it give each till its channel |
 | 2 | `companies/business_companies.py <site> --businesses none` | Lets CETECH Ghana sell its goods to the shop. The seven businesses wait for the cut-over of 1 January |
-| 3 | `companies/plan_seller.py <site>` | BPA CETECH GLOBAL LTD, the five plan Items, the Sales Channel "Matlao plans" |
-| 4 | `tax/company_tax.py <site> --company "BPA CETECH GLOBAL LTD"`, then the same with `--vat off` | VAT ready for the plan seller, switched off (Frank, 23 Dec 2026) |
-| 5 | `companies/shop_payments.py <site> --held-by <name> --connection <connection> --paystack-for "Consolidated Businesses,BPA CETECH GLOBAL LTD"` | The Mobile Money account, and where Paystack money goes for each company |
+| 3 | `tax/company_tax.py <site> --company "CETECH Ghana"`, then the same for "Consolidated Businesses" | After row 2: the tax rules for sales between the two companies, and the 2026 purchase tax template, which becomes each company's default. Without them the sale of the launch stock carries no VAT |
+| 4 | `companies/plan_seller.py <site>` | BPA CETECH GLOBAL LTD, the five plan Items, the Sales Channel "Matlao plans" |
+| 5 | `tax/company_tax.py <site> --company "BPA CETECH GLOBAL LTD"`, then the same with `--vat off` | VAT ready for the plan seller, switched off (Frank, 23 Dec 2026) |
+| 6 | `companies/shop_payments.py <site> --held-by <name> --connection <connection> --paystack-for "Consolidated Businesses,BPA CETECH GLOBAL LTD"` | The Mobile Money account, and where Paystack money goes for each company |
 
 By hand, in ERPNext:
 
-6. **BPA's Tax ID** on its Company form (Frank types the real one).
-7. **Launch stock**: CETECH Ghana's count with its cost, then the sale of it from CETECH Ghana to the shop into "Stores - CB". Frank approves the figures before they are submitted.
-8. **Products** in the PIM: made, checked, and approved by a second person.
-9. **The store connection**: one line for each Medusa sales channel. The Matlao shop's line names the PIM surface that says what may be sold there. The line for the plans channel names **no** surface. The surface the launch goods are listed on must sell for the shop company, not for CETECH Ghana.
-10. **Prices and tax lines**: switch on sending of both. Then read the shop's test product and the plans at Medusa: the shop's company has VAT, NHIL and GETFund, the plan seller has none. The plan seller's company word must be on a Medusa stock location first, or no tax lines go for it and Medusa uses its own VAT.
-11. **Order reading**: set "Only Orders Placed From" to the launch day, bring in one practice order, look at the draft, and only then tick the hourly reading.
-12. **Draft Payment Entries**: tick after the practice order's accounts were read and are right.
+7. **BPA's Tax ID** on its Company form (Frank types the real one).
+8. **Launch stock**: `companies/launch_stock.py <site> --list <counted.csv>` with `--step count`, `--step sell` and `--step receive`. Each step makes drafts only; Frank approves the figures and a person submits them before the next step. The list holds costs, so it stays on the server and is removed afterwards.
+9. **Products** in the PIM: made, checked, and approved by a second person.
+10. **The store connection**: one line for each Medusa sales channel. The Matlao shop's line names the PIM surface that says what may be sold there. The line for the plans channel names **no** surface. The surface the launch goods are listed on must sell for the shop company, not for CETECH Ghana.
+11. **Prices and tax lines**: switch on sending of both. Then read the shop's test product and the plans at Medusa: the shop's company has VAT, NHIL and GETFund, the plan seller has none. The plan seller's company word must be on a Medusa stock location first, or no tax lines go for it and Medusa uses its own VAT.
+12. **Order reading**: set "Only Orders Placed From" to the launch day, bring in one practice order, look at the draft, and only then tick the hourly reading.
+13. **Draft Payment Entries**: tick after the practice order's accounts were read and are right.
 
 ## C. Go or no-go, separately for each
 
 | Part | Go when |
 |---|---|
-| Goods on Matlao | A and B 1, 2, 5, 7 to 11 are done and one real small order was paid, seen in ERPNext and refunded |
+| Goods on Matlao | A and B 1 to 3, 6 and 8 to 12 are done and one real small order was paid, seen in ERPNext and refunded |
 | Manual Mobile Money | A practice order waits until staff confirm it, then makes its draft Sales Order; a refused one makes none |
-| Plan payments | B 3, 4, 6, 9, 10 are done, and a practice plan order made a draft Sales Order for the plan seller, with no tax and no delivery |
+| Plan payments | B 4, 5, 7, 10 and 11 are done, and a practice plan order made a draft Sales Order for the plan seller, with no tax and no delivery |
 
 A "no" for one does not stop the others.

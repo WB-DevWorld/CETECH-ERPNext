@@ -1,0 +1,94 @@
+# Launch status: ERPNext, PIM and Commerce Bridge team
+
+**Last update: 23 Dec 2026, 10:36 Ghana time (UTC).** Launch day: 26 December 2026.
+
+Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
+
+## Ready or not
+
+| Part | State | What is missing |
+|---|---|---|
+| Goods on Matlao | **Not ready** | Production not updated; no launch stock booked; no launch products in the production PIM; no practice order |
+| Manual Mobile Money | **Not ready** | Medusa PR 33 not merged; no test order yet |
+| Plan payments | **Not ready** | The plan seller and plans channel are not on Medusa staging; Matlao's side is on a branch; no test order yet |
+
+## What we own
+
+ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce Bridge (products, prices, stock and tax to Medusa; orders and payments back), and the images and manifests for staging and production.
+
+## Done
+
+| What | Where it was checked |
+|---|---|
+| Bridge 0.21.0: an order paid by manual Mobile Money waits until staff confirm the money; an order with nothing to deliver waits for no Delivery Note (Bridge PR 65) | Tests and CI |
+| PIM 0.28.0 and Bridge 0.21.0 on staging (PRs 86, 87) | Staging: site update finished, no new errors |
+| BPA CETECH GLOBAL LTD, its five plan Items, its Sales Channel "Matlao plans"; VAT set up and switched off (PR 85) | Staging; a second run changes nothing |
+| The account for Mobile Money that a sister company collects for the shop, and a payment line for each selling company (PR 88) | Staging; a second run changes nothing. No order yet |
+| Runbook for the production update (PR 89): `docs/runbooks/PRODUCTION_UPDATE_2026-12.md` | Rehearsed 23 Dec on a throwaway copy of the previous night's production data: site update 39 seconds, every check passed, set-up scripts show 0 changes the second time. Not rehearsed: the Dokploy deploy, sending, orders and screens |
+| Script that books the counted launch stock and sells it from CETECH Ghana to the shop, as drafts: `erpnext/companies/launch_stock.py` | Throwaway site: stock, tax and both companies' books agree. Not yet on staging |
+
+## In progress
+
+| What | State |
+|---|---|
+| The launch stock script on staging, and a check of which staging goods can be used for practice orders | Started 23 Dec, 10:36 |
+
+## Outstanding, in order
+
+1. Practice orders on staging: Paystack, Mobile Money confirmed and refused, a plan.
+2. The count of launch goods, then the stock booking.
+3. Production update and set-up (runbook parts A and B), with the owner's word.
+4. Launch products made in the production PIM and approved by a second person.
+5. Products, prices, stock and tax lines sent to production Medusa, and checked there.
+6. One practice order on production, then order reading on.
+
+## Waiting on the owner
+
+- The count of the launch goods, and which 5 to 20 to sell.
+- The plan seller's tax number.
+- Medusa staging's Dokploy settings (branch and Mobile Money test values), as the Medusa team asked.
+- The word for each production step, and pressing Deploy.
+
+## What we need from other teams
+
+| Team | Need |
+|---|---|
+| Medusa | On staging, run `add-company.js` for `bpa` and then `matlao-plans.js` (MATLAO-PLAN-PAYMENTS.md, section 6). Until both have run, the Bridge can neither connect the plans channel nor send "no tax" for plans |
+| Medusa | Merge PR 33 and release it to staging, then run part B of the staging test with us |
+| Matlao | `img-src` must allow the address the product pictures come from; `apps/web/next.config.ts` on `main` does not allow the shop's website yet |
+
+## Answers to the other teams
+
+For Medusa, MATLAO-PLAN-PAYMENTS.md section 5:
+
+1. Company `BPA CETECH GLOBAL LTD`, warehouse `Stores - BPA`, cost centre `Main - BPA`. On staging now; on production after its update.
+2. The five Items `MATLAO-PLAN-BASIC`, `-PLUS`, `-PRO`, `-MAX`, `-ULTRA` exist on staging, not kept in stock.
+3. Tax for `bpa` will be sent as **off**, once a stock location with the company word `bpa` exists. Until then Medusa shows its own 20%.
+4. "Matlao plans" gets its own line with no sales surface, once the channel exists.
+5. A draft Sales Order needs neither street nor town, and a plan order never waits for a Delivery Note.
+
+For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode of Payment "MoMo (manual)" and to an account in the shop's own books. The accountant agreed to this.
+
+## Read in the other repositories, 23 Dec, 10:30
+
+- **CETECH_Medusa** (`main` 70f6658): delivery choices (PR 32) and plan payments (PR 34, switched off) are merged. Manual Mobile Money (branch `momo-manual`) is not merged. A staff guide and a staging test are written; the test has not been run.
+- **ContentDomains** (`main` 7f0bdd2): the delivery choices with Mobile Money (M-151) and plan payments through Medusa (M-150) are on branches, not merged.
+- **AccessLobby**: nothing found that changes our work.
+- **cetech-woocommerce-delivery-engine**: not part of this launch.
+
+## Risks
+
+1. **Stock.** Production has stock recorded for only a few products. Without a count there is nothing to sell.
+2. **Time.** Nothing has yet been ordered from end to end on the launch versions.
+3. **Pictures.** Launch pictures are on the shop's website, and it is not known that Matlao can load them.
+4. **Second approver.** Each product needs one person to prepare it and another to approve it.
+5. **Staging disk.** 5.4 GB free of 75 GB (93% full) on 23 Dec. The server is shared, so we removed nothing.
+
+## Frozen for the launch
+
+The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, such as Bridge PR 66 (a clearer message about a picture left out), wait until after the launch unless they fix a launch fault, so that what is rehearsed is what goes live. Bridge PR 60 (picture store) is not part of this launch.
+
+## Updates
+
+- **23 Dec, 10:36.** Production update rehearsed on a copy, clean. Runbook corrected with what the rehearsal found (tax rules between the two companies; the sales channel script runs twice). Launch stock script built and tried.
+- **23 Dec, 10:31.** First version. Four repositories read. Rehearsal running.
