@@ -77,7 +77,7 @@ One writer for each kind of information; everyone else copies. Sources: the 11 D
 | CT code, Item identity (code, name, group, unit, brand) | PIM | ERPNext Item, shop SKU | `cetech_pim/services/items.py` | PIM wins; codes never reused |
 | Item master beyond identity | ERPNext | PIM reads code and name | Same database | ERPNext wins |
 | Prices, price lists, tiers, wholesale groups | ERPNext | Shop | Bridge, hourly, off by default | ERPNext wins |
-| Stock | ERPNext | Shop | Bridge, hourly, off by default | ERPNext wins; the shop never writes stock |
+| Stock | ERPNext | Shop | Bridge: changed items within about a minute, all figures hourly; off by default | ERPNext wins; the shop never writes stock |
 | Order as placed | Shop | ERPNext draft Sales Order | Bridge reads, then webhooks | Source id kept; never a second order |
 | Payment outcome | Payment method at the shop | ERPNext draft Payment Entry, submitted by a person | With the order, off by default per connection | ADR-0010 (Frank, 17 Dec; replaces "no Payment Entry" of 20 Nov) |
 | Web customers | Shop | ERPNext Customer, Contact, Address | Bridge, duplicate check | Match by email or phone |
@@ -225,4 +225,4 @@ Everything else (code, tests, docs, staging, app releases, image builds) proceed
 
 - A Dokploy API token for the **staging** project, stored as a secret in CETECH-ERPNext, so staging can be deployed by the workflow.
 - Read keys so CETECH-ERPNext's workflows can read both app repositories (deploy keys, like `PIM_READ_KEY` today).
-- GitHub Actions minutes: CETECH-ERPNext is public (ADR-0008), so its builds, image work and integration runs use free public minutes. The two app repositories are private and share 2,000 minutes a month; keep their CI to their own suites. If that runs out: a self-hosted runner on the staging server (free) or a paid budget.
+- GitHub Actions minutes: CETECH-ERPNext is public (ADR-0008), so its builds, image work and integration runs use free public minutes. The two app repositories are public too since December 2026 (the owner's choice, confirmed 22 Dec), so their CI is free as well; keep it to their own suites, because the queue is shared. If that runs out: a self-hosted runner on the staging server (free) or a paid budget.

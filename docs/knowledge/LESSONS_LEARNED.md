@@ -1,0 +1,146 @@
+# Lessons learned
+
+Each lesson names the task it came from (H numbers are in [PROJECT_HISTORY.md](PROJECT_HISTORY.md)), what happened, and what to do. What happened is fact. The reason is our conclusion. **Do** is our advice.
+
+The ten that cost or saved the most: L-01, L-02, L-07, L-08, L-11, L-13, L-20, L-24, L-30, L-40.
+
+## Releases and deployment
+
+**L-01. Read the machine's own log before you write the fix.** (H-08) A staging deploy failed twice. We blamed a slow registry and merged a retry ([suite 29](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/29)). The server's log said the login could not read the image ([suite 30](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/30)). The cloud session could not see that log and guessed. The login had been replaced when another project on the same tool saved its own: one login for each registry, and the last one saved wins. **Do:** if you cannot read the log, say so and ask someone who can. A guess merged as a fix hides the fault.
+
+**L-02. An app's real dependency is the version it needs, not the version that is newest.** (H-08) A Bridge that needs `cetech_pim.api` was put in one image with a PIM that had no such file. The image built; the update failed. **Do:** state the lowest version in the changelog, as both apps now do, and make the image build refuse a pair that does not fit. The second half is still to do (R-08).
+
+**L-03. Let a machine make tags.** (H-08, H-15) By hand we made one tag on the wrong commit and one with a stray dot in its name. Since tags come from the version and the changelog heading ([PIM 60](https://github.com/WB-DevWorld/cetech_pim/pull/60), [Bridge 56](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/56)) neither has happened again.
+
+**L-04. A merge made with GitHub's workflow token starts no other workflow.** (H-15) The first automatic tag never came, without any error. **Do:** also run the follow-up when the merging workflow finishes ([PIM 62](https://github.com/WB-DevWorld/cetech_pim/pull/62), [Bridge 59](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/59)), and after setting up any automatic chain, watch it once from end to end. This review found the same trap a second time: the workflow that runs both apps' suites on the built image has not started since 21 December, 19:45, because the image build is now started by that token too (K-04). Sixteen images were built without it. Nobody noticed, because a check that does not run is not red.
+
+**L-05. One tag, one image, forever.** (H-09) Building a tag twice removed the fingerprint we had recorded. `docker image inspect` can also show a number that no server can pull. **Do:** put a hash of the build recipe in the tag, ask the registry for the fingerprint, and prove it with a pull before writing it down ([suite 10](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/10), [suite 15](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/15)).
+
+**L-06. Rehearse on a copy of the real data, set-up scripts included.** (H-09, H-24) The rehearsal of the launch update showed that one set-up script must run after another and that one must run twice. No test had said so, because tests start from an empty site.
+
+**L-07. Test a connection from the machine that will use it.** (H-12) "Test connection" passed from the web server. The jobs that send products run on another machine, which could not reach the shop. The same mistake in thinking had already misled us with the nightly job in H-09. **Do:** run the test as a background job, on the queue that will do the work.
+
+**L-08. Watch for the result to arrive, not for the job to start.** (H-09) A nightly job ran on time for weeks and its last step failed every night. It told only an email address, and email could not leave that machine either. Our first guess (a wrong key) was also wrong; a read-only test from the right machine found the cause. **Do:** check from outside, every day, that the thing exists and is new.
+
+**L-09. A step that needs one person needs a time, a limit and a way back.** (H-24) Two production windows ended without a deploy because the person who presses it was away. What worked: the limit was announced ("if not by 22:44, everything goes back on"), it was kept, and the site was checked afterwards. **Do:** agree the time first, and start the pause only when the person says they are ready.
+
+**L-10. Watch disk space on the build and staging machine.** (H-15, H-24) Many releases in a day filled staging's disk with old images and stopped the next one. **Do:** remove old images as part of each deploy and warn at 80 percent.
+
+## Integrations
+
+**L-11. A stand-in only proves what you already believe.** (H-11) Every test passed, and the first real product was refused: Medusa ignores a filter it does not know and returns everything ([Bridge 40](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/40)). **Do:** try each new call once against the real system before you build on it, and write the stand-in from the real answer. Treat "all rows" as a possible answer to any filtered question.
+
+**L-12. Agree the message before either side builds it.** (H-11) We wrote a format for signed order messages; the Medusa team merged a different one; we rewrote ours. **Do:** put the contract in one repository first, with an example and its owner. That is now done for delivery ([suite 107](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/107)).
+
+**L-13. Treat an incoming message as a hint, and read the record yourself.** (H-11) Our order messages are signed and carry only which order changed. The Bridge then reads the order. Late, repeated and out-of-order messages do no harm. It has worked for two kinds of shop ([Bridge 27](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/27), [Bridge 37](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/37)).
+
+**L-14. "Accepted by the shop" is not "seen by the customer".** (H-04, H-11) Products arrive in Medusa as drafts; a picture can be dropped on the way; a shop's page may not read a new field. **Do:** compare what the shop holds with what was sent, every day ([Bridge 68](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/68)), and look at the shop's page. Several of our fields are not shown by any storefront yet (K-08).
+
+**L-15. Ids differ between staging and production.** (H-14) Mappings made on staging mean nothing on production. **Do:** map by a stable name, or list the mapping rows in the release steps.
+
+**L-16. A changed payload sends everything once more.** (H-21) Adding a field to what we send makes every product look changed. **Do:** count what will be sent before the release, and say so.
+
+**L-17. Ask "will this send anything?" before changing a setting.** (H-18) Saving a site's own address looks harmless, but it makes pictures public and products ready to send. We counted first (nothing would go out) and then saved it. **Do:** the same for each switch on a live system.
+
+**L-18. A button without a choice does the most, not the least.** (H-18) "Send products now" sent every listed product while we were testing one ([Bridge 63](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/63)). **Do:** ask which one, and say how many will go when the box is empty.
+
+**L-19. Round once.** (H-11) Tax kept as separate lines, added up over the order and rounded once, agreed with the shop's figure on both sides. The rule was settled with the other team in writing before the code ([Bridge 43](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/43)). Money between our own companies needed its own rule ([Bridge 50](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/50)).
+
+## Architecture and data
+
+**L-20. One owner for each fact, written down.** (H-06, H-14) Most of the hard questions, such as who may take a product off sale or who completes an order, disappeared once each fact had one owner. When two sides both want a say: only one can say yes, both can say no.
+
+**L-21. Do not use one field for two meanings.** (H-13) The cost centre was first used both for the shop that owns the goods and for the channel they were sold through. They are different questions. The channel became its own accounting dimension ([Bridge 45](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/45), [suite 42](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/42)).
+
+**L-22. Settle who sells, who owns the goods and who receives the money first.** (H-13) That answer changed more than once in three days, and one merged script was superseded ([suite 36](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/36)). Nothing else in the design touches as much code.
+
+**L-23. Give a public surface to anything another app uses.** (H-07) Before it, two apps with separate versions could only be released together. After it, they are released apart, several times a day.
+
+**L-24. New behaviour goes behind a switch that starts off, with a test that off changes nothing.** (H-11 to H-24) This let us merge late work days before a launch without risk to it. **Do:** also keep a list of the switches and who turns each on (K-05). A switch nobody turns on is unfinished work.
+
+**L-25. Shared stock needs one owner for each shelf.** (H-13, H-22) A product kept an old stock level at a place that no longer sold it, and one test order was split in two. **Do:** when the seller of a product changes, clear its levels at the old place.
+
+**L-26. A plan from outside must be checked against decisions already made.** (H-22, H-23) Two well-written plans for new storefronts proposed pricing, loyalty and delivery in a new service. Each already had an owner here. **Do:** read the decisions first, and list the clashes before starting.
+
+## Product data
+
+**L-27. Text about a product is a claim, not a fact.** (H-17, H-24) Website descriptions named the wrong size or a different product. The photograph of the packaging was right. **Do:** keep where each value came from, prefer the label, and hold back what two sources disagree on.
+
+**L-28. Units are where money is lost.** (H-17, H-18) Goods stocked by the yard and priced by the roll; a price in a unit the item is not stocked in; new items silently counted in ERPNext's default unit ([PIM 71](https://github.com/WB-DevWorld/cetech_pim/pull/71), [PIM 72](https://github.com/WB-DevWorld/cetech_pim/pull/72)); a pack weight that could not be saved in kilograms because PIM and ERPNext put the unit in different groups ([PIM 77](https://github.com/WB-DevWorld/cetech_pim/pull/77)). **Do:** show the unit beside each number, ask for it when an item is made, and send no price when the units differ ([suite 91](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/91)).
+
+**L-29. Loaders: dry run first, a list of what will be made, an undo that has been used, a second run that says 0.** (H-17) The one time a loader did not list everything, it made brands nobody had asked for ([suite 109](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/109)). Lists made from staging also missed several hundred older items that only production had: make the list from a copy of production.
+
+## Screens and staff
+
+**L-30. Walk it as the real role, on a phone, in the first week.** (H-02, H-19) The first walk came 26 days after the first commit and found that nobody could add a picture. The second found 39 presses for one hammer. Tests were green both times. **Do:** count presses, boxes and screens by script, and fail a change that makes them worse.
+
+**L-31. Show the job, not the database.** (H-19) The menu had 33 links named after record types. Staff now see what is waiting for them and one button to add a product. The old forms are still there for the few who need them.
+
+**L-32. Say the real reason and the next step.** (H-18) A note called a picture "private" when the site had no web address set ([Bridge 66](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/66)). The person would have looked in the wrong place. "Not ready" without a reason did the same on listings ([PIM 77](https://github.com/WB-DevWorld/cetech_pim/pull/77)).
+
+**L-33. Build the shared layer once, then every page.** (H-19) One script and one way to describe a page serve both apps ([PIM 86](https://github.com/WB-DevWorld/cetech_pim/pull/86)). Two threads could then work on dozens of pages without meeting in the same file.
+
+**L-34. Words on the same thing must match in every place.** (H-13) One price list held prices with tax and another without, and nothing in their names said so. The owner asked why the desk was dearer than the till. It was not; the number meant two things. The lists now say it in their names ([suite 39](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/39)).
+
+## Tests
+
+**L-35. Four sites at once.** (H-24) The Bridge's suite took about 16 minutes on GitHub and 3.5 on four copies of one site, each taking the next module from a queue. The queue on GitHub, not the tests, was often the longest wait.
+
+**L-36. Tests that save for good leave traces.** (H-04, H-13) Some tests commit. A second run on the same site then fails for reasons that have nothing to do with the change. **Do:** start again from a saved copy of the database, and check a surprising failure on unchanged code first.
+
+**L-37. Traps of the local bench.** (H-02, H-24) A server started with `--noreload` keeps old Python. Two sign-ins by the same user end each other. The first few pages opened at once on a cold server can answer 500. Redis started inside a repository leaves a `dump.rdb` that ends up in a commit ([suite 106](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/106), [suite 110](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/110)). Another version of `ruff` reformats files you did not touch. Sign-in links are limited to five an hour.
+
+**L-38. A failed check is not always a failed test.** (H-11) Twice the job failed because GitHub could not download Frappe. Read the first error, not the last line.
+
+**L-39. The check script can be wrong too.** (H-21) The first run of the picture check reported a problem that was in the check. It was corrected and passed 20 of 20. Say which it was.
+
+## Working together
+
+**L-40. One owner for each environment, and say so before you touch it.** (H-08, H-11) Two sessions deployed to staging at the same moment. Another day, a rehearsal replaced staging's database in the middle of someone's Medusa test; a restore ten minutes later saved the work. Since then a thread announces its start and its end, and production has one owner. No clash since.
+
+**L-41. Agree who touches which file before writing.** (H-19, H-20) Two threads split a page in one exchange: who owns which file, which decision number, one release and not two. Both merged the same evening. Where nobody did this, one request sent to about ten threads made duplicate work and two threads took the same decision number.
+
+**L-42. The changelog is where parallel work collides.** (H-19 to H-24) Nearly every conflict of the last days was in `CHANGELOG.md`. One pull request passed all its checks and then had to start again. **Do:** one small file for each change, joined at release (R-06).
+
+**L-43. Put rules for everyone in one file.** (H-24) "What may still merge?" was answered in messages, and the answers differed. One page with dates and limits ended it.
+
+**L-44. A gap nobody owns stays a gap.** (H-16) The audit said "no pricing engine exists" and stopped there. **Do:** end each review with a table: finding, owner, next step, date. "Nobody yet" is a valid owner and must be said out loud.
+
+**L-45. Read what the owner has already written first.** (H-22) A plan for delivery was wrong in two places that an existing document had settled. **Do:** search the project's files before asking a question or proposing a design, and list what you read.
+
+**L-46. "I approve everything" does not cover what cannot be undone.** (all) We took it as a yes to build and merge, and still asked for production, deletion and anything that reaches a customer. It was never wrong to ask once.
+
+**L-47. Notes go stale; check the live fact.** (H-06) The plan's biggest risk was a version that production had already passed. **Do:** write where and when a fact was seen, and look again before planning around it.
+
+**L-48. The owner's short questions find the gaps.** (H-19, H-21) "Can a 16-year-old use it?", "How did you account for ten pictures?", "Can we use it in any shop?" each led to missing work. **Do:** ask yourself those three before you present: who will use it, how many, and where else.
+
+**L-49. Say what was not tried.** (all) The most useful line in our reports was often the last one: "tested with a stand-in, not with a real key". It is why nobody planned a launch around something unproven.
+
+## Repositories and documents
+
+**L-50. Decide on the first day whether a repository is public, and write for that.** (H-06) All three are public on purpose. A check now stops addresses and keys ([suite 5](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/5), [PIM 69](https://github.com/WB-DevWorld/cetech_pim/pull/69), [Bridge 61](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/61)), but it came after the repositories were in use. Names of people and business figures still need a person's eye.
+
+**L-51. A log that only grows stops being read.** (H-06) The PIM's instruction file reached 373 KB. It is now a short page with links to decisions, wording and history ([PIM 48](https://github.com/WB-DevWorld/cetech_pim/pull/48), [Bridge 24](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/24)).
+
+**L-52. A list of open work is wrong the day after it is written.** (H-06) The Bridge's job list said "not built" for things already shipped ([Bridge 29](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/29)), and a decision was marked open after it was built ([PIM 52](https://github.com/WB-DevWorld/cetech_pim/pull/52)). **Do:** change the list in the pull request that does the work.
+
+**L-53. Work that is only on one computer does not exist for the others.** (H-10, H-22) Plans in a local folder were invisible to cloud sessions until they were brought in. **Do:** put plans in the repository, and private ones in the shared project files.
+
+## What worked well: keep doing it
+
+- Slices small enough that stopping at any point leaves something usable.
+- Sealed copies of approved content, and one versioned contract for what is sent.
+- Drafts for all records of money, which a person submits.
+- Dry run by default for every script.
+- A way back that was tried, not only written.
+- Plain-language reports: done, next, left.
+- Asking a colleague thread one precise question, with the reason.
+
+## What we should not do again
+
+- Merge a fix for a cause we have not seen.
+- Test only with a stand-in, then call it done.
+- Start a production window before the person who must press the button is there.
+- Build for a business model that is still being decided.
+- Give the same open request to many threads without splitting it.
+- Take a number, a version or an item list from memory or from staging and use it on production.
