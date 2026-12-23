@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 13:49 Ghana time (UTC).** Other teams' repositories last read: 13:32. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 14:02 Ghana time (UTC).** Other teams' repositories last read: 14:02. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -73,10 +73,10 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
-## Read in the other repositories, 23 Dec, 13:32
+## Read in the other repositories, 23 Dec, 14:02
 
-- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 658c998): no change in its code. Its staging update waits for access to Dokploy, so it can't yet be proven to run the newest version, and the plan company is not set up there.
-- **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` d95e905): the bag, delivery and payment are now three steps (PR 267), not on staging yet. Delivery choices, Mobile Money and picture addresses are on its staging.
+- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 3469d6b): documents only since our last reading. Publishing the six products on staging, its staging update and the plan company there wait for the owner's sign-ins.
+- **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` c2a14a4): the three-step bag, delivery choices, Mobile Money and picture addresses are on its staging, and its release fault is repaired. It is ready for the first practice order.
 - **[Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)**: not part of this launch.
 - **AccessLobby**: nothing found that changes our work.
 
@@ -86,7 +86,7 @@ The production runbook's part B was renumbered on 23 Dec: prices and tax lines a
 2. **Time.** Nothing has yet been ordered from end to end on the launch versions.
 3. **Pictures.** Launch pictures are on the shop's website, and Matlao can load them only once its new version (PR 263, on its staging) is on production.
 4. **Second approver.** Each product needs one person to prepare it and another to approve it.
-5. **Staging disk.** Freed on the owner's yes at 13:07: 11.4 GB free of 75 GB (85% used). Builds may go on. Unused images of all teams take up to 20.5 GB, so it will fill again; each team should clear its own old ones.
+5. **Staging disk.** 14.0 GB free of 75 GB at 13:55 (measured by Matlao), after we and Matlao each cleared our own files. It fills quickly; each team should clear its own old images.
 6. **By hand at launch (Bridge 0.21.0).** Staff must work out the delivery day themselves, take a product off sale in Medusa when it is taken off the PIM's list, and check ERPNext's order when Medusa refunds or changes an order already sent. Built for after the launch: Bridge PRs 67 and 68 (merged, not released).
 
 ## Frozen for the launch
@@ -95,6 +95,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 14:02.** Four repositories read. Matlao's staging is ready for the first practice order; the six products still have to be published in staging Medusa.
 - **23 Dec, 13:49.** PR 97 merged (delivery charges account, runbook step 6b). Waiting for the owner: a time for the production update, the count, and publishing the six products in staging Medusa for the first practice order.
 - **23 Dec, 13:33.** Staging: the shop now has its account for delivery charges, on the connection too. Production has it already on the shop's Medusa stock location, so nothing changes there. No order with delivery has been tried yet.
 - **23 Dec, 13:32.** Four repositories read. Next for all: the six products published in staging Medusa, then the first practice order through Matlao's staging.
