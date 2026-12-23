@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 13:22 Ghana time (UTC).** Other teams' repositories last read: 13:02. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 13:31 Ghana time (UTC).** Other teams' repositories last read: 13:02. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -55,6 +55,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 | Team | Need |
 |---|---|
 | Medusa | On staging, run `add-company.js` for `bpa` and then `matlao-plans.js` (MATLAO-PLAN-PAYMENTS.md, section 6). Until both have run, the Bridge can neither connect the plans channel nor send "no tax" for plans |
+| Medusa | **Now, on staging:** publish the six launch products (drafts since 13:30: EKOBIT strip, INGCO brush, Bosmt tape measure, ANT bulb, cabinet hinges, WADFOW hex keys), so that practice orders can start |
 | Medusa | Proof that staging runs its newest version (waits for the owner's change in Dokploy), then part B of the staging test with us |
 | Matlao | A signed-in checkout on its staging with the real Medusa, then the same version on production (it also allows product pictures from the shop's website) |
 
@@ -94,6 +95,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 13:31.** Six launch products approved on staging on the owner's yes and sent to staging Medusa: once each, prices and stock right, as drafts. Found: the shop has no account for delivery charges, so orders with delivery would wait for a person; the script for it is in a pull request and in the runbook as step 6b.
 - **23 Dec, 13:22.** PR 96 merged: goods in stock without a cost now get the cost of the count list. Waiting for the owner: a time for the production update, the count, and approval of the six products on staging.
 - **23 Dec, 13:17.** On staging the shop has practice stock of the six launch products, sold to it by the owner's company with VAT, and one wrong price between the two companies is corrected (PR 95). The count step missed goods in stock without a cost; fixed in a pull request.
 - **23 Dec, 13:13.** Six prepared launch products are in the PIM on staging, at Ready for Review with a listing each; a second run made nothing. Not approved and not sent to Medusa yet.
