@@ -10,7 +10,9 @@ Set-up records and settings only. Nothing here makes an Item, a price, a stock e
 | --- | --- |
 | `setup_settings.py` | The settings, as 31 steps in the groups of the question sheet (A tax, B selling, C payments, E stock and buying, F people and access, G books, H technical). Dry run unless `--apply` |
 | `laptop_fixture.py` | Laptop only: makes a fresh site look like production in the parts the steps touch, so a fresh site can stand in for the copy. Refuses a site whose name does not end in `.localhost`, or one that holds an invoice or a ledger entry |
+| `pim_first.py` | Checks that a site is ready for the PIM to make the ERPNext Items, and switches it on with the shop cost centre rule. Dry run unless `--apply`. Its own section is at the end |
 | `launch_products.py` | Loads chosen products from a prepared content file into the PIM, on Items that exist: families, details, categories, text, picture links, one offer of one stock unit and a listing. Drafts only; `--send` puts complete ones up for review. Dry run unless `--apply`. Its own section is at the end |
+| `staging_picture_check.py` | Checks on staging, against the real staging Medusa, that pictures arrive as the PIM says: order, main picture, colours, a shop's own choice, Kept in the Shop, changed back. One practice product of its own (Items PICCHECK-RED and PICCHECK-BLUE), taken off sale at the end. Refuses a store not marked Staging. `--look` only reads; `--run <approver's login>` sends, on Frank's word each time. Passed 20 of 20 on 23 December 2026 |
 
 ## How to run
 
@@ -186,3 +188,11 @@ Tried on 23 Dec 2026 on a throwaway site (ERPNext 16.60.0, PIM 0.28.0) with made
 - It writes 50 Items at a time. If one fails, the run stops and says how many were written; run it again to go on.
 
 Tried on 23 Dec 2026 on a throwaway site (ERPNext 16.60.0) with 68 lines: 63 groups, 63 brands, 3 disabled Items made active and 2 prices written; a second run wrote nothing; variants kept their own names and descriptions when their template was saved; an Item older than the moment given was left alone; a line made to fail as the 56th stopped the run with the first 50 kept. Tests: `python -m unittest erpnext/pim/test_item_corrections.py`.
+
+## PIM first
+
+Frank, 22 Dec 2026: products start in the PIM, which makes the ERPNext Item with its shop's cost centre, and the rule "Every Item Needs a Shop or Business Cost Centre" is on. `pim_first.py <site> --unit <stock unit> --owner "<company>"` (dry run unless `--apply`) sets PIM Settings for that, and refuses while an enabled Item has no shop that counts, or the unit, item group or owner for new Items is missing. It writes PIM Settings only. "Editors Too" is shown, never changed. `--off --apply` switches both off again.
+
+Order on a site: PIM 0.27.0 or later; backup; `../companies/item_shops.py` until it ends with 0 Items without a shop; this script, dry run then `--apply`; a second run says 0 changes. Then make one trial product as a draft and look at its Items.
+
+Tried on a throwaway site with PIM 0.29.1, 23 Dec 2026: refused with no unit, no owner and an unknown unit; 4 changes written; a second run 0; switched off again; refused, with nothing written, once one Item had no shop. Tests: `python -m unittest erpnext/pim/test_pim_first.py`.

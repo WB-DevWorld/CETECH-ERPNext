@@ -145,6 +145,15 @@ def needed(content, products):
 	return families, [a for a in content["attributes"] if a["code"] in names], ordered
 
 
+def brands(products):
+	"""The brand names these products carry, each once whatever its capitals."""
+	names = {}
+	for product in products:
+		if product.get("brand"):
+			names.setdefault(product["brand"].lower(), product["brand"])
+	return list(names.values())
+
+
 def parse(argv):
 	opts = {"--content": "", "--only": "", "--surface": "", "--prices": PRICES}
 	site, flags = None, {"--apply": False, "--send": False}
@@ -224,6 +233,12 @@ def set_up(frappe, run, content, products):
 			{"category_code": c["code"], "category_name": c["name"], "parent_pim_category": c["parent"], "is_group": c["is_group"]},
 			same=("parent_pim_category", "is_group"),
 		)
+	for brand in brands(products):
+		if frappe.db.exists("Brand", brand):
+			run.ok(f"brand {brand}")
+		else:
+			run.change(f"brand {brand}")
+			frappe.get_doc({"doctype": "Brand", "brand": brand}).insert()
 
 
 def item_problem(frappe, item, prices):
@@ -257,10 +272,8 @@ def make_product(frappe, content, product, surface, send):
 
 	attributes = {a["code"]: a for a in content["attributes"]}
 	item = product["item"]
-	brand = product.get("brand")
-	if brand:
-		held = frappe.db.get_value("Brand", brand, "name")
-		brand = held or frappe.get_doc({"doctype": "Brand", "brand": brand}).insert().name
+	# set_up has made it; the site's own spelling counts, as MariaDB ignores capitals.
+	brand = frappe.db.get_value("Brand", product["brand"], "name") if product.get("brand") else None
 	model = product.get("manufacturer_model")
 	doc = frappe.get_doc(
 		{
@@ -268,7 +281,7 @@ def make_product(frappe, content, product, surface, send):
 			"product_name": product["name"],
 			"product_family": product["family"],
 			"primary_category": product["category"],
-			"brand": brand or None,
+			"brand": brand,
 			"manufacturer_model": model or "",
 			"attribute_values": [value_row(a, v, attributes) for a, v in product["details"].items()],
 		}

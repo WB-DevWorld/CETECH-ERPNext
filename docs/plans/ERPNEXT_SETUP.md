@@ -24,19 +24,19 @@ Every step is rehearsed on **staging** with a fresh copy of **production's** new
 | 4 | Tax and E-VAT | Item tax template with VAT, NHIL, GETFund; zero-rated and exempt templates; categories and rules; withholding 3/5/7.5% (GHS 2,000 a year) and 7% withholding VAT. Rounding waits for GRA's sheet. E-VAT signing is its own app after GRA onboarding | PIM script A | E-VAT scope (accountant or GRA); exempt goods by tariff code (accountant) |
 | 5 | Warehouses and stock | FIFO, no negative stock; no prices created by transactions; back-dating for Stock Managers only; shop from Item Group; opening stock as an opening reconciliation | PIM script E | Q15, Q43, the web shop's warehouses, count date and team |
 | 6 | Pricing | One price writer; B2B Users and seven group lists tied to customer groups; delivery as a taxable line | PIM script B; Bridge script | Two price editors |
-| 7 | Till | Tax-included template (urgent: the till charges no tax today); Cash, Mobile Money, Card; write-off GHS 0.50; discounts 0% cashier, 10% supervisor; open session closed; TIN on the receipt, GRA block after E-VAT | PIM script B2, C | Cashiers, who closes each day, printer model |
-| 8 | Buying | Purchase Order and Receipt before a bill, cash-bill exception; Frank approves above GHS 5,000; landed costs; supplier TINs | PIM script E | Nothing beyond the defaults |
+| 7 | Till | Tax-included template; Cash, Mobile Money, Card; a small write-off limit; a discount limit for each role; open session closed; TIN on the receipt, GRA block after E-VAT | PIM script B2, C | Cashiers, who closes each day, printer model |
+| 8 | Buying | Purchase Order and Receipt before a bill, cash-bill exception; an approval limit; landed costs; supplier TINs | PIM script E | Nothing beyond the defaults |
 | 9 | Users and roles | System Managers down to Frank plus one service account; buyers lose Item, price and stock-count editing; Accounts lead; least privilege; two-step sign-in once email works | PIM script F | Accounts lead, two Item maintainers, two Stock Managers |
 | 10 | Outgoing email | One sending account; SPF, DKIM, DMARC; a way out for the worker server; staging sends to a test mailbox only | New | Provider (Gmail or Brevo) and address |
 | 11 | Insights | Own site on the Insights server; read-only database user without salary or personal HR data; dashboards: sales and margin by shop, VAT by month, stock value by shop, till over/short | New, with the infrastructure work | Nothing now |
-| 12 | Server hardening | SSH keys only, root password sign-in off; firewall 22/80/443, database and workers private; Dokploy behind two-step sign-in; automatic security updates; failed sign-ins blocked; strong Administrator password | New, with the infrastructure work | Frank's own key added first |
+| 12 | Server hardening | The usual hardening of servers and sign-ins; the list is kept outside this repository | New, with the infrastructure work | Frank's own key added first |
 
 Payroll is prepared, not switched on (accountant, salary details, Tier 2 trustee).
 
 ## Decisions for Frank
 
-1. E-VAT: is CETECH in GRA's mandatory group; start onboarding.
-2. The till's tax fix on production ahead of the other steps.
+1. E-VAT: scope and onboarding.
+2. Which step goes to production ahead of the others.
 3. The company TIN.
 4. Outgoing email provider and address (recommended: Brevo).
 5. Names: Accounts lead, cashiers, price editors, Item maintainers, Stock Managers, remaining System Managers.

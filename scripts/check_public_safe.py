@@ -25,6 +25,13 @@ RULES = [
     ("an NFS share id", re.compile(r"share-[0-9a-f]{8}-[0-9a-f]{4}-", re.I)),
     ("a private key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("a GitHub token", re.compile(r"\b(ghp|gho|ghs|ghu|github_pat)_[A-Za-z0-9_]{20,}")),
+    ("a sign-in to a server", re.compile(r"\b(?:root|ubuntu|debian|admin)@\d{1,3}(?:\.\d{1,3}){3}")),
+    ("a private email address", re.compile(r"@(?:gmail|googlemail|yahoo|hotmail|outlook|icloud)\.", re.I)),
+    ("a payment provider key", re.compile(r"\b[sp]k_live_[A-Za-z0-9]{20,}")),
+    ("a Medusa secret key", re.compile(r"\bsk_[0-9a-f]{64}\b")),
+    ("a WooCommerce key", re.compile(r"\bc[ks]_[0-9a-f]{40}\b")),
+    ("an AI provider key", re.compile(r"\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{32,}")),
+    ("an AWS key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("an encryption key", re.compile(r"encryption_key\"?\s*[:=]\s*\"?[A-Za-z0-9_\-=]{20,}")),
 ]
 SKIP = {"scripts/check_public_safe.py"}
