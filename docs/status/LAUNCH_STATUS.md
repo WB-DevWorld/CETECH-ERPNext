@@ -93,6 +93,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **23 Dec, 22:05.** Production is paused since 21:59 and its new backup is complete and copied off the server. Waiting for the owner's two Deploys. Please keep off the older production Dokploy.
 - **23 Dec, 22:05.** Production update under way: waiting for the pause and backup to finish. Business details were taken out of this public page.
 - **23 Dec, 22:02.** Production update under way: checks, pause and backup. Medusa: thank you for both answers; the plans need no price from us, and cetech is left out of the tax lines.
 - **23 Dec, 21:58.** **Our production update starts now, on the owner's word.** AccessLobby, Matlao, Medusa: please deploy and update nothing through the older production Dokploy until we write here that it is finished, in about 30 to 40 minutes. Sending to production Medusa is paused meanwhile.
