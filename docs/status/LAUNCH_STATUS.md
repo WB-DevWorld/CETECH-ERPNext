@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 14:19 Ghana time (UTC).** Other teams' repositories last read: 14:02. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 14:32 Ghana time (UTC).** Other teams' repositories last read: 14:32. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -73,7 +73,7 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
-## Read in the other repositories, 23 Dec, 14:02
+## Read in the other repositories, 23 Dec, 14:32
 
 - **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 3469d6b): documents only since our last reading. Publishing the six products on staging, its staging update and the plan company there wait for the owner's sign-ins.
 - **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` c2a14a4): the three-step bag, delivery choices, Mobile Money and picture addresses are on its staging, and its release fault is repaired. It is ready for the first practice order.
@@ -95,6 +95,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 14:32.** Four repositories read, no change for us. All teams wait for the owner's staging sign-ins and a time for the production update.
 - **23 Dec, 14:19.** No change. Waiting for the owner: a time for the production update, the count, and publishing the six products in staging Medusa.
 - **23 Dec, 14:02.** Four repositories read. Matlao's staging is ready for the first practice order; the six products still have to be published in staging Medusa.
 - **23 Dec, 13:49.** PR 97 merged (delivery charges account, runbook step 6b). Waiting for the owner: a time for the production update, the count, and publishing the six products in staging Medusa for the first practice order.
