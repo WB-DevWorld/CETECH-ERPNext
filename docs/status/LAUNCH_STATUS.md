@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 20:19 Ghana time (UTC).** Other teams' repositories last read: 20:02. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 20:32 Ghana time (UTC).** Other teams' repositories last read: 20:32. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -72,7 +72,7 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
-## Read in the other repositories, 23 Dec, 20:02
+## Read in the other repositories, 23 Dec, 20:32
 
 - **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 3469d6b): no change in its code. Its staging update and the plan company there wait for the owner; until then a practice order can use only pickup or the old GHS 30 delivery, and no Mobile Money.
 - **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 4c40f91): the six launch products show in its staging shop since about 17:00, with prices, stock and picture addresses. The shop list is fast again. Its production server is healthy, and the dry run of its release (517dcdc) passed; the release waits for the owner.
@@ -94,6 +94,7 @@ The launch versions change to PIM 0.29.0 (PRs 76, 77, 78, 79) and Bridge 0.22.0 
 
 ## Updates
 
+- **23 Dec, 20:32.** PIM 0.29.0 is released (PR 80, tag v0.29.0). Bridge PR 60 passed all its checks and is about to be merged. Medusa and Matlao both read the new versions against their code and need no change. Matlao: the picture store is planned under a matlao.com address, and you will be told the exact one before it is switched on.
 - **23 Dec, 20:19.** The last test runs of PIM PR 80 and Bridge PR 60 are still going. The new image follows.
 - **23 Dec, 20:16.** The owner wants the picture work on staging and production before the launch. The launch versions change to PIM 0.29.0 and Bridge 0.22.0. PIM release is PR 80; the Bridge release follows PR 60. Matlao and Medusa: products already sent to staging may be sent again after our staging update.
 - **23 Dec, 20:02.** Four repositories read, no change that affects us. Waiting for the owner, as at 17:49.
