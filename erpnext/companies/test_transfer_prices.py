@@ -76,10 +76,16 @@ class Plan(unittest.TestCase):
 
 class Parse(unittest.TestCase):
 	def test_defaults_and_options(self):
-		self.assertEqual(tp.parse(["s"]), ("s", False, "Consolidated Businesses", "Standard Selling (incl. VAT)", False))
-		self.assertEqual(tp.parse(["s", "--retail", "X", "--retail-before-vat", "--apply"]), ("s", True, "Consolidated Businesses", "X", True))
+		self.assertEqual(tp.parse(["s"]), ("s", False, "Consolidated Businesses", "Standard Selling (incl. VAT)", False, []))
+		self.assertEqual(tp.parse(["s", "--retail", "X", "--retail-before-vat", "--apply"]), ("s", True, "Consolidated Businesses", "X", True, []))
 		with self.assertRaises(SystemExit):
 			tp.parse(["s", "--nope"])
+
+	def test_only_these_items(self):
+		self.assertEqual(tp.parse(["s", "--only", "A, B,"])[-1], ["A", "B"])
+		for argv in (["s", "--only"], ["s", "--only", " , "]):
+			with self.assertRaises(SystemExit):
+				tp.parse(argv)
 
 
 if __name__ == "__main__":

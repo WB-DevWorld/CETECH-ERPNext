@@ -18,7 +18,8 @@ Run from the bench's `sites` folder, as plain Python (never with bench console),
         ../env/bin/python /path/to/transfer_prices.py <site>            # dry run: the prices it would set
         ../env/bin/python /path/to/transfer_prices.py <site> --apply
 
-Options: --shop "<name>" (default Consolidated Businesses); --retail "<price list>"; --retail-before-vat.
+Options: --shop "<name>" (default Consolidated Businesses); --retail "<price list>"; --retail-before-vat;
+--only 10606,10648 (these items alone; the run is refused if one is not owned by another company than the shop).
 
 It is safe to run again after any change of retail prices or commission: a price already right is left,
 one that differs is set again (this list is worked out, never typed by hand), and an item with an
@@ -127,7 +128,7 @@ def shop_vat_on(frappe, shop):
 	return not frappe.db.get_value("Sales Taxes and Charges Template", name, "disabled")
 
 
-def run(frappe, shop, retail, before_vat, apply):
+def run(frappe, shop, retail, before_vat, apply, only=()):
 	for doctype, name in (("Company", shop), ("Price List", retail), ("Price List", TRANSFER_LIST)):
 		if not frappe.db.exists(doctype, name):
 			raise SystemExit(f"FAILED: no {doctype} {name}; nothing done")
@@ -140,6 +141,11 @@ def run(frappe, shop, retail, before_vat, apply):
 		for r in frappe.get_all("Item", filters={OWNER_FIELD: ["is", "set"], "disabled": 0}, fields=["name", OWNER_FIELD])
 		if r.get(OWNER_FIELD) != shop
 	}
+	if only:
+		unknown = sorted(set(only) - set(items))
+		if unknown:
+			raise SystemExit(f"FAILED: not an enabled Item owned by another company than the shop: {', '.join(unknown)}; nothing done")
+		items = {item: items[item] for item in only}
 	# Staging rehearsal, 20 Dec 2026: 8 template Items had a retail price (imported), and ERPNext
 	# refuses an Item Price on a template, so --apply failed. Templates are listed and left.
 	templates = set(frappe.get_all("Item", filters={"has_variants": 1, "name": ["in", list(items) or [""]]}, pluck="name"))
@@ -165,7 +171,7 @@ def run(frappe, shop, retail, before_vat, apply):
 
 
 def parse(argv):
-	site, apply, shop, retail, before_vat = None, False, SHOP, RETAIL, False
+	site, apply, shop, retail, before_vat, only = None, False, SHOP, RETAIL, False, []
 	it = iter(argv)
 	for a in it:
 		if a == "--apply":
@@ -176,6 +182,10 @@ def parse(argv):
 			retail = next(it, "") or RETAIL
 		elif a == "--retail-before-vat":
 			before_vat = True
+		elif a == "--only":
+			only = [item.strip() for item in next(it, "").split(",") if item.strip()]
+			if not only:
+				raise SystemExit(__doc__)
 		elif a.startswith("--"):
 			raise SystemExit(f"unknown option {a}\n{__doc__}")
 		elif site is None:
@@ -184,11 +194,11 @@ def parse(argv):
 			raise SystemExit(__doc__)
 	if not site:
 		raise SystemExit(__doc__)
-	return site, apply, shop, retail, before_vat
+	return site, apply, shop, retail, before_vat, only
 
 
 def main(argv):
-	site, apply, shop, retail, before_vat = parse(argv)
+	site, apply, shop, retail, before_vat, only = parse(argv)
 	import frappe
 
 	frappe.init(site=site, sites_path=".")
@@ -197,7 +207,7 @@ def main(argv):
 	try:
 		say(f"site {site}, shop {shop}: {'APPLY' if apply else 'DRY RUN (reading only)'}")
 		try:
-			code = run(frappe, shop, retail, before_vat, apply)
+			code = run(frappe, shop, retail, before_vat, apply, only)
 		except SystemExit as exc:
 			frappe.db.rollback()
 			say(str(exc))
