@@ -45,6 +45,7 @@ Copy `erpnext/` into one folder in the backend container. Each script is first r
 | 4 | `companies/plan_seller.py <site>` | BPA CETECH GLOBAL LTD, the five plan Items, the Sales Channel "Matlao plans" |
 | 5 | `tax/company_tax.py <site> --company "BPA CETECH GLOBAL LTD"`, then the same with `--vat off` | VAT ready for the plan seller, switched off (Frank, 23 Dec 2026) |
 | 6 | `companies/shop_payments.py <site> --held-by <name> --connection <connection> --paystack-for "Consolidated Businesses,BPA CETECH GLOBAL LTD"` | The Mobile Money account, and where Paystack money goes for each company |
+| 6b | `companies/delivery_income.py <site>` | The shop's account for delivery charges. Without one, every order with a delivery charge waits for a person. Production has it already, named on the shop's Medusa stock location (read 23 Dec), so 0 changes are expected. Never with `--replace` there: CETECH Ghana's own location has delivery too |
 
 By hand, in ERPNext:
 
@@ -60,7 +61,7 @@ By hand, in ERPNext:
 
 | Part | Go when |
 |---|---|
-| Goods on Matlao | A and B 1 to 3, 6 and 8 to 12 are done and one real small order was paid, seen in ERPNext and refunded |
+| Goods on Matlao | A and B 1 to 3, 6, 6b and 8 to 12 are done and one real small order was paid, seen in ERPNext and refunded |
 | Manual Mobile Money | A practice order waits until staff confirm it, then makes its draft Sales Order; a refused one makes none |
 | Plan payments | B 4, 5, 7, 10 and 11 are done, and a practice plan order made a draft Sales Order for the plan seller, with no tax and no delivery |
 
