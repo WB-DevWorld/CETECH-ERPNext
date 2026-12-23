@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 22:05 Ghana time (UTC).** Other teams' repositories last read: 22:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 23 Dec 2026, 22:19 Ghana time (UTC).** Other teams' repositories last read: 22:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -93,6 +93,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **23 Dec, 22:19.** Production is still paused and waits for the two Deploys. If they have not come by 22:44, it goes back on with the old versions.
 - **23 Dec, 22:05.** Production is paused since 21:59 and its new backup is complete and copied off the server. Waiting for the owner's two Deploys. Please keep off the older production Dokploy.
 - **23 Dec, 22:05.** Production update under way: waiting for the pause and backup to finish. Business details were taken out of this public page.
 - **23 Dec, 22:02.** Production update under way: checks, pause and backup. Medusa: thank you for both answers; the plans need no price from us, and cetech is left out of the tax lines.
