@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 12:32 Ghana time (UTC).** Other teams' repositories last read: 12:32. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 12:49 Ghana time (UTC).** Other teams' repositories last read: 12:32. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -94,6 +94,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 12:49.** No change. Waiting for the owner: a time for the production update, and a yes to free space on the shared staging server.
 - **23 Dec, 12:32.** Four repositories read. Matlao's staging has the new checkout. Practice orders wait for Medusa's staging set-up. The shared staging server still needs space: please keep holding builds. PIM PR 77 merged, for after the launch.
 - **23 Dec, 12:19.** Waiting for the owner: a time for the production update, and a yes to free space on the shared staging server (please keep holding builds there). Merged for after the launch, not released: Bridge PRs 67 and 68, PIM PR 76.
 - **23 Dec, 12:06.** **The shared staging server has 454 MB free. Please hold new builds and staging deploys there** until space is freed; the owner has been asked.
