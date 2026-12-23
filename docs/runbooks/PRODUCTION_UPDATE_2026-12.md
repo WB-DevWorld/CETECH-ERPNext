@@ -1,6 +1,6 @@
 # Production update for the 26 December 2026 launch
 
-From PIM 0.21.0 and Bridge 0.15.2 to the versions in `release/manifests/candidate.json` (PIM 0.29.0, Bridge 0.22.0 since 23 Dec 2026, 20:53; the earlier candidate, PIM 0.28.0 with Bridge 0.21.0, is the way back if these fail). The base image is the same, so Frappe and ERPNext do not change version.
+From PIM 0.21.0 and Bridge 0.15.2 to the versions in `release/manifests/candidate.json` (PIM 0.29.1, Bridge 0.22.0 since 23 Dec 2026, 21:24; the earlier candidate, PIM 0.28.0 with Bridge 0.21.0, is the way back if these fail). The base image is the same, so Frappe and ERPNext do not change version.
 
 **Nothing here runs without Frank's word for production. Frank changes the image setting in Dokploy and presses Deploy.** Real names of hosts, projects and connections are on the servers and in the project's own notes, not here.
 
