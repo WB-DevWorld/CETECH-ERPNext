@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 11:51 Ghana time (UTC).** Other teams' repositories last read: 11:32. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 12:01 Ghana time (UTC).** Other teams' repositories last read: 11:32. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -8,7 +8,7 @@ Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest c
 
 | Part | State | What is missing |
 |---|---|---|
-| Goods on Matlao | **Not ready** | Production not updated (rehearsed; approved by the owner; under way); no launch stock booked; no launch products in the production PIM; no practice order |
+| Goods on Matlao | **Not ready** | Production not updated (rehearsed; approved by the owner; waits for a time with the owner); no launch stock booked; no launch products in the production PIM; no practice order |
 | Manual Mobile Money | **Not ready** | Medusa's and Matlao's parts are merged; no test order yet |
 | Plan payments | **Not ready** | The plan seller and plans channel are not on Medusa staging; Matlao's side is merged and switched off; no test order yet |
 
@@ -31,8 +31,8 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 
 | What | State |
 |---|---|
-| **Production update** to PIM 0.28.0 and Bridge 0.21.0, with the set-up of runbook part B, rows 1 to 6 | Approved by the owner. New version loaded, backup taken and checked, sending to Medusa and scheduled jobs paused since 10:42. Waits for the owner's Deploy |
-| The launch stock script on staging, and a check of which staging goods can be used for practice orders | Paused during the production update; nothing written yet |
+| **Production update** to PIM 0.28.0 and Bridge 0.21.0, with the set-up of runbook part B, rows 1 to 6 | Approved by the owner, **not done**. The Deploy did not come in the first window (10:42 to 12:00), so sending to Medusa and scheduled jobs are back on, on the old versions. New version is loaded; next window when the owner is ready |
+| Practice orders on staging (Paystack, manual Mobile Money, plan) | Wait for Medusa's staging set-up. The launch stock script passed on staging (count, sale to the shop, shop's purchase); its unit fix (PR 91) was tried there without writing |
 
 ## Outstanding, in order
 
@@ -94,6 +94,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 12:01.** **Production is not updated.** The Deploy did not come by 12:00, so scheduled jobs and sending to Medusa are back on, on the old versions. A new window follows when the owner is ready.
 - **23 Dec, 11:51.** Bridge PR 67 merged to its main branch, not released and not part of the launch: refunds and changed totals go to a person, orders are read every five minutes. Three things to do by hand at launch are added to the risks.
 - **23 Dec, 11:49.** The corrected stock and transfer price scripts were tried on staging without writing: an item stocked by the yard takes its yard price. Production update still waits for the owner's Deploy; the paused jobs go back on at 12:00 if it has not come.
 - **23 Dec, 11:32.** Four repositories read: Matlao merged delivery choices and Mobile Money, Medusa merged its Mobile Money fix. A loader for the prepared products is merged (PR 92), not used yet. Production update still waits for the owner's Deploy.
