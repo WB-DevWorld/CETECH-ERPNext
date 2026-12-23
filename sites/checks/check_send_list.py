@@ -10,6 +10,7 @@ Run from the bench `sites` folder. `try` refuses a site whose name is the real o
 of the rest of the store app are in cetech_pim's `check_after_migrate.py`.
 """
 
+import json
 import sys
 
 import frappe
@@ -76,11 +77,17 @@ for doctype in (CHANGE, ATTEMPT):
 	secrets = [field.fieldname for field in meta.fields if field.fieldtype == "Password"]
 	check(f"{doctype}: no field for a password or key", not secrets, secrets or "")
 
-# From 0.6.0 the WooCommerce sender is registered. It sends only to a store that is Live and
-# whose Store Connection has a Read and Write key with Sending to This Store Is Allowed ticked.
+# From 0.6.0 the WooCommerce sender is registered, and since then one for Medusa. They send only to a
+# store that is Live and whose Store Connection has a Read and Write key with Sending to This Store Is
+# Allowed ticked.
+OWN_SENDERS = {
+	kind: f"cetech_commerce_bridge.{kind}.sender.Sender"
+	for kind in ("woocommerce", "medusa")
+	if kind in frappe.get_hooks("pim_store_systems", {})
+}
 check(
-	"the WooCommerce sender is the only sender",
-	registered_senders() == {"woocommerce": "cetech_commerce_bridge.woocommerce.sender.Sender"},
+	"the only senders are the store app's own, one for each kind of store",
+	bool(OWN_SENDERS) and registered_senders() == OWN_SENDERS,
 	registered_senders() or "none",
 )
 open_stores = []
@@ -153,46 +160,21 @@ if frappe.db.exists("Workspace", "Store App Overview"):
 	labels = frappe.get_all(
 		"Sidebar Item", filters={"parent": "Commerce Bridge", "type": "Link"}, pluck="label", order_by="idx"
 	)
-	receiving = ["Incoming Messages", "Handling Attempts"] if incoming else []
-	connections = ["Store Connections"] if frappe.db.exists("DocType", "Bridge Store Connection") else []
-	# From 0.12.0: markets.
-	if frappe.db.exists("DocType", "Bridge Market"):
-		connections.append("Markets")
-	# From 0.14.0: the Sales Regions, after the markets that name them.
-	if frappe.db.exists("DocType", "Sales Region"):
-		connections.append("Sales Regions")
-	bringing_in = ["Store Products", "Import Runs"] if importing else []
-	if frappe.db.exists("DocType", "Bridge Map Line"):
-		bringing_in += ["The Map", "Intake Batches"]
-	# From the lane 3 take-in (Take in as imported): its runs and what it could not read.
-	if frappe.db.exists("DocType", "Bridge Take-In Run"):
-		bringing_in += ["Take-In Runs", "Intake Exceptions"]
-	# The report of codes that say something, beside them (checker's look of 30 Nov 2026).
-	if frappe.db.exists("Report", "Codes That Say Something"):
-		bringing_in.append("Codes That Say Something")
-	if frappe.db.exists("DocType", "Bridge Difference"):
-		bringing_in += ["Differences", "Alerts"]
-	# From 0.12.0: the store's prices beside ERPNext's.
-	if frappe.db.exists("DocType", "Bridge Store Price Line"):
-		bringing_in.append("Store Price Lines")
-	orders = ["Store Orders"] if order_counts else []
-	# From 0.11.0: which ERPNext Customer each of a store's customer numbers is.
-	if frappe.db.exists("DocType", "Bridge Store Customer"):
-		orders.append("Store Customers")
-	expected = [
-		"Overview",
-		*connections,
-		"Outgoing Changes",
-		"Send Attempts",
-		*receiving,
-		*orders,
-		*bringing_in,
+	# The app's own file says what the menu holds, so that this check needs no change with each release.
+	with open(
+		frappe.get_app_path(
+			"cetech_commerce_bridge", "commerce_bridge", "sidebar", "commerce_bridge", "commerce_bridge.json"
+		)
+	) as menu_file:
+		menu = json.load(menu_file)["items"]
+	expected = [item["label"] for item in menu if item["type"] == "Link"]
+	check("the menu is the one this version of the store app holds", labels == expected, labels)
+	lost = [
+		item["label"]
+		for item in menu
+		if item["type"] == "Link" and not frappe.db.exists(item["link_type"], item["link_to"])
 	]
-	plans = ["Store Profiles", "Captured Plans"]
-	# From 0.12.1: Channels > Product Feeds, after the store plans.
-	if frappe.db.exists("DocType", "Bridge Product Feed"):
-		plans.append("Product Feeds")
-	check("the menu names things in words", labels == [*expected, *plans], labels)
+	check("every line of the menu opens something that exists", not lost, lost or "")
 else:
 	print("note: no overview on this site; it comes with store app 0.3.0")
 
@@ -201,7 +183,7 @@ print(f"note: changes on the list: {by_status or 'none'}; attempts recorded: {fr
 unexplained = frappe.db.count(CHANGE, {"status": "Waiting", "held_for": ("in", ("", None))})
 check("every waiting change says why it waits", unexplained == 0, unexplained)
 
-# From 0.4.0: the incoming list, its door, and nothing that checks or acts on a message yet.
+# From 0.4.0: the incoming list and its door. What checks and acts on a message must be the store app's own.
 if frappe.db.exists("DocType", "Bridge Incoming Message"):
 	from cetech_commerce_bridge.receiving import HANDLING, MESSAGE
 	from cetech_commerce_bridge.receiving.handlers import registered_handlers
@@ -229,11 +211,16 @@ if frappe.db.exists("DocType", "Bridge Incoming Message"):
 		)
 	]
 	check("the incoming list's three indexes are there", not absent, absent or "")
-	check(
-		"nothing checks or acts on a store's message: the door turns everything away",
-		registered_receivers() == {} and registered_handlers() == {},
-		{**registered_receivers(), **registered_handlers()} or "",
-	)
+	acting = {**registered_receivers(), **registered_handlers()}
+	foreign = {topic: path for topic, path in acting.items() if not str(path).startswith("cetech_commerce_bridge.")}
+	check("only the store app's own code checks or acts on a store's message", not foreign, foreign or "")
+	unopened = []
+	for topic, path in acting.items():
+		try:
+			frappe.get_attr(path)
+		except Exception as exc:
+			unopened.append(f"{topic}: {type(exc).__name__}")
+	check("and all of it can be opened", not unopened, unopened or "")
 	round_job = frappe.db.get_value(
 		"Scheduled Job Type",
 		{"method": "cetech_commerce_bridge.receiving.worker.process_due"},
