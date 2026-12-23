@@ -55,6 +55,10 @@ class TestContent(unittest.TestCase):
 		for part in ("title is empty", "http://example.com", "½.jpg", "base is not a detail of brushes", "'E27' is not a choice", "tools is a group", "B2 is in the file twice", "no family none"):
 			self.assertIn(part, text)
 
+	def test_brands_once(self):
+		rows = [{"brand": "Max"}, {"brand": "MAX"}, {"brand": None}, {}, {"brand": "Cica"}]
+		self.assertEqual(lp.brands(rows), ["Max", "Cica"])
+
 	def test_wrong_unit(self):
 		self.content["products"][0]["details"]["width"]["unit"] = "Yard"
 		self.assertIn("'Yard' is not a unit of width", lp.check_content(self.content)[0])
