@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 10:40 Ghana time (UTC).** Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 10:36 Ghana time (UTC).** Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -24,14 +24,14 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 | PIM 0.28.0 and Bridge 0.21.0 on staging (PRs 86, 87) | Staging: site update finished, no new errors |
 | BPA CETECH GLOBAL LTD, its five plan Items, its Sales Channel "Matlao plans"; VAT set up and switched off (PR 85) | Staging; a second run changes nothing |
 | The account for Mobile Money that a sister company collects for the shop, and a payment line for each selling company (PR 88) | Staging; a second run changes nothing. No order yet |
-| Runbook for the production update (PR 89): `docs/runbooks/PRODUCTION_UPDATE_2026-12.md` | Written; not yet rehearsed |
+| Runbook for the production update (PR 89): `docs/runbooks/PRODUCTION_UPDATE_2026-12.md` | Rehearsed 23 Dec on a throwaway copy of the previous night's production data: site update 39 seconds, every check passed, set-up scripts show 0 changes the second time. Not rehearsed: the Dokploy deploy, sending, orders and screens |
+| Script that books the counted launch stock and sells it from CETECH Ghana to the shop, as drafts: `erpnext/companies/launch_stock.py` | Throwaway site: stock, tax and both companies' books agree. Not yet on staging |
 
 ## In progress
 
 | What | State |
 |---|---|
-| Rehearsal of the production update on a throwaway copy of production's data | Started 23 Dec, about 10:28 |
-| Script that books the counted launch stock and sells it from CETECH Ghana to the shop, as drafts | Being built |
+| The launch stock script on staging, and a check of which staging goods can be used for practice orders | Started 23 Dec, 10:36 |
 
 ## Outstanding, in order
 
@@ -69,7 +69,7 @@ For Medusa, MATLAO-PLAN-PAYMENTS.md section 5:
 
 For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode of Payment "MoMo (manual)" and to an account in the shop's own books. The accountant agreed to this.
 
-## Read in the other repositories, 23 Dec, about 10:35
+## Read in the other repositories, 23 Dec, 10:30
 
 - **CETECH_Medusa** (`main` 70f6658): delivery choices (PR 32) and plan payments (PR 34, switched off) are merged. Manual Mobile Money (branch `momo-manual`) is not merged. A staff guide and a staging test are written; the test has not been run.
 - **ContentDomains** (`main` 7f0bdd2): the delivery choices with Mobile Money (M-151) and plan payments through Medusa (M-150) are on branches, not merged.
@@ -82,7 +82,7 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 2. **Time.** Nothing has yet been ordered from end to end on the launch versions.
 3. **Pictures.** Launch pictures are on the shop's website, and it is not known that Matlao can load them.
 4. **Second approver.** Each product needs one person to prepare it and another to approve it.
-5. **Staging disk.** It was 92% full on 23 Dec.
+5. **Staging disk.** 5.4 GB free of 75 GB (93% full) on 23 Dec. The server is shared, so we removed nothing.
 
 ## Frozen for the launch
 
@@ -90,4 +90,5 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
-- **23 Dec, 10:40.** First version. Four repositories read. Rehearsal running.
+- **23 Dec, 10:36.** Production update rehearsed on a copy, clean. Runbook corrected with what the rehearsal found (tax rules between the two companies; the sales channel script runs twice). Launch stock script built and tried.
+- **23 Dec, 10:31.** First version. Four repositories read. Rehearsal running.
