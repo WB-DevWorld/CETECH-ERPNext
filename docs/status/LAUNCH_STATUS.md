@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 13:33 Ghana time (UTC).** Other teams' repositories last read: 13:32. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 13:49 Ghana time (UTC).** Other teams' repositories last read: 13:32. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -95,6 +95,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 13:49.** PR 97 merged (delivery charges account, runbook step 6b). Waiting for the owner: a time for the production update, the count, and publishing the six products in staging Medusa for the first practice order.
 - **23 Dec, 13:33.** Staging: the shop now has its account for delivery charges, on the connection too. Production has it already on the shop's Medusa stock location, so nothing changes there. No order with delivery has been tried yet.
 - **23 Dec, 13:32.** Four repositories read. Next for all: the six products published in staging Medusa, then the first practice order through Matlao's staging.
 - **23 Dec, 13:31.** Six launch products approved on staging on the owner's yes and sent to staging Medusa: once each, prices and stock right, as drafts. Found: the shop has no account for delivery charges, so orders with delivery would wait for a person; the script for it is in a pull request and in the runbook as step 6b.
