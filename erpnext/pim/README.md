@@ -166,10 +166,10 @@ For products whose words and facts were prepared outside the PIM, first used for
 | `attributes` | `code`, `name`, `type` (Text, Long Text, Integer, Decimal, Boolean, URL, Select, Measurement), `units`, `options` as `[code, label]` pairs |
 | `families` | `code`, `name`, `attributes` as `{attribute, required}` |
 | `categories` | `code`, `name`, `parent`, `is_group` |
-| `products` | `item` (Item code), `name`, `title`, `short_description`, `long_description` (HTML), `family`, `category`, `brand`, `manufacturer_model`, `offer`, `details`, `pictures` (https addresses, the first is the main one), `verdict` |
+| `products` | `item` (Item code), `name`, `title`, `short_description`, `long_description` (HTML), `family`, `category`, `brand`, `manufacturer_model`, `offer`, `details`, `pictures` (https addresses, the first is the main one), `verdict` (`ready` or anything else), `note` (the open question) |
 
 - An Item that already has a product is left alone, so a second run makes nothing twice. To change a loaded product, use the PIM.
-- `required` details hold a product back: with `--send`, one that lacks a required detail stays a draft and the run names what is missing.
+- `required` details hold a product back: with `--send`, one that lacks a required detail, or whose `verdict` is not `ready`, stays a draft and the run says why (its `note`).
 - The run also names an Item with no price in its own unit, no shop or no Owning business, because a shop would get no price or the sale would land on no shop.
 - Approval is always a person's. Undo: delete the draft products in the PIM. The families, details, categories and brands may stay.
 

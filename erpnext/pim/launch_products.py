@@ -12,7 +12,8 @@ through the PIM's own checks.
 It approves nothing and sends nothing to a shop. It never changes an Item, a price or stock, and never
 changes a product, family, category or detail that exists: an Item that already has a product is left
 alone. With --send, each product that has everything the PIM asks for goes to "Ready for Review", for
-a person to check and approve; one that still lacks something stays a draft, and the run says what.
+a person to check and approve; one that still lacks something, or that the content file does not mark
+"ready", stays a draft, and the run says why.
 
 Run from the bench's `sites` folder, as plain Python (never with bench console), after a backup:
 
@@ -315,7 +316,10 @@ def make_product(frappe, content, product, surface, send):
 			raise ValueError("; ".join(bad))
 	readiness = evaluate_base_readiness(doc.name)
 	left = list(readiness.reasons)
-	if send and readiness.ready:
+	open_question = "" if product.get("verdict") == "ready" else product.get("note") or "the content file does not mark it ready"
+	if open_question:
+		left.append(f"an answer: {open_question}")
+	if send and readiness.ready and not open_question:
 		from cetech_pim.services.simple import send_for_check
 
 		left += send_for_check(doc.name)["problems"]
