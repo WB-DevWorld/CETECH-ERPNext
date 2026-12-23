@@ -1,0 +1,387 @@
+"""Loads chosen products from a content file into the PIM, as drafts, on Items that exist already.
+
+Written for the 26 December 2026 launch: the words, facts and picture links of the candidate products
+are prepared in one JSON file, and the ones the owner chooses are loaded in one run.
+
+For each chosen Item code it makes what a person would make on the simple product page: the product
+with its family, category, brand and details, its text, its pictures (as links, never copied), the
+item, one offer of one stock unit, and, with --surface, a listing there. It first makes the families,
+details, categories and brands the products need, where they are not there yet. Every record goes
+through the PIM's own checks.
+
+It approves nothing and sends nothing to a shop. It never changes an Item, a price or stock, and never
+changes a product, family, category or detail that exists: an Item that already has a product is left
+alone. With --send, each product that has everything the PIM asks for goes to "Ready for Review", for
+a person to check and approve; one that still lacks something stays a draft, and the run says what.
+
+Run from the bench's `sites` folder, as plain Python (never with bench console), after a backup:
+
+        ../env/bin/python /path/to/launch_products.py <site> --content products.json --only 10606,10648
+        ../env/bin/python /path/to/launch_products.py <site> --content products.json --only 10606,10648 --surface <code> --send --apply
+
+Without --apply it does all the work, says what it would make, and takes everything back.
+
+Options: --only all (every product of the file marked "ready"); --surface <PIM Sales Surface code>;
+--prices "<price list>" (default Standard Selling), where each Item must have a price in its own unit.
+
+The content file is not kept in this repository. Its shape is in erpnext/pim/README.md.
+Exit codes: 0 finished; 1 refused or failed, nothing written; 2 finished with lines for a person.
+"""
+
+import json
+import os
+import sys
+from urllib.parse import urlsplit
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "companies"))
+from business_companies import Run, say  # noqa: E402
+
+PRICES = "Standard Selling"
+VALUE_FIELD = {
+	"Text": "value_text",
+	"Long Text": "value_long_text",
+	"Integer": "value_integer",
+	"Decimal": "value_decimal",
+	"Boolean": "value_boolean",
+	"URL": "value_url",
+}
+KINDS = (*VALUE_FIELD, "Select", "Measurement")
+MAIN, OTHER = "primary_image", "alternate_image"
+
+
+# ---------------------------------------------------------------- decisions (no database)
+
+
+def option_code(attribute, label, attributes):
+	for code, text in attributes[attribute]["options"]:
+		if label in (code, text):
+			return code
+	raise ValueError(f"{label!r} is not a choice of {attribute}")
+
+
+def value_row(attribute, value, attributes):
+	"""One typed value row of a product, from the content file's plain value."""
+	kind = attributes[attribute]["type"]
+	row = {"attribute": attribute}
+	if kind == "Select":
+		row["value_option"] = f"{attribute}-{option_code(attribute, value, attributes)}"
+	elif kind == "Measurement":
+		if value["unit"] not in attributes[attribute]["units"]:
+			raise ValueError(f"{value['unit']!r} is not a unit of {attribute}")
+		row.update(measurement_value=float(value["value"]), measurement_uom=value["unit"])
+	else:
+		row[VALUE_FIELD[kind]] = value
+	return row
+
+
+def check_content(content):
+	"""Problems of the content file, before a site is touched."""
+	problems = []
+	attributes = {a["code"]: a for a in content["attributes"]}
+	families = {f["code"]: {row["attribute"] for row in f["attributes"]} for f in content["families"]}
+	groups = {c["code"]: c["is_group"] for c in content["categories"]}
+	problems += [f"detail {a['code']}: unknown type {a['type']}" for a in content["attributes"] if a["type"] not in KINDS]
+	for code, rows in families.items():
+		problems += [f"family {code}: no detail {row}" for row in sorted(rows - set(attributes))]
+	seen = set()
+	for product in content["products"]:
+		item = product["item"]
+		if item in seen:
+			problems.append(f"{item} is in the file twice")
+		seen.add(item)
+		for box in ("name", "title", "short_description", "long_description", "offer"):
+			if not str(product.get(box) or "").strip():
+				problems.append(f"{item}: {box} is empty")
+		if product["family"] not in families:
+			problems.append(f"{item}: no family {product['family']}")
+			continue
+		if groups.get(product["category"], 1):
+			problems.append(f"{item}: category {product['category']} is a group or is not in the file")
+		for attribute, value in product["details"].items():
+			if attribute not in families[product["family"]]:
+				problems.append(f"{item}: {attribute} is not a detail of {product['family']}")
+				continue
+			try:
+				value_row(attribute, value, attributes)
+			except (ValueError, KeyError, TypeError) as error:
+				problems.append(f"{item}: {error}")
+		for url in product["pictures"]:
+			parts = urlsplit(url)
+			if parts.scheme != "https" or not parts.netloc or not url.isascii() or " " in url:
+				problems.append(f"{item}: picture address must be https, in plain characters: {url}")
+	return problems
+
+
+def choose(content, only):
+	"""The products asked for, in the file's order. Refuses a code that is not in the file."""
+	products = {p["item"]: p for p in content["products"]}
+	if only == "all":
+		return [p for p in content["products"] if p.get("verdict") == "ready"]
+	wanted = [code.strip() for code in only.split(",") if code.strip()]
+	unknown = [code for code in wanted if code not in products]
+	if unknown or not wanted:
+		raise SystemExit(f"REFUSED: not in the content file: {', '.join(unknown) or 'no codes given'}. Nothing done")
+	return [p for p in content["products"] if p["item"] in set(wanted)]
+
+
+def needed(content, products):
+	"""The families, details and categories these products need; parents before children."""
+	families = [f for f in content["families"] if f["code"] in {p["family"] for p in products}]
+	names = {row["attribute"] for f in families for row in f["attributes"]}
+	parents = {c["code"]: c["parent"] for c in content["categories"]}
+	wanted = set()
+	for product in products:
+		code = product["category"]
+		while code and code not in wanted:
+			wanted.add(code)
+			code = parents[code]
+	ordered = []
+	while len(ordered) < len(wanted):
+		ordered += [
+			c for c in content["categories"]
+			if c["code"] in wanted and c not in ordered and (not c["parent"] or c["parent"] in {o["code"] for o in ordered})
+		]
+	return families, [a for a in content["attributes"] if a["code"] in names], ordered
+
+
+def parse(argv):
+	opts = {"--content": "", "--only": "", "--surface": "", "--prices": PRICES}
+	site, flags = None, {"--apply": False, "--send": False}
+	it = iter(argv)
+	for a in it:
+		if a in flags:
+			flags[a] = True
+		elif a in opts:
+			opts[a] = next(it, "").strip()
+		elif a.startswith("--") or site is not None:
+			raise SystemExit(f"unknown option {a}\n{__doc__}")
+		else:
+			site = a
+	if not site or not opts["--content"] or not opts["--only"] or not opts["--prices"]:
+		raise SystemExit(__doc__)
+	return site, flags["--apply"], flags["--send"], opts
+
+
+# ---------------------------------------------------------------- on the site
+
+
+def ensure(frappe, run, doctype, name, label, doc, same=()):
+	"""Make a set-up record that is not there. One that is there stays as it is, and must fit."""
+	if frappe.db.exists(doctype, name):
+		have = frappe.db.get_value(doctype, name, [*same, "enabled"], as_dict=True)
+		off = [f"{field} is {have[field]}, not {doc[field]}" for field in same if (have[field] or None) != (doc[field] or None)]
+		if not have.enabled:
+			off.append("it is switched off")
+		if off:
+			raise SystemExit(f"REFUSED: {label} is there already, but {'; '.join(off)}. Nothing kept")
+		run.ok(label)
+		return
+	run.change(label)
+	frappe.get_doc({"doctype": doctype, "enabled": 1, **doc}).insert()
+
+
+def set_up(frappe, run, content, products):
+	families, attributes, categories = needed(content, products)
+	units = {unit for a in attributes for unit in a["units"]}
+	missing = sorted(unit for unit in units if not frappe.db.exists("UOM", unit))
+	if missing:
+		raise SystemExit(f"REFUSED: no such unit on this site: {', '.join(missing)}. Nothing kept")
+	group, group_name = content["attribute_group"]
+	if attributes:
+		ensure(frappe, run, "PIM Attribute Group", group, f"detail group {group_name}", {"group_code": group, "group_name": group_name})
+	for a in attributes:
+		ensure(
+			frappe, run, "PIM Attribute", a["code"], f"detail {a['name']}",
+			{
+				"attribute_code": a["code"], "attribute_name": a["name"], "attribute_group": group,
+				"data_type": a["type"], "allowed_units": [{"uom": unit} for unit in a["units"]],
+			},
+			same=("data_type",),
+		)
+		for order, (code, text) in enumerate(a["options"], 1):
+			ensure(
+				frappe, run, "PIM Attribute Option", f"{a['code']}-{code}", f"choice {a['name']}: {text}",
+				{"attribute": a["code"], "option_code": code, "option_label": text, "sort_order": order * 10},
+			)
+	for f in families:
+		rows = [
+			{"attribute": row["attribute"], "required": row["required"], "sort_order": n * 10}
+			for n, row in enumerate(f["attributes"], 1)
+		]
+		if frappe.db.exists("PIM Product Family", f["code"]):
+			have = set(frappe.get_all("PIM Family Attribute", filters={"parent": f["code"], "parenttype": "PIM Product Family"}, pluck="attribute"))
+			lacks = sorted({row["attribute"] for row in rows} - have)
+			if lacks:
+				raise SystemExit(f"REFUSED: family {f['code']} is there already without: {', '.join(lacks)}. Nothing kept")
+		ensure(
+			frappe, run, "PIM Product Family", f["code"], f"family {f['name']}",
+			{"family_code": f["code"], "family_name": f["name"], "family_attributes": rows},
+		)
+	for c in categories:
+		ensure(
+			frappe, run, "PIM Category", c["code"], f"category {c['name']}",
+			{"category_code": c["code"], "category_name": c["name"], "parent_pim_category": c["parent"], "is_group": c["is_group"]},
+			same=("parent_pim_category", "is_group"),
+		)
+
+
+def item_problem(frappe, item, prices):
+	"""Why this Item cannot be sold as it is, or None. Also the notes a person should see."""
+	have = frappe.db.get_value("Item", item, ["disabled", "has_variants", "stock_uom"], as_dict=True)
+	if not have:
+		return "is not an Item here", []
+	if have.disabled or have.has_variants:
+		return "is switched off or is a template", []
+	notes = []
+	units = frappe.get_all("Item Price", filters={"item_code": item, "price_list": prices, "price_list_rate": [">", 0]}, pluck="uom")
+	if not units:
+		notes.append(f"no price in {prices}")
+	elif have.stock_uom not in units and None not in units and "" not in units:
+		notes.append(f"priced per {', '.join(units)} but stocked per {have.stock_uom}: a shop gets no price")
+	centres = frappe.get_all("Item Default", filters={"parent": item, "parenttype": "Item"}, pluck="selling_cost_center")
+	if not any(centres):
+		notes.append("no shop (Selling Cost Center) on the Item")
+	from cetech_pim.api import item_owner
+
+	if not item_owner(item):
+		notes.append("no Owning business on the Item")
+	return None, notes
+
+
+def make_product(frappe, content, product, surface, send):
+	"""One product with everything on it. Returns its PIM code and what it still lacks."""
+	from cetech_pim.services import bulk_items
+	from cetech_pim.services.locales import primary_locale
+	from cetech_pim.services.readiness import evaluate_base_readiness
+
+	attributes = {a["code"]: a for a in content["attributes"]}
+	item = product["item"]
+	brand = product.get("brand")
+	if brand:
+		held = frappe.db.get_value("Brand", brand, "name")
+		brand = held or frappe.get_doc({"doctype": "Brand", "brand": brand}).insert().name
+	model = product.get("manufacturer_model")
+	doc = frappe.get_doc(
+		{
+			"doctype": "PIM Product Model",
+			"product_name": product["name"],
+			"product_family": product["family"],
+			"primary_category": product["category"],
+			"brand": brand or None,
+			"manufacturer_model": model or "",
+			"attribute_values": [value_row(a, v, attributes) for a, v in product["details"].items()],
+		}
+	).insert()
+	frappe.get_doc(
+		{
+			"doctype": "PIM Localized Content",
+			"product_model": doc.name,
+			"locale": primary_locale(),
+			"title": product["title"],
+			"short_description": product["short_description"],
+			"long_description": product["long_description"],
+		}
+	).insert()
+	for number, url in enumerate(product["pictures"], 1):
+		asset = frappe.get_doc(
+			{
+				"doctype": "PIM Media Asset",
+				"asset_code": f"item_{frappe.scrub(item).replace('-', '_')}_{number}",
+				"asset_name": f"{product['title'][:120]}, picture {number}",
+				"asset_kind": "Image",
+				"source_type": "External URL",
+				"external_url": url,
+				"enabled": 1,
+			}
+		).insert()
+		frappe.get_doc(
+			{
+				"doctype": "PIM Product Media",
+				"product_model": doc.name,
+				"media_asset": asset.name,
+				"media_role": MAIN if number == 1 else OTHER,
+				"enabled": 1,
+				"sort_order": number * 10,
+			}
+		).insert()
+	sku = frappe.get_doc({"doctype": "PIM SKU", "product_model": doc.name, "erp_item": item, "enabled": 1}).insert()
+	frappe.get_doc(
+		{"doctype": "PIM Sellable Offer", "display_label": product["offer"], "sku": sku.name, "quantity": 1, "enabled": 1}
+	).insert()
+	if surface:
+		result = bulk_items.create_listings(doc.name, sales_surfaces=[surface])
+		bad = [row["message"] for row in result["rows"] if not row["ok"]]
+		if bad:
+			raise ValueError("; ".join(bad))
+	readiness = evaluate_base_readiness(doc.name)
+	left = list(readiness.reasons)
+	if send and readiness.ready:
+		from cetech_pim.services.simple import send_for_check
+
+		left += send_for_check(doc.name)["problems"]
+	return doc.name, left
+
+
+def main(argv):
+	site, apply, send, opts = parse(argv)
+	with open(opts["--content"], encoding="utf-8") as handle:
+		content = json.load(handle)
+	problems = check_content(content)
+	if problems:
+		raise SystemExit("REFUSED: " + "; ".join(problems) + ". Nothing done")
+	products = choose(content, opts["--only"])
+
+	import frappe
+	from frappe.utils import strip_html
+
+	frappe.init(site=site, sites_path=".")
+	frappe.connect()
+	run = Run(apply)
+	try:
+		frappe.set_user("Administrator")
+		surface = opts["--surface"]
+		if surface and not frappe.db.get_value("PIM Sales Surface", surface, "enabled"):
+			raise SystemExit(f"REFUSED: no sales surface {surface} in use here. Nothing done")
+		todo = []
+		for product in products:
+			item = product["item"]
+			on = frappe.db.get_value("PIM SKU", {"erp_item": item, "enabled": 1}, "product_model")
+			if on:
+				run.ok(f"{item}: already on product {on}")
+				continue
+			problem, notes = item_problem(frappe, item, opts["--prices"])
+			for note in notes:
+				run.differ(item, note)
+			if problem:
+				run.differ(item, f"{problem}; left out")
+			else:
+				todo.append(product)
+		set_up(frappe, run, content, todo)
+		for number, product in enumerate(todo):
+			label = f"{product['item']} {product['title']}"
+			point = f"launch_product_{number}"
+			frappe.db.savepoint(point)
+			try:
+				name, left = make_product(frappe, content, product, surface, send)
+			except (frappe.ValidationError, frappe.DuplicateEntryError, ValueError) as error:
+				frappe.db.rollback(save_point=point)
+				run.differ(label, f"left out: {' '.join(strip_html(str(error)).split())}")
+				continue
+			run.change(f"{label}: product {name}")
+			if left:
+				run.differ(label, "still needs: " + "; ".join(strip_html(reason) for reason in left))
+		if apply:
+			frappe.db.commit()
+		else:
+			frappe.db.rollback()
+	except BaseException:
+		frappe.db.rollback()
+		raise
+	finally:
+		frappe.destroy()
+	say(f"{run.changes} {'made' if apply else 'would be made (all taken back)'}, {run.right} right, {run.differs} for a person")
+	return 2 if run.differs else 0
+
+
+if __name__ == "__main__":
+	sys.exit(main(sys.argv[1:]))
