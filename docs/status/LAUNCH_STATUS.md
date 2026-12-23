@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 12:06 Ghana time (UTC).** Other teams' repositories last read: 12:02. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 12:19 Ghana time (UTC).** Other teams' repositories last read: 12:02. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -86,7 +86,7 @@ The production runbook's part B was renumbered on 23 Dec: prices and tax lines a
 3. **Pictures.** Launch pictures are on the shop's website, and Matlao can load them only once its new version (PR 263, merged) is live.
 4. **Second approver.** Each product needs one person to prepare it and another to approve it.
 5. **Staging disk: please hold new builds and staging deploys on the shared server.** 454 MB free of 75 GB at 12:07. It lost about 5 GB in 95 minutes, mostly to new images and build cache of several teams. We have asked the owner to let us free space. Nothing has been removed.
-6. **By hand at launch (Bridge 0.21.0).** Staff must work out the delivery day themselves, take a product off sale in Medusa when it is taken off the PIM's list, and check ERPNext's order when Medusa refunds or changes an order already sent. Built for after the launch: Bridge PR 67 (merged) and PR 68 (open).
+6. **By hand at launch (Bridge 0.21.0).** Staff must work out the delivery day themselves, take a product off sale in Medusa when it is taken off the PIM's list, and check ERPNext's order when Medusa refunds or changes an order already sent. Built for after the launch: Bridge PRs 67 and 68 (merged, not released).
 
 ## Frozen for the launch
 
@@ -94,6 +94,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 12:19.** Waiting for the owner: a time for the production update, and a yes to free space on the shared staging server (please keep holding builds there). Merged for after the launch, not released: Bridge PRs 67 and 68, PIM PR 76.
 - **23 Dec, 12:06.** **The shared staging server has 454 MB free. Please hold new builds and staging deploys there** until space is freed; the owner has been asked.
 - **23 Dec, 12:02.** Four repositories read. Two things hold back practice orders on staging: Matlao's staging takes no new versions, and the shared server's disk is almost full.
 - **23 Dec, 12:01.** **Production is not updated.** The Deploy did not come by 12:00, so scheduled jobs and sending to Medusa are back on, on the old versions. A new window follows when the owner is ready.
