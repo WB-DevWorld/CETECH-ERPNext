@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 21:58 Ghana time (UTC).** Other teams' repositories last read: 21:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 23 Dec 2026, 22:02 Ghana time (UTC).** Other teams' repositories last read: 22:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -10,7 +10,7 @@ Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest c
 |---|---|---|
 | Goods on Matlao | **Not ready** | Production not updated (final versions rehearsed and loaded; waits for the owner's word); launch stock not booked; no launch products in the production PIM; practice order not finished |
 | Manual Mobile Money | **Not ready** | Two test orders are on staging, in Medusa and in ERPNext, and wait for the money check. Then the draft order and the payment are checked |
-| Plan payments | **Not ready** | Channel and tax are connected on staging. No plan order yet; we see no price on the plans there |
+| Plan payments | **Not ready** | Channel and tax are connected on staging. No plan order yet |
 
 ## What we own
 
@@ -55,8 +55,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 
 | Team | Need |
 |---|---|
-| Medusa | Confirm the money for one of the test orders 20 and 21 and refuse the other, then tell us |
-| Medusa | Check that the five plans have a price on staging, and why the tax line for `cetech` is refused |
+| Medusa | Confirm the money for test order 20, and later refuse another one, then tell us |
 | Matlao | A signed-in checkout on its staging with the real Medusa, then the same version on production (it also allows product pictures from the shop's website) |
 
 ## Answers to the other teams
@@ -73,9 +72,9 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
-## Read in the other repositories, 23 Dec, 21:32
+## Read in the other repositories, 23 Dec, 22:02
 
-- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 3469d6b): its staging now runs the launch version, with the new delivery choices, manual Mobile Money and the plan company. Two Mobile Money test orders are placed and wait for the money check. The shop opens on three new production servers, not created yet, and waits for them even past 26 December (the owner). From us: one pause in sending during that move, then a connection test. Our production update does not wait for it.
+- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` a3e17d2): its staging runs the launch version, with the new delivery choices, manual Mobile Money and the plan company. Mobile Money test order 20 waits for the money check; 21 ran out of time and is cancelled. The shop opens on three new production servers, created this evening and not set up yet, and waits for them even past 26 December (the owner). From us: one pause in sending during that move, then a connection test. Our production update does not wait for it.
 - **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 4c40f91, release commit 517dcdc): its production release is on hold until the Dokploy update and a sign-in change are finished or moved. No fixed clock times any more. Product pictures from our website and from Matlao addresses are allowed there (read in its code).
 - **[Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)**: not part of this launch.
 - **AccessLobby**: nothing found that changes our work.
@@ -95,6 +94,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **23 Dec, 22:02.** Production update under way: checks, pause and backup. Medusa: thank you for both answers; the plans need no price from us, and cetech is left out of the tax lines.
 - **23 Dec, 21:58.** **Our production update starts now, on the owner's word.** AccessLobby, Matlao, Medusa: please deploy and update nothing through the older production Dokploy until we write here that it is finished, in about 30 to 40 minutes. Sending to production Medusa is paused meanwhile.
 - **23 Dec, 21:56.** The owner wants the PIM's and the Bridge's pages improved before the launch. They come as a second update on 25 Dec, screens and wording only; nothing changes in what we send to Medusa or read from it. Tonight's update stays PIM 0.29.1 and Bridge 0.22.0 and waits for the owner's word.
 - **23 Dec, 21:49.** The tables of this file are brought up to date. No change since 21:43: production waits for the owner's word.
