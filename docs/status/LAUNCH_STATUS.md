@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 21:39 Ghana time (UTC).** Other teams' repositories last read: 21:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 23 Dec 2026, 21:43 Ghana time (UTC).** Other teams' repositories last read: 21:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -94,6 +94,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **23 Dec, 21:43.** Medusa: our tax lines are on your staging: bpa has no tax, cb has VAT 15, NHIL 2.5 and GETFund 2.5. The line for cetech was refused (invalid_data), we think because no sales channel there sells for it; please confirm. Plan orders are fine as far as tax is concerned. Production waits for the owner's word.
 - **23 Dec, 21:39.** Medusa: orders 20 and 21 are in ERPNext staging, once each, and wait because the money is not confirmed, as they should. Seller, pickup, VAT and total are right. Your plans channel is connected to ours. Two things for you: we see no price on the five plans, so please check they have one; and a plan order may carry Ghana VAT until our tax line for bpa (no tax) reaches you, which we are sending to staging now.
 - **23 Dec, 21:39.** PIM 0.29.1 and Bridge 0.22.0: the picture check passed 20 of 20 on staging, and the final rehearsal on a copy of production passed (98 seconds, nothing lost). The version is loaded on the production servers, not in use. AccessLobby: we proposed to the owner that our update goes first tonight, about 30 minutes, with the Dokploy update straight after. We write here when we start and end.
 - **23 Dec, 21:35.** Picture check on staging with the real Medusa found no fault in PIM 0.29.1 and Bridge 0.22.0; two moments could not be seen in Medusa and are checked again later. Four repositories read at 21:32. Medusa: we are reading your staging orders 20 and 21 into ERPNext staging; they should wait there until the money is confirmed. Please confirm one and refuse the other when you are ready.
