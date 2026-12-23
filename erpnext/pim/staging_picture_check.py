@@ -136,7 +136,6 @@ class Check:
 
 	def run(self):
 		from cetech_pim.services import shop_media
-		from frappe.model.workflow import apply_workflow
 
 		f = self.f
 		urls = self.addresses()
@@ -193,8 +192,13 @@ class Check:
 		self.say(counts.listed == 0 and counts.unchanged == 1, "6. nothing is sent when nothing changed", dict(counts))
 		self.say(not counts.waiting_pictures and not f.db.count("Bridge Picture Copy", {"media_asset": ["like", "piccheck%"]}), "6. with Picture Store off nothing waits or is copied")
 
+	def take_off(self):
+		from frappe.model.workflow import apply_workflow
+
+		f = self.f
 		for listing in f.get_all("PIM Listing", filters={"product_model": self.model, "enabled": 1}, pluck="name"):
-			doc = apply_workflow(f.get_doc("PIM Listing", listing), "Reopen")
+			if f.db.get_value("PIM Listing", listing, "editorial_state") == "Approved":
+				apply_workflow(f.get_doc("PIM Listing", listing), "Reopen")
 			doc = f.get_doc("PIM Listing", listing)
 			doc.enabled = 0
 			doc.save()
@@ -215,7 +219,16 @@ def main(argv):
 		check = Check(frappe, argv[1], argv[2], argv[4] if len(argv) == 5 else None)
 		check.look()
 		if argv[3] == "--run":
-			check.run()
+			try:
+				check.run()
+			except Exception as error:
+				frappe.db.rollback()
+				frappe.set_user("Administrator")
+				check.say(False, "the check stopped", repr(error))
+			finally:
+				# Also after a failure: the practice product must not stay on sale.
+				if getattr(check, "model", None) and frappe.db.exists("PIM Product Model", check.model):
+					check.take_off()
 			print("FAILED:" if check.failed else "ALL PASSED", check.failed or "")
 	finally:
 		frappe.db.rollback()
