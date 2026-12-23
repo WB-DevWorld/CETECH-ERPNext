@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 13:17 Ghana time (UTC).** Other teams' repositories last read: 13:02. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 13:22 Ghana time (UTC).** Other teams' repositories last read: 13:02. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -94,6 +94,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 13:22.** PR 96 merged: goods in stock without a cost now get the cost of the count list. Waiting for the owner: a time for the production update, the count, and approval of the six products on staging.
 - **23 Dec, 13:17.** On staging the shop has practice stock of the six launch products, sold to it by the owner's company with VAT, and one wrong price between the two companies is corrected (PR 95). The count step missed goods in stock without a cost; fixed in a pull request.
 - **23 Dec, 13:13.** Six prepared launch products are in the PIM on staging, at Ready for Review with a listing each; a second run made nothing. Not approved and not sent to Medusa yet.
 - **23 Dec, 13:08.** **The shared staging server has space again: 11.4 GB free. Builds and staging deploys may go on.** Two of our own archives and Docker's build cache were deleted on the owner's yes; ERPNext, Matlao and Medusa staging answer. Next builds will be slower once. Our staging gets the prepared product pages next.
