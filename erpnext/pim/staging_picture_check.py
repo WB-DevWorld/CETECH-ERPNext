@@ -7,7 +7,7 @@ From the bench's `sites` folder, as plain Python:
     ../env/bin/python staging_picture_check.py <site> <store connection> <sales surface> --look
     ../env/bin/python staging_picture_check.py <site> <store connection> <sales surface> --run <approver's login>
 
---look only reads. --run makes the product, sends it, changes it, sends again, and at the end takes
+--look only reads. --run makes the product (or takes up the one of an earlier run), sends it, changes it, sends again, and at the end takes
 it out of every sales channel. Each line says PASS or FAIL.
 """
 
@@ -128,26 +128,54 @@ class Check:
 		held = f.get_all("Bridge Send Attempt", fields=["outcome", "error_code", "error_message"], order_by="creation desc", limit=1)
 		self.say(status == "Sent", f"{what}: sent to Medusa", f"{status} {self.last} {held}")
 		product_id = reference_of(self.store, "PIM Product Model", self.model, "product")
-		return MedusaClient(self.store).product(product_id) if product_id else {}
+		if not product_id:
+			return {}
+		# The store app's own reading leaves the pictures out, so they are asked for here.
+		fields = "id,title,thumbnail,metadata,*images,*sales_channels,*variants,*variants.options"
+		return MedusaClient(self.store).get(f"products/{product_id}", {"fields": fields}).data["product"]
 
 	@staticmethod
 	def pictures(product):
 		return [row["url"] for row in product.get("images") or []]
 
+	def take_up_again(self):
+		"""Put the practice product of an earlier run back on the shop, approved as before."""
+		from cetech_pim.services import simple
+
+		f = self.f
+		self.model = f.db.get_value("PIM SKU", {"erp_item": ITEMS["red"]}, "product_model")
+		self.placed = [
+			f.db.get_value("PIM Product Media", {"product_model": self.model, "media_asset": f.db.get_value("PIM Media Asset", {"asset_code": f"piccheck_{n}"})})
+			for n in range(3)
+		]
+		for listing in f.get_all("PIM Listing", filters={"product_model": self.model, "enabled": 0}, pluck="name"):
+			doc = f.get_doc("PIM Listing", listing)
+			doc.enabled = 1
+			doc.save()
+		self.problems("sent for checking", simple._listings_on(self.model, ("Begin Enrichment", "Submit for Review")))
+		f.set_user(self.approver)
+		try:
+			self.problems("checked", simple._listings_on(self.model, simple.FORWARD))
+		finally:
+			f.set_user("Administrator")
+		self.keep()
+
 	def run(self):
 		from cetech_pim.services import shop_media
 
 		f = self.f
-		urls = self.addresses()
-		if len(urls) < 3:
-			raise SystemExit("REFUSED: fewer than three web pictures here to borrow. Nothing done")
-		if f.db.exists("Item", ITEMS["red"]):
-			raise SystemExit("REFUSED: the practice product was made before. Nothing done")
-		price_list = f.db.get_value("Bridge Store Connection", self.store, "store_price_list")
-		self.make(price_list, urls)
+		if f.db.exists("PIM SKU", {"erp_item": ITEMS["red"]}):
+			urls = [f.db.get_value("PIM Media Asset", {"asset_code": f"piccheck_{n}"}, "external_url") for n in range(3)]
+			self.take_up_again()
+			shop_media.choose(self.model, self.surface, pictures="Shared")
+		else:
+			urls = self.addresses()
+			if len(urls) < 3:
+				raise SystemExit("REFUSED: fewer than three web pictures here to borrow. Nothing done")
+			self.make(f.db.get_value("Bridge Store Connection", self.store, "store_price_list"), urls)
 		red, other, main = urls
 
-		got = self.send("1. new product")
+		got = self.send("1. the product")
 		if not got:
 			return
 		self.say(self.pictures(got) == [main, red, other], "1. three pictures, the main one first", self.pictures(got))
