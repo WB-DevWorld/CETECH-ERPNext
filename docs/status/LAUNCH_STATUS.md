@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 12:01 Ghana time (UTC).** Other teams' repositories last read: 11:32. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 12:02 Ghana time (UTC).** Other teams' repositories last read: 12:02. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -72,12 +72,12 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
-## Read in the other repositories, 23 Dec, 11:32
+## Read in the other repositories, 23 Dec, 12:02
 
-- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 82d68a0): manual Mobile Money and its fix are merged (PRs 33, 39), and a delivery price check (PR 40). Its staging can't yet be proven to run the newest version. The plan company on staging waits for the owner.
-- **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 1b92290): delivery choices, Mobile Money and the picture addresses are merged (PR 263), not on staging yet. Its shop list on staging takes about 14 seconds; its team is looking for the cause.
+- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 82d68a0): its code for the launch is merged and its checks are green. Its staging can't yet be proven to run the newest version. The plan company on staging waits for the owner.
+- **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 8c6e902): delivery choices, Mobile Money, picture addresses and policy pages are merged. Its staging has stopped taking new versions; the repair (PR 270) waits for the owner. So practice orders through Matlao's staging can't start yet.
+- **[Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)**: not part of this launch. It tested Matlao's and Medusa's code together on a local machine, 29 of 29 checks passed, with a pretend Paystack.
 - **AccessLobby**: nothing found that changes our work.
-- **[Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)**: not part of this launch.
 
 ## Risks
 
@@ -85,7 +85,7 @@ The production runbook's part B was renumbered on 23 Dec: prices and tax lines a
 2. **Time.** Nothing has yet been ordered from end to end on the launch versions.
 3. **Pictures.** Launch pictures are on the shop's website, and Matlao can load them only once its new version (PR 263, merged) is live.
 4. **Second approver.** Each product needs one person to prepare it and another to approve it.
-5. **Staging disk.** 5.4 GB free of 75 GB (93% full) on 23 Dec. The server is shared, so we removed nothing.
+5. **Staging disk.** Matlao's team found the shared staging server 99% full at 11:45, with 867 MB free at 11:57. We are measuring what is ours. Nothing has been removed.
 6. **By hand at launch (Bridge 0.21.0).** Staff must work out the delivery day themselves, take a product off sale in Medusa when it is taken off the PIM's list, and check ERPNext's order when Medusa refunds or changes an order already sent. Built for after the launch: Bridge PR 67 (merged) and PR 68 (open).
 
 ## Frozen for the launch
@@ -94,6 +94,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 12:02.** Four repositories read. Two things hold back practice orders on staging: Matlao's staging takes no new versions, and the shared server's disk is almost full.
 - **23 Dec, 12:01.** **Production is not updated.** The Deploy did not come by 12:00, so scheduled jobs and sending to Medusa are back on, on the old versions. A new window follows when the owner is ready.
 - **23 Dec, 11:51.** Bridge PR 67 merged to its main branch, not released and not part of the launch: refunds and changed totals go to a person, orders are read every five minutes. Three things to do by hand at launch are added to the risks.
 - **23 Dec, 11:49.** The corrected stock and transfer price scripts were tried on staging without writing: an item stocked by the yard takes its yard price. Production update still waits for the owner's Deploy; the paused jobs go back on at 12:00 if it has not come.
