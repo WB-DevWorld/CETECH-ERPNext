@@ -124,3 +124,10 @@ plan money, which arrives in the shop's Paystack account.
 
 `business_companies.py <site> --businesses none` links CETECH Ghana to the shop and makes no company, so
 CETECH Ghana can sell goods to the shop before the cut-over. A later run without the option adds the seven.
+
+## Where online payments land
+
+`shop_payments.py <site> --held-by "<short name>"` (Frank, 23 Dec 2026, with the accountant's yes) makes the
+shop's account for manual Mobile Money that a sister company collects, the Mode of Payment "MoMo (manual)",
+and, with `--connection`, the payment lines on the Medusa connection (Momo, and Paystack for each company of
+`--paystack-for`). Dry run unless `--apply`. Its docstring says how the weekly transfer is booked.
