@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 20:02 Ghana time (UTC).** Other teams' repositories last read: 20:02. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 20:16 Ghana time (UTC).** Other teams' repositories last read: 20:02. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -31,7 +31,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 
 | What | State |
 |---|---|
-| **Production update** to PIM 0.28.0 and Bridge 0.21.0, with the set-up of runbook part B, rows 1 to 6 | Approved by the owner, **not done**. The Deploy did not come in the first window (10:42 to 12:00), so sending to Medusa and scheduled jobs are back on, on the old versions. New version is loaded; next window when the owner is ready |
+| **Production update** to PIM 0.29.0 and Bridge 0.22.0, with the set-up of runbook part B, rows 1 to 6 | **Not done.** On the owner's word of 23 Dec, 20:15, the picture work goes to production before the launch, so one update brings both. Now: releasing. Then staging, a rehearsal on a copy of production, a new backup, and the owner's Deploy. Aim: tonight, if every test passes |
 | Practice orders on staging (Paystack, manual Mobile Money, plan) | Wait for Medusa's staging set-up. The launch stock script passed on staging (count, sale to the shop, shop's purchase); its unit fix (PR 91) was tried there without writing |
 
 ## Outstanding, in order
@@ -86,14 +86,15 @@ The production runbook's part B was renumbered on 23 Dec: prices and tax lines a
 3. **Pictures.** Launch pictures are on the shop's website, and Matlao can load them only once its new version (PR 263, on its staging) is on production.
 4. **Second approver.** Each product needs one person to prepare it and another to approve it.
 5. **Staging disk.** 14.0 GB free of 75 GB at 13:55 (measured by Matlao), after we and Matlao each cleared our own files. It fills quickly; each team should clear its own old images.
-6. **By hand at launch (Bridge 0.21.0).** Staff must work out the delivery day themselves, take a product off sale in Medusa when it is taken off the PIM's list, and check ERPNext's order when Medusa refunds or changes an order already sent. Built for after the launch: Bridge PRs 67 and 68 (merged, not released).
+6. **New versions, short test time.** PIM 0.29.0 and Bridge 0.22.0 get their staging test and rehearsal tonight. If one fails, the tested 0.28.0 and 0.21.0 are the way back; then staff work out the delivery day, take unlisted products off sale and check refunded orders by hand.
 
 ## Frozen for the launch
 
-The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, such as Bridge PR 66 (a clearer message about a picture left out), wait until after the launch unless they fix a launch fault, so that what is rehearsed is what goes live. Bridge PR 60 (picture store) is not part of this launch.
+The launch versions change to PIM 0.29.0 (PRs 76, 77, 78, 79) and Bridge 0.22.0 (PRs 66, 67, 68, 60). After these, nothing else is merged to either app until the launch is over, except fixes for faults. The shared picture store is included but switched off until its storage is set up. With it off, Medusa still sees some change: the main picture comes first, and a product's videos and public documents are named in its metadata.
 
 ## Updates
 
+- **23 Dec, 20:16.** The owner wants the picture work on staging and production before the launch. The launch versions change to PIM 0.29.0 and Bridge 0.22.0. PIM release is PR 80; the Bridge release follows PR 60. Matlao and Medusa: products already sent to staging may be sent again after our staging update.
 - **23 Dec, 20:02.** Four repositories read, no change that affects us. Waiting for the owner, as at 17:49.
 - **23 Dec, 19:49.** No change. Waiting for the owner, as at 17:49.
 - **23 Dec, 19:32.** Four repositories read, no change that affects us. Waiting for the owner, as at 17:49.
