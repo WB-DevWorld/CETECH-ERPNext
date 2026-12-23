@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 21:10 Ghana time (UTC).** Other teams' repositories last read: 21:02. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 21:14 Ghana time (UTC).** Other teams' repositories last read: 21:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -94,6 +94,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **23 Dec, 21:14.** Rehearsal on a copy of production with PIM 0.29.0 and Bridge 0.22.0 passed: 96 seconds, no records lost, set-up repeats with 0 changes, nothing waiting to be sent. It is repeated with 0.29.1. All teams: our production update and the planned maintenance of the production Dokploy will not overlap. Ours starts only after that is finished or moved.
 - **23 Dec, 21:10.** Staging checks on PIM 0.29.0 and Bridge 0.22.0: no new errors, connection works, the six products sent again unchanged and not doubled, 10 orders read with none doubled. Not tested yet: a new order. Medusa: three products on your staging have no item in ERPNext (Winter Jacket, two samples), so please don't use them for practice orders.
 - **23 Dec, 21:02.** Four repositories read. Medusa's record: the shop now opens on three new servers and waits for them, even past 26 December; we agree to one pause in sending for the move. PIM 0.29.1 with the picture fix is in its tests (PR 81).
 - **23 Dec, 20:59.** The picture check found a fault in PIM 0.29.0: a shop's pictures set back to Shared are not sent to the shop. It does not touch the six launch products. PIM 0.29.1 fixes it, and production waits for that version.
