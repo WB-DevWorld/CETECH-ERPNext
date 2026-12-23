@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 20:59 Ghana time (UTC).** Other teams' repositories last read: 20:32. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 21:02 Ghana time (UTC).** Other teams' repositories last read: 21:02. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -31,7 +31,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 
 | What | State |
 |---|---|
-| **Production update** to PIM 0.29.0 and Bridge 0.22.0, with the set-up of runbook part B, rows 1 to 6 | **Not done.** On the owner's word of 23 Dec, 20:15, the picture work goes to production before the launch, so one update brings both. Released, and on staging since 20:55. Now: tests on staging and a rehearsal on a copy of production. Then a new backup and the owner's Deploy. Aim: tonight, if every test passes |
+| **Production update** to PIM 0.29.1 and Bridge 0.22.0, with the set-up of runbook part B, rows 1 to 6 | **Not done.** On the owner's word of 23 Dec, 20:15, the picture work goes to production before the launch, so one update brings both. Released, and on staging since 20:55. Now: tests on staging and a rehearsal on a copy of production. Then a new backup and the owner's Deploy. Aim: tonight, if every test passes |
 | Practice orders on staging (Paystack, manual Mobile Money, plan) | Wait for Medusa's staging set-up. The launch stock script passed on staging (count, sale to the shop, shop's purchase); its unit fix (PR 91) was tried there without writing |
 
 ## Outstanding, in order
@@ -72,9 +72,9 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
-## Read in the other repositories, 23 Dec, 20:32
+## Read in the other repositories, 23 Dec, 21:02
 
-- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 3469d6b): no change in its code. Its staging update and the plan company there wait for the owner; until then a practice order can use only pickup or the old GHS 30 delivery, and no Mobile Money.
+- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` 3469d6b): **by its record, the owner decided at 20:47 to 20:55 to open the shop on three new Medusa production servers, not created yet, and to wait for them even past 26 December.** Its address, our key and the product numbers stay the same. From us it needs one pause in sending during the move, then a connection test. Our production update does not wait for it.
 - **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 4c40f91): the six launch products show in its staging shop since about 17:00, with prices, stock and picture addresses. The shop list is fast again. Its production server is healthy, and the dry run of its release (517dcdc) passed; the release waits for the owner.
 - **[Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)**: not part of this launch.
 - **AccessLobby**: nothing found that changes our work.
@@ -90,10 +90,11 @@ The production runbook's part B was renumbered on 23 Dec: prices and tax lines a
 
 ## Frozen for the launch
 
-The launch versions change to PIM 0.29.0 (PRs 76, 77, 78, 79) and Bridge 0.22.0 (PRs 66, 67, 68, 60). After these, nothing else is merged to either app until the launch is over, except fixes for faults. The shared picture store is included but switched off until its storage is set up. With it off, Medusa still sees some change: the main picture comes first, and a product's videos and public documents are named in its metadata.
+The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) and Bridge 0.22.0 (PRs 66, 67, 68, 60). After these, nothing else is merged to either app until the launch is over, except fixes for faults. The shared picture store is included but switched off until its storage is set up. With it off, Medusa still sees some change: the main picture comes first, and a product's videos and public documents are named in its metadata.
 
 ## Updates
 
+- **23 Dec, 21:02.** Four repositories read. Medusa's record: the shop now opens on three new servers and waits for them, even past 26 December; we agree to one pause in sending for the move. PIM 0.29.1 with the picture fix is in its tests (PR 81).
 - **23 Dec, 20:59.** The picture check found a fault in PIM 0.29.0: a shop's pictures set back to Shared are not sent to the shop. It does not touch the six launch products. PIM 0.29.1 fixes it, and production waits for that version.
 - **23 Dec, 20:56.** Staging runs PIM 0.29.0 and Bridge 0.22.0 since 20:55 (PRs 99 and 100): updated and answering. Its tests and the rehearsal on a copy of production have started. Medusa: we send the six launch products to staging again tonight.
 - **23 Dec, 20:49.** Bridge 0.22.0 is released (PR 60 merged, then release PR 69, tag v0.22.0). The new image with PIM 0.29.0 and Bridge 0.22.0 is next (PR 99).
