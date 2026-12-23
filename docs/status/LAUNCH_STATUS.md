@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 23 Dec 2026, 11:23 Ghana time (UTC).** Other teams' repositories last read: 11:03. Launch day: 26 December 2026.
+**Last update: 23 Dec 2026, 11:24 Ghana time (UTC).** Other teams' repositories last read: 11:03. Launch day: 26 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -93,6 +93,7 @@ The launch versions are PIM 0.28.0 and Bridge 0.21.0. Later changes on `main`, s
 
 ## Updates
 
+- **23 Dec, 11:24.** The launch stock script passed on staging: 10 each of two items counted, 8 each sold to the shop, stock and VAT right on both sides, a second run did nothing (single-unit items only). Two more pieces of work now run beside this one, on what is left in the PIM and the Bridge; the launch stays on PIM 0.28.0 and Bridge 0.21.0.
 - **23 Dec, 11:23.** Production update still waits for the owner's Deploy (both servers checked at 11:20). Fault found and fixed in PR 91, not merged yet: the stock script could take a roll's price for one yard. It was never used on production.
 - **23 Dec, 11:19.** Production update prepared; the owner has not deployed yet as far as we know. Nothing else changed.
 - **23 Dec, 11:03.** Four repositories read. Medusa merged manual Mobile Money, Matlao merged plan payments. Production update: no result yet.
