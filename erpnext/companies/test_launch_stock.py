@@ -34,7 +34,12 @@ class Plans(unittest.TestCase):
 	rows = {"A": (D(10), D(4), D(6)), "B": (D(5), D(2), D(5)), "C": (D(3), D(1), D(0))}
 
 	def test_the_count_is_booked_once(self):
-		self.assertEqual(ls.count_plan(self.rows, {"B": 5.0}, {"C": "SR-1"}), (["A"], ["B"], [("C", "already on SR-1")]))
+		self.assertEqual(ls.count_plan(self.rows, {"B": 5.0}, {"C": "SR-1"}, {"B": 2.0}), (["A"], ["B"], [("C", "already on SR-1")]))
+
+	def test_stock_without_a_cost_is_booked_with_the_cost_of_the_list(self):
+		there = {"A": 10.0, "B": 5.0, "C": 3.0}
+		book, right, listed = ls.count_plan(self.rows, there, {}, {"A": 0.0, "B": 2.5, "C": 1.0})
+		self.assertEqual((book, right, [item for item, _why in listed]), (["A"], ["C"], ["B"]))
 
 	def test_only_what_the_shop_buys_is_sold(self):
 		lines, right, listed = ls.sell_plan(self.rows, {"A": 10.0, "B": 5.0, "C": 3.0}, {"A": D("8.08"), "B": D("3.00")}, {"B": "SI-1"})
