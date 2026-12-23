@@ -131,3 +131,7 @@ CETECH Ghana can sell goods to the shop before the cut-over. A later run without
 shop's account for manual Mobile Money that a sister company collects, the Mode of Payment "MoMo (manual)",
 and, with `--connection`, the payment lines on the Medusa connection (Momo, and Paystack for each company of
 `--paystack-for`). Dry run unless `--apply`. Its docstring says how the weekly transfer is booked.
+
+## Launch stock: count, sale to the shop, receipt (`launch_stock.py`)
+
+Frank, 23 Dec 2026: the goods of the 26 December launch belong to CETECH Ghana and the shop sells them. From a CSV of the count (item_code, counted, cost, to_shop) the script makes drafts in three steps: the owner's Stock Reconciliation, its Sales Invoice to the shop, and the shop's Purchase Invoice. A person checks and submits each before the next. It refuses a sale without VAT when the owner charges VAT, and a purchase that does not come to the sale's total. Run `company_tax.py` for both companies after `business_companies.py`, or there are no tax rules between them. Throwaway site, 23 Dec 2026: 2 items, 110 and 20 counted, 100 and 20 sold: 4,381.40 + 876.29 tax = 5,257.69 on both invoices, the stock in "Stores - CB", a second run of each step 0. Tests: `test_launch_stock.py`.

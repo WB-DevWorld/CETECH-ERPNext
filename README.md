@@ -6,6 +6,8 @@ The suite repository of CETECH: base image, suite images, Dokploy Compose, site 
 
 What follows is the original Frappie-prod notes for the first multi-server suite. Production has since moved to Frappe 16 (16.54.0 on 16 Dec 2026); these notes are replaced, step by step, by the suite image with the two CETECH apps ([MIGRATION](docs/MIGRATION.md)).
 
+**Launch of 26 December 2026:** where our work stands, and what we need from the other teams, is in [docs/status/LAUNCH_STATUS.md](docs/status/LAUNCH_STATUS.md). The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md).
+
 ## Original Frappie-prod notes
 
 Source repository for CETECH-style Frappe Suite multi-host infrastructure and image builds.
