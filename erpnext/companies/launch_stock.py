@@ -8,7 +8,9 @@ Three steps, each run once the drafts of the one before were checked and submitt
                    of each item, in "Stores - <abbr>". The other side is the company's Temporary Opening
                    account, not a profit or loss; the accountant may change it on the draft;
   --step sell      a draft Sales Invoice from the owner to the shop, taking the goods out of its stock.
-                   Price: the retail price before VAT, less the shop's commission (transfer_prices.py);
+                   Price: the retail price before VAT, less the shop's commission (transfer_prices.py),
+                   for one stock unit of the item. Counts are in that unit too: 10 rolls of 11 yards
+                   of an item stocked by the yard are 110;
   --step receive   the shop's draft Purchase Invoice for each such submitted Sales Invoice, putting the
                    goods into the shop's "Stores - <abbr>".
 
@@ -38,7 +40,7 @@ from decimal import Decimal, InvalidOperation
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from business_companies import COMMISSION_FIELD, SHOP, TRANSFER_LIST, Run, say  # noqa: E402
-from transfer_prices import shop_vat_on, transfer_price  # noqa: E402
+from transfer_prices import read_prices, shop_vat_on, transfer_price  # noqa: E402
 
 OWNER = "CETECH Ghana"
 RETAIL = "Standard Selling"
@@ -91,8 +93,9 @@ def count_plan(rows, there, taken):
 	return book, right, listed
 
 
-def sell_plan(rows, there, prices, sold):
-	"""Returns (lines [(item, quantity, price)], right, listed). sold: {item: Sales Invoice already made}."""
+def sell_plan(rows, there, prices, sold, unclear=None):
+	"""Returns (lines [(item, quantity, price)], right, listed). sold: {item: Sales Invoice already made};
+	unclear: {item: why its price can't be told}."""
 	lines, right, listed = [], [], []
 	for item, (_counted, _cost, to_shop) in rows.items():
 		if not to_shop:
@@ -100,7 +103,7 @@ def sell_plan(rows, there, prices, sold):
 		if item in sold:
 			right.append((item, sold[item]))
 		elif item not in prices:
-			listed.append((item, "no retail price"))
+			listed.append((item, (unclear or {}).get(item, "no retail price for its stock unit")))
 		elif Decimal(str(there.get(item, 0))) < to_shop:
 			listed.append((item, f"{there.get(item, 0):g} in the owner's stores, {to_shop} to sell; submit the count first"))
 		else:
@@ -231,13 +234,10 @@ def step_sell(frappe, run, rows, owner, shop, retail):
 	if commission is None:
 		raise SystemExit(f"FAILED: {owner} has no Shop commission %; run business_companies.py first; nothing done")
 	vat_inside = shop_vat_on(frappe, shop)
-	prices = {
-		r.item_code: transfer_price(r.price_list_rate, commission, vat_inside)
-		for r in frappe.get_all("Item Price", filters={"price_list": retail, "item_code": ["in", list(rows)]}, fields=["item_code", "price_list_rate"])
-		if r.price_list_rate
-	}
+	retail_rows, unclear = read_prices(frappe, retail, rows)
+	prices = {item: transfer_price(r["price_list_rate"], commission, vat_inside) for item, r in retail_rows.items()}
 	sold = on_documents(frappe, "Sales Invoice", list(rows), company=owner, customer=customer, docstatus=["<", 2], is_return=0)
-	lines, right, listed = sell_plan(rows, in_stock(frappe, warehouse, list(rows)), prices, sold)
+	lines, right, listed = sell_plan(rows, in_stock(frappe, warehouse, list(rows)), prices, sold, unclear)
 	for item, invoice in right:
 		run.ok(f"{item}: on {invoice}")
 	for item, why in listed:

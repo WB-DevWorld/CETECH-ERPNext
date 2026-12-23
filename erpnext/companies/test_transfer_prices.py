@@ -25,6 +25,37 @@ class Price(unittest.TestCase):
 		self.assertEqual(tp.transfer_price(120, 0, True), Decimal("100.00"))
 
 
+class StockUnitPrice(unittest.TestCase):
+	def pick(self, *rows):
+		return tp.stock_unit_prices([{"item_code": "A", **r} for r in rows], {"A": "Yard"}, "2026-12-23")
+
+	def test_only_the_price_of_the_stock_unit_counts(self):
+		rows = [{"uom": u, "price_list_rate": p} for u, p in (("Half Yard", 13.0), ("Yard", 25.0), ("Roll", 165.0))]
+		for order in (rows, rows[::-1]):
+			prices, unclear = self.pick(*order)
+			self.assertEqual((prices["A"]["price_list_rate"], unclear), (25.0, {}))
+
+	def test_a_price_for_another_unit_alone_is_no_price(self):
+		self.assertEqual(self.pick({"uom": "Roll", "price_list_rate": 165.0}), ({}, {}))
+
+	def test_a_price_without_a_unit_is_for_the_stock_unit(self):
+		self.assertEqual(self.pick({"price_list_rate": 25.0})[0]["A"]["price_list_rate"], 25.0)
+
+	def test_customer_batch_past_and_coming_prices_are_passed_over(self):
+		for extra in ({"customer": "C"}, {"supplier": "S"}, {"batch_no": "B"}, {"valid_upto": "2026-12-22"}, {"valid_from": "2026-12-24"}):
+			self.assertEqual(self.pick({"uom": "Yard", "price_list_rate": 9.0, **extra}), ({}, {}), extra)
+
+	def test_the_newest_price_in_force_counts(self):
+		prices, unclear = self.pick({"price_list_rate": 20.0, "valid_from": "2026-01-01"}, {"price_list_rate": 25.0, "valid_from": "2026-12-01"})
+		self.assertEqual((prices["A"]["price_list_rate"], unclear), (25.0, {}))
+
+	def test_two_different_prices_from_the_same_day_are_for_a_person(self):
+		prices, unclear = self.pick({"price_list_rate": 20.0}, {"price_list_rate": 25.0})
+		self.assertEqual((prices, list(unclear)), ({}, ["A"]))
+		sets, _right, listed = tp.plan({"A": "X"}, prices, {"X": 3}, {}, True, unclear=unclear)
+		self.assertEqual((sets, listed), ([], [("A", unclear["A"])]))
+
+
 class Plan(unittest.TestCase):
 	def test_sets_keeps_and_lists(self):
 		items = {"TIN": "KingSales", "BOX": "Fullfix", "LAMP": "Cosmic Electronics", "BRUSH": "KingSales"}
