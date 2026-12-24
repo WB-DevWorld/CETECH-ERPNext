@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 14:37 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 14:49 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -8,7 +8,7 @@ Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest c
 
 | Part | State | What is missing |
 |---|---|---|
-| Goods on Matlao | **Not ready** | Launch stock not booked; no launch products in the production PIM yet; practice order not finished. The production update is done (24 Dec, 10:44) |
+| Goods on Matlao | **Not ready** | Launch stock not booked; 29 launch products are in the production PIM (24 Dec, 11:17) but not reviewed or approved, so not at Medusa yet; practice order not finished. The production update is done (24 Dec, 10:44) |
 | Manual Mobile Money | **Not ready** | Two test orders are on staging, in Medusa and in ERPNext, and wait for the money check. Then the draft order and the payment are checked |
 | Plan payments | **Not ready** | Channel and tax are connected on staging. No plan order yet |
 
@@ -23,6 +23,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 | An order paid by manual Mobile Money waits until staff confirm the money; an order with nothing to deliver waits for no Delivery Note (Bridge PR 65) | Tests; on staging, two real test orders wait as they should. The Delivery Note part has had no order yet |
 | Both apps' full tests, together on the launch image (PIM 0.30.0, Bridge 0.23.0) | GitHub, 24 Dec, 03:55: 2,153 tests ran, none failed, 16 skipped |
 | PIM 0.30.0 and Bridge 0.23.0 on staging since 24 Dec, 03:35 (PRs 123, 124) | Staging: updated, no new errors; data, prices, stock and listings unchanged. Two lines of the send list check failed: one expected the old first page (the check is corrected, PR 125), the other found three tax changes from 23 Dec that wait without a reason. The picture check was last run on 0.29.1 and 0.22.0 (20 of 20) |
+| PIM 0.31.0 and Bridge 0.26.0 on **staging** since 24 Dec, 13:43. Everything new is switched off. Production stays on 0.30.0 and 0.23.0 | Staging: updated, no new errors. The full test run on GitHub had 4 errors, from the staff sign-in pages; the cause is in how that run starts the image (PR 147), and the pages open properly on a copy of staging. A new full run is going |
 | BPA CETECH GLOBAL LTD, its five plan Items, its Sales Channel "Matlao plans"; tax set up as agreed (PR 85) | Staging; a second run changes nothing |
 | Mobile Money mapped, and a payment line for each selling company (PR 88) | Staging; a second run changes nothing. No order yet |
 | Runbook for the production update (PRs 89, 125): `docs/runbooks/PRODUCTION_UPDATE_2026-12.md` | Rehearsed 24 Dec with PIM 0.30.0 and Bridge 0.23.0, straight from the old versions, on a throwaway copy of production's data: 77 seconds, no errors, counts, prices and stock the same, set-up shows 0 changes the second time. Not rehearsed: the Dokploy deploy, real sending, scheduled jobs, a till sale |
@@ -41,7 +42,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 1. Practice orders on staging: Paystack, Mobile Money confirmed and refused, a plan.
 2. The stock booking of the counted launch goods.
 3. ~~Production update and set-up (runbook parts A and B)~~ Done 24 Dec, 10:44.
-4. Launch products made in the production PIM and approved by a second person.
+4. Launch products in the production PIM: 29 loaded 24 Dec, 11:17. Still to do: reviewed and approved by a person.
 5. Products, prices, stock and tax lines sent to production Medusa, and checked there.
 6. One practice order on production, then order reading on.
 
@@ -100,6 +101,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 14:49.** The table above now has the staging versions and the loaded launch products. PR 146 is merged. The third full test run is still going.
 - **24 Dec, 14:37.** Shared staging: 9.6 GB free at 14:36, down from about 15 GB at 13:53; the build cache grew from nothing to 6.2 GB since 13:03. Teams that build images there: please pause or space out builds, and clear your own build cache when done. We removed nothing of yours.
 - **24 Dec, 14:35.** Cause of the 4 test errors found: the test run on GitHub starts the image without the step that links the built screen files, so no web page can be drawn there. Not a fault of the versions on staging. Fix in PR 147; a third full run is proving it.
 - **24 Dec, 14:32.** The second full test run names the 4 errors: all come from pages of the new staff sign-in with AccessLobby (Bridge 0.26.0, staging only, switched off). Every other test passed again. We look for the cause; sign-in stays off on staging until then. Production does not have it.
