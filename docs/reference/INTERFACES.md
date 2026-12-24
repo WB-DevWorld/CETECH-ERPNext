@@ -2,7 +2,7 @@
 
 <!-- Made by scripts/make_reference.py. Do not edit by hand. -->
 
-Read from the code of `cetech_pim` 0.31.0 at `a5854ddf`; `cetech_commerce_bridge` 0.24.0 at `fc305715`. This is what `main` holds, which can be newer than what a site runs.
+Read from the code of `cetech_pim` 0.31.0 at `64ddc315`; `cetech_commerce_bridge` 0.25.0 at `458a7eaf`. This is what `main` holds, which can be newer than what a site runs.
 
 Three kinds of door, from the code. **They are not a public API for outside systems.** The web methods serve the apps' own screens, over Frappe's `/api/method/<path>`, and each checks the rights of the signed-in person. Outside systems meet the Bridge through the agreements listed in [contracts](../contracts/README.md) and [CONNECTIONS.md](../CONNECTIONS.md).
 
@@ -190,10 +190,12 @@ The only part of the PIM another app may import (ADR-0005).
 | `cetech_pim.services.voice_notes.save_words` | check_in, words | POST | no | The words as a person typed or corrected them |
 | `cetech_pim.services.voice_notes.write_down` | check_in | POST | no | Have the words written down, in the background |
 
-## Commerce Bridge: 68 web methods
+## Commerce Bridge: 72 web methods
 
 | Method | Takes | HTTP | Without signing in | What it does |
 |---|---|---|---|---|
+| `cetech_commerce_bridge.commerce_bridge.doctype.accesslobby_settings.accesslobby_settings.addresses` |  | any | no | The three addresses AccessLobby is given for this site |
+| `cetech_commerce_bridge.commerce_bridge.doctype.accesslobby_settings.accesslobby_settings.test_connection` |  | POST | no | Do both of AccessLobby's services answer this site? Uses the saved settings; signs nobody in |
 | `cetech_commerce_bridge.commerce_bridge.doctype.bridge_map_line.bridge_map_line.send_products_here` | line | POST | no | A PIM Manager chooses this store category for its PIM category's products |
 | `cetech_commerce_bridge.delivery_hq.preview.preview_masters` | kind | any | no | The set of ``kind`` as it would be sent, with products cut to the first 20 |
 | `cetech_commerce_bridge.dispatch.board.make_run` | delivery_notes, driver | POST | no | A draft Delivery Trip for these Delivery Notes and this rider, with its link |
@@ -210,6 +212,7 @@ The only part of the PIM another app may import (ADR-0005).
 | `cetech_commerce_bridge.medusa.products.send_products_now` | store, product, again | POST | no | Work out the products of one Medusa store now, or only ``product`` (a PIM Product Model) |
 | `cetech_commerce_bridge.medusa.stock.send_stock_now` | store | POST | no | Work out the stock figures of one Medusa store now |
 | `cetech_commerce_bridge.medusa.tax_lines.send_tax_lines_now` | store | POST | no | Work out the tax lines of one Medusa store now |
+| `cetech_commerce_bridge.medusa.trade_prices.send_trade_prices_now` | store | any | no | The button: work the trade prices out now |
 | `cetech_commerce_bridge.picture_store.cleaning.clean_up_now` |  | POST | no | The button on Picture Store: a round now, also of the stray files, however many there are |
 | `cetech_commerce_bridge.picture_store.cleaning.delete_now` | name | POST | no | The button on a copy: delete it now, without the waiting days, when nothing uses it |
 | `cetech_commerce_bridge.picture_store.cleaning.own_the_store` |  | POST | no | The button on Picture Store, after the site's address changed |
@@ -229,6 +232,7 @@ The only part of the PIM another app may import (ADR-0005).
 | `cetech_commerce_bridge.simple.order` | name | any | no | One order on one page: where it stands, what to do now, who bought what |
 | `cetech_commerce_bridge.simple.orders` | group, search, start | any | no | Orders, newest first: one group of the first page, or the ones whose number, customer or phone holds the words searched for |
 | `cetech_commerce_bridge.simple.products` | search | any | no | Products by name or code, each with where it stands at every shop |
+| `cetech_commerce_bridge.trade_requests.receive` |  | POST | no | The shop's request |
 | `cetech_commerce_bridge.woocommerce.b2bking.read_groups_now` | store | POST | no | Read the store's B2BKing groups onto its connection |
 | `cetech_commerce_bridge.woocommerce.b2bking.send_group_prices_now` | store | POST | no | Work out the group prices of one store now |
 | `cetech_commerce_bridge.woocommerce.catalogue_import.check_again` | store | POST | no | Match every kept product of a store again, and list again what to tidy |

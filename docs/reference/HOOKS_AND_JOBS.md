@@ -2,7 +2,7 @@
 
 <!-- Made by scripts/make_reference.py. Do not edit by hand. -->
 
-Read from the code of `cetech_pim` 0.31.0 at `a5854ddf`; `cetech_commerce_bridge` 0.24.0 at `fc305715`. This is what `main` holds, which can be newer than what a site runs.
+Read from the code of `cetech_pim` 0.31.0 at `64ddc315`; `cetech_commerce_bridge` 0.25.0 at `458a7eaf`. This is what `main` holds, which can be newer than what a site runs.
 
 Every place where the two apps take part in what Frappe and ERPNext do, from each app's `hooks.py`. Upstream code is never changed; this is the full list of how its behaviour differs here. A job that runs is not a job that acts: most first ask whether a person has switched the work on.
 
@@ -69,6 +69,8 @@ Every place where the two apps take part in what Frappe and ERPNext do, from eac
 | hourly | `cetech_commerce_bridge.medusa.products.queue_due_stores` |
 | hourly | `cetech_commerce_bridge.medusa.tax_lines.queue_due_stores` |
 | hourly | `cetech_commerce_bridge.medusa.exchange_rate.queue_due_stores` |
+| hourly | `cetech_commerce_bridge.medusa.trade_prices.queue_due_stores` |
+| hourly | `cetech_commerce_bridge.medusa.trade_customers.queue_due_stores` |
 | daily | `cetech_commerce_bridge.picture_store.items.queue_items` |
 | daily | `cetech_commerce_bridge.picture_store.cleaning.queue_clean_up` |
 | daily | `cetech_commerce_bridge.woocommerce.comparison.compare_due_stores` |
@@ -100,6 +102,7 @@ Every place where the two apps take part in what Frappe and ERPNext do, from eac
 | Delivery Trip | on_update_after_submit | `cetech_commerce_bridge.medusa.shipping_news.on_delivery_trip_update` |
 | Payment Entry | on_trash | `cetech_commerce_bridge.payments.forget_payment_entry` |
 | Payment Entry | validate | `cetech_commerce_bridge.order_tags.fill_platform` |
+| Journal Entry | on_trash | `cetech_commerce_bridge.medusa.shared_payments.forget_owed_entry` |
 | POS Invoice | on_submit | `cetech_commerce_bridge.woocommerce.stock.on_selling_document` |
 | POS Invoice | on_cancel | `cetech_commerce_bridge.woocommerce.stock.on_selling_document` |
 | POS Invoice | validate | `cetech_commerce_bridge.order_tags.fill_platform` |
@@ -114,6 +117,7 @@ Every place where the two apps take part in what Frappe and ERPNext do, from eac
 | Sales Invoice | validate | `cetech_commerce_bridge.order_tags.fill_platform` |
 | Sales Taxes and Charges Template | on_update | `cetech_commerce_bridge.medusa.tax_lines.on_template_change` |
 | Currency Exchange | on_update | `cetech_commerce_bridge.medusa.exchange_rate.on_rate_change` |
+| Customer | on_update | `cetech_commerce_bridge.medusa.trade_customers.on_customer_change` |
 
 ## Commerce Bridge: routes and rights changed
 
@@ -122,3 +126,4 @@ Every place where the two apps take part in what Frappe and ERPNext do, from eac
 | permission_query_conditions | PIM WooCommerce Plan Snapshot | `cetech_commerce_bridge.woocommerce.plan_snapshots.get_permission_query_conditions` |
 | has_permission | PIM WooCommerce Plan Snapshot | `cetech_commerce_bridge.woocommerce.plan_snapshots.has_permission` |
 | page_renderer | every page | `cetech_commerce_bridge.woocommerce.picture_links.PictureLink` |
+| page_renderer | every page | `cetech_commerce_bridge.signin.pages.SignInPage` |
