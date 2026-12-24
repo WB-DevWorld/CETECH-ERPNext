@@ -1,6 +1,6 @@
 # ADR-0015: Staff sign in with AccessLobby through the Bridge, beside their password
 
-- Status: Accepted for connecting staging ERPNext to AccessLobby (Frank, 24 Dec 2026). How it works is the assistant's choice. Built behind a switch that is off; tried against AccessLobby's own code run locally, not yet on staging.
+- Status: Accepted for connecting staging ERPNext to AccessLobby (Frank, 24 Dec 2026). How it works is the assistant's choice. Built behind a switch that starts off. On at staging since 24 Dec 2026, where a real sign-in worked; off on production.
 - Date: 2026-12-24
 
 ## Context
