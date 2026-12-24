@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 16:02 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 16:19 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -102,6 +102,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 16:19.** The image with Bridge 0.26.1 is built (16:17). Staging is being backed up first, then it goes there (PR in draft until then).
 - **24 Dec, 16:02.** Bridge 0.26.1 is released (tag at 16:02). Its staging image is next (PR 149, checks waiting). It goes on staging before 18:40 or after the older Dokploy's update tonight has finished. Production stays on 0.23.0.
 - **24 Dec, 16:01.** Read production for the CETECH shop's opening products, nothing changed: they are in ERPNext, but have no stock and no PIM product yet, and Medusa has no sales channel for that company yet.
 - **24 Dec, 15:57.** The Paystack practice order (25) is proved on staging from Matlao's checkout to the draft payment in ERPNext. No errors.
