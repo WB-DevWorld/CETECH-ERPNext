@@ -32,8 +32,8 @@ $Sources = @(
     @{ Name = 'CETECH-ERPNext'; Repo = 'CETECH-ERPNext'; Ref = 'main'; Only = '' },
     @{ Name = 'cetech_pim'; Repo = 'cetech_pim'; Ref = 'main'; Only = '' },
     @{ Name = 'cetech_commerce_bridge'; Repo = 'cetech_commerce_bridge'; Ref = 'main'; Only = '' },
-    @{ Name = 'Status - project'; Repo = 'CETECH-ERPNext'; Ref = 'claude/project-thread-fnelpr'; Only = 'docs/status/'; Optional = $true },
-    @{ Name = 'Status - launch'; Repo = 'CETECH-ERPNext'; Ref = 'claude/launch-status'; Only = 'docs/status/'; Optional = $true }
+    @{ Name = 'Status - project'; Repo = 'CETECH-ERPNext'; Ref = 'claude/project-thread-fnelpr'; Only = 'docs/status/PROJECT_STATUS.md'; Optional = $true },
+    @{ Name = 'Status - launch'; Repo = 'CETECH-ERPNext'; Ref = 'claude/launch-status'; Only = 'docs/status/LAUNCH_STATUS.md'; Optional = $true }
 )
 $Kinds = @('.md', '.yaml', '.yml', '.txt')
 $Mark = '.cetech-project-record'
@@ -136,6 +136,15 @@ foreach ($source in $Sources) {
         $have = if ($known[$name]) { "the copy of $($known[$name].Substring(0, 7)) stays" } else { 'there is no copy yet' }
         $lines += "FAILED  $name   $have   $($_.Exception.Message)"
     }
+}
+
+# main holds an older launch status than its own branch. Two different ones would mislead, so the
+# newest one stands in both places.
+$page = 'docs/status/LAUNCH_STATUS.md'
+$newest = Join-Path (Join-Path $Folder 'Status - launch') $page
+$older = Join-Path (Join-Path $Folder 'CETECH-ERPNext') $page
+if ((Test-Path -LiteralPath $newest) -and (Test-Path -LiteralPath $older)) {
+    Copy-Item -LiteralPath $newest -Destination $older -Force
 }
 
 $known | ConvertTo-Json | Set-Content -LiteralPath $markFile -Encoding ASCII
