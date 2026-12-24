@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 17:27 Ghana time (UTC).** Other teams' repositories last read: 17:23.
+**Last update: 24 Dec 2026, 17:33 Ghana time (UTC).** Other teams' repositories last read: 17:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -61,6 +61,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Medusa | Before packs are switched on: put the check of a whole basket's stock live, after the opening. Built and tested locally by its team | [Issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63) |
 | Medusa | After the opening: put the trade price addresses live. Built and tested locally by its team | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
 | Medusa | After the opening: say when PR 54 (sellers and dollars) is on staging | [PR 54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54) |
+| All teams | Answers by number on eleven proposals for product details, first ones by 25 Dec, 18:00 | [Issue 157](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/157) |
 | Matlao | After the opening: read the seller field on staging, then place a cedi order | [PR 280](https://github.com/WB-DevWorld/ContentDomains/pull/280) |
 
 ## What other teams wait for from us
@@ -92,6 +93,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 17:33.** All teams are asked to review eleven proposals about product details for every kind of product, on [issue 157](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/157). For after the opening; first answers by Friday 25 December, 18:00.
 - **24 Dec, 17:27.** Medusa's team reports a new opening day, **Monday 28 December, for Matlao and for CETECH's own shop** ([its issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)). It proposes our production update on Sunday; we are checking that. Bridge 0.26.1's full test run passed: 2,347 tests, none failed, 16 skipped. Next for staging: Bridge 0.27.0.
 - **24 Dec, 17:10.** **One more production update, just before the opening** (the owner, 17:07). Until then production stays on PIM 0.30.0 and Bridge 0.23.0, with order reading off; please place no order there that ERPNext should see. Medusa is asked for the opening day, at least one day ahead ([its issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52#issuecomment-8040537020)).
 - **24 Dec, 16:56.** Bridge 0.26.1 is on staging since 16:36 and passed its checks there; the rehearsal for production has started on a copy. All our rows of the CETECH shop's product page table are answered ([its issue 121](https://github.com/WB-DevWorld/Complicated-Storefront/issues/121)). Medusa's repair for ended promotions is on staging; on production the rule stays: no promotions.
