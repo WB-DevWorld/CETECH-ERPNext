@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 13:19 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 13:24 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -100,6 +100,8 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 13:24.** Next on staging: a check from the open internet of the new sign-in's address, while sign-in is off.
+- **24 Dec, 13:24.** **Pictures on matlao.com: Matlao's finding is confirmed.** our website refuses JPG and PNG pictures shown on matlao.com (Cloudflare's hotlink protection); 25 of the 29 launch products would have no main picture there. The owner has the exact step to allow matlao.com; we test again after it. PIM 0.31.0 with Bridge 0.26.0: the image for staging is being built.
 - **24 Dec, 13:19.** Bridge 0.26.0 is merged, for staging only. Next: its tag and the image.
 - **24 Dec, 13:03.** **Staging server: we removed 2.6 GB of our own duplicate backups** (the owner's yes, 13:02). 18 GB free now, 76% full. We keep today's full staging backup, also off the server, and the small database backups.
 - **24 Dec, 13:01.** Bridge 0.26.0 is in its automatic tests. Our staging update waits until the CETECH shop team's test there has ended (planned until 13:25). Our old backups on the shared staging server are listed; deleting duplicates waits for the owner's yes.
