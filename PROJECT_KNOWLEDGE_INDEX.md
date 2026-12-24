@@ -13,7 +13,7 @@ The way in to everything this project knows. Every decision, discovery, procedur
 | An AI agent | [AGENTS.md](AGENTS.md), [Guide for AI agents](docs/knowledge/AI_AGENT_GUIDE.md) |
 | Running the site, or something is wrong | [Operations guide](docs/operations/OPERATIONS_GUIDE.md) |
 | Building something similar | [Reusable patterns](docs/knowledge/REUSABLE_PATTERNS.md), [What we would do differently](docs/knowledge/WHAT_WE_WOULD_DO_DIFFERENTLY.md) |
-| Asking "where do we stand today?" | [Launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) (its [copy on main](docs/status/LAUNCH_STATUS.md) can be older) |
+| Asking "where do we stand today?" | [Project status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md) for the whole project (its [copy on main](docs/status/PROJECT_STATUS.md) can be older); [Launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) (its [copy on main](docs/status/LAUNCH_STATUS.md) can be older) |
 
 ## The project
 

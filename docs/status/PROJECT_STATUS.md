@@ -1,0 +1,94 @@
+# Project status: ERPNext, PIM and Commerce Bridge team
+
+**Last update: 24 Dec 2026, 10:50 Ghana time (UTC).** Other teams' repositories last read: 10:50.
+
+This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
+
+## What runs where
+
+| Place | PIM | Bridge | State |
+|---|---|---|---|
+| Production | 0.30.0 | 0.23.0 | Since 24 Dec, 10:44. All checks passed, every new function off. Not proved there yet: sending to Medusa, an order, a till sale |
+| Staging | 0.30.0 | 0.23.0 | Since 24 Dec, 03:35 |
+| Next for staging | 0.31.0 | 0.24.0 | Released, image built. Goes on staging next |
+
+## In progress
+
+| Work | State |
+|---|---|
+| Opening of the Matlao shop | See the launch status |
+| Price of a pack, quantity price included | In review ([Bridge PR 95](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/95)) |
+| One payment for a basket with goods of two sellers | In review ([Bridge PR 98](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/98), [PR 132](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/132)), switched off |
+| Full project record | First part merged: start at the [index](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/PROJECT_KNOWLEDGE_INDEX.md). The PIM and Bridge parts are in review |
+
+## Merged, switched off, not yet tried on staging
+
+| What | For | Where |
+|---|---|---|
+| Several companies selling one product | All Medusa shops | Bridge 0.24.0. Off on production until Matlao writes that it reads the field there |
+| Quantity prices, shop by shop | CETECH shop | Bridge 0.24.0 |
+| Dollar orders and the daily exchange rate | CETECH shop, Matlao later | Bridge 0.24.0 |
+| Specifications, search words, handling and "can it be sent abroad" | CETECH shop | PIM 0.31.0, Bridge 0.24.0 |
+| Packs of several units | All Medusa shops | Bridge 0.24.0. Off until Medusa checks a whole basket together ([its issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63)) |
+| Packing, dispatch board and rider page | Staff | Bridge 0.24.0 |
+| Trade prices for business customers, and their requests for an account | CETECH shop | Bridge `main` (PR 93), not in a release. Medusa has to allow it first |
+| The PIM's categories at Medusa | All Medusa shops | Bridge `main` (PR 89), not in a release |
+
+## Done lately
+
+- 24 Dec: production updated to PIM 0.30.0 and Bridge 0.23.0.
+- 24 Dec: the seven Bridge pull requests above merged; PIM 0.31.0 and Bridge 0.24.0 released.
+- 24 Dec: PIM 0.30.0 and Bridge 0.23.0 on staging; 2,153 tests ran, none failed.
+- 23 Dec: plainer pages for staff in the PIM and the Bridge; one shared picture store, switched off.
+- Everything older: the [project history](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/knowledge/PROJECT_HISTORY.md) and each app's changelog.
+
+## Waiting on the owner
+
+1. The launch items in the launch status.
+2. How orders in dollars are paid.
+3. The first products for the CETECH shop (asked by its team).
+4. The storage for the shared picture store.
+
+## What we need from other teams
+
+| Team | Need | Asked |
+|---|---|---|
+| Medusa | Allow four category addresses for the Bridge's key, or say no | [Issue 53](https://github.com/WB-DevWorld/CETECH_Medusa/issues/53) |
+| Medusa | After the opening: allow the trade price addresses | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
+| Medusa | After the opening: say when PR 54 (sellers and dollars) is on staging | [PR 54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54) |
+| Matlao | After the opening: read the seller field on staging, then place a cedi order | [PR 280](https://github.com/WB-DevWorld/ContentDomains/pull/280) |
+| CETECH shop | The first product codes | [Issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116) |
+
+## What other teams wait for from us
+
+| Team | Waits for | Our answer |
+|---|---|---|
+| CETECH shop | Quantity prices on staging | With the next staging release, no date. They have the exact data for a local test ([issue 84](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/84)) |
+| CETECH shop | Trade prices and the address for account requests | After the launch, no date ([issues 129](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/129) and [92](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/92)) |
+| Matlao | The web address of the picture store before it is switched on | We write to them first |
+| Delivery Engine | Our word on its Delivery HQ contract 0.2, and what dispatch, tracking and proof of delivery need | Answered, after the launch; the seller on a delivery quote is still open ([issue 120](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/120), [Bridge issue 96](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/96)) |
+| Delivery Engine | Which product families must not be sent abroad | Owed: we need the live family list first ([PIM issue 98](https://github.com/WB-DevWorld/cetech_pim/issues/98)) |
+
+## Decisions, newest first
+
+- 24 Dec: a pack costs what the same number of single pieces costs, quantity price included (the owner).
+- 24 Dec: a Matlao basket in cedis with goods of two sellers is paid with one payment (the owner). Dollar baskets are not decided.
+- 24 Dec: merge finished, tested work at once; keep this record on GitHub and on the owner's computer (the owner).
+- 24 Dec: one product may have several sellers, and the currency decides which one sells, never the customer's country (the owner; ADR-0014).
+- 24 Dec: the CETECH shop's team reports that the sales team approves trade customers in ERPNext. Not confirmed on our side yet.
+- Older ones: [`docs/adr/`](https://github.com/WB-DevWorld/CETECH-ERPNext/tree/main/docs/adr) here and [`docs/DECISIONS.md`](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/DECISIONS.md) in the PIM.
+
+## Next steps
+
+1. PIM 0.31.0 and Bridge 0.24.0 on staging, then each switched-off function tried there, one at a time.
+2. Tell the teams above as each one works on staging.
+
+## Updates
+
+- **24 Dec, 10:50.** Our production update is finished: PIM 0.30.0 and Bridge 0.23.0 since 10:44. Tool Tracker is told. The older production Dokploy is free for the others.
+- **24 Dec, 10:31.** Trade prices for business customers (Bridge PR 93) are merged, switched off. The Delivery Engine team has our answers on issues 120 and 96; one point, the seller on a delivery quote, is still open.
+- **24 Dec, 10:24.** Our production update has started, on the owner's word. Please start nothing on the older production Dokploy until the launch status says it is finished.
+- **24 Dec, 10:24.** Read all teams. The CETECH shop runs on staging, with payment off (its page). The Delivery Engine team has two requests for after the launch; we are preparing the answers.
+- **24 Dec, 10:20.** The owner decided what a pack costs. The CETECH shop's team is told.
+- **24 Dec, 10:17.** The owner decided how a basket with two sellers is paid. Matlao, Medusa and the CETECH shop are told.
+- **24 Dec, 10:13.** First version of this page.
