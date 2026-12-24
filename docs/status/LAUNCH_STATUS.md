@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 15:54 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 15:56 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -35,7 +35,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 | What | State |
 |---|---|
 | **Production update** to PIM 0.30.0 and Bridge 0.23.0, with the set-up of runbook part B, rows 1 to 6 | **Done 24 Dec, 10:44.** Every check passed; the set-up shows 0 changes the second time (6b was only read). Not proved yet on production: sending to Medusa, an order, a till sale |
-| Practice orders on staging (Paystack, manual Mobile Money, plan) | Two Mobile Money orders read and waiting. Paystack and plan orders: none yet |
+| Practice orders on staging (Paystack, manual Mobile Money, plan) | **Paystack: order 25 from Matlao's staging is in ERPNext staging as a draft Sales Order (24 Dec): right company, item, delivery line, taxes, channel and payment, total the same as at Medusa.** Its draft payment is being tried now. Two Mobile Money orders read and waiting. Plan orders: none yet |
 
 ## Outstanding, in order
 
@@ -103,6 +103,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 15:56.** Matlao's first Paystack practice order (25) arrived correctly in ERPNext staging as a draft; the payment step is being tried.
 - **24 Dec, 15:54.** Shared staging has 14 GB free (15:53).
 - **24 Dec, 15:54.** Pictures: all 39 launch pictures now open for matlao.com, its www address and its staging address (tested 24 Dec, 15:54). Matlao's first practice order (order 25) is being read into ERPNext staging now.
 - **24 Dec, 15:53.** The owner answered: launch stock is not booked until each product's real cost is in; a list to fill in is with the owner. The owner also said yes to the trial of quantity prices with one practice product on staging; it is being done now.
