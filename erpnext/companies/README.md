@@ -134,7 +134,7 @@ and, with `--connection`, the payment lines on the Medusa connection (Momo, and 
 
 ## One payment for goods of two companies
 
-`one_payment.py <site> --seller "<company>"` (Frank, 24 Dec 2026) makes the two accounts that show what the shop received for another seller and has not sent over: "Online payments held by <shop>" in the seller's books and "Owed to <seller> for online sales" in the shop's. With `--connection` and `--channel` it adds the seller's line on the store app. With `--pay-over` it makes the weekly drafts, only when both books agree. Dry run unless `--apply`; nothing is submitted. Tests: `test_one_payment.py`.
+`one_payment.py <site> --seller "<company>"` (Frank, 24 Dec 2026) makes the two accounts that show what the shop received for another seller and has not sent over: "Online payments held by <shop>" in the seller's books and "Owed to <seller> for online sales" in the shop's. With `--connection` and `--channel` it adds the seller's line on the store app. A share kept and a payment fee are typed on that line by hand; the script leaves them as they are. With `--pay-over` it makes the weekly drafts, only when both books agree. Dry run unless `--apply`; nothing is submitted. Tests: `test_one_payment.py`.
 
 ## Where online delivery charges land
 
