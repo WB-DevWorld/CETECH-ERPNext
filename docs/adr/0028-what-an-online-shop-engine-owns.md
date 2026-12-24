@@ -56,4 +56,4 @@ Yes from us and Tool Tracker. The storefront's commerce engine review reached th
 - The engine *applies* a price that is decided in one place, and the Bridge sends only the winning one, because Medusa takes the lowest when several lists fit. A lowest price or a cost never goes to it (storefront).
 - The rebuild test must check that an old address leads to the **same** thing or says that it ended. The storefront found that its own page would silently show the new drill for a link to the used one.
 
-Marks in the author's draft: **RECOMMENDED. NEEDS VALIDATION:** the rebuild has never been tried on our own shops. *Best argument against:* when the Bridge is down for a day, nobody can correct a wrong price anywhere. So a stop must work directly in the engine.
+The author's own marks, written before some of the answers above: **RECOMMENDED. NEEDS VALIDATION:** the rebuild has never been tried on our own shops. *Best argument against:* when the Bridge is down for a day, nobody can correct a wrong price anywhere. So a stop must work directly in the engine.

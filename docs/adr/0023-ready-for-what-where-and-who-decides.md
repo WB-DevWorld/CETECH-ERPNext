@@ -72,3 +72,5 @@ For three months the PIM may record which harmless changes it *would* have relea
 Tool Tracker accepts that the second person stays. The storefront's governance review would release by rules and let people decide only where harm is: **recorded as a disagreement.** So is one person who enters a dangerous value blind (the storefront) against two (our governance review).
 
 - For trial: a new rule that would close over 1% of all offers waits for a named person. Safety and law don't wait.
+- **A fact that a rule reads in order to say *yes* needs the same permit and the same evidence as the rule.** A fact that says *no* may come from anybody responsible. In Matlao's model only a permitted person could write the rule for a medicine, and then a seller typed the fact "allowed to sell" and opened a country with it. Taken over; Tool Tracker supports it.
+- **Matlao says no to point 1 for goods of strangers:** a market with a thousand sellers has no second person, or one who only clicks. It agrees for a catalogue of our own. So the owner has two questions, our goods and theirs ([0042](0042-goods-of-strangers.md)).

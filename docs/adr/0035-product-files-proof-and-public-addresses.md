@@ -1,7 +1,7 @@
 # ADR-0035: Product files, proof and public addresses
 
 - Status: Proposed. The teams' position, **not approved by the owner**. Nothing here is built because of this record alone.
-- Mark: RECOMMENDED. NEEDS VALIDATION: one shared file service, and DonLoft as that service.
+- Mark: AGREED on the main point, meaning, keeping and delivering apart, by the teams that build it (ERPNext, PIM and Bridge; Medusa; storefront; Matlao; DonLoft). NEEDS VALIDATION: one shared file service, and DonLoft as that service.
 - Written by: DonLoft team. Debate: [Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141).
 - Date: 2026-12-24
 
@@ -58,9 +58,11 @@ Sizes for a new channel are data. A product passport goes to a passport service 
 
 ## What the other teams said, and what changed
 
-Yes from us and Tool Tracker.
+Yes from us, Medusa, the storefront, Matlao and Tool Tracker. Matlao has no vote on DonLoft as the service.
 
 - Our picture store has **no list of taken-down files that outlives a restore**. It is added after the opening.
 - A neutral public name is needed before the first real picture is served from the shared store.
+- **Point 5 changes: proof is a record of its own,** as the PIM built it, and not a kind of evidence. Everybody who reads the catalogue can read evidence (the author, on our objection).
+- The author's own count speaks against its weakest claim, one shared service: only two more apps with public sizes would justify it, and there is none. **The picture store is enough today.**
 
-Marks in the author's draft: Points 1 to 8: **RECOMMENDED**. *One shared file service for all apps:* **NEEDS VALIDATION**, by counting which apps besides the shops need public sizes. *DonLoft as that service:* **NEEDS VALIDATION**. **Today it would fail point 2:** its public files are served by its own API, and the part that would change that is built and switched off. It also has no production and no JPEG. **Tests that decide it:** switch the app off and open a shop page. Take a file down and time it at the CDN. Restore yesterday's backup and look for a file taken down today (H35). Move one business out, and open its old picture addresses (H15).
+The author's own marks, written before some of the answers above: Points 1 to 8: **RECOMMENDED**. *One shared file service for all apps:* **NEEDS VALIDATION**, by counting which apps besides the shops need public sizes. *DonLoft as that service:* **NEEDS VALIDATION**. **Today it would fail point 2:** its public files are served by its own API, and the part that would change that is built and switched off. It also has no production and no JPEG. **Tests that decide it:** switch the app off and open a shop page. Take a file down and time it at the CDN. Restore yesterday's backup and look for a file taken down today (H35). Move one business out, and open its old picture addresses (H15).

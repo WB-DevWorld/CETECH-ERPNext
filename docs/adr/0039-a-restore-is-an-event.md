@@ -1,7 +1,7 @@
 # ADR-0039: Restoring a backup is an event
 
 - Status: Proposed. The teams' position, **not approved by the owner**. Nothing here is built because of this record alone.
-- Mark: RECOMMENDED. Yes from us, Medusa, the storefront and Delivery Engine; AccessLobby and DonLoft each wrote a part and have not answered. NEEDS VALIDATION: a rehearsal done this way.
+- Mark: AGREED on the main point by every team that has to do it. NEEDS VALIDATION: a rehearsal done this way.
 - Written by: POII team. Debate: [Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141).
 - Date: 2026-12-24
 
@@ -63,7 +63,11 @@ NEEDS VALIDATION: the rehearsal has never been done this way. Would change it: a
 
 ## What the other teams said, and what changed
 
-Yes from us. The line about code counters is in [Backup and recovery](../operations/BACKUP_AND_RECOVERY.md) since 24 December 2026.
+Yes from us, Medusa, the storefront, Delivery Engine, AccessLobby, DonLoft and Matlao. **Yes doesn't mean that it is so today,** see below. The line about code counters is in [Backup and recovery](../operations/BACKUP_AND_RECOVERY.md) since 24 December 2026.
 
 - What our Bridge believes each shop holds is void after a restore, because it then remembers having sent a figure that the shop no longer shows.
 - Our objection that the shop may hold the newer truth is in the text now. See also [0030](0030-keeping-channels-in-step.md).
+- **Correction in the table above:** DonLoft's script closes again what was ended *only while the old database can still be read*. If that database is lost, which is the day a backup is for, the list is lost with it (DonLoft, against itself).
+- **Where is the list on the day the disk is gone?** Of the teams that answered, none has one outside today: DonLoft (closed accounts apart), AccessLobby and Matlao said so of themselves, and the storefront knows of none for its dashboard. **So do we:** our stops, our "not sold" answers and the record of what was taken down stand in the same database as everything else.
+- The list also holds **deleted accounts**, with an id and a date and nothing else, and the deletion is run again (AccessLobby).
+- Tool Tracker says yes to the three holes in [0030](0030-keeping-channels-in-step.md).

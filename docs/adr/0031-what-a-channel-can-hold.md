@@ -69,3 +69,6 @@ For small marketplaces, a rented feed service that accepts our core may be bette
 The storefront's channel review reached nearly the same text on its own. Its points on condition, stored splits and counted losses are taken over.
 
 - **Still a disagreement:** a field enters the core when it is true without any channel (this text, the storefront) or when two channels or a law need it (our review's challenger).
+- **The link is a record of its own: product, listing, object in the channel** (Matlao, asked for by two channel reviews). One product can have several listings in one channel: a split, a second account, a second language. "The Shopify id" never stands on a product. This is point 5, made whole.
+- **Each limit in a limits file says "read" or "tried"**, with a source and a date (Matlao). WooCommerce's developer page says that a webhook is switched off after 5 failures, and its own code says the seventh.
+- Matlao sides with "true without any channel".

@@ -59,7 +59,8 @@ Count how many products each channel loses to "nobody looked". That list is the 
 
 ## What the other teams said, and what changed
 
-Yes from us, for the PIM and the Bridge. Delivery Engine, DonLoft and Tool Tracker wrote support.
+Yes from us, for the PIM and the Bridge. Delivery Engine, DonLoft, Matlao and Tool Tracker wrote support.
 
 - The first step is taken: the Bridge sends a mark as true or null, never as a false "no" (Bridge pull request 117).
 - Before the PIM's sealed copy can carry the five states, approving the facts and the copy's format have to be parted ([0023](0023-ready-for-what-where-and-who-decides.md), point 9). Today one new field makes every approved listing out of date.
+- A fact that a rule reads in order to say *yes* needs the same permit and evidence as the rule. See [0023](0023-ready-for-what-where-and-who-decides.md).

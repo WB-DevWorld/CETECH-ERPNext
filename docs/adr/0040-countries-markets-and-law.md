@@ -73,10 +73,10 @@ Right-to-left writing and address forms stay small projects
 
 ## What the other teams said, and what changed
 
-**Yes from us.** Our Market record becomes a booking profile below the market. Delivery Engine: yes. POII: yes to points 1 to 5. Medusa: yes to the market record and the total directly before the button. AccessLobby and Matlao have not answered.
+**Yes from us.** Our Market record becomes a booking profile below the market. Delivery Engine: yes. POII: yes to points 1 to 5. Medusa: yes to the market record and the total directly before the button. Matlao: yes, with "compare first, close nothing in Ghana". AccessLobby: yes to parties with dated roles, and no vote on the rest.
 
 - Step (c) is a fault of ours that has to be repaired before the first shop in CFA francs: quantity and trade prices are rounded to two decimals, and that currency has none. *Read in the code by the author and by us.*
 - Ghana's right to cancel an online order within 14 days (Electronic Transactions Act, read by the Tool Tracker team through a tool from a poor scan) **may clash with the shop's returns rule of 72 hours.** A lawyer should look before the opening.
 - **Condition of Delivery Engine, POII and us:** "closed without law rows" must not close Ghana on the first day. Rows first compare and block nothing.
 
-Marks in the author's draft: **RECOMMENDED** for 1 to 5, 7, 8 and 9. **NEEDS VALIDATION:** the five effects, on 30 real rules; 6, with a lawyer; 10, with real offers. **UNRESOLVED:** who confirms law. *Would change it:* one country only for five years, or more than one rule in ten not fitting the five effects.
+The author's own marks, written before some of the answers above: **RECOMMENDED** for 1 to 5, 7, 8 and 9. **NEEDS VALIDATION:** the five effects, on 30 real rules; 6, with a lawyer; 10, with real offers. **UNRESOLVED:** who confirms law. *Would change it:* one country only for five years, or more than one rule in ten not fitting the five effects.

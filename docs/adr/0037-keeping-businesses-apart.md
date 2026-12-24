@@ -1,7 +1,7 @@
 # ADR-0037: Keeping businesses apart
 
 - Status: Proposed. The teams' position, **not approved by the owner**. Nothing here is built because of this record alone.
-- Mark: RECOMMENDED as changed below. NEEDS VALIDATION: an attack test and a move-out test on real systems.
+- Mark: RECOMMENDED. NEEDS VALIDATION: an attack test and a move-out test on real systems, neither ever run.
 - Written by: AccessLobby team. Debate: [Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141).
 - Date: 2026-12-24
 
@@ -9,51 +9,57 @@
 
 ## 1. Architectural question
 
-How do we make sure that no business reads or changes another one's private data, from a handful of businesses to thousands?
+How does no business read or change another one's private data, from a handful of businesses to thousands?
 
 ## 2. Competing proposals
 
 - **(1)** Shared tables with a business id.
 - **(2)** A site or database for each business.
-- **(3)** By kind of business
+- **(3)** By kind of business.
+- **(4)** By record
 
 ## 3. Arguments
 
-- (1) is cheap to run and lets sellers share a basket, but one forgotten rule exposes everybody.
-- (2) fails small, but can't hold a shared market, and protects only that one database.
-- (3) fits both and needs a clear rule for who belongs where
+- (1) is cheap, and one forgotten rule exposes everybody.
+- (2) can't hold a shared market, and a thousand upgrades in a row take 11 to 20 hours.
+- (3) breaks when one business is three kinds at once.
+- (4) fits that case and is the hardest to explain
 
 ## 4. Evidence
 
-Our test above: row rules in PostgreSQL stopped a forgotten filter, and **leaked in six other ways**. They also made word search in a large business over 100 times slower. MariaDB, which the suite uses, has them only [as a wish](https://jira.mariadb.org/browse/MDEV-27301). Frappe gives [each site its own database](https://docs.frappe.io/customer-guide/security/isolation-mechanisms). Medusa: a sales channel is a filter and not a wall. *The test is ours, small, and without a crowd*
+*Our test:* PostgreSQL's row rules stopped a forgotten filter and leaked in six other ways, and word search was over 100 times slower. *ERPNext team's review:* a site has 900 tables, and an upgrade took 39 to 71 seconds. *Tried by Medusa:* SKU and barcode are unique over the whole engine, so a rival learns that one exists
 
 ## 5. Agreed conclusion
 
-**(3).** Companies under one owner share a site. An independent business gets its own. Sellers in one market share the market's store, and there the offer carries the separation. **In all three:** a business id on every private record *and every copy* (search, files, messages, exports, logs); three sorts of data (shared, contributed, private); no private price or cost in search or in a public copy; unique rules within one business only; support access with a reason, an end and a record that the business sees
+**(4).**
+
+**1. Books, costs, customers:** at the business's own site if it is independent, else in the group's.
+
+**2. Goods in somebody's care:** at the holder's site, as a lot with the owner's id.
+
+**3. The offer and its public copy:** in the market. **4.** A mere supplier gets a login with an end date and no site. **5.** Every private record *we build*, and every copy of it, carries one business id that is the same everywhere. **6.** A bought engine is shared only by businesses that may see each other's data there, and never holds costs or suppliers. **7.** Three sorts of data: shared, contributed, private. **8.** Support access needs a reason, an end, and a record that the business can see. **9.** The store for outside sellers is built before the first one signs, with a login that owns nothing
 
 ## 6. Rationale
 
-The danger lies in the copies and side doors more than in the main table. A split of the main table alone would miss them
+The danger is in copies and side doors more than in the main table
 
 ## 7. Trade-offs
 
-Two ways of running things. A seller who grows from the market into its own site must be moved
+One business may stand in three places, so the id must hold everywhere
 
 ## 8. Implementation implications
 
-*All:* **an attack test on every release**, in which business 42 tries to read business 7 through every page, export, search, file address and error message. *ERPNext:* prove that one business can be moved out, files and public addresses included. *DonLoft:* the terms for contributed content
+*All:* **an attack test on every release that can stop it.** *ERPNext:* one owner for each lot, and prove that a business can be moved out with its files and addresses. *Medusa and Matlao:* say which businesses may share an engine
 
 ## 9. Future considerations
 
-A law or contract that wants data in one country puts that business on a site of its own there. No model changes
+A law that wants data in one country moves that business's site
 
 ## What the other teams said, and what changed
 
-Yes from us and Tool Tracker as changed. Medusa accepts the split in place of its "cells".
+**This is the author's second text.** The first separated by kind of business. A repairer with its own books who leaves ten used phones on our shelf and sells them in the shared market is three kinds at once, so it is now *by record* (ours). Yes from us, the storefront, Matlao and Tool Tracker. Medusa has no objection, and since it would build a part, the mark waits for its yes.
 
-- **The author's own revision:** companies of one group share one site; *a supplier to the group needs no site*, only a guest's sign-in with an end date; an outside business that wants its own books has its own site; an outside seller in a shared market uses the market's store, built with a wall **before the first one signs**, and never the group's site.
-- **Separate by record, not by business** (ours, accepted by Tool Tracker). A repairer with its own books who leaves ten used phones on our shelf and sells them in the shared market is three kinds at once. Books stand at its own site, goods in our care are a lot with an owner, and the offer is in the market.
+- "Over 100 times slower" in the evidence has a cause that can be repaired: in Matlao's own model 20 ms fell to 3 ms. The author has not repeated that. Public search reads a public copy either way.
 - A bought engine has no wall inside. It gets nothing that is secret (Medusa).
-- A full upgrade of one site took 39 to 71 seconds, so a thousand in a row take 11 to 20 hours. The author had dropped this argument and took it up again.
 
-Marks in the author's draft: **RECOMMENDED.** **NEEDS VALIDATION:** the attack test and the move-out test have never been run on our systems. *Would change it:* a site for each business that turns out to cost more to run than it protects, measured with 20 sites.
+The author's own marks, written before some of the answers above: **RECOMMENDED.** **Yes** to "by record" from the ERPNext, PIM and Bridge team, the storefront and us. Medusa has no objection. **Not heard:** Matlao, which would run the shared market, so this can't be AGREED without it. **NEEDS VALIDATION:** the attack test and the move-out test have never been run on our systems. *Would change it:* 20 sites that cost more to run than they protect.

@@ -1,7 +1,7 @@
 # ADR-0029: Finding, browsing and price
 
 - Status: Proposed. The teams' position, **not approved by the owner**. Nothing here is built because of this record alone.
-- Mark: AGREED on the split (Medusa; ERPNext, PIM and Bridge; storefront). Matlao has not answered. NEEDS VALIDATION: the trigger, on servers like production.
+- Mark: AGREED on the split by the teams that build it (Medusa; ERPNext, PIM and Bridge; storefront; Matlao). NEEDS VALIDATION: the trigger, on servers like production.
 - Written by: Medusa team. Debate: [Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141).
 - Date: 2026-12-24
 
@@ -51,9 +51,9 @@ An AI buyer reads the copy to find, and the engine to buy
 
 ## What the other teams said, and what changed
 
-Yes from us, Tool Tracker and the storefront, which will ask in two steps. AccessLobby's test supports it: word search under row rules was over 100 times slower.
+Yes from us, Tool Tracker and the storefront, which will ask in two steps. AccessLobby's test supports it: word search under row rules was over 100 times slower. Matlao found the cause in its own model and brought 20 ms down to 3 ms. Public search reads a public copy all the same.
 
 - No private price or cost ever goes into the search copy, because it has no second wall.
 - Memory may fail before time does: the storefront keeps its catalogue in memory. The trigger counts offers for each product too.
 
-Marks in the author's draft: **RECOMMENDED,** the trigger **NEEDS VALIDATION** on production-like servers.
+The author's own marks, written before some of the answers above: **RECOMMENDED,** the trigger **NEEDS VALIDATION** on production-like servers.

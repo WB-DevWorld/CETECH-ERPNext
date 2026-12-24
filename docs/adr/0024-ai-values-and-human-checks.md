@@ -56,5 +56,6 @@ Yes from us as changed. The author accepted the changes.
 - "The twenty products can measure the catch rate" is **withdrawn**: 8 of 10 planted mistakes found fits a true rate from 44% to 97%.
 - **A second person approves every product until the owner says otherwise.**
 - A budget for mistakes is set for each product a buyer sees, not for each value (POII).
+- Matlao: yes, and a person who sells alone has no second person. One person types the value from the evidence, tested with planted mistakes.
 
-Marks in the author's draft: **RECOMMENDED**, and **NEEDS VALIDATION** for the catch rate, which the twenty products can measure. *It doesn't overrule the PIM's rule that a second person approves a product.* It says that this approval alone isn't enough for critical details, and too much for harmless ones. **PIM team, please say if you see it differently.**
+The author's own marks, written before some of the answers above: **RECOMMENDED**, and **NEEDS VALIDATION** for the catch rate, which the twenty products can measure. *It doesn't overrule the PIM's rule that a second person approves a product.* It says that this approval alone isn't enough for critical details, and too much for harmless ones. **PIM team, please say if you see it differently.**
