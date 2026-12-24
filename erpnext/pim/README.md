@@ -166,16 +166,19 @@ For products whose words and facts were prepared outside the PIM, first used for
 | --- | --- |
 | `attribute_group` | `[code, name]` of the group new details go in |
 | `attributes` | `code`, `name`, `type` (Text, Long Text, Integer, Decimal, Boolean, URL, Select, Measurement), `units`, `options` as `[code, label]` pairs |
-| `families` | `code`, `name`, `attributes` as `{attribute, required}` |
+| `families` | `code`, `name`, `attributes` as `{attribute, required}`, with `variant: 1` on what its versions differ by |
 | `categories` | `code`, `name`, `parent`, `is_group` |
-| `products` | `item` (Item code), `name`, `title`, `short_description`, `long_description` (HTML), `family`, `category`, `brand`, `manufacturer_model`, `offer`, `details`, `pictures` (https addresses, the first is the main one), `verdict` (`ready` or anything else), `note` (the open question) |
+| `products` | `item` (Item code), `name`, `title`, `short_description`, `long_description` (HTML), `family`, `category`, `brand`, `manufacturer_model`, `offer`, `details`, `pictures` (https addresses, the first is the main one), `verdict` (`ready` or anything else), `note` (the open question); for a product in sizes or kinds also `versions` |
 
 - An Item that already has a product is left alone, so a second run makes nothing twice. To change a loaded product, use the PIM.
+- `versions` is one `{item, values}` for each Item of a product in sizes or kinds, and `values` says everything its family differs by. The product's own `item` is then only its name in the file. If one version can't be loaded, or some are in the PIM already, the whole product is left out and the run says why.
 - `required` details hold a product back: with `--send`, one that lacks a required detail, or whose `verdict` is not `ready`, stays a draft and the run says why (its `note`).
 - The run also names an Item with no price in its own unit, no shop or no Owning business, because a shop would get no price or the sale would land on no shop.
 - Approval is always a person's. Undo: delete the draft products in the PIM. The families, details, categories and brands may stay.
 
 Tried on 23 Dec 2026 on a throwaway site (ERPNext 16.60.0, PIM 0.28.0) with made-up Items: 28 products loaded and sent, a second run made nothing, products lacking a required detail stayed drafts, and a second person could approve everything that was sent and prepare it for a shop.
+
+Tried again on 24 Dec 2026 with PIM 0.30.0 and versions: 4 products with 14 Items between them loaded and sent for review, each version with its own label, offer and listing; a second run made nothing. Tests: `python -m unittest erpnext/pim/test_launch_products.py`.
 
 ## Tidying Items brought in from elsewhere (`item_corrections.py`)
 

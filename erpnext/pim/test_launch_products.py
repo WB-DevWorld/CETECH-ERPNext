@@ -64,6 +64,54 @@ class TestContent(unittest.TestCase):
 		self.assertIn("'Yard' is not a unit of width", lp.check_content(self.content)[0])
 
 
+class TestVersions(unittest.TestCase):
+	def setUp(self):
+		self.content = copy.deepcopy(CONTENT)
+		self.content["families"][0]["attributes"][0]["variant"] = 1
+		self.brush = self.content["products"][0]
+		self.brush["details"] = {}
+		self.brush["versions"] = [{"item": f"A1-{n}", "values": {"width": {"value": n, "unit": "Inch"}}} for n in (1, 2)]
+
+	def problems(self):
+		return "\n".join(lp.check_content(self.content))
+
+	def test_good_file(self):
+		self.assertEqual(self.problems(), "")
+		self.assertEqual([v["item"] for v in lp.versions(self.brush)], ["A1-1", "A1-2"])
+
+	def test_a_product_without_versions_is_its_own_item(self):
+		self.assertEqual(lp.versions(self.content["products"][1]), [{"item": "B2", "values": {}}])
+
+	def test_two_the_same(self):
+		self.brush["versions"][1]["values"] = self.brush["versions"][0]["values"]
+		self.assertIn("A1-2: another version of A1 is the same", self.problems())
+
+	def test_a_version_says_what_it_differs_by(self):
+		self.brush["versions"][1]["values"] = {}
+		self.assertIn("A1-2: must say its width", self.problems())
+
+	def test_a_wrong_value(self):
+		self.brush["versions"][1]["values"]["width"]["unit"] = "Yard"
+		self.assertIn("A1-2: 'Yard' is not a unit of width", self.problems())
+
+	def test_the_family_and_the_product_must_agree(self):
+		del self.brush["versions"]
+		self.assertIn("it has no versions", self.problems())
+		self.brush["versions"] = [{"item": "A1-1", "values": {}}]
+		self.content["families"][0]["attributes"][0]["variant"] = 0
+		self.assertIn("differs by nothing", self.problems())
+
+	def test_an_item_only_once(self):
+		self.brush["versions"][1]["item"] = "B2"
+		self.assertIn("B2 is in the file twice", self.problems())
+		self.brush["versions"][1]["item"] = "A1-1"
+		self.assertIn("one of its versions is in the file twice", self.problems())
+
+	def test_the_detail_is_not_on_the_product_too(self):
+		self.brush["details"] = {"width": {"value": 1, "unit": "Inch"}}
+		self.assertIn("width belongs on its versions", self.problems())
+
+
 class TestChoice(unittest.TestCase):
 	def test_all_takes_only_ready_ones(self):
 		self.assertEqual([p["item"] for p in lp.choose(CONTENT, "all")], ["A1"])
