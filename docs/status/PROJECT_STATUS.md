@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 15:25 Ghana time (UTC).** Other teams' repositories last read: 15:23.
+**Last update: 24 Dec 2026, 15:57 Ghana time (UTC).** Other teams' repositories last read: 15:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -16,7 +16,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Work | State |
 |---|---|
 | Opening of the Matlao shop | See the launch status |
-| One refused shop order no longer stops the others | In review ([Bridge PR 106](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/106)). Planned for production before the first real orders |
+| One refused shop order no longer stops the others | Merged ([Bridge PR 106](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/106)); its release 0.26.1 is being tested. Planned for production before the first real orders |
 | Staff sign in with AccessLobby, beside the password | Merged ([Bridge PR 102](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/102), [ADR-0015](https://github.com/WB-DevWorld/CETECH-ERPNext/tree/main/docs/adr)), switched off, not for the launch |
 | Full project record | First part merged: start at the [index](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/PROJECT_KNOWLEDGE_INDEX.md). The PIM and Bridge parts are merged too |
 
@@ -48,9 +48,8 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 1. The launch items in the launch status.
 2. How orders in dollars are paid.
-3. The first products for the CETECH shop (asked by its team).
+3. The final choice of first products for the CETECH shop. Its team has recommended 25.
 4. The storage for the shared picture store.
-5. Let matlao.com show the pictures from the main website. 35 of the 39 launch pictures are refused there.
 
 ## What we need from other teams
 
@@ -61,7 +60,6 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Medusa | After the opening: put the trade price addresses live. Built and tested locally by its team | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
 | Medusa | After the opening: say when PR 54 (sellers and dollars) is on staging | [PR 54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54) |
 | Matlao | After the opening: read the seller field on staging, then place a cedi order | [PR 280](https://github.com/WB-DevWorld/ContentDomains/pull/280) |
-| CETECH shop | The first product codes | [Issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116) |
 
 ## What other teams wait for from us
 
@@ -89,6 +87,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 15:57.** Matlao's first practice order went through on staging (its page); we are checking that it reached ERPNext. The pictures load on Matlao's sites again. The CETECH shop's list of first products has arrived, and we are matching it with ERPNext. No deployment through the older production Dokploy tonight from 18:40 to about 19:15.
 - **24 Dec, 15:25.** The full test run on staging's versions passed: 2,337 tests, none failed. Medusa confirmed that production has no promotions and is repairing the fault. Agreed with Medusa and the CETECH shop how sale prices and key features will be sent, after the opening.
 - **24 Dec, 15:04.** Found and repaired, not released yet: when ERPNext refused one shop order, the reading stopped there and later orders got no draft ([Bridge PR 106](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/106)). It is planned for production before order reading is switched on there.
 - **24 Dec, 14:57.** The 4 test errors come from how the test run starts the image, not from staging's versions; a new full run is going. The CETECH shop's team found that a customer who pays after a promotion ends gets no order ([CETECH_Medusa issue 78](https://github.com/WB-DevWorld/CETECH_Medusa/issues/78)): please make no promotions on production Medusa until it is repaired.
