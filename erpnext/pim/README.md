@@ -193,6 +193,15 @@ Tried on 23 Dec 2026 on a throwaway site (ERPNext 16.60.0) with 68 lines: 63 gro
 
 Frank, 22 Dec 2026: products start in the PIM, which makes the ERPNext Item with its shop's cost centre, and the rule "Every Item Needs a Shop or Business Cost Centre" is on. `pim_first.py <site> --unit <stock unit> --owner "<company>"` (dry run unless `--apply`) sets PIM Settings for that, and refuses while an enabled Item has no shop that counts, or the unit, item group or owner for new Items is missing. It writes PIM Settings only. "Editors Too" is shown, never changed. `--off --apply` switches both off again.
 
-Order on a site: PIM 0.27.0 or later; backup; `../companies/item_shops.py` until it ends with 0 Items without a shop; this script, dry run then `--apply`; a second run says 0 changes. Then make one trial product as a draft and look at its Items.
+Order on a site: PIM 0.27.0 or later; backup; `../receipts/receipt_templates.py` where Items have no "Owning business" box yet (it also adds four receipt designs, which no till uses until one is chosen on it); `../companies/item_shops.py` until it ends with 0 Items without a shop; this script, dry run then `--apply`; a second run says 0 changes. Then make one trial product as a draft and look at its Items.
 
 Tried on a throwaway site with PIM 0.29.1, 23 Dec 2026: refused with no unit, no owner and an unknown unit; 4 changes written; a second run 0; switched off again; refused, with nothing written, once one Item had no shop. Tests: `python -m unittest erpnext/pim/test_pim_first.py`.
+
+Rehearsed on a copy of production with PIM 0.30.0, 24 Dec 2026: 1,031 Items got a shop, 0 left without, 4 settings changed, both repeats 0; Items, a template and draft sales could be saved with the rule on, and a new Item without a shop was refused.
+
+Undo, in this order, each only as far as needed:
+
+1. `pim_first.py <site> --off --apply`: the PIM makes no more Items and the rule stops refusing. This alone brings back the way of working from before. Items the PIM made stay. The unit and owner it filled in stay in PIM Settings, unused.
+2. The shops on Items may stay: they only say which shop earns a sale. A wrong one is corrected with `../companies/item_shops.py` and the `replaces` column. To take them all away, restore the backup, and only before anything else was recorded.
+3. The "Owning business" box: Customize Form, Item, delete the field Owning business. The PIM writes it only where it is there, but `item_shops.py`, `item_owners.py`, the by-business receipt and the supply between companies need it, so take it out only if none of them is used.
+4. The receipt designs: first check that no till (POS Profile, Print Format) names one, then delete or disable the Print Formats "Shop receipt", "Shop receipt, by business" and their "(POS Invoice)" twins.
