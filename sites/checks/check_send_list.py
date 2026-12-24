@@ -126,14 +126,16 @@ check(
 	dict(job) if job else "missing",
 )
 
-# From 0.3.0: the overview the app's tile opens, its counts and its menu.
+# From 0.3.0: the overview, its counts and its menu, and the page the app's tile opens.
 if frappe.db.exists("Workspace", "Store App Overview"):
 	import cetech_commerce_bridge.hooks as hooks
 
 	cards = frappe.get_all("Number Card", filters={"module": "Commerce Bridge"}, pluck="name")
+	# The overview until 0.22.0; Orders and Shops, a page of its own, from 0.23.0.
+	home = hooks.app_home.removeprefix("/desk/")
 	check(
-		"the store app's tile opens the overview",
-		hooks.app_home == "/desk/store-app-overview",
+		"the store app's tile opens a page that exists",
+		home == "store-app-overview" or bool(frappe.db.exists("Page", home)),
 		hooks.app_home,
 	)
 	incoming = bool(frappe.db.exists("DocType", "Bridge Incoming Message"))
