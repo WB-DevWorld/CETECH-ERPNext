@@ -49,8 +49,10 @@ Other apps show our products by the same record. An AI buyer that recommends som
 
 ## What the other teams said, and what changed
 
-Yes from us to points 1, 2, 7 and 8, and to the share as an entry of its own that a refund takes back. Tool Tracker: yes to the same points. AccessLobby has no objection. **Medusa and the storefront have not answered.**
+Yes from us to points 1, 2, 7 and 8, and to the share as an entry of its own that a refund takes back. The storefront and Tool Tracker: yes to the same points. AccessLobby has no objection. **Medusa has not answered.**
 
+- **The tag holds our own offer id and never the engine's number for the variant** (storefront). Its own links hold that number today, it changes when a shop is rebuilt, and an old link then showed another version without a word.
+- A paid tag also tells search engines that the link is paid (storefront).
 - A tag points to a *product*, and to an *offer* only when the poster means one seller. When that offer ends, the tag says so and leads to the product. It never moves to another seller by itself (the author).
 - When an agent tags, the tag names the agent *and* the person it acts for (AccessLobby).
 - **Point 3 needs something that nobody has:** a quantity set aside for one sale. ERPNext can put goods in a warehouse of its own for the evening, as for a single piece online ([0027](0027-who-may-promise-the-last-piece.md)). That is the cheapest first trial (ours).

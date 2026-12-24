@@ -49,8 +49,11 @@ Shared pages for goods without a barcode, once a trial shows under 1 wrong join 
 
 ## What the other teams said, and what changed
 
-Yes from us to points 1, 3, 4 and 5 as changed below: a product record gets an owner, and joining is a claim ([0019](0019-lasting-ids-and-joins-that-can-be-undone.md)). AccessLobby and Tool Tracker: yes to 1, 3 and 5, and to 4 with the changes. **Medusa and the storefront have not answered.** Nobody from outside has asked to sell yet, so only points 1 and 4 are worth settling now.
+Yes from us to points 1, 3, 4 and 5 as changed below: a product record gets an owner, and joining is a claim ([0019](0019-lasting-ids-and-joins-that-can-be-undone.md)). The storefront, AccessLobby and Tool Tracker: yes to 1, 3 and 5, and to 4 with the changes. **Medusa has not answered.** Nobody from outside has asked to sell yet, so only points 1 and 4 are worth settling now.
 
+- **Point 2: a checked barcode alone is no proof.** The same barcode can stand for different goods (cases H5 and H7). Barcode, brand, contents and pack agree, or the maker says yes (storefront, taken over).
+- **Point 7 also stops goods that are not allowed in the country,** or where nobody knows ([0040](0040-countries-markets-and-law.md)) (storefront). For Ghana the rule there holds: compare first, close nothing.
+- When a seller leaves, the shared address stays with the shared page, and the seller's old address says that the offer ended (storefront).
 - **Point 4:** a seller who leaves gets a *copy* of their orders. The order stays, because it belongs to the buyer as much, and refunds and the law need it. The reviews stay on the order line (AccessLobby).
 - **Leaving must not be a way to escape bad reviews.** The market shows since when a seller is there and how many orders were finished, and a new record inherits nothing (AccessLobby).
 - **No page may say "verified seller"** because of an account. The result of a check can be stored, and nobody makes one (AccessLobby).

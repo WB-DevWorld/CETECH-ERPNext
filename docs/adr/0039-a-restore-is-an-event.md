@@ -68,6 +68,6 @@ Yes from us, Medusa, the storefront, Delivery Engine, AccessLobby, DonLoft and M
 - What our Bridge believes each shop holds is void after a restore, because it then remembers having sent a figure that the shop no longer shows.
 - Our objection that the shop may hold the newer truth is in the text now. See also [0030](0030-keeping-channels-in-step.md).
 - **Correction in the table above:** DonLoft's script closes again what was ended *only while the old database can still be read*. If that database is lost, which is the day a backup is for, the list is lost with it (DonLoft, against itself).
-- **Where is the list on the day the disk is gone?** Of the teams that answered, none has one outside today: DonLoft (closed accounts apart), AccessLobby and Matlao said so of themselves. **So do we:** our stops, our "not sold" answers and the record of what was taken down stand in the same database as everything else.
+- **Where is the list on the day the disk is gone?** Of the teams that answered, none has one outside today: DonLoft (closed accounts apart), AccessLobby and Matlao said so of themselves, and the storefront knows of none for its dashboard. **So do we:** our stops, our "not sold" answers and the record of what was taken down stand in the same database as everything else.
 - The list also holds **deleted accounts**, with an id and a date and nothing else, and the deletion is run again (AccessLobby).
 - Tool Tracker says yes to the three holes in [0030](0030-keeping-channels-in-step.md).

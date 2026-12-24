@@ -49,8 +49,9 @@ Reading batch and date from GS1 2D codes, when suppliers print them
 
 ## What the other teams said, and what changed
 
-**Yes from us,** for the PIM, ERPNext and the Bridge, after the opening. **No other team has answered.**
+**Yes from us,** for the PIM, ERPNext and the Bridge, after the opening. The storefront: yes to the principle and to points 3 to 5, and the trial with a cashier comes first. **Medusa, Delivery Engine and Matlao have not answered.**
 
+- **Each shop has a public page with its recalls,** and the page of a recalled product keeps saying so after its sale has ended (storefront, which would build both). That is how a buyer without a phone number at the till can learn of it.
 - **The kind only proposes, and the Item decides.** ERPNext refuses to switch batches on once stock has moved, so the question is asked *before the first receipt* of an Item (ours).
 - **A batch "not known" is an allowed answer at the till** (ours, on the author's own best argument against). A guessed batch is worse than none. A recall then treats that sale as affected.
 - **Step before batches:** supplier, batch and expiry date are written on the count sheet, or the cartons are photographed, for goods that expire or can hurt somebody. It costs nothing in the software and can't be made up afterwards. Our loader for the opening stock refuses Items that need batches or serial numbers, so today such goods could only go in without them (*read in the code*).
