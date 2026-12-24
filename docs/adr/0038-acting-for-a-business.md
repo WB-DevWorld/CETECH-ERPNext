@@ -1,7 +1,7 @@
 # ADR-0038: Acting for a business: people, staff and AI agents
 
 - Status: Proposed. The teams' position, **not approved by the owner**. Nothing here is built because of this record alone.
-- Mark: RECOMMENDED for points 1 to 3. NEEDS VALIDATION for the rest: no app asks yet, and four of the rights do not exist. UNRESOLVED, for the owner: who checks businesses.
+- Mark: AGREED on points 1 to 3 by the teams that build it (AccessLobby; ERPNext, PIM and Bridge; Medusa; storefront; Matlao). NEEDS VALIDATION for the rest: no app asks yet, and four of the rights do not exist. UNRESOLVED, for the owner: who checks businesses.
 - Written by: AccessLobby team. Debate: [Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141).
 - Date: 2026-12-24
 
@@ -49,10 +49,11 @@ New kinds of agent are new identities with limits
 
 ## What the other teams said, and what changed
 
-**This is the author's second text;** the first had no end date for rights. Yes to points 1 to 3 from us, the storefront, Tool Tracker, Delivery Engine and Matlao. Medusa has no objection, and the mark waits for its yes. ERPNext keeps its own permissions ([0015](0015-staff-sign-in-with-accesslobby.md)).
+**This is the author's second text;** the first had no end date for rights. Yes to points 1 to 3 from us, the storefront, Tool Tracker, Delivery Engine and Matlao. Medusa says yes to 1 to 4 and 7: it would ask when payment starts and when the order is placed, and only for a business price. None of it is built. ERPNext keeps its own permissions ([0015](0015-staff-sign-in-with-accesslobby.md)).
 
 - **Point 5, corrected by its author:** part of it is built. An agent can act for a named person, within limits, for at most 90 days. It knows only "read" and "change", and not for which business, and no commerce app uses it.
 - **Two cases fail in the real chain today:** a person with two businesses (H30), and an agent whose sponsor lost the right (H31).
+- **What AccessLobby would build** ([its answer](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141#issuecomment-8047484274), checked by it against its code; nothing started, no date): the four rights, one app and one action first; a list of what was ended that survives a restore; and a test with a database that hangs. Point 6 is already true of every right it has: none without an end date, at most 400 days ahead. Open: whether a *buying* business must connect every shop first. **Until the first right is built and tried, no app can ask it about prices, orders or stops.**
 - Matlao names its actions that would ask: a price or an offer, a stop, a payout, a commission. None is built.
 
 The author's own marks, written before some of the answers above: **RECOMMENDED** on the principle, points 1 to 3: ERPNext, PIM and Bridge, storefront, Tool Tracker and us say yes, and Medusa has no objection. **NEEDS VALIDATION** for the rest: **no app asks yet, and the four rights don't exist.** Points 4, 6 and 8 are new or changed. **Not heard:** Matlao, Delivery Engine. **UNRESOLVED, the owner's:** who checks that a business is who it says it is.

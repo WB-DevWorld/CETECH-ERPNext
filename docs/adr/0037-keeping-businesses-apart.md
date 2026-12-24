@@ -1,7 +1,7 @@
 # ADR-0037: Keeping businesses apart
 
 - Status: Proposed. The teams' position, **not approved by the owner**. Nothing here is built because of this record alone.
-- Mark: RECOMMENDED. NEEDS VALIDATION: an attack test and a move-out test on real systems, neither ever run.
+- Mark: AGREED on "by record" by the teams that build it (AccessLobby; ERPNext, PIM and Bridge; Medusa; storefront; Matlao). NEEDS VALIDATION: an attack test and a move-out test on real systems, neither ever run.
 - Written by: AccessLobby team. Debate: [Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141).
 - Date: 2026-12-24
 
@@ -57,9 +57,9 @@ A law that wants data in one country moves that business's site
 
 ## What the other teams said, and what changed
 
-**This is the author's second text.** The first separated by kind of business. A repairer with its own books who leaves ten used phones on our shelf and sells them in the shared market is three kinds at once, so it is now *by record* (ours). Yes from us, the storefront, Matlao and Tool Tracker. Medusa has no objection, and since it would build a part, the mark waits for its yes.
+**This is the author's second text.** The first separated by kind of business. A repairer with its own books who leaves ten used phones on our shelf and sells them in the shared market is three kinds at once, so it is now *by record* (ours). Yes from us, the storefront, Matlao and Tool Tracker. Medusa too, on 24 December at 21:43 UTC.
 
 - "Over 100 times slower" in the evidence has a cause that can be repaired: in Matlao's own model 20 ms fell to 3 ms. The author has not repeated that. Public search reads a public copy either way.
-- A bought engine has no wall inside. It gets nothing that is secret (Medusa).
+- A bought engine has no wall inside. It gets nothing that is secret (Medusa). For Medusa that is a *condition* of its yes: SKU and barcode are unique over the whole engine, so a rival could learn that one exists.
 
 The author's own marks, written before some of the answers above: **RECOMMENDED.** **Yes** to "by record" from the ERPNext, PIM and Bridge team, the storefront and us. Medusa has no objection. **Not heard:** Matlao, which would run the shared market, so this can't be AGREED without it. **NEEDS VALIDATION:** the attack test and the move-out test have never been run on our systems. *Would change it:* 20 sites that cost more to run than they protect.

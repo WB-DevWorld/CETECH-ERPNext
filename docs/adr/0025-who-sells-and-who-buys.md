@@ -54,5 +54,6 @@ Rental and auctions are kinds of offer. New roles are data
 - When a seller is taken over, its offer ends and a new one starts under the new legal seller. The page address hangs on the product, so nothing moves.
 - A business price is promised to a person *buying for that business*. Belonging is asked when payment starts and when the order is placed.
 - The order also names **who recommended the product, and their share** ([0043](0043-a-product-shown-in-a-post.md)) (Matlao).
+- **After a merger the old business id is never given to anybody else and leads to the new one, and no right moves by itself** (AccessLobby, yes to the rule). It can't record a merger at all today, and who confirms one is the owner's question.
 
 The author's own marks, written before some of the answers above: **AGREED** between the teams that build it for points 2, 3 (owner on the lot) and 5: ERPNext, PIM and Bridge; Medusa; storefront; us. **RECOMMENDED** for points 1, 4, 6, 7 and 8, which changed after most answers. **Not heard:** Matlao. **NEEDS VALIDATION:** tax and delivery with two sellers in one basket. *The owner hasn't approved it.*

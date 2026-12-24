@@ -70,14 +70,14 @@ flowchart TB
 
 | Can't be repaired later | Today | Where |
 |---|---|---|
-| Ids never used again | **Partly.** Codes say nothing and are not given twice, except after a full restore. No id without a counter | PIM `services/sku_codes.py` |
+| Ids never used again | **Yes** with PIM PR 115: a UUID version 7 beside each code. The codes themselves could still be given twice after a full restore | PIM `services/lasting_ids.py` |
 | Product, version, pack | **Yes**, the pack under the name Sellable Offer | PIM |
 | Piece, lot | **No.** A used thing is a whole product | |
 | Offer | **Worked out in memory and thrown away** | Bridge `medusa/sellers.py` |
 | One writer for each fact | **Yes** | [ARCHITECTURE.md](../ARCHITECTURE.md), section 4 |
 | Source on each value | **No.** AI proposals have it, and the accepted value loses it | PIM `services/ai/decisions.py` |
-| "Nobody looked" | **Partly.** Sent as unknown to Medusa and Delivery HQ since Bridge PR 117. The sealed copy still says "no" | PIM `publication/contract.py` |
-| Typed values with unit and language | **Yes.** But 144 of the 307 ready-made details are free text (130 short, 14 long) | PIM |
+| "Nobody looked" | **Partly.** Sent as unknown to Medusa and Delivery HQ since Bridge PR 117. PIM PR 115 lets a person answer Yes, No or nothing for three marks. The sealed copy still says "no" | PIM `publication/contract.py` |
+| Typed values with unit and language | **Yes.** But 144 of the 308 ready-made details are free text (130 short, 14 long) | PIM |
 | Which batch left with which order | **No.** ERPNext can do it and it isn't set up: the loader for opening stock refuses Items with batches. ERPNext locks that choice once stock has moved | ERPNext |
 | What was ended, kept outside the database | **No.** Stops and files taken down stand in the same database as everything else | [0039](../adr/0039-a-restore-is-an-event.md) |
 | Business id on every private record | **Partly.** A field and not a wall | PIM |
@@ -91,9 +91,9 @@ No step is a rebuild. Each works alone and can be the last one. **The order is o
 
 | Step | What | Starts when | Ends when |
 |---|---|---|---|
-| **0. Faults** | Repaired on 24 December: a waiting change stops no other store; a lost answer doesn't freeze a stock figure; a stopped product leaves Medusa even without a price or an approval. **Next:** Google's file stops saying "new" when nobody filled in the condition; a safety stock of 0 means 0; a stop reaches WooCommerce shops too; prices in CFA francs have no decimals | The first three are meant for the update before the opening, the rest after it | Each has a test |
+| **0. Faults** | Repaired on 24 December: a waiting change stops no other store; a lost answer doesn't freeze a stock figure; a stopped product leaves Medusa even without a price or an approval. Then, in Bridge PR 126: waiting orders don't fill the round either; a safety stock of 0 means 0; worked-out prices in CFA francs have no decimals; Google's file says "new" only when a person said so; a stop reaches WooCommerce shops, and the till says when an order waits for the goods (both off until ticked). **Next:** try the last two on staging | Meant for the update before the opening | Each has a test |
 | **1. Twenty real products** | **Weighed on a scale:** of 120 products another team drew from today's shop, none had a believable weight. Through the ready-made kinds, from photo to shop, among them a wig, a relaxer, a box and its single piece, one used thing | After the opening | We know which must-haves are wrong, whether a simple product needs only one form, and at most eight typed answers |
-| **2. What can't be added later** | An id without a counter beside each code. Source and state on each value: two columns. Three answers in place of a tick. The edition on a family. The edition beside a customs code | After step 1, before the catalogue grows | One supplier's file can be taken back in one action |
+| **2. What can't be added later** | Built ahead in PIM PR 115 (its decisions D54 to D56): an id without a counter beside each code; three answers for fragile, battery and flammable; the edition on a family. **Next:** source and state on each value (two columns); the edition beside a customs code | After step 1, before the catalogue grows | One supplier's file can be taken back in one action |
 | **3. A stop, and facts apart from format** | "Is what customers see now wrong?" at reopening. The stop goes first, to every channel and the till, and is read back. A new format asks nobody to approve again | With step 2 | A planted wrong voltage is gone everywhere, with the time measured |
 | **4. Offer and lanes** | The worked-out offer is kept, with version and reason. A lane for each shop. Price and stock read back from every shop. Every cut is reported | When a third shop is connected, or changes wait longer than 5 minutes | One shop that answers slowly delays no other |
 | **5. Used goods, sets, lots** | A record for a piece, with condition and its own photos; one selling place; holds that lock a set's parts together | When the owner decides to sell used goods online | The race for the last piece passes on staging |
