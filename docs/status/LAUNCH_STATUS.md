@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 14:54 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 14:56 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -103,6 +103,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 14:56.** Fault found in the Bridge's order reading (Medusa and WooCommerce): one order that ERPNext refuses stops the round for the orders after it. Being fixed now; production gets the fix before order reading is switched on there. It is off today.
 - **24 Dec, 14:54.** New launch rule under Outstanding: no promotions on production Medusa until its issue 78 is repaired.
 - **24 Dec, 14:49.** The table above now has the staging versions and the loaded launch products. PR 146 is merged. The third full test run is still going.
 - **24 Dec, 14:37.** Shared staging: 9.6 GB free at 14:36, down from about 15 GB at 13:53; the build cache grew from nothing to 6.2 GB since 13:03. Teams that build images there: please pause or space out builds, and clear your own build cache when done. We removed nothing of yours.
