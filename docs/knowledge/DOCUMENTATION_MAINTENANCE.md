@@ -70,6 +70,24 @@ python3.14 scripts/make_reference.py --pim ../cetech_pim --bridge ../cetech_comm
 
 Never edit those pages by hand. If one says something wrong, the code's own description is wrong: correct it there.
 
+## The copy on the owner's computer
+
+GitHub is the only place where anyone writes. The project's folder on the owner's desktop holds a read-only copy, so that the documents can be read there and without a connection.
+
+| | |
+|---|---|
+| Folder | `Project record (copy from GitHub)`, inside the project's folder |
+| Holds | The documents on `main` of the three repositories, and the newest status pages from the branches they are written on |
+| Made by | [`scripts/local_copy/Copy-ProjectRecord.ps1`](../../scripts/local_copy/Copy-ProjectRecord.ps1), every 15 minutes while the computer is on, as the Windows task `CETECH project record copy` |
+| How fresh | `LAST_COPY.txt` in that folder: time, commits and any trouble |
+| Safe because | It uses no key, only reads from GitHub, writes only inside its own folder, and refuses a folder it did not make |
+| Copy now | Task Scheduler, right-click the task, Run |
+| Remove | Delete the task in Task Scheduler, then the folder. Nothing else depends on them |
+
+The task runs a copy of the script that lies outside the folders it replaces. A change to the script on GitHub does not reach the computer by itself: somebody reads it and puts it there.
+
+Work that exists only on a computer is not covered by this copy. It goes to GitHub, or to the project's private files if it may not be public (L-53).
+
 ## Who does it, and when
 
 | When | Who | What |
@@ -78,6 +96,7 @@ Never edit those pages by hand. If one says something wrong, the code's own desc
 | Every release | The release owner | Changelog, reference pages, both apps' status |
 | Every three days | The review thread | [The review](README.md#keeping-it-current): what changed, new lessons, issues closed, one row in its table |
 | Every third review | The review thread | [RISKS.md](RISKS.md); one long page read against the code from top to bottom |
+| Every 15 minutes | A task on the owner's desktop | [The copy](#the-copy-on-the-owners-computer) |
 | Every quarter | An agent, and the owner for the decisions | [STANDARDS.md](../quality/STANDARDS.md), and whether pages are still needed |
 
 If a review finds the same page wrong twice, the page is the problem: make it from the code, make it shorter, or move it to history.
