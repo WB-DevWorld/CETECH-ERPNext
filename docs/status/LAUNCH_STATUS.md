@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 21:25 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 21:32 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -104,7 +104,8 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
-- **24 Dec, 21:25.** **The version for the opening is fixed: PIM 0.33.1 and Bridge 0.27.2** (branches release/0.33 and release/0.27). Only repairs of faults that would hurt customers or stock are added there. The mains of both apps are open again for all finished, tested work; it goes on staging after the production update before the opening.
+- **24 Dec, 21:32.** **Plan for the update before the opening.** 25 December, 06:00: staging gets PIM 0.33.1 and Bridge 0.27.2, then a rehearsal on a copy of production. This is the safe version. 25 December, 20:00: what is finished and tested on the mains by then becomes PIM 0.34.0 and Bridge 0.28.0. 26 December, 08:00 to 14:00: that version on staging, with its checks and its rehearsal. If all of it is clean, production gets it before the opening; if not, production gets the safe version and the rest follows after the opening.
+- **24 Dec, 21:25.** **The version for the opening is fixed: PIM 0.33.1 and Bridge 0.27.2** (by their tags). Corrected at 21:35: there are no release branches; see the entry above. The mains of both apps are open again for all finished, tested work; it goes on staging after the production update before the opening.
 - **24 Dec, 21:19.** The full test run of the image with PIM 0.33.1 and Bridge 0.27.2 is going (PR 173 is a draft until it has passed). Staging takes it on 25 December, 06:00 to 09:00.
 - **24 Dec, 21:02.** Our older staging backups moved to the staging server's new volume at 20:57, every checksum matched; the main disk has 12 GB free. The image with PIM 0.33.1 and Bridge 0.27.2 is next for its full test run. Production: no change.
 - **24 Dec, 20:49.** PIM 0.33.1 and Bridge 0.27.2 are released (tags), with the two repairs. Their image is next (PR 172, checks running), then its full test run. Staging: update planned for 25 December, 06:00 to 09:00, if 10 GB are free. All teams' apps on the staging server are reported running again.
