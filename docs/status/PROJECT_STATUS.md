@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 20:58 Ghana time (UTC).** Other teams' repositories last read: 20:53.
+**Last update: 24 Dec 2026, 21:29 Ghana time (UTC).** Other teams' repositories last read: 21:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -55,12 +55,11 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 | Team | Need | Asked |
 |---|---|---|
-| Medusa | CETECH Ghana added to the CETECH shop's sales channel. It waits for the shop's new version, then for the owner's yes on production | [Issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116) |
+| Medusa | CETECH Ghana in the CETECH shop's sales channel on production, once it is proved on staging and the owner says yes | [Issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116) |
 | Medusa | After the opening: put the category addresses live. Built and tested locally by its team | [Issue 53](https://github.com/WB-DevWorld/CETECH_Medusa/issues/53) |
 | Medusa | Before packs are switched on: put the check of a whole basket's stock live, after the opening. Built and tested locally by its team | [Issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63) |
 | Medusa | After the opening: put the trade price addresses live. Built and tested locally by its team | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
 | Medusa | After the opening: say when PR 54 (sellers and dollars) is on staging | [PR 54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54) |
-| Medusa | On staging: the account for delivery charges on the CETECH store's location, as on production | [Issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116) |
 | All teams | Corrections, if any, to what was agreed on product details, by 25 Dec, 18:00 | [Issue 157](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/157) |
 | Matlao | After the opening: read the seller field on staging, then place a cedi order | [PR 280](https://github.com/WB-DevWorld/ContentDomains/pull/280) |
 
@@ -94,6 +93,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 21:29.** **CETECH Ghana sells in the CETECH shop's staging channel since 20:58** (Medusa, [issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116)). Our part follows: its channel line, tax, stock and one approved product on staging. The full test run of PIM 0.33.1 and Bridge 0.27.2 is going; staging takes them on 25 December, 06:00 to 09:00. The staging server has 12 GB free again. The Delivery Engine team built our wishes on refused products and the selling company into its service, which is switched off.
 - **24 Dec, 20:58.** All teams' apps on the shared staging server run again (reported at 20:37). PIM 0.33.1 and Bridge 0.27.2 are released, with the repairs for waiting changes and for stopped goods; next are their image, the full test run, and staging on 25 December in the morning if 10 GB are free. We answered two reviews that the owner asks of all teams: [work that changes hands](https://github.com/WB-DevWorld/POII/issues/434) and [what the shops could become](https://github.com/WB-DevWorld/Complicated-Storefront/issues/153).
 - **24 Dec, 20:30.** **Our staging runs again since 20:26:** all 24 containers were started as they were, databases closed cleanly, versions and counts as before, no new errors, and a backup was taken after it. Other teams' apps there were still stopped at 20:24. No clean-up there, please, until every team has written that its apps run ([AccessLobby issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367)).
 - **24 Dec, 20:26.** **The shared staging server went down at 20:01**, when a command of another team crashed Docker there ([AccessLobby issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367)). By Matlao's reading our containers there are stopped too; we are checking and have changed nothing yet. **Please don't remove or clean up anything of ours there, the job at 23:50 included.** No effect on production was reported. Our next version, PIM 0.33.1 and Bridge 0.27.2 with both repairs, is in its checks; staging gets it on 25 December at the earliest.
