@@ -1,0 +1,152 @@
+# Project knowledge index
+
+The way in to everything this project knows. Every decision, discovery, procedure and lesson can be reached from here. A document that is not on this page fails the check on the pull request that adds it.
+
+**Kept by:** everyone, with each change ([the rules](docs/knowledge/DOCUMENTATION_MAINTENANCE.md)). **Last full review:** 24 December 2026.
+
+## Start here
+
+| You are | Read |
+|---|---|
+| New, or taking over | [Handover](docs/knowledge/HANDOVER.md), then [Project overview](docs/overview/PROJECT_OVERVIEW.md) |
+| About to write code | [AGENTS.md](AGENTS.md), [Development guide](docs/engineering/DEVELOPMENT_GUIDE.md) |
+| An AI agent | [AGENTS.md](AGENTS.md), [Guide for AI agents](docs/knowledge/AI_AGENT_GUIDE.md) |
+| Running the site, or something is wrong | [Operations guide](docs/operations/OPERATIONS_GUIDE.md) |
+| Building something similar | [Reusable patterns](docs/knowledge/REUSABLE_PATTERNS.md), [What we would do differently](docs/knowledge/WHAT_WE_WOULD_DO_DIFFERENTLY.md) |
+| Asking "where do we stand today?" | [Launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) (its [copy on main](docs/status/LAUNCH_STATUS.md) can be older) |
+
+## The project
+
+| Document | Answers |
+|---|---|
+| [README](README.md) | What this repository holds |
+| [Project overview](docs/overview/PROJECT_OVERVIEW.md) | Vision, objectives, users, scope |
+| [Glossary](docs/overview/GLOSSARY.md) | What a word means here |
+| [Project history](docs/knowledge/PROJECT_HISTORY.md) | What was done, when, why, and what came of it (H numbers) |
+| [Setting up ERPNext](docs/plans/ERPNEXT_SETUP.md) | The plan of 16 December for the whole business |
+
+## Architecture and design
+
+| Document | Answers |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | Repositories, boundaries, who owns each fact, what waits for the owner. **The page that wins** |
+| [How information moves](docs/engineering/DATA_FLOWS.md) | Product, stock, order, failure and release, as diagrams |
+| [Technology and dependencies](docs/engineering/TECH_STACK.md) | What it is built with, pinned where, updated how |
+| [Contracts](docs/contracts/README.md) | What one part may expect of another; [Delivery HQ](docs/contracts/delivery-hq/README.md) and [its examples](docs/contracts/delivery-hq/examples/README.md) |
+| [Connections](docs/CONNECTIONS.md) | Everything outside the site we talk to |
+| [Technical decisions, looked at again](docs/knowledge/TECHNICAL_DECISIONS.md) | Why, what else, what it cost, would we again |
+
+**Made from the code, never by hand:** [record types](docs/reference/DATA_MODEL.md) (the database), [public functions and routes](docs/reference/INTERFACES.md) (the API), [hooks and jobs](docs/reference/HOOKS_AND_JOBS.md), [switches](docs/reference/SWITCHES.md).
+
+**Architecture decisions:**
+[0001 three repositories](docs/adr/0001-three-repositories.md) ·
+[0002 one place for the architecture](docs/adr/0002-canonical-architecture-in-cetech-erpnext.md) ·
+[0003 two app repositories](docs/adr/0003-keep-two-app-repositories-no-monorepo.md) ·
+[0004 suite image and manifest](docs/adr/0004-suite-image-and-release-manifest.md) ·
+[0005 the PIM's public surface](docs/adr/0005-pim-public-surface.md) ·
+[0006 AGENTS.md](docs/adr/0006-agents-md.md) ·
+[0007 ownership on GitHub](docs/adr/0007-ownership-on-github-free.md) ·
+[0008 public and safe](docs/adr/0008-public-and-safe.md) ·
+[0009 Medusa](docs/adr/0009-medusa-as-a-bridge-store-kind.md) ·
+[0010 payment records](docs/adr/0010-payment-records-for-paid-online-orders.md) ·
+[0011 the shop company sells](docs/adr/0011-shop-company-sells.md) ·
+[0012 Delivery HQ](docs/adr/0012-delivery-hq-connected-mode.md) ·
+[0013 dispatch in the Bridge](docs/adr/0013-dispatch-in-the-bridge.md) ·
+[0014 several sellers](docs/adr/0014-several-sellers-of-one-product.md).
+Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/DECISIONS.md).
+
+## Development
+
+| Document | Answers |
+|---|---|
+| [Development guide](docs/engineering/DEVELOPMENT_GUIDE.md) | Set-up, coding standards, tests, CI and CD, release, troubleshooting |
+| [Contributing](CONTRIBUTING.md) | The five steps |
+| [Base image](base/full/README.md) | How Frappe and the other apps are pinned and built |
+| [ERPNext set-up scripts](erpnext/README.md) | [Bridge](erpnext/bridge/README.md), [companies](erpnext/companies/README.md), [consolidated businesses](erpnext/consolidated/README.md), [PIM](erpnext/pim/README.md), [receipts](erpnext/receipts/README.md), [tax](erpnext/tax/README.md) |
+
+## Operations and security
+
+| Document | Answers |
+|---|---|
+| [Operations guide](docs/operations/OPERATIONS_GUIDE.md) | Watching, faults, incidents, updates |
+| [Backup and recovery](docs/operations/BACKUP_AND_RECOVERY.md) | What is copied, how it comes back, what is proven |
+| [Security](SECURITY.md) | Reporting, and how the project protects itself |
+| [Secrets](docs/SECRETS.md) | Where keys live, Redis and database access |
+| [Staging](deploy/staging/README.md), [production](deploy/production/README.md) | The Compose files and how they are deployed |
+| [Site scripts](sites/README.md), [rebuild](sites/rebuild/README.md) | Rehearse, upgrade, check |
+| [Production update for the launch](docs/runbooks/PRODUCTION_UPDATE_2026-12.md) | The update of December 2026, step by step |
+| [What we keep from cetech-platform](docs/runbooks/FROM_CETECH_PLATFORM.md) | Rules for releases, restores and live upgrades |
+
+## Quality, plans and what is not right yet
+
+| Document | Answers |
+|---|---|
+| [Known issues and debt](docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md) | K numbers |
+| [Recommendations](docs/knowledge/RECOMMENDATIONS.md) | What to do next, in order (R numbers): roadmap and backlog |
+| [Risks](docs/knowledge/RISKS.md) | What could go wrong and what lowers it |
+| [Standards](docs/quality/STANDARDS.md) | How we stand against ISO, OWASP, WCAG and others |
+| [Moving the repositories](docs/MIGRATION.md) | What was moved in December, and what is left |
+
+## What we learned
+
+| Document | Answers |
+|---|---|
+| [Lessons learned](docs/knowledge/LESSONS_LEARNED.md) | L numbers; the big ones in full |
+| [What we would do differently](docs/knowledge/WHAT_WE_WOULD_DO_DIFFERENTLY.md) | W numbers |
+| [Retrospective](docs/knowledge/PROJECT_RETROSPECTIVE.md) | Our honest review, area by area |
+| [Reusable patterns](docs/knowledge/REUSABLE_PATTERNS.md) | What to take along |
+| [Handover](docs/knowledge/HANDOVER.md) | For other teams |
+| [How this is kept](docs/knowledge/README.md) | What was reviewed and what was not; the table of reviews |
+| [Documentation maintenance](docs/knowledge/DOCUMENTATION_MAINTENANCE.md) | The rules and labels |
+
+## The two apps
+
+| | PIM | Commerce Bridge |
+|---|---|---|
+| What it is | [README](https://github.com/WB-DevWorld/cetech_pim/blob/main/README.md) | [README](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/README.md) |
+| Rules | [AGENTS.md](https://github.com/WB-DevWorld/cetech_pim/blob/main/AGENTS.md) | [AGENTS.md](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/AGENTS.md) |
+| Releases | [CHANGELOG](https://github.com/WB-DevWorld/cetech_pim/blob/main/CHANGELOG.md) | [CHANGELOG](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/CHANGELOG.md) |
+| For staff | [Staff guide](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/PILOT_STAFF_GUIDE.md), [wording rules](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/WORDING.md) | [Staff guide](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/STAFF_GUIDE.md) |
+| Quality | [Standard](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/quality/STANDARD.md), [gate](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/quality/QUALITY-GATE.md), [audit](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/quality/EXPERIENCE-AUDIT.md) | [Audit](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/quality/EXPERIENCE-AUDIT.md) |
+| Open work | [Issues](https://github.com/WB-DevWorld/cetech_pim/issues) | [Job list](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/JOBS.md), [issues](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues) |
+| One page for each subject | [Decisions](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/DECISIONS.md) | [The docs folder](https://github.com/WB-DevWorld/cetech_commerce_bridge/tree/main/docs): sending, stock, prices, orders, Medusa, pictures, delivery, markets, watching, [engineering notes](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/ENGINEERING_NOTES.md) |
+
+What we shared with the storefront team is in their repository, under [`docs/from-erpnext-team`](https://github.com/WB-DevWorld/Complicated-Storefront/tree/main/docs/from-erpnext-team).
+
+## If you look for a usual name
+
+| Usual name | Here |
+|---|---|
+| VISION_AND_OBJECTIVES, SCOPE | Project overview |
+| STATUS | Launch status; `release/manifests/` for versions |
+| SYSTEM_DESIGN, INTEGRATIONS | Architecture, How information moves, Connections |
+| DATABASE_DESIGN, API_DOCUMENTATION | The four pages made from the code |
+| ARCHITECTURAL_DECISIONS, KEY_DECISIONS | ADRs, D numbers, Technical decisions |
+| CODING_STANDARDS, TESTING_STRATEGY, CI_CD, BUILD_AND_DEPLOYMENT, TROUBLESHOOTING | Development guide (sections 4, 5, 7, 8, 9) |
+| DEPENDENCY_MANAGEMENT | Technology and dependencies |
+| SECURITY_AND_PRIVACY | Security; the Bridge's [PERSONAL_DATA.md](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/PERSONAL_DATA.md) |
+| MONITORING_AND_LOGGING, INCIDENT_RESPONSE | Operations guide |
+| DISASTER_RECOVERY | Backup and recovery |
+| ROADMAP, BACKLOG, FUTURE_RECOMMENDATIONS | Recommendations; the apps' open work |
+| RISKS_AND_MITIGATIONS, TECHNICAL_DEBT | Risks; Known issues |
+| CHANGELOG, RELEASE_NOTES | Each app's CHANGELOG. This repository has none: its releases are the manifests |
+| BEST_PRACTICES | Handover ("Adopt on the first day"), Reusable patterns |
+| TEAM_KNOWLEDGE_TRANSFER | Handover |
+| REFERENCES | This page |
+
+They were not made as separate files on purpose: one fact in two places is soon two facts.
+
+## History: true then, not now
+
+[Notes on the first images](docs/history/FRAPPIE_PROD_2026-11.md) ·
+[Four servers](docs/ARCHITECTURE_four_servers.md) ·
+[First images tested](docs/IMAGES.md) ·
+[Building those images](docs/RELEASE.md) ·
+[Preflight list](docs/DEPLOYMENT_PREFLIGHT.md) ·
+[Planning the staging hosts](docs/OVH_STAGING_PROVISIONING.md) ·
+[First staging run](docs/STAGING_FIRST_RUN.md).
+The apps keep their old logs under their own `docs/history/`.
+
+## Kept privately
+
+Some knowledge may not be in a public repository. The owner and the project's agents have it in the project's private files and memory: addresses and access, business and tax arrangements, prices and stock, names of staff, open security matters, the founding papers of October and November, and records of the staff trials.

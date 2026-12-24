@@ -1,5 +1,7 @@
 # Tested staging image release — 2026-11-01
 
+> **History, November 2026.** Written for the first images on Frappe 15. Production and staging run Frappe 16 from the suite image and do not follow this page. Today: [release/manifests](../release/manifests). Kept because `scripts/validate.py` still checks the images named in `release/verified-staging.json`.
+
 **Release classification:** successful build, registry pull, basic directory verification, and *disposable site installation + migration*. **Not production-certified.**
 
 **Image-source commit:** `3a0744e1571298e7f89a716539db4b1c32346137`

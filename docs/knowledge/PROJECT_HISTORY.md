@@ -1,11 +1,12 @@
 # Project history
 
-What was done, why, and what came of it. Times are UTC. States are as of 23 December 2026, 23:50.
+What was done, why, and what came of it. Times are UTC. States are as of the date in each entry; the newest are of 24 December 2026.
 
 ## In short
 
 | Period | What happened |
 |---|---|
+| September to 16 Oct | Looking for the right shape: ERPNext with a web shop and other tools, ready-made product systems, then the choice to build our own app inside ERPNext (H-25) |
 | 16 Oct to 3 Nov | The PIM's foundation: products, offers, listings, review, sealed copies, a WooCommerce plan that sends nothing. First practice site and images in `cetech-platform` |
 | 1 to 2 Nov | This repository begins, as `Frappie-prod`: suite images and Compose files for a system on several servers |
 | 11 to 14 Nov | First walk of the PIM as real staff roles. 0.9.0 to 0.14.0. The store part is split into its own app, the Commerce Bridge |
@@ -13,8 +14,9 @@ What was done, why, and what came of it. Times are UTC. States are as of 23 Dece
 | 15 to 17 Dec | Architecture audit. Three repositories with clear owners, one image build, automatic merging, a new staging, the overselling fix |
 | 18 to 21 Dec | Medusa support, first production installation, one shop company with supplying businesses, sales rules, the pricing engine, automatic releases |
 | 22 to 23 Dec | Simple staff pages, products from photos, words for each place, the website's catalogue loaded, one picture store, preparation for the 26 December launch |
+| 24 Dec | Late work merged switched off, launch versions rehearsed, this knowledge base completed |
 
-By then: 132 commits here, 465 in the PIM, 415 in the Bridge, 20 in `cetech-platform`; 35 PIM releases (from 0.9.0) and 38 Bridge releases.
+By 23 December: 132 commits here, 465 in the PIM, 415 in the Bridge, 20 in `cetech-platform`; 35 PIM releases (from 0.9.0) and 38 Bridge releases.
 
 ## Tasks
 
@@ -100,7 +102,7 @@ Each entry says what it was for, how it was done, what got in the way, how it en
 - **How:** first orders and stock, then products and prices, then fulfilment, payments, addresses and tax lines. Each has its own switch, off by default ([ADR-0009](../adr/0009-medusa-as-a-bridge-store-kind.md), [Bridge 32](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/32), [Bridge 34](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/34), [Bridge 36](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/36), [Bridge 38](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/38), [Bridge 43](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/43)).
 - **Got in the way:** the first real product was refused as a duplicate. The Bridge asked Medusa for one code with a parameter Medusa ignores, so Medusa answered with every product ([Bridge 40](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/40)). All tests had passed, because the stand-in for Medusa behaved as we expected and not as Medusa does.
 - **Outcome:** a product, its stock, a simulated order and its delivery went around the full circle on staging on 18 Dec, with no real money.
-- **Left:** packs of several units ([Bridge 80](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/80), a draft), categories and group prices.
+- **Left:** packs of several units ([Bridge 80](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/80), merged on 24 Dec, off), categories and group prices.
 
 ### H-12. First production installation (18 to 19 Dec)
 
@@ -191,3 +193,38 @@ Each entry says what it was for, how it was done, what got in the way, how it en
 - **How:** one thread owns releases, staging, rehearsal and production, with written merge rules, a runbook ([suite 89](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/89), [suite 90](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/90)) and a public status page.
 - **Got in the way:** the versions chosen for the launch changed three times in a day. Two production windows closed without a deploy, because the one press that belongs to the owner did not come in time. Both ended at the announced minute with everything switched back on and checked.
 - **State when this was written:** not launched. Production still runs the versions of H-12. PIM 0.29.1 with Bridge 0.22.0 passed on staging and on a copy of production. See [the status page](../status/LAUNCH_STATUS.md).
+
+### H-25. Before the code (September to 16 Oct)
+
+HISTORICAL: from the project's private notes. No public record exists.
+
+- **Why:** a web shop, spreadsheets and people's memory each held a different truth about the goods.
+- **How:** ERPNext, the web shop, an automation tool and a file store were tried side by side. Ready-made product systems were compared with building our own.
+- **Outcome:** one written decision on 16 October: build the product system as an app inside ERPNext, on a new platform kept apart from the old one, with one owner for each fact. A separate product system was turned down because it would need its own users, its own rights and a second copy of the Items.
+- **Better:** the same paper could have settled who sells and who supplies. That waited until December (W-02).
+
+### H-26. Tasks, proofs and no users (17 to 28 Oct)
+
+HISTORICAL: from the project's private notes.
+
+- **Why:** the first version was written in two days, and the owner wanted certainty before it went further.
+- **How:** one AI assistant wrote exact tasks and checked the results by checksum; another did them on a laptop; the owner approved each step.
+- **Got in the way:** much paper for little change. The notes themselves say that many assessments by AI are not evidence. A review from the code at the end of the month said the screens followed the records and not the work.
+- **Outcome:** a clean base, and a method that was dropped for small slices with tests. Lessons L-55 and L-56.
+
+### H-27. Late work, switched off (24 Dec)
+
+- **Why:** the owner asked for everything that does not need him to be built and merged.
+- **How:** each piece behind a switch that starts off, merged in an order one thread gave.
+- **Changed in the PIM:** plainer pages throughout, a report of prices below the floor, drawings from measured sizes, white backgrounds, voice notes, photos of many products at once, and whether goods may be sent abroad ([0.30.0](https://github.com/WB-DevWorld/cetech_pim/pull/96), [0.31.0](https://github.com/WB-DevWorld/cetech_pim/pull/101)).
+- **Changed in the Bridge:** packs at Medusa, quantity prices, dollar orders and the day's rate, several sellers of one product ([ADR-0014](../adr/0014-several-sellers-of-one-product.md)), packing and delivery with a rider's page ([ADR-0013](../adr/0013-dispatch-in-the-bridge.md)), and a contract with 63 acceptance cases for any new shop ([0.23.0](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/82), [0.24.0](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/90)).
+- **Got in the way:** a real Medusa showed two things no test had (K-17, K-21).
+- **State when this was written:** PIM 0.30.0 with Bridge 0.23.0 on staging and rehearsed on a copy of production. Production not updated. The newer pair is built and waits.
+
+### H-28. The complete knowledge base (24 Dec)
+
+- **Why:** the owner asked that another team could understand, run and extend the project without the people who made it, and that this stays true.
+- **How:** all documents of the three repositories compared with the code; the project's folder on one computer read for the early history; reference pages made by a script; one index; rules and a check that keep it in step.
+- **Changed:** see [PROJECT_KNOWLEDGE_INDEX.md](../../PROJECT_KNOWLEDGE_INDEX.md).
+- **Outcome:** out-of-date claims corrected in all three repositories. Lesson L-54.
+- **Left:** what was not read is listed in [the knowledge README](README.md#what-was-reviewed-and-what-was-not).

@@ -15,7 +15,6 @@ This repository is public, so no real name is written here. Each script reads th
 |---|---|---|
 | `rehearse_on_copy.sh` | Rehearses an upgrade on a throwaway copy made from a backup | No (the live stack is only read) |
 | `upgrade_site.sh` | After a Deploy: backup, install the store app if missing, migrate, compare counts, run the checks | **Yes**, on the owner's word only |
-| `nightly_backup.sh` | The nightly backup, started by cron | Makes a backup |
 | `checks/` | Read-only checks run by the two scripts above (`check_after_migrate.py`, `check_send_list.py`, `try_examples_on_copy.py`, which refuses any site not named `rehearse*`) | No |
 | `rebuild/` | Rebuilds the PIM site from production's backup in storage; see its README | Only `swap`, with `--confirm` |
 

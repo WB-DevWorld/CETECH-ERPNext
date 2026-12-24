@@ -1,5 +1,7 @@
 # Staging deployment readiness checklist
 
+> **History, November 2026.** Written for the first images on Frappe 15. Production and staging run Frappe 16 from the suite image and do not follow this page. Today: [OPERATIONS_GUIDE.md](operations/OPERATIONS_GUIDE.md). Kept because it records how the four servers were planned.
+
 The immutable images in [IMAGES.md](IMAGES.md) **passed** full disposable Bench site-create, install-app and migrate tests on 2026-11-01 (workflow run 41343888317). Multi-host Docker, NFS, networking, authorization, operational backups and real end-to-end workflows remain **untested**; production approval is not granted.
 
 ## Planned Dokploy remote hosts

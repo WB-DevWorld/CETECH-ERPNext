@@ -1,6 +1,6 @@
 # Lessons learned
 
-Each lesson names the task it came from (H numbers are in [PROJECT_HISTORY.md](PROJECT_HISTORY.md)), what happened, and what to do. What happened is fact. The reason is our conclusion. **Do** is our advice.
+Each lesson names the task it came from (H numbers are in [PROJECT_HISTORY.md](PROJECT_HISTORY.md)), what happened, and what to do. What happened is fact. The reason is our conclusion. **Do** is our advice. The ten that mattered most, and each new lesson of that weight, are written out in full under [The big ones in full](#the-big-ones-in-full).
 
 The ten that cost or saved the most: L-01, L-02, L-07, L-08, L-11, L-13, L-20, L-24, L-30, L-40.
 
@@ -126,6 +126,14 @@ The ten that cost or saved the most: L-01, L-02, L-07, L-08, L-11, L-13, L-20, L
 
 **L-53. Work that is only on one computer does not exist for the others.** (H-10, H-22) Plans in a local folder were invisible to cloud sessions until they were brought in. **Do:** put plans in the repository, and private ones in the shared project files.
 
+**L-54. Make lists of what the code holds from the code.** (H-28) Both READMEs named versions that were weeks old and called finished parts "not implemented". The list of ERPNext behaviour we change had seven rows; the code had more than sixty. Nobody had been careless: a list written by hand is right for one day. **Do:** let a script write what a machine can read ([reference pages](../reference/DATA_MODEL.md)), and let people write only why.
+
+**L-55. Many reviews by AI are not many pieces of evidence.** (H-26) In October one assistant wrote the tasks and another carried them out, with proof kept by checksum. The papers agreed with each other many times over, and no person had yet used the product. **Do:** count only what adds something new: a real run, a real user, a real system.
+
+**L-56. A finding needs a place where it cannot be forgotten.** (H-26, H-19) A review at the end of October already called the PIM "a directory of record types". The page that answered it came on 22 December. In between, forms were improved one at a time. **Do:** give a finding of that size a number, an owner and a date the same day (L-44).
+
+**L-57. Before you say a system does something, do it once on that system, whole.** (H-27) A part delivery passed every test here. On a real Medusa it is refused when the rest of the stock is promised, at Medusa's own screen too. A real copy of it took three minutes to start. **Do:** keep the steps to start it, and use them for each new kind of call.
+
 ## What worked well: keep doing it
 
 - Slices small enough that stopping at any point leaves something usable.
@@ -144,3 +152,117 @@ The ten that cost or saved the most: L-01, L-02, L-07, L-08, L-11, L-13, L-20, L
 - Build for a business model that is still being decided.
 - Give the same open request to many threads without splitting it.
 - Take a number, a version or an item list from memory or from staging and use it on production.
+
+## The big ones in full
+
+The form for a lesson that cost or saved a lot. **Cause** says whether it was seen (VERIFIED) or is our reading (INFERRED). Copy the last block for a new one.
+
+### Guessing at a cause: L-01
+
+- **Context:** a new staging, updated by a workflow in the cloud (H-08).
+- **Challenge:** two deploys failed while fetching the image. The cloud session could not read the server's log.
+- **Cause:** VERIFIED in the server's log: the registry login had been replaced by another project's.
+- **Action:** a retry was merged for a cause nobody had seen; then someone with access read the log and the login was put right.
+- **Outcome:** deploys work. The retry hid the fault for a while.
+- **Learned:** a likely story costs more than "I cannot see it".
+- **Recommendation:** name who can read the log and ask them, before any fix.
+
+### Two versions that do not fit: L-02
+
+- **Context:** two apps in one image, released apart (H-08).
+- **Challenge:** the image built, and the update of the site failed.
+- **Cause:** VERIFIED: the Bridge called a file its partner's version did not have.
+- **Action:** both changelogs name the lowest version of the other.
+- **Outcome:** it has not happened again. A person still has to read it.
+- **Learned:** a build that succeeds says nothing about parts that meet only at run time.
+- **Recommendation:** write the lowest version as data and let the build refuse (R-08).
+
+### Testing from the wrong machine: L-07
+
+- **Context:** first installation on production, with web and workers on separate servers (H-12).
+- **Challenge:** "Test connection" passed; nothing could be sent.
+- **Cause:** VERIFIED: the web server could reach the shop, the workers' server could not.
+- **Action:** the workers' way to the shop was put right.
+- **Outcome:** sending works.
+- **Learned:** a test proves only the path it takes.
+- **Recommendation:** run every connection test on the queue that will do the work.
+
+### A job that ran and did nothing: L-08
+
+- **Context:** nightly copies off the server (H-09).
+- **Challenge:** the job was on time for weeks. No copy arrived.
+- **Cause:** VERIFIED from the right machine: its last step could not get out of that server. The first explanation, a wrong key, was a guess and was wrong.
+- **Action:** a read-only test from that server found the true cause.
+- **Outcome:** production's copies are recorded as working ([CONNECTIONS.md](../CONNECTIONS.md) row 9). Nothing outside the site watches them yet.
+- **Learned:** success is the thing that arrived, not the job that started.
+- **Recommendation:** each day, look from outside for the newest file and its size (R-15).
+
+### Tests that agree with you: L-11
+
+- **Context:** products sent to Medusa for the first time (H-11).
+- **Challenge:** every test was green and the first real product was refused.
+- **Cause:** VERIFIED: Medusa ignores a filter it does not know and returns everything. Our stand-in had been written from what we expected.
+- **Action:** the right filter; a guard for "all rows"; the stand-in rewritten from the real answer.
+- **Outcome:** products arrive, each once.
+- **Learned:** a stand-in repeats your own belief back to you.
+- **Recommendation:** one real call before building, and its answer kept as test data (R-02).
+
+### A message is only a hint: L-13
+
+- **Context:** shops tell us an order changed (H-04, H-11).
+- **Challenge:** messages come late, twice, out of order, or not at all.
+- **Cause:** VERIFIED: that is how such messages work everywhere.
+- **Action:** the message carries only which order; the Bridge reads the order itself, and also asks on a schedule what changed.
+- **Outcome:** one design served two kinds of shop.
+- **Learned:** trust the record, not the news of it.
+- **Recommendation:** P-02 in [REUSABLE_PATTERNS.md](REUSABLE_PATTERNS.md).
+
+### One owner for each fact: L-20
+
+- **Context:** ERPNext, PIM, shops and a marketplace all hold products (H-06, H-14).
+- **Challenge:** who may take a product off sale, change its price, or finish an order?
+- **Cause:** INFERRED: each system can do it, so each team assumed it should.
+- **Action:** a table with one writer for each fact; the sale of a product needs our yes, and a shop can only say no.
+- **Outcome:** later designs for delivery and new shops could be checked against the table in minutes.
+- **Learned:** most arguments about design are about ownership.
+- **Recommendation:** make the table before the first connection.
+
+### Off until switched on: L-24
+
+- **Context:** much new work in the days before a launch (H-11 to H-27).
+- **Challenge:** waiting would waste it; merging could break the launch.
+- **Cause:** INFERRED: building was always faster than the steps that need people.
+- **Action:** every new behaviour starts off, with a test that off changes nothing.
+- **Outcome:** dozens of merges, no fault traced to one that was off.
+- **Learned:** the cost moves to the switches: somebody must turn them on.
+- **Recommendation:** a list with who, when and after which check (R-14).
+
+### Walking it as staff: L-30
+
+- **Context:** a PIM built from the data model outwards (H-01, H-02, H-19).
+- **Challenge:** all tests were green, and nobody could add a picture. Later, one hammer took 39 presses.
+- **Cause:** INFERRED: we tested what we had built, as Administrator, on a large screen.
+- **Action:** walks as each role on a phone, counted by script; one page over the old records.
+- **Outcome:** 15 to 16 presses and one page. UNKNOWN: whether real staff find it easy (K-01).
+- **Learned:** a person's task is the unit of quality, not a function.
+- **Recommendation:** walk in the first week, count, and watch real people before adding more.
+
+### Two hands on one environment: L-40
+
+- **Context:** several sessions at work at once (H-08, H-11).
+- **Challenge:** two deploys at the same moment; another day a rehearsal replaced a database in the middle of a test.
+- **Cause:** VERIFIED: nobody had said they were using it.
+- **Action:** a copy put back ten minutes later saved the work. Since then: announce the start and the end; one owner for production.
+- **Outcome:** no clash since.
+- **Learned:** the environment is shared even when the code is not.
+- **Recommendation:** one owner, named in writing, from the day there are two people.
+
+### Empty form for the next one
+
+- **Context:** what we were doing, and the task number.
+- **Challenge:** what went wrong, or what we did not expect.
+- **Cause:** VERIFIED or INFERRED, and how we know. "Not established" is allowed.
+- **Action:** what was done.
+- **Outcome:** what came of it, with a link.
+- **Learned:** one sentence.
+- **Recommendation:** one thing to do next time.

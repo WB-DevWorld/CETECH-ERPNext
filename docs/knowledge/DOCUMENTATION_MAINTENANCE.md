@@ -1,0 +1,90 @@
+# Keeping the documents true
+
+A standing rule of this project, set by the owner on 24 December 2026: the knowledge base is kept up to date with every change, not rewritten now and then. This page says how. It holds for people and agents, in all three repositories.
+
+## The one rule
+
+**The pull request that changes something also changes the page that describes it.** A pull request that leaves a page wrong is not finished, whatever its checks say.
+
+## Which change touches which page
+
+| You changed | Update, in the same pull request |
+|---|---|
+| What staff see or do | The app's staff guide and changelog |
+| A record type, a public function, a hook, a scheduled job or a switch | Nothing by hand: the [reference pages](../reference/DATA_MODEL.md) are made again at the release (below). Give each new record type a description and each switch a help text, because that is what the pages show |
+| A function or hook the other app uses | Changelog, under "Public surface"; [contracts/README.md](../contracts/README.md) if the version moved |
+| Who owns a fact, or a boundary | An ADR, and [ARCHITECTURE.md](../ARCHITECTURE.md) section 4 or 7 |
+| A product rule | A D-number in the PIM's [DECISIONS.md](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/DECISIONS.md) |
+| A connection with anything outside | Its row in [CONNECTIONS.md](../CONNECTIONS.md), before it is switched on |
+| How a journey runs | [DATA_FLOWS.md](../engineering/DATA_FLOWS.md) |
+| A version of Frappe, ERPNext, Python, Node, MariaDB, Redis or Ruff | [TECH_STACK.md](../engineering/TECH_STACK.md), both READMEs, [DEVELOPMENT_GUIDE.md](../engineering/DEVELOPMENT_GUIDE.md) section 2 |
+| A workflow, a test level or the way to merge | [DEVELOPMENT_GUIDE.md](../engineering/DEVELOPMENT_GUIDE.md) |
+| How the site is watched, updated or brought back | [OPERATIONS_GUIDE.md](../operations/OPERATIONS_GUIDE.md) or [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md) |
+| A known issue or a recommendation, now done | Move it to "Closed" or mark it done, with the evidence |
+| Something went wrong, or worked better than expected | A lesson in [LESSONS_LEARNED.md](LESSONS_LEARNED.md) |
+| A new document | One line in [PROJECT_KNOWLEDGE_INDEX.md](../../PROJECT_KNOWLEDGE_INDEX.md). The check fails without it |
+
+If no row fits, write "No document describes this" in the pull request, and ask whether one should.
+
+## One place for each fact
+
+- Write a fact once, where its owner looks after it. Everywhere else, link to it.
+- When two pages disagree: code, then ADRs and decisions, then ARCHITECTURE.md, then everything else. Correct the loser in the same hour.
+- Numbers that move (versions, counts, dates) carry their date, or are linked and not copied.
+- Before you write a new page, search. Add to a page that exists if it still answers one question.
+- An old page that is no longer true is moved to `docs/history/` with a line at the top that says so. It is not deleted.
+
+## Labels
+
+| Label | Means | Use it for |
+|---|---|---|
+| **VERIFIED** | Seen in the code, a run, a log or a live system, on the date given | Claims somebody will act on |
+| **HISTORICAL** | True then. From a record, not checked again | The story of the project |
+| **INFERRED** | Our reading of facts | Reasons and causes |
+| **RECOMMENDED** | What we advise. Not done unless it says so | Next steps |
+| **UNKNOWN** | Nobody has checked, or it cannot be known from here | Gaps. Better than silence |
+
+A page need not label each sentence. It must label each claim that could be mistaken for a stronger one. "Built", "merged", "on staging", "on production" and "used by staff" are five different things; never write a later one than you saw.
+
+## What may never be written
+
+These repositories are public. Not in files, titles, comments or commit messages: keys, addresses, host names, private emails, names of staff, prices, costs, stock, sales figures, company, supplier and tax arrangements, other teams' server details, and security weaknesses that are still open. Those go to the owner or the project's private files. If a page needs them to make sense, say what kind of thing is kept privately, and nothing more.
+
+## What the machine checks
+
+| Check | When |
+|---|---|
+| No addresses, hosts, keys or private emails (`scripts/check_public_safe.py`, all three repositories) | Every pull request |
+| Every link between files leads somewhere, headings included; every L, W, R, K and H number is defined once; every document is named in the index (`scripts/check_knowledge_links.py`) | Every pull request here, through `scripts/validate.py` |
+| The reference pages match the code (`scripts/make_reference.py --check`) | By hand: at each release and each review |
+
+A machine cannot see a sentence that is no longer true, a name, or a business figure. A person or agent reads each change once for those.
+
+### Make the reference pages again
+
+With the three repositories side by side, both apps on `main`, and Python 3.14:
+
+```bash
+python3.14 scripts/make_reference.py --pim ../cetech_pim --bridge ../cetech_commerce_bridge
+```
+
+Never edit those pages by hand. If one says something wrong, the code's own description is wrong: correct it there.
+
+## Who does it, and when
+
+| When | Who | What |
+|---|---|---|
+| Every pull request | Its author | The table above |
+| Every release | The release owner | Changelog, reference pages, both apps' status |
+| Every three days | The review thread | [The review](README.md#keeping-it-current): what changed, new lessons, issues closed, one row in its table |
+| Every third review | The review thread | [RISKS.md](RISKS.md); one long page read against the code from top to bottom |
+| Every quarter | An agent, and the owner for the decisions | [STANDARDS.md](../quality/STANDARDS.md), and whether pages are still needed |
+
+If a review finds the same page wrong twice, the page is the problem: make it from the code, make it shorter, or move it to history.
+
+## A new lesson
+
+1. The next free L number in [LESSONS_LEARNED.md](LESSONS_LEARNED.md), tied to its task. Never renumber.
+2. What happened, then why, then **Do**.
+3. If it cost or saved a day, or touched customers or money, also the full form at the end of that page.
+4. If another team could use it, tell them in their repository. They merge it, not we.

@@ -1,14 +1,14 @@
 # AGENTS.md: CETECH-ERPNext (the suite)
 
-Read this, then `docs/ARCHITECTURE.md`, then `docs/knowledge/AI_AGENT_GUIDE.md` (what went wrong before and how to avoid it). Owner and only approver: Frank.
+Read this, then `docs/ARCHITECTURE.md` (everything else is found from `PROJECT_KNOWLEDGE_INDEX.md`), then `docs/knowledge/AI_AGENT_GUIDE.md` (what went wrong before and how to avoid it). Owner and only approver: Frank.
 
 ## This repository owns
-- The architecture: `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/CONNECTIONS.md`, `docs/contracts/`, `docs/plans/`, `docs/runbooks/`, `docs/knowledge/` (history and lessons, reviewed every three days).
+- The architecture: `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/CONNECTIONS.md`, `docs/contracts/`, `docs/plans/`, `docs/runbooks/`, `docs/knowledge/` (history and lessons, reviewed every three days), `docs/reference/` (made from the apps' code by `scripts/make_reference.py`; never edited by hand).
 - The Frappe 16 base (`base/`, upstream apps pinned by commit), the suite image (`image/`), the Insights image (`insights/`).
 - Release manifests (`release/manifests/`): base digest, app tags, image digest, rehearsal evidence.
 - Dokploy Compose for production (four OVH servers: application, workers, database, insights) and staging (own project on the staging server), with `*.env.example` only.
-- Site scripts (`sites/`): rehearse on a copy, upgrade, read-only checks, backup, rebuild.
-- ERPNext configuration as code (`erpnext/`), and the laptop development stack (`dev/laptop/`).
+- Site scripts (`sites/`): rehearse on a copy, upgrade, read-only checks, rebuild.
+- ERPNext configuration as code (`erpnext/`). The laptop development stacks are in the two apps (`dev/laptop/`).
 
 ## Never here
 - Code of the CETECH apps. A change they need is an issue in their repository.
@@ -23,6 +23,8 @@ Read this, then `docs/ARCHITECTURE.md`, then `docs/knowledge/AI_AGENT_GUIDE.md` 
 5. Never touch the live shop , the Delivery Engine plugin, or anything outside the CETECH Dokploy projects on a shared server.
 6. Cross-repository changes follow ARCHITECTURE.md §9. ADRs for any change of owner or boundary.
 7. Branch `claude/<topic>` or `suite/<topic>`, one pull request per slice; merged automatically when green unless it touches `deploy/production/`, a production manifest or another gate of ARCHITECTURE.md §12.3.
+
+8. The pull request that changes something also changes the page that describes it (`docs/knowledge/DOCUMENTATION_MAINTENANCE.md` says which). A new document gets a line in `PROJECT_KNOWLEDGE_INDEX.md`; `validate.py` fails without it.
 
 ## Checks
 `validate.yml`, `integration.yml` (both app suites on the candidate image), the `sites/checks/` scripts on a rehearsal copy.
