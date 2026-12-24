@@ -5,7 +5,7 @@
   "base_note": "full-base-frappe-16.60.2-0dc6c5ba, built 19 Nov 2026 from base/full/APPS",
   "apps": {
     "cetech_pim": "v0.31.0",
-    "cetech_commerce_bridge": "v0.25.0"
+    "cetech_commerce_bridge": "v0.26.0"
   },
   "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:6e2e3179584ed5c2f36bfb7e906e3faf54ca229a876a80163f5678ed9ee3bd02",
   "image_note": "Built 24 Dec 2026 by Suite image run 51498983692: tag suite-pim-0.30.0-bridge-0.23.0-on-043b0e7b-rf162ff68; full base 043b0e7b, cetech_pim v0.30.0, cetech_commerce_bridge v0.23.0, offsite_backups 0.0.1 at 4764d43. Digest read from the run log (PUBLISHED_IMAGE).",
