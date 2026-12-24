@@ -32,7 +32,7 @@ The way in to everything this project knows. Every decision, discovery, procedur
 | [Architecture](docs/ARCHITECTURE.md) | Repositories, boundaries, who owns each fact, what waits for the owner. **The page that wins** |
 | [How information moves](docs/engineering/DATA_FLOWS.md) | Product, stock, order, failure and release, as diagrams |
 | [Technology and dependencies](docs/engineering/TECH_STACK.md) | What it is built with, pinned where, updated how |
-| [Contracts](docs/contracts/README.md) | What one part may expect of another; [Delivery HQ](docs/contracts/delivery-hq/README.md) and [its examples](docs/contracts/delivery-hq/examples/README.md); [every item on a shop's product page](docs/contracts/PRODUCT_PAGE_DATA.md) and where it comes from |
+| [Contracts](docs/contracts/README.md) | What one part may expect of another; [Delivery HQ](docs/contracts/delivery-hq/README.md) and [its examples](docs/contracts/delivery-hq/examples/README.md); [every item on a shop's product page](docs/contracts/PRODUCT_PAGE_DATA.md) and where it comes from; [which details each kind of product needs](docs/contracts/PRODUCT_KINDS.md) |
 | [Connections](docs/CONNECTIONS.md) | Everything outside the site we talk to |
 | [Technical decisions, looked at again](docs/knowledge/TECHNICAL_DECISIONS.md) | Why, what else, what it cost, would we again |
 
