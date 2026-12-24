@@ -52,12 +52,16 @@ Amounts are decimal strings with exactly the currency's minor digits (`"30.00"`)
 ## Conformance
 Every client and HQ must pass the cases in `examples/`. The amounts there are made-up test values, not CETECH's prices.
 
-## Selling company (under discussion, not sent to the Delivery Engine team yet)
-Since ADR-0014 one Medusa order can hold goods of two sellers, and the Bridge makes one Sales Order for each. So the seller cannot be one field on the quote. The shape being settled with the several-sellers work:
-- `QuoteLine.seller` (optional): the ERPNext Company name that sells the line, included in `cart_hash`.
-- `QuoteGroup.charged_by`: the company that books that group's delivery charge, from the channel's delivery company, or the lines' one seller.
-- The frozen record carries both; the Bridge puts each group's delivery line on that company's Sales Order. Tax on it comes from ERPNext.
-HQ keeps refusing these fields until they are agreed here.
+## Selling company (proposed, 24 Dec 2026)
+Since ADR-0014 one Medusa order can hold goods of two sellers, and the Bridge makes one Sales Order for each company. So the seller is given per line, not per quote.
+- `QuoteLine.seller` (optional string): the ERPNext Company name that sells the line. The Bridge maps it from Medusa's seller word (`metadata.cetech_seller` or `cetech_sellers`); it is mapped, not copied. It is part of `cart_hash`, so a seller that changes after the quote gives `cart_changed`. Left out: the channel's default seller.
+- `QuoteGroup.charged_by` (string, set by HQ): the ERPNext Company that books the group's delivery charge. If the channel has a delivery company set, HQ uses it. If not, it uses the owner of the group's origin, when that owner sells a line in the group. Failing that, it uses the lines' one seller. Otherwise HQ refuses with `invalid_request`. Without a delivery company set, this is what the Bridge does with Medusa shipping methods today (`split_by_company` in `medusa/orders.py`).
+- The frozen record carries `seller` per line and `charged_by` per group. The Bridge puts each group's delivery line on that company's Sales Order. Tax on it comes from that company's template in ERPNext, never from HQ.
+- `Origin.company` stays the owner of the warehouse.
+
+**Wanted, not existing yet:** a channel "delivery company" setting in HQ. Also, a delivery-only Sales Order in the Bridge for when `charged_by` sells no line in the order. Today a charge above nought in that case waits for a person.
+
+**Open, for Frank:** who owns the delivery money when one company delivers another company's goods. The fulfilment blueprint (20 Dec, proposed) says Consolidated Businesses. Today, a Matlao basket with only CETECH Ghana's goods books the charge on CETECH Ghana. The contract works either way: the answer only decides whether the delivery company is set.
 
 ## Who fills in the product facts (proposed, for Frank to confirm)
 - **Packed weight and size:** PIM Editors, on the simple product page when a product is checked in (PIM D40, kept on PIM Offer Logistics), read from the packaging; a Reviewer checks them with the product.
