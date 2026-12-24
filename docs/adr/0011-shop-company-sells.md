@@ -2,6 +2,7 @@
 
 - Status: Accepted (Frank, 20 Dec 2026: "We will go with E and E2.")
 - Date: 2026-12-20
+- Changed for online shops by [ADR-0013](0013-several-sellers-of-one-product.md) (24 Dec 2026): a product may have several sellers.
 - Review behind it: "One till for many businesses: POS architecture review" (Claude Doc, 20 Dec 2026), in the project thread on the shared till.
 
 ## Context
