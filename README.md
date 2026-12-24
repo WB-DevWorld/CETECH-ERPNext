@@ -15,6 +15,7 @@ The suite repository of CETECH: base image, suite images, Dokploy Compose, site 
 | `release/manifests/` | Which versions and which image staging and production run |
 | `deploy/`, `compose/`, `env/` | Dokploy Compose files, with example values only |
 | `sites/` | Scripts that rehearse, update and check a site |
+| `storage/` | What uses storage on a server, and what a clean-up would remove (a report only) |
 | `erpnext/` | The set-up of ERPNext as scripts: dry run unless told to apply |
 | `scripts/` | Checks that run on every pull request, the reference pages' maker, and the staging deploy |
 

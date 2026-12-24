@@ -30,7 +30,7 @@ RECOMMENDED: one watcher outside the site that checks results (R-15). It does no
 1. The bell and the Bridge's first page: anything that needs a person?
 2. Error Log: anything new since yesterday?
 3. The bucket: is last night's copy there, and about as large as the night before?
-4. Disk space on the servers. Images are about 9 GB each.
+4. Disk space on the servers. The [storage report](../../storage/README.md) says what uses it. Suite images share one base of about 9 GB, so removing one old image frees far less than Docker shows for it.
 5. The newest web order: is it as recent as the shop says?
 
 ## When something is wrong

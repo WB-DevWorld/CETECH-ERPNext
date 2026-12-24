@@ -4,6 +4,9 @@ name: ERPNext scripts
 # transfer prices, till, accounts, tax, receipts, order tags). These scripts move money and
 # stock at the cut-over, so every change to them is tested here first. They need no Frappe
 # site: each test file tests the plain parts of its script.
+#
+# The storage job tests storage/ on the runner's own Docker. It is here, and not in a workflow of
+# its own, because Auto-merge waits for the workflows it knows by name.
 
 on:
   pull_request:
@@ -35,3 +38,18 @@ jobs:
             echo "::endgroup::"
           done
           exit $status
+
+  storage:
+    name: Storage report tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run every storage/tests/test_*.py, one after the other
+        run: |
+          set -euo pipefail
+          docker info --format 'Docker {{.ServerVersion}}, {{.Driver}}'
+          for f in storage/tests/test_*.py; do python -m unittest -v "$f"; done

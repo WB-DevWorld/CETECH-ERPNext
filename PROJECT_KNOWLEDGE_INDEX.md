@@ -75,6 +75,7 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 | [Secrets](docs/SECRETS.md) | Where keys live, Redis and database access |
 | [Staging](deploy/staging/README.md), [production](deploy/production/README.md) | The Compose files and how they are deployed |
 | [Site scripts](sites/README.md), [rebuild](sites/rebuild/README.md) | Rehearse, upgrade, check |
+| [Storage report](storage/README.md) | What uses storage on a server, what may go, and what never goes |
 | [Production update for the launch](docs/runbooks/PRODUCTION_UPDATE_2026-12.md) | The update of December 2026, step by step |
 | [What we keep from cetech-platform](docs/runbooks/FROM_CETECH_PLATFORM.md) | Rules for releases, restores and live upgrades |
 

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "comment": "Limits for every server. A server's own file may keep more or longer, never less (see README.md).",
+  "environments": {
+    "staging":    {"images_kept_per_repository": 2, "min_age_hours": 48, "build_cache_limit_gb": 10, "plan_max_gb": 15, "plan_max_image_share": 0.30},
+    "production": {"images_kept_per_repository": 3, "min_age_hours": 336, "build_cache_limit_gb": 0, "plan_max_gb": 15, "plan_max_image_share": 0.30},
+    "computer":   {"images_kept_per_repository": 2, "min_age_hours": 168, "build_cache_limit_gb": 20, "plan_max_gb": 15, "plan_max_image_share": 0.30}
+  },
+  "dumps": {"min_days": 7, "min_newest": 3},
+  "warn_used_percent": 80,
+  "emergency_used_percent": 90,
+  "plan_valid_hours": 24
+}

@@ -8,6 +8,7 @@ Read this, then `docs/ARCHITECTURE.md` (everything else is found from `PROJECT_K
 - Release manifests (`release/manifests/`): base digest, app tags, image digest, rehearsal evidence.
 - Dokploy Compose for production (four OVH servers: application, workers, database, insights) and staging (own project on the staging server), with `*.env.example` only.
 - Site scripts (`sites/`): rehearse on a copy, upgrade, read-only checks, rebuild.
+- Storage report (`storage/`): what uses storage on a server and what a clean-up would remove. It cannot delete.
 - ERPNext configuration as code (`erpnext/`). The laptop development stacks are in the two apps (`dev/laptop/`).
 
 ## Never here

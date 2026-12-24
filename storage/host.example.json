@@ -1,0 +1,13 @@
+{
+  "comment": "Copy to /etc/storage-lifecycle/host.json on the server, owned by root. Real names and paths stay there; this repository is public.",
+  "environment": "staging",
+  "disks": ["/"],
+  "image_owners": {"registry.example/team-a/": "team-a", "registry.example/team-b/": "team-b"},
+  "release_files": ["/opt/team-a/release.env", "/opt/team-b/release.env"],
+  "keep_images": [],
+  "locks": ["/opt/team-a/deploy.lock", "/opt/team-b/deploy.lock"],
+  "folders": [
+    {"path": "/opt/team-a/backups", "kind": "dumps", "owner": "team-a", "pattern": "team-a-*.dump", "keep_days": 14, "keep_newest": 5, "copy_elsewhere_proven": false},
+    {"path": "/opt/team-b/uploads", "kind": "user-files", "owner": "team-b"}
+  ]
+}
