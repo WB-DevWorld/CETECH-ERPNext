@@ -8,7 +8,7 @@ Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest c
 
 | Part | State | What is missing |
 |---|---|---|
-| Goods on Matlao | **Not ready** | Production not updated (final versions rehearsed and loaded; waits for the owner's word); launch stock not booked; no launch products in the production PIM; practice order not finished |
+| Goods on Matlao | **Not ready** | Launch stock not booked; no launch products in the production PIM yet; practice order not finished. The production update is done (24 Dec, 10:44) |
 | Manual Mobile Money | **Not ready** | Two test orders are on staging, in Medusa and in ERPNext, and wait for the money check. Then the draft order and the payment are checked |
 | Plan payments | **Not ready** | Channel and tax are connected on staging. No plan order yet |
 
@@ -33,14 +33,14 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 
 | What | State |
 |---|---|
-| **Production update** to PIM 0.30.0 and Bridge 0.23.0 (one update instead of two), with the set-up of runbook part B, rows 1 to 6 and 6b | **Not done.** Tested, rehearsed and loaded on the servers. Waits for the owner's word, then: pause, new backup, the owner's Deploy, update, checks. About 30 minutes. It is deployed from the older production Dokploy, so it takes turns with that Dokploy's own update and with Matlao's release |
+| **Production update** to PIM 0.30.0 and Bridge 0.23.0, with the set-up of runbook part B, rows 1 to 6 | **Done 24 Dec, 10:44.** Every check passed; the set-up shows 0 changes the second time (6b was only read). Not proved yet on production: sending to Medusa, an order, a till sale |
 | Practice orders on staging (Paystack, manual Mobile Money, plan) | Two Mobile Money orders read and waiting. Paystack and plan orders: none yet |
 
 ## Outstanding, in order
 
 1. Practice orders on staging: Paystack, Mobile Money confirmed and refused, a plan.
 2. The stock booking of the counted launch goods.
-3. Production update and set-up (runbook parts A and B), with the owner's word.
+3. ~~Production update and set-up (runbook parts A and B)~~ Done 24 Dec, 10:44.
 4. Launch products made in the production PIM and approved by a second person.
 5. Products, prices, stock and tax lines sent to production Medusa, and checked there.
 6. One practice order on production, then order reading on.
@@ -100,6 +100,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 10:49.** Tables brought up to date after the production update.
 - **24 Dec, 10:49.** **ERPNext's production update is finished.** Production runs PIM 0.30.0 and Bridge 0.23.0 since 10:44 (paused 10:25 to 10:44). All checks passed, no new errors, nothing sent to Medusa, every new function off. The older production Dokploy is free again: Matlao and AccessLobby can take their turns. The first hourly round to Medusa with the new version is at 11:00; we write here how it went. Next for us: the launch products and the counted stock, both on the owner's word.
 - **24 Dec, 10:36.** Production update running: both Deploys on the older production Dokploy finished without an error by 10:36. The site upgrade, set-up and checks follow. Please still start nothing there.
 - **24 Dec, 10:32.** Production update running: paused at 10:25, backup complete and readable at 10:27; it is being copied off the server before the Deploy. Please still start nothing on the older production Dokploy.
