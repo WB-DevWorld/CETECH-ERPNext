@@ -90,3 +90,9 @@ Medusa refuses to mark part of a line as delivered when all of that item's stock
 5. On the send list, press **It arrived** on the waiting change.
 
 Why this is safe beside the store app's own figures (worked out from its formula, not tried on a store): its figure is what ERPNext has free, plus what Medusa holds for orders, less 2. After step 3 it works out to the right number again by itself. For the moment between 2 and 3 a customer could buy the added quantity; do the two steps together, and for no more than 2 at a time, which the units kept back cover.
+
+## E. What to watch in the first days
+
+- **The send list, every morning.** Look for changes that wait long. Up to Bridge 0.27.1, fifty waiting changes stop the sending to every store, stock included. A repair is being made and goes into this update; until it is in, settle or cancel what waits.
+- **Web orders the same hour.** The till does not subtract a web order that is still a draft, so the last piece can be sold twice. Look through draft Sales Orders from the shops often and submit them promptly.
+- **A wrong fact on a product page.** When a product's approval goes out of date, a Medusa shop keeps showing the last approved text until it is approved again. To take the goods off at once, use the sale bar. (Read in the code, not tried.)
