@@ -232,8 +232,9 @@ class Ownership(unittest.TestCase):
 
     def test_a_team_can_mark_an_image_to_be_kept(self):
         images = [image(n, days=400) for n in range(1, 8)]
-        images[5]["labels"] = {"storage.keep": "until the audit"}
+        images[5]["labels"], images[4]["labels"] = {"storage.keep": "until the audit"}, {"cetech.storage.keep": ""}
         self.assertEqual(reason(report(images), images[5]["id"]), "pinned")
+        self.assertEqual(reason(report(images), images[4]["id"]), "pinned")
         self.assertEqual(reason(report(images, conf=settings(keep_images=["reg/team-a/app:v7"])), images[6]["id"]), "pinned")
 
     def test_a_server_may_be_stricter_and_never_weaker(self):
