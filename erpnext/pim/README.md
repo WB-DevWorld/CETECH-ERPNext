@@ -168,7 +168,7 @@ For products whose words and facts were prepared outside the PIM, first used for
 | `attributes` | `code`, `name`, `type` (Text, Long Text, Integer, Decimal, Boolean, URL, Select, Measurement), `units`, `options` as `[code, label]` pairs |
 | `families` | `code`, `name`, `attributes` as `{attribute, required}`, with `variant: 1` on what its versions differ by |
 | `categories` | `code`, `name`, `parent`, `is_group` |
-| `products` | `item` (Item code), `name`, `title`, `short_description`, `long_description` (HTML), `family`, `category`, `brand`, `manufacturer_model`, `offer`, `details`, `pictures` (https addresses, the first is the main one), `verdict` (`ready` or anything else), `note` (the open question); for a product in sizes or kinds also `versions` |
+| `products` | `item` (Item code), `name`, `title`, `short_description`, `long_description` (HTML), `key_features` (optional: plain lines, in their order, which become the PIM's Benefits), `family`, `category`, `brand`, `manufacturer_model`, `offer`, `details`, `pictures` (https addresses, the first is the main one), `verdict` (`ready` or anything else), `note` (the open question); for a product in sizes or kinds also `versions` |
 
 - An Item that already has a product is left alone, so a second run makes nothing twice. To change a loaded product, use the PIM.
 - `versions` is one `{item, values}` for each Item of a product in sizes or kinds, and `values` says everything its family differs by. The product's own `item` is then only its name in the file. If one version can't be loaded, or some are in the PIM already, the whole product is left out and the run says why.
