@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 17:08 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 17:19 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -104,6 +104,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 17:19.** Next for staging: Bridge 0.27.0, when its last pull requests are merged. The runbook has the decision of one production update before the opening (PR 155).
 - **24 Dec, 17:08.** The owner decided: one major production update just before the opening, not on 25 December.
 - **24 Dec, 17:05.** The set-up steps planned for 25 December were rehearsed on the new versions, on a copy: they work, with one more value needed (an item group), now in the runbook (PR 155).
 - **24 Dec, 17:02.** Full test run of the image with Bridge 0.26.1 passed: 2,347 tests, none failed, 16 skipped. The owner is asked whether production gets it on 25 December.
