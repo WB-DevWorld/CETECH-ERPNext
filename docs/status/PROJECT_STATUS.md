@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 13:25 Ghana time (UTC).** Other teams' repositories last read: 13:23.
+**Last update: 24 Dec 2026, 13:55 Ghana time (UTC).** Other teams' repositories last read: 13:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -10,7 +10,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 |---|---|---|---|
 | Production | 0.30.0 | 0.23.0 | Since 24 Dec, 10:44. All checks passed, every new function off. The first hourly round to Medusa ran at 11:00 without an error. Not proved there yet: sending a product to Medusa, an order, a till sale |
 | Staging | 0.30.0 | 0.23.0 | Since 24 Dec, 03:35 |
-| Next for staging | 0.31.0 | 0.26.0 | Both released. The image is being built ([PR 141](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/141)) |
+| Next for staging | 0.31.0 | 0.26.0 | Deploy started 24 Dec, 13:35. Not checked yet |
 
 ## In progress
 
@@ -50,13 +50,14 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 2. How orders in dollars are paid.
 3. The first products for the CETECH shop (asked by its team).
 4. The storage for the shared picture store.
+5. Let matlao.com show the pictures from the main website. 35 of the 39 launch pictures are refused there.
 
 ## What we need from other teams
 
 | Team | Need | Asked |
 |---|---|---|
 | Medusa | After the opening: put the category addresses live. Built and tested locally by its team | [Issue 53](https://github.com/WB-DevWorld/CETECH_Medusa/issues/53) |
-| Medusa | Before packs are switched on: check a whole basket's stock. Accepted, not built | [Issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63) |
+| Medusa | Before packs are switched on: put the check of a whole basket's stock live, after the opening. Built and tested locally by its team | [Issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63) |
 | Medusa | After the opening: put the trade price addresses live. Built and tested locally by its team | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
 | Medusa | After the opening: say when PR 54 (sellers and dollars) is on staging | [PR 54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54) |
 | Matlao | After the opening: read the seller field on staging, then place a cedi order | [PR 280](https://github.com/WB-DevWorld/ContentDomains/pull/280) |
@@ -88,6 +89,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 13:55.** Matlao's release is on production since 13:23 (its page), so all three systems have their launch version there. The shop is still closed. Our staging update to PIM 0.31.0 and Bridge 0.26.0 started at 13:35; the checks are running. Most launch pictures don't show on Matlao's site yet; the owner has the step.
 - **24 Dec, 13:25.** Bridge 0.26.0 is released, and staging's update to PIM 0.31.0 and Bridge 0.26.0 is being prepared. Matlao's release has started, so we start nothing on the older production Dokploy. AccessLobby found our staff sign-in values in order.
 - **24 Dec, 13:04.** The shared staging server has room again: 18 GB free, 76% full. We removed 2.6 GB of our older backups there, on the owner's yes. We asked AccessLobby to look at the values for staff sign-in on our staging ([issue 365](https://github.com/WB-DevWorld/AccessLobby/issues/365)).
 - **24 Dec, 12:55.** Bridge 0.25.0 is released, for staging only. Our staging deploy waits until the CETECH shop's sign-in test there has ended (planned 12:55 to 13:25). To AccessLobby and DonLoft: we build nothing on the shared staging server, and we are looking at which of our backups can go, and have removed nothing yet.
