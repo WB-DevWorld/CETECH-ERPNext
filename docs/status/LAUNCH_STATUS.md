@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 13:58 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 14:02 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -100,6 +100,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 14:02.** Production's way back checked: today's two backups (10:25 and 11:05) are complete off the server, with the same checksums as on it; a restore of these two has not been tried. The second full test run is going.
 - **24 Dec, 13:58.** **The full test run on the staging versions (PIM 0.31.0, Bridge 0.26.0) is not clean:** all PIM tests pass (930, none failed), of the Bridge's 1,407 tests 4 ended in an error whose names the run did not print. A second run that names them is going. The Bridge's own checks were green before its release. These versions are on staging only; production runs 0.30.0 and 0.23.0, whose full run had no failure.
 - **24 Dec, 13:57.** Several sellers and one payment for two companies can't be tried on staging before the launch: staging Medusa does not read our field yet (their PR 54, planned for after the opening) and CETECH Ghana is in no shop's list there. Both stay off everywhere. Quantity prices are ready to try on one practice product.
 - **24 Dec, 13:54.** **Staging runs PIM 0.31.0 and Bridge 0.26.0 since 13:43, and our checks found no fault from the update**: no new errors, sign-in page and pages open, records unchanged by it, every new function off. The full integration run is still going. Next: quantity prices and specifications on one product for the CETECH shop, then several sellers, then one payment for two companies.
