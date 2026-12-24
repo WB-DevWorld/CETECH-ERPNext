@@ -100,6 +100,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 10:49.** What production runs is recorded in PR 134 (a record only). No other change.
 - **24 Dec, 10:49.** Tables brought up to date after the production update.
 - **24 Dec, 10:49.** **ERPNext's production update is finished.** Production runs PIM 0.30.0 and Bridge 0.23.0 since 10:44 (paused 10:25 to 10:44). All checks passed, no new errors, nothing sent to Medusa, every new function off. The older production Dokploy is free again: Matlao and AccessLobby can take their turns. The first hourly round to Medusa with the new version is at 11:00; we write here how it went. Next for us: the launch products and the counted stock, both on the owner's word.
 - **24 Dec, 10:36.** Production update running: both Deploys on the older production Dokploy finished without an error by 10:36. The site upgrade, set-up and checks follow. Please still start nothing there.
