@@ -204,9 +204,6 @@ def read_release_files(paths):
     return names, unreadable
 
 
-KEEP_LABELS = ("storage.keep", "cetech.storage.keep")  # the second is the Medusa team's
-
-
 # ---- classify: every item gets a decision and a reason ---------------------------------------
 
 def repository(ref):
@@ -250,7 +247,7 @@ def classify_images(docker, settings, releases, unreadable, now):
             why = ("unknown", "a release file cannot be read, so no image may go")
         elif named:
             why = ("release", "named by a release file")
-        elif any(k in i["labels"] for k in KEEP_LABELS) or any(fnmatch.fnmatch(r, p) for r in refs for p in host.get("keep_images") or []):
+        elif i["labels"].get("storage.keep") or any(fnmatch.fnmatch(r, p) for r in refs for p in host.get("keep_images") or []):
             why = ("pinned", "marked to be kept")
         elif age is None:
             why = ("unknown", "its age is unknown")

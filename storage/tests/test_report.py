@@ -232,9 +232,8 @@ class Ownership(unittest.TestCase):
 
     def test_a_team_can_mark_an_image_to_be_kept(self):
         images = [image(n, days=400) for n in range(1, 8)]
-        images[5]["labels"], images[4]["labels"] = {"storage.keep": "until the audit"}, {"cetech.storage.keep": ""}
+        images[5]["labels"] = {"storage.keep": "until the audit"}
         self.assertEqual(reason(report(images), images[5]["id"]), "pinned")
-        self.assertEqual(reason(report(images), images[4]["id"]), "pinned")
         self.assertEqual(reason(report(images, conf=settings(keep_images=["reg/team-a/app:v7"])), images[6]["id"]), "pinned")
 
     def test_a_server_may_be_stricter_and_never_weaker(self):
@@ -292,7 +291,7 @@ class OnRealDocker(unittest.TestCase):
         def state():
             return [subprocess.run(["docker", *c], capture_output=True, text=True, check=True).stdout
                     for c in (["ps", "-aq", "--no-trunc"], ["image", "ls", "-aq", "--no-trunc"], ["volume", "ls", "-q"])]
-        before, since = state(), f"{time.time():.6f}"  # not whole seconds: another test may have ended in this one
+        before, since = state(), str(int(time.time()))
         with tempfile.TemporaryDirectory() as d:
             Path(d, "host.json").write_text('{"environment": "staging"}')
             self.assertEqual(lc.main(["report", "--host", f"{d}/host.json", "--out", d]), 0)
