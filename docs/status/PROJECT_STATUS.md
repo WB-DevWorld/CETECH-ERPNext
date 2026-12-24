@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 21:29 Ghana time (UTC).** Other teams' repositories last read: 21:23.
+**Last update: 24 Dec 2026, 21:38 Ghana time (UTC).** Other teams' repositories last read: 21:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -93,6 +93,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 21:38.** **Closing time for our update before the opening: Friday 25 December, 20:00.** Our work that is merged and tested by then can join it; later work waits, except repairs that protect customers or stock. Building has started again on the Bridge, fulfilment, trade prices, product check-in and the sales report. Anything new comes switched off. Teams that need something in that update, please write it on [issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116) by Friday 12:00.
 - **24 Dec, 21:29.** **CETECH Ghana sells in the CETECH shop's staging channel since 20:58** (Medusa, [issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116)). Our part follows: its channel line, tax, stock and one approved product on staging. The full test run of PIM 0.33.1 and Bridge 0.27.2 is going; staging takes them on 25 December, 06:00 to 09:00. The staging server has 12 GB free again. The Delivery Engine team built our wishes on refused products and the selling company into its service, which is switched off.
 - **24 Dec, 20:58.** All teams' apps on the shared staging server run again (reported at 20:37). PIM 0.33.1 and Bridge 0.27.2 are released, with the repairs for waiting changes and for stopped goods; next are their image, the full test run, and staging on 25 December in the morning if 10 GB are free. We answered two reviews that the owner asks of all teams: [work that changes hands](https://github.com/WB-DevWorld/POII/issues/434) and [what the shops could become](https://github.com/WB-DevWorld/Complicated-Storefront/issues/153).
 - **24 Dec, 20:30.** **Our staging runs again since 20:26:** all 24 containers were started as they were, databases closed cleanly, versions and counts as before, no new errors, and a backup was taken after it. Other teams' apps there were still stopped at 20:24. No clean-up there, please, until every team has written that its apps run ([AccessLobby issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367)).
