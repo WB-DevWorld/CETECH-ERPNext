@@ -111,8 +111,9 @@ jobs:
               echo "FAILED"
               status=1
             fi
-            # Only the summary and the names of failing tests: no tracebacks, no source lines.
-            grep -E '^(Ran [0-9]+ tests|OK|FAILED \(|(FAIL|ERROR): test)' "run-$app.log" | head -60 || true
+            # Only the summary and the names of what failed, a class's setUpClass or an import included, and
+            # the last line of each error: no tracebacks, no source lines.
+            grep -E '^(Ran [0-9]+ tests|OK|FAILED \(|(FAIL|ERROR): |[A-Za-z_][A-Za-z_.]*(Error|Exception)(:|$))' "run-$app.log" | cut -c1-300 | head -80 || true
           done
           rm -f run-*.log
           exit "$status"
