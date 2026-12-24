@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 19:49 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 20:01 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -104,6 +104,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 20:01.** Full test run of the image with PIM 0.33.0 and Bridge 0.27.1 passed at 19:49, checked for the right image: 2,407 tests, none failed, 16 skipped. It does not go on staging tonight: 8.7 GB free at 20:01, below the 10 GB all teams agreed on. Of that disk, 5.0 GB is build cache and 88 of 132 images are not in use: please clear your own old ones. Staging gets the next version, with the two repairs in it, tomorrow in one step.
 - **24 Dec, 19:49.** The repair of the Bridge's send list is merged (PR 117): waiting changes no longer hold up other stores, and a stock figure whose answer got lost is tried again. A second repair is in its tests (PR 120): goods stopped in the PIM leave a Medusa shop also when they have no price or approval any more. Both go into the update before the opening, after staging. The owner's first staff sign-in with AccessLobby on staging worked (19:39).
 - **24 Dec, 19:32.** The image with PIM 0.33.0 and Bridge 0.27.1 is built (PR 166, draft). Its full test run is going; the log is checked for the right image before we call it passed. Staff sign-in with AccessLobby is switched on on staging since 19:27; nobody has signed in with it yet. Production: no change.
 - **24 Dec, 19:19.** PIM 0.33.0 and Bridge 0.27.1 are released (tags) and their image is being built for staging. The full test run now tests the image of the branch it is started on (PR 163), after today's run on the wrong image. A fault in the Bridge's send list was found on a test site: fifty waiting changes stop the sending to every store. Its repair is being tested and goes into the update before the opening.
