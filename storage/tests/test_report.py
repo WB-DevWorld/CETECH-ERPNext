@@ -268,6 +268,7 @@ class Limits(unittest.TestCase):
         self.assertEqual([lc.size(s) for s in ("0B", "12.9MB", "1.5GB (20%)", "3kB", "N/A")], [0, 12900000, 1500000000, 3000, 0])
         self.assertIsNone(lc.when("0001-01-01T00:00:00Z"))
         self.assertEqual(lc.when("2026-11-05 18:01:05 +0000 UTC").hour, 18)
+        self.assertLess(lc.when("2026-11-05T18:01:05.1Z"), lc.when("2026-11-05T18:01:05.123456789Z"), "two images of one second keep their order")
 
     def test_compare_gives_growth_for_each_day(self):
         a, b = report(), report()

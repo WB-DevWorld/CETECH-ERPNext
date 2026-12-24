@@ -48,12 +48,12 @@ def size(text):
 
 def when(text):
     """A time from Docker as UTC, or None. Docker writes year 1 for "never"."""
-    m = re.match(r"(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d:\d\d)(?:\.\d+)?\s*(Z|[+-]\d\d:?\d\d)?", str(text or ""))
+    m = re.match(r"(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d:\d\d)(\.\d+)?\s*(Z|[+-]\d\d:?\d\d)?", str(text or ""))
     if not m or m[1].startswith("0001"):
         return None
-    zone = (m[3] or "Z").replace("Z", "+00:00")
+    zone = (m[4] or "Z").replace("Z", "+00:00")
     zone = zone if ":" in zone else zone[:3] + ":" + zone[3:]
-    return dt.datetime.fromisoformat(f"{m[1]}T{m[2]}{zone}").astimezone(dt.timezone.utc)
+    return dt.datetime.fromisoformat(f"{m[1]}T{m[2]}{((m[3] or '.') + '000000')[:7]}{zone}").astimezone(dt.timezone.utc)
 
 
 # ---- settings -------------------------------------------------------------------------------
