@@ -152,3 +152,13 @@ Fulfilment blueprint (20 Dec 2026), after ADR-0011: the shop packs and delivers 
 `customer_returns.py <site> --invoice <Sales Invoice> --return "ITEM=QTY"` makes the drafts of a customer's return: the credit note, and the goods into "Returns Quarantine" (by the credit note when the sale moved the stock, else by a return Delivery Note). After the check, `--checked "ITEM=QTY" --to-shelf` (draft transfer to "Stores") or `--write-off` (draft Material Issue). The refund is paid from the credit note. Drafts already made count as returned for `--return`; draft Stock Entries are not counted by `--checked`, so look for open drafts first.
 
 Throwaway ERPNext 16.60 site, 23 Dec 2026: set-up 8 made, 1 right (Goods In Transit used), second run 0; a till-style invoice (3 sold, 2 back) and a Delivery Note sale (2 sold, 1 back) put 3 in quarantine after submitting the drafts, a third return refused; 2 to the shelf and 1 written off left 7 in Stores and 0 in quarantine. Tests: `test_fulfilment_setup.py`, `test_customer_returns.py`.
+
+`international_seller.py` (Frank, 24 Dec 2026) makes Intl Buyers Company (abbreviation INTL), which works as
+the shop does but keeps its books and its prices in US dollars. Run it after `business_companies.py`. It has
+ERPNext's Standard chart, not a copy of the shop's, because a copy brings the shop's cedi accounts with it.
+Suppliers invoice it in cedis, so it also gets the account "Creditors (GHS)", set on each supplier's
+internal Supplier: ERPNext refuses a cedi invoice on a dollar account. Every such invoice needs that day's
+US dollar to cedi rate (Currency Exchange), typed by a person: ERPNext's own free source has no cedi rate.
+Tax, the payment account and the dollar prices are not set by it. Tried on a throwaway site on 24 Dec 2026:
+a supplier's cedi invoice, the matching purchase invoice with the goods into "Stores - INTL", and a draft
+Sales Order in dollars. Not run on staging or production. Tests: `test_international_seller.py`.
