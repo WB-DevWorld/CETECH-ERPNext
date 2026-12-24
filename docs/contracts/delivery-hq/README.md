@@ -52,10 +52,12 @@ Amounts are decimal strings with exactly the currency's minor digits (`"30.00"`)
 ## Conformance
 Every client and HQ must pass the cases in `examples/`. The amounts there are made-up test values, not CETECH's prices.
 
-## Selling company (proposed, 24 Dec 2026)
+## Selling company (agreed 24 Dec 2026, contract 0.3 in the Delivery Engine team's branch, not merged yet)
 Since ADR-0014 one Medusa order can hold goods of two sellers, and the Bridge makes one Sales Order for each company. So the seller is given per line, not per quote.
 - `QuoteLine.seller` (optional string): the ERPNext Company name that sells the line. The Bridge maps it from Medusa's seller word (`metadata.cetech_seller` or `cetech_sellers`); it is mapped, not copied. It is part of `cart_hash`, so a seller that changes after the quote gives `cart_changed`. Left out: the channel's default seller.
-- `QuoteGroup.charged_by` (string, set by HQ): the ERPNext Company that books the group's delivery charge. If the channel has a delivery company set, HQ uses it. If not, it uses the owner of the group's origin, when that owner sells a line in the group. Failing that, it uses the lines' one seller. Otherwise HQ refuses with `invalid_request`. Because that refusal would stop a customer at checkout, HQ's set-up should warn staff when a channel with several sellers and no delivery company can reach that case. Without a delivery company set, this is what the Bridge does with Medusa shipping methods today (`split_by_company` in `medusa/orders.py`).
+- `QuoteGroup.charged_by` (string, set by HQ): the ERPNext Company that books the group's delivery charge. If the channel has a delivery company set, HQ uses it. If not, it uses the owner of the group's origin, when that owner sells a line in the group. Failing that, it uses the lines' one seller. Otherwise `charged_by` is left out and the quote stays payable: the price is certain, only the bookkeeping is open. The Bridge then lets that delivery charge wait for a person, as it already does for a charge with no clear company. HQ's set-up warns staff when a channel has several sellers and no delivery company. Without a delivery company set, this is what the Bridge does with Medusa shipping methods today (`split_by_company` in `medusa/orders.py`).
+- On `confirm`, send the same `seller` as in the quote, or leave it out in both; otherwise HQ reports `cart_changed`. HQ does not check the name, so a new company can't stop a checkout: the Bridge finds a wrong name when it looks for the company.
+- `cart_subtotal` (0.3): the goods after discounts, without delivery, for free delivery from an order value. When it is sent with the quote, send it on `confirm` too, with `lines` and `destination`.
 - The frozen record carries `seller` per line and `charged_by` per group. The Bridge puts each group's delivery line on that company's Sales Order. Tax on it comes from that company's template in ERPNext, never from HQ.
 - `Origin.company` stays the owner of the warehouse.
 
@@ -70,5 +72,6 @@ Since ADR-0014 one Medusa order can hold goods of two sellers, and the Bridge ma
 - **Origin:** not a PIM field. Places belong to ERPNext (ADR-0012, CM4): the Item's default warehouse in ERPNext (Item Defaults), set by stores staff. The Bridge sends it as `origin_id` when that warehouse is listed on Delivery HQ Settings.
 
 ## Changes
+- 0.3 (24 Dec 2026, their branch, not merged): `seller` per line, `charged_by` per group (missing rather than refused), `cart_subtotal`. Products in a master set are refused one by one: `refused` is always in the answer (missing means an older HQ), each entry with `product_code`, `code` (`unknown_field`, `unknown_value`, `invalid_value`), `field` and `reason`. A record without `product_code` still refuses the whole set. The mark `dangerous` (acid, poison, pressure, explosives) is accepted from their PR 304: check that HQ is new enough before sending it.
 - 0.2 (24 Dec 2026): the Delivery Engine team's file becomes the contract; their four changes accepted.
 - 0.1 (23 Dec 2026): first proposal, from the connected-mode design (ADR-0012).
