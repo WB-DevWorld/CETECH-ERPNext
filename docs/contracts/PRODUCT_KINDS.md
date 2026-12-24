@@ -12,8 +12,8 @@ They are files in the PIM, so every site has the same ones. The files are the tr
 
 | List | Where | Holds |
 |---|---|---|
-| Dictionary of details | [`data/product_kinds/details.json`](https://github.com/WB-DevWorld/cetech_pim/blob/main/cetech_pim/data/product_kinds/details.json) | 303 details in 24 groups: code, name, type, units, choices, a help line, and the field in Google's file where there is one |
-| Kinds of product | [`data/product_kinds/kinds.json`](https://github.com/WB-DevWorld/cetech_pim/blob/main/cetech_pim/data/product_kinds/kinds.json) | 146 kinds. Together they cover all 5,595 categories of Google's list |
+| Dictionary of details | [`data/product_kinds/details.json`](https://github.com/WB-DevWorld/cetech_pim/blob/main/cetech_pim/data/product_kinds/details.json) | 307 details in 24 groups: code, name, type, units, choices, a help line, and the field in Google's file where there is one |
+| Kinds of product | [`data/product_kinds/kinds.json`](https://github.com/WB-DevWorld/cetech_pim/blob/main/cetech_pim/data/product_kinds/kinds.json) | 153 kinds. Together they cover all 5,595 categories of Google's list |
 
 Each kind names its details as **must have** (`required`) or **good to have** (`recommended`). A detail in neither list is not asked. A kind also names what its versions differ by (`versions`), the photos and documents to collect, what goods sold used need as well (`used`), and how it may travel.
 
@@ -36,7 +36,9 @@ Codes that a storefront may want to treat in a special way:
 | `size_label`, `size_system` | The size on the label, and whose sizes they are |
 | `warranty` | The length in words, such as 2 years. None means there is none |
 | `country_of_origin` | Made in |
-| `regulator_number` | Food and drugs registration number |
+| `regulator_number`, `regulator` | Registration number, and the office that gave it |
+| `colour_family` | One or more plain colours, for filters only. The page shows `colour`, the maker's own name |
+| `vin` | The last 6 characters of a chassis number. The PIM never asks for the full number |
 
 A site that made its own detail with another code before the lists came keeps its own. A storefront hides what it does not get and never fills it with an example.
 
@@ -73,7 +75,7 @@ Jobs, property and other adverts are not products here. Medicine, alcohol, tobac
 
 ## What the teams agreed
 
-**RECOMMENDED**, agreed on 24 December 2026 in [issue 157](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/157) between the PIM and Bridge, storefront, Medusa, Matlao and Delivery Engine teams. AccessLobby agreed to its part, and POII answered that it is not affected. Corrections are welcome there until Friday 25 December, 18:00 Ghana time. Everything here is for after the opening. What a shop does with the data is in [Complicated-Storefront issue 124](https://github.com/WB-DevWorld/Complicated-Storefront/issues/124).
+**RECOMMENDED**, agreed by the teams as engineers. **The owner has not approved it yet**, and what is his to decide is listed at the end. Agreed on 24 December 2026 in [issue 157](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/157) between the PIM and Bridge, storefront, Medusa, Matlao and Delivery Engine teams. AccessLobby, POII and Tool Tracker hold no products and checked the result from outside. DonLoft has no objection, and its points on picture files are in [DonLoft issue 122](https://github.com/WB-DevWorld/DonLoft/issues/122). Corrections are welcome there until Friday 25 December, 18:00 Ghana time. Everything here is for after the opening. What a shop does with the data is in [Complicated-Storefront issue 124](https://github.com/WB-DevWorld/Complicated-Storefront/issues/124).
 
 ### Key findings
 
@@ -101,6 +103,35 @@ Jobs, property and other adverts are not products here. Medicine, alcohol, tobac
 
 Delivery HQ decides how goods travel and what that costs. The Bridge sends it the way of carrying as `delivery_class`: `motorbike_parcel`, `car` or `bulky_truck_load`. Its `flags` are `[]` when somebody looked and none applies, and are left out when nobody looked. The PIM's battery and flammable boxes cannot tell these two apart today.
 
+### The second round
+
+The outside check brought 28 points (P13 to P18, T1 to T6, R1 to R6, DE1 to DE8, with P1 to P12 unchanged). The lists and the sending are repaired in cetech_pim pull request 110 and cetech_commerce_bridge pulls 115 and 117. Medusa and Matlao have not answered P13 to P18 yet.
+
+**A rule for new must-haves:** the law asks for it, its absence can hurt somebody, or the twenty products or real returns show that buyers go wrong without it. Everything else is good to have. A category that needs a must moves to a kind that fits. A must is never added to a mixed kind that has no true answer for it.
+
+| # | Decision | State |
+|---|---|---|
+| P13, T4 | Seven new kinds for goods that can hurt somebody: gas parts, batteries, chargers and power strips, fire extinguishers and alarms, electric shavers and dryers, condoms, needles and home tests, collectible weapons. Drinks name their allergens | Built |
+| P14, DE4 | Fragile, battery and flammable have three answers: yes, no, nobody looked. A known yes is always sent, and an empty box is never sent as no | Sending built. The three answers in the PIM are to build |
+| P15, T5 | A colour family beside the maker's colour name | Built |
+| P16 | Only new goods sold by the piece go to a WooCommerce shop. Neither the Bridge nor the delivery plugin checks place, lowest age or marks there | A rule for staff until the marks are built |
+| P17 | Can it be returned: yes, no, only unopened, nobody looked. A no never means no help with faulty or wrong goods | To build. The rule is the owner's |
+| P18 | Only the last 6 characters of a chassis number are asked for | Built |
+| T1 | The present WooCommerce shop shows its own product number as the barcode. No import reads that field | The owner decides whether to empty it |
+| T2, R5 | For each new channel we write down what it needs, how it splits versions and what it takes | When a channel is chosen |
+| T3 | Nothing is sold to the European Union until the maker's name and address are recorded | A rule until the owner wants to sell there |
+| R1, R2, R4 | Amount inside gives the unit price in Google's file. Three wrong hints to Google's fields are gone. A registration number names its office | Built |
+| R3 | Ghana's energy label is good to have in five more kinds | Built |
+| R6 | Weights from the old shop count as missing | A rule for staff |
+| DE1 | The family's way of carrying is a start, and a pack may have its own | To build |
+| DE2, DE7 | Delivery HQ gets a record for each piece and pack under the code it is sold by. Pickup Only becomes `collection_only` | Built, preview only |
+| DE3 | More pieces than one trip carries: charge by the trip, and a quote by staff above a highest number | Delivery Engine and storefront |
+| DE5 | A mark `dangerous`, worked out from the dangers | After Delivery HQ knows the mark |
+| DE6 | The battery box means lithium, and is ticked only where practically the whole kind has one | Built |
+| DE8 | Nobody asks Delivery HQ about services, tickets and downloads | With the marks |
+
+No seller, business or buyer counts as verified because of an AccessLobby account today. "Verified purchase" comes from the order.
+
 ### How the disagreements ended
 
 | Question | Views | Ended as |
@@ -110,6 +141,9 @@ Delivery HQ decides how goods travel and what that costs. The Bridge sends it th
 | "Doesn't apply" on safety and legal details | Storefront: allow it with a reason and a second person | Not allowed there: the product needs another kind. The storefront team withdrew its proposal |
 | "The maker doesn't say" | Storefront asked for every must-have in order, and we feared heavy lists | Only the codes answered that way are sent, and the page says "Ask us about …" |
 | Must-haves added later | Storefront: do not take products off sale for them | Staff get a warning. Only a lowest age takes a product off sale until it is answered |
+| Allergens for every drink | AccessLobby: withdraw it, because water is a drink too | Kept, because *None* is a true answer, and malt drinks hold barley. The twenty products test it |
+| A full chassis number | AccessLobby: mark it for staff only | The PIM does not ask for the full number at all, so nothing can leak |
+| Rows of new points | POII: reading names can go on for ever | The rule for new must-haves above. New ideas wait for the twenty products |
 | Who rules on delivery | Medusa had proposed a rule of its own | Medusa withdrew it in favour of Delivery HQ |
 
 ### Who does what
@@ -118,6 +152,7 @@ No dates are promised. The order is agreed.
 
 | Step | Who | Expected outcome |
 |---|---|---|
+| 0. Three answers for battery, flammable and fragile | PIM | Staff can say no, and nobody mistakes an empty box for one |
 | 1. Twenty real products of five kinds on staging, with a wig and a hair relaxer among them | Shop staff with the PIM team. Matlao corrects the two hair kinds | We know the time each takes, and questions nobody can answer are cut |
 | 2. Marks, a list per channel, way of carrying, specifications in the family's order | PIM and Bridge | No shop gets goods it cannot sell. Matlao takes only new goods sold by the piece, with at most 40 values of one choice |
 | 2a. Rules for marked goods: offers they never get, or a quote by staff | Delivery Engine | Flammable goods are not offered a rider by accident |
@@ -135,6 +170,9 @@ Also agreed: a PIM warning above about 100 versions, which blocks nothing.
 |---|---|
 | A length that is really several pieces, such as 36 yards in three pieces of 12. Whole pieces only until then | All teams |
 | Hair bundles apart from wigs, and Matlao's second count of must-haves | Matlao |
+| Whether the old shop's false barcodes are emptied | The owner |
+| Which goods can't be returned | The owner |
+| A word on P13 to P18 | Medusa and Matlao |
 | Who prepares the twenty products | The owner |
 | Whether goods with a lowest age or a licence are sold, and whether riders check a document | The owner |
 | Which ways of carrying are offered, at what price, and whether flammable goods or goods with a battery go by rider | The owner |
@@ -150,3 +188,4 @@ The Bridge fills condition, gender, age group, sizes, amount inside, highlights 
 |---|---|
 | 24 Dec 2026 | First version |
 | 24 Dec 2026 | Lists corrected to 146 kinds and 303 details (cetech_pim pull request 107). What the teams agreed in issue 157 |
+| 24 Dec 2026 | Second round: 153 kinds and 307 details (cetech_pim pull request 110) |
