@@ -60,6 +60,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Medusa | Before packs are switched on: put the check of a whole basket's stock live, after the opening. Built and tested locally by its team | [Issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63) |
 | Medusa | After the opening: put the trade price addresses live. Built and tested locally by its team | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
 | Medusa | After the opening: say when PR 54 (sellers and dollars) is on staging | [PR 54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54) |
+| Medusa | On staging: the account for delivery charges on the CETECH store's location, as on production | [Issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116) |
 | All teams | Corrections, if any, to what was agreed on product details, by 25 Dec, 18:00 | [Issue 157](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/157) |
 | Matlao | After the opening: read the seller field on staging, then place a cedi order | [PR 280](https://github.com/WB-DevWorld/ContentDomains/pull/280) |
 
