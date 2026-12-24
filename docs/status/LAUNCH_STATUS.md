@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 17:19 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 17:32 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -39,7 +39,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 
 ## Outstanding, in order
 
-**Production (the owner, 24 Dec, 17:07):** one major update just before the opening, with everything finished and tested on staging by then. Until then production stays on PIM 0.30.0 and Bridge 0.23.0, with order reading off.
+**Production (the owner, 24 Dec, 17:07):** one major update just before the opening, with everything finished and tested on staging by then. Until then production stays on PIM 0.30.0 and Bridge 0.23.0, with order reading off. We plan it for Sunday 27 December in the morning, for an opening on Monday 28 December as Medusa's team reports it; both days wait for the owner's confirmation to us.
 
 1. Practice orders on staging: ~~Paystack~~ (done 24 Dec), Mobile Money confirmed and refused, a plan.
 2. The stock booking of the counted launch goods.
@@ -104,6 +104,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 17:32.** Plan proposed: no more changes after Saturday, production update on Sunday 27 December, opening on Monday 28 December. Waits for the owner's confirmation.
 - **24 Dec, 17:19.** Next for staging: Bridge 0.27.0, when its last pull requests are merged. The runbook has the decision of one production update before the opening (PR 155).
 - **24 Dec, 17:08.** The owner decided: one major production update just before the opening, not on 25 December.
 - **24 Dec, 17:05.** The set-up steps planned for 25 December were rehearsed on the new versions, on a copy: they work, with one more value needed (an item group), now in the runbook (PR 155).
