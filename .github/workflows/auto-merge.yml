@@ -73,7 +73,8 @@ jobs:
               await github.rest.actions.createWorkflowDispatch({ ...repo, workflow_id: 'validate.yml', ref: 'main' });
               // A merge made with this token starts no push workflows, so start what a push of the
               // candidate manifest would have started: the Suite image (it stops at once when that
-              // image is already published), and the Staging deploy when the image itself changed.
+              // image is already published), and the Staging deploy and the
+              // Integration tests when the image itself changed.
               if (files.includes(process.env.MANIFEST)) {
                 await github.rest.actions.createWorkflowDispatch({ ...repo, workflow_id: 'suite-image.yml', ref: 'main', inputs: { manifest: 'candidate' } });
                 const image = async (ref) => {
@@ -86,6 +87,10 @@ jobs:
                 if (after && after !== before) {
                   await github.rest.actions.createWorkflowDispatch({ ...repo, workflow_id: 'staging-deploy.yml', ref: 'main' });
                   core.info('staging deploy started for ' + after);
+                  // Integration waits for the Suite image, but a run started with this token starts nothing
+                  // after it, so both app suites on the new image are started here too.
+                  await github.rest.actions.createWorkflowDispatch({ ...repo, workflow_id: 'integration.yml', ref: 'main', inputs: { manifest: 'candidate' } });
+                  core.info('integration tests started for ' + after);
                 }
               }
             }

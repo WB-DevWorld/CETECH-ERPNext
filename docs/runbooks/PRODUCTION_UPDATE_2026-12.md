@@ -66,3 +66,15 @@ By hand, in ERPNext:
 | Plan payments | B 4, 5, 7, 10 and 11 are done, and a practice plan order made a draft Sales Order for the plan seller, with no tax and no delivery |
 
 A "no" for one does not stop the others.
+
+## D. When only part of an order line is delivered
+
+Medusa refuses to mark part of a line as delivered when all of that item's stock there is promised to orders (seen on a real Medusa 2.24.0, 24 Dec 2026). Whole lines are not affected. The change then waits for a person on the send list. Until the version with Bridge PR 80 runs on production:
+
+1. Submit the Delivery Note in ERPNext first, as always.
+2. In Medusa, open the item's stock at the shop's location and raise it by the quantity delivered.
+3. Straight away, mark that quantity as fulfilled on the order. If it is refused again, the store app put the figure back in between: raise it once more and repeat.
+4. Leave the stock figure alone after that. The store app sends the right one itself, within the hour.
+5. On the send list, press **It arrived** on the waiting change.
+
+Why this is safe beside the store app's own figures (worked out from its formula, not tried on a store): its figure is what ERPNext has free, plus what Medusa holds for orders, less 2. After step 3 it works out to the right number again by itself. For the moment between 2 and 3 a customer could buy the added quantity; do the two steps together, and for no more than 2 at a time, which the units kept back cover.

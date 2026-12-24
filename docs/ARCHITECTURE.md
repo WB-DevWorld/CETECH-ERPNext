@@ -84,7 +84,7 @@ One writer for each kind of information; everyone else copies. Sources: the 11 D
 | Fulfilment and dispatch | ERPNext | Shop, Delivery Engine | Bridge document events | ERPNext wins |
 | Which shop record is which PIM record | PIM table `PIM External Entity Mapping`, written only by `record_external_identity` | Bridge | Bridge calls the PIM | One reference per record per store; a clash stops for a person |
 | Integration state (lists, attempts, differences) | Bridge | Staff screens | — | — |
-| Who sells to the customer, and which business owns what | ERPNext: Consolidated Businesses (the shop) sells at the till and online; seven businesses and CETECH Ghana are companies that supply it (CETECH Ghana also keeps its own till); two are cost centres of it | Bridge (orders go to the shop), PIM (owning business per item) | ADR-0011 | ADR-0011 wins |
+| Who sells to the customer, and which business owns what | ERPNext: Consolidated Businesses (the shop) sells at the till and online (online, a product may have several sellers once that is switched on, ADR-0013); seven businesses and CETECH Ghana are companies that supply it (CETECH Ghana also keeps its own till); two are cost centres of it | Bridge (orders go to the shop), PIM (owning business per item) | ADR-0011 | ADR-0011 wins |
 | Which versions run where | CETECH-ERPNext release manifest | Dokploy | Frank's Deploy | The manifest wins |
 
 ## 5. Integration principles
