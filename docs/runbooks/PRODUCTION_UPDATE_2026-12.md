@@ -65,6 +65,7 @@ By hand, in ERPNext:
 8. **Launch stock**: `companies/launch_stock.py <site> --list <counted.csv>` with `--step count`, `--step sell` and `--step receive`. Each step makes drafts only; Frank approves the figures and a person submits them before the next step. The list holds costs, so it stays on the server and is removed afterwards.
 9. **Products** in the PIM: made, checked, and approved by a second person.
 10. **The store connection**: one line for each Medusa sales channel. The Matlao shop's line names the PIM surface that says what may be sold there. The line for the plans channel names **no** surface. The surface the launch goods are listed on must sell for the shop company, not for CETECH Ghana.
+    Check on the same form that **Send Packs of Several Units** is off, and leave it off until Medusa's team writes that its repair is live: a pack and single pieces of one item in the same basket can sell more than there is (seen by them on a test Medusa, 24 Dec).
 11. **Prices and tax lines**: switch on sending of both. Then read the shop's test product and the plans at Medusa: the shop's company has VAT, NHIL and GETFund, the plan seller has none. The plan seller's company word must be on a Medusa stock location first, or no tax lines go for it and Medusa uses its own VAT.
 12. **Order reading**: set "Only Orders Placed From" to the launch day, bring in one practice order, look at the draft, and only then tick the hourly reading.
 13. **Draft Payment Entries**: tick after the practice order's accounts were read and are right.
@@ -90,3 +91,11 @@ Medusa refuses to mark part of a line as delivered when all of that item's stock
 5. On the send list, press **It arrived** on the waiting change.
 
 Why this is safe beside the store app's own figures (worked out from its formula, not tried on a store): its figure is what ERPNext has free, plus what Medusa holds for orders, less 2. After step 3 it works out to the right number again by itself. For the moment between 2 and 3 a customer could buy the added quantity; do the two steps together, and for no more than 2 at a time, which the units kept back cover.
+
+## E. What to watch in the first days
+
+- **The send list, every morning.** Look for changes that wait long. Up to Bridge 0.27.1, fifty waiting changes stop the sending to every store, stock included. A repair is being made and goes into this update; until it is in, settle or cancel what waits.
+- **Web orders the same hour.** The till does not subtract a web order that is still a draft, so the last piece can be sold twice. Look through draft Sales Orders from the shops often and submit them promptly.
+- **A wrong fact on a product page.** When a product's approval goes out of date, a Medusa shop keeps showing the last approved text until it is approved again. To take the goods off at once, use the sale bar. (Read in the code, not tried.)
+- **Taking goods off sale.** The sale bar in the PIM takes them off at a Medusa shop in the hourly round, or at once if a manager sends the product. No WooCommerce shop reads the sale bar: take the product off in that shop itself. (Read in the code, not tried.)
+- **Used goods in Google's file.** The file says "new" for a product whose condition nobody filled in. Put no used goods in it before their condition is set. (Read in the code, not tried.)
