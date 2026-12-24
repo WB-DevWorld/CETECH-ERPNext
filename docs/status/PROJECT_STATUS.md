@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 22:54 Ghana time (UTC).** Other teams' repositories last read: 22:53.
+**Last update: 24 Dec 2026, 23:46 Ghana time (UTC).** Other teams' repositories last read: 23:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,15 +15,15 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 Closing time for the one production update before the opening: **Friday 25 December, 20:00.** New functions come switched off.
 
-| Work | State, 24 Dec, 22:54 |
+| Work | State, 24 Dec, 23:46 |
 |---|---|
 | Opening of the shops | See the launch status |
 | Next version for staging: PIM 0.33.1, Bridge 0.27.2, with the repairs for waiting changes and stopped goods | Released; full tests and a rehearsal on a copy of production passed ([PR 173](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/173), draft). Staging on 25 December from 06:00, if 10 GB are free |
 | Trade prices for business customers | A read-only preview ([Bridge PR 122](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/122)), merged. The staging trial waits for Medusa: 29 December at the earliest ([its issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64)) |
 | Picture store: smaller pictures, the mark "made with AI", pictures of past orders | [Bridge PR 118](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/118), merged for the next version |
 | Private papers and size guides | [PIM PR 111](https://github.com/WB-DevWorld/cetech_pim/pull/111), merged for the next version |
-| PIM 0.34.0: lasting ids, dangerous goods, barcode and size at check-in, Google's most exact category, formatted descriptions | Joined in [PIM PR 120](https://github.com/WB-DevWorld/cetech_pim/pull/120), open; GitHub's tests are running |
-| Bridge 0.28.0: daily sales and profit report, payments checked with Paystack, waiting orders, stopped products at WooCommerce, Delivery Engine and rider's cash, Google categories, formatted descriptions | Joined in [Bridge PR 130](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/130), open; GitHub's tests are running |
+| PIM 0.34.0: lasting ids, dangerous goods, barcode and size at check-in, Google's most exact category, formatted descriptions | Joined in [PIM PR 120](https://github.com/WB-DevWorld/cetech_pim/pull/120), merged; not released yet |
+| Bridge 0.28.0: daily sales and profit report, payments checked with Paystack, waiting orders, stopped products at WooCommerce, Delivery Engine and rider's cash, Google categories, formatted descriptions | Joined in [Bridge PR 130](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/130), merged; not released yet |
 | Rules for choosing a product's category | Started tonight |
 | Staff sign-in with AccessLobby, beside the password | On at staging since 19:27 and tried there by the owner; two tests left ([AccessLobby issue 365](https://github.com/WB-DevWorld/AccessLobby/issues/365)). Off on production |
 
@@ -82,7 +82,7 @@ Closing time for the one production update before the opening: **Friday 25 Decem
 | CETECH shop | Trade prices and the address for account requests | After the launch, no date ([issues 129](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/129) and [92](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/92)) |
 | Matlao | The web address of the picture store before it is switched on | We write to them first |
 | Delivery Engine | Our word on its Delivery HQ contract 0.2, and what dispatch, tracking and proof of delivery need | Answered, after the launch; the seller on a delivery quote is still open ([issue 120](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/120), [Bridge issue 96](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/96)) |
-| CETECH shop | After the opening: a report of a day's sales, costs, profit and low stock, by company and shop | Answered: standard reports give most of it; one page for all of it comes after the opening, no date yet ([issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116)) |
+| CETECH shop | A report of a day's sales, costs, profit and low stock, by company and shop | Built and merged ([Bridge PR 123](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/123)); staging with Bridge 0.28.0 ([issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116)) |
 | Delivery Engine | Which product families must not be sent abroad | Owed: we need the live family list first ([PIM issue 98](https://github.com/WB-DevWorld/cetech_pim/issues/98)) |
 
 ## Decisions, newest first
@@ -102,6 +102,7 @@ Closing time for the one production update before the opening: **Friday 25 Decem
 
 ## Updates
 
+- **24 Dec, 23:46.** The joined pull requests for the next version are merged (PIM 120, Bridge 130), with the daily sales and profit report the CETECH shop asked for.
 - **24 Dec, 22:54.** Our open pull requests for the next version are joined, one for the PIM and one for the Bridge, and are being tested. We have no objection to the draft on what the shops could become ([Complicated-Storefront issue 153](https://github.com/WB-DevWorld/Complicated-Storefront/issues/153)).
 - **24 Dec, 22:24.** The storefront team checked our first 21 products against the present shop: the codes agree, and five points have to be read on the goods before approval ([its issue 121](https://github.com/WB-DevWorld/Complicated-Storefront/issues/121)). Medusa puts trade prices and categories on staging only after the opening.
 - **24 Dec, 21:56.** The storefront team has the list of Consolidated Businesses' first 21 products, without prices or stock, and what each still lacks ([issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116)). Our steps on its opening-day page are corrected ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)), and the design's example product is answered row by row ([Complicated-Storefront issue 121](https://github.com/WB-DevWorld/Complicated-Storefront/issues/121)).
