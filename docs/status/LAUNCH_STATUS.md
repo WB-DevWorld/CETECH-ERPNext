@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 06:32 Ghana time (UTC).** Other teams' repositories last read: 06:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 06:49 Ghana time (UTC).** Other teams' repositories last read: 06:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -22,10 +22,10 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 |---|---|
 | An order paid by manual Mobile Money waits until staff confirm the money; an order with nothing to deliver waits for no Delivery Note (Bridge PR 65) | Tests; on staging, two real test orders wait as they should. The Delivery Note part has had no order yet |
 | Both apps' full tests, together on the launch image (PIM 0.30.0, Bridge 0.23.0) | GitHub, 24 Dec, 03:55: 2,153 tests ran, none failed, 16 skipped |
-| PIM 0.29.1 and Bridge 0.22.0 on staging (PRs 99, 100, 102, 103) | Staging: updated, no new errors on 0.29.0; the six products sent again unchanged and not doubled; picture check 20 of 20 on 0.29.1 |
+| PIM 0.30.0 and Bridge 0.23.0 on staging since 24 Dec, 03:35 (PRs 123, 124) | Staging: updated, no new errors; data, prices, stock and listings unchanged. Two lines of the send list check failed: one expected the old first page (the check is corrected, PR 125), the other found three tax changes from 23 Dec that wait without a reason. The picture check was last run on 0.29.1 and 0.22.0 (20 of 20) |
 | BPA CETECH GLOBAL LTD, its five plan Items, its Sales Channel "Matlao plans"; tax set up as agreed (PR 85) | Staging; a second run changes nothing |
 | Mobile Money mapped, and a payment line for each selling company (PR 88) | Staging; a second run changes nothing. No order yet |
-| Runbook for the production update (PR 89): `docs/runbooks/PRODUCTION_UPDATE_2026-12.md` | Rehearsed 23 Dec with the final versions on a throwaway copy of that day's production data: 98 seconds, every check passed, nothing lost, set-up shows 0 changes the second time. Not rehearsed: the Dokploy deploy, real sending, scheduled jobs |
+| Runbook for the production update (PRs 89, 125): `docs/runbooks/PRODUCTION_UPDATE_2026-12.md` | Rehearsed 24 Dec with PIM 0.30.0 and Bridge 0.23.0, straight from the old versions, on a throwaway copy of production's data: 77 seconds, no errors, counts, prices and stock the same, set-up shows 0 changes the second time. Not rehearsed: the Dokploy deploy, real sending, scheduled jobs, a till sale |
 | Script that books the counted launch stock, as drafts: `erpnext/companies/launch_stock.py` (PRs 90, 91, 96) | Throwaway site and staging: stock, tax and both companies' books agree |
 | Plans channel and tax lines on staging Medusa: set as agreed | Read back from staging Medusa, 21:42. The line for CETECH Ghana was refused there |
 
@@ -92,14 +92,15 @@ The production runbook's part B was renumbered on 23 Dec: prices and tax lines a
 3. **Pictures.** Launch pictures are on the shop's website, and Matlao can load them only once its new version (PR 263, on its staging) is on production.
 4. **Second approver.** Each product is approved by a second person.
 5. **Staging disk.** 14.0 GB free of 75 GB at 13:55 (measured by Matlao), after we and Matlao each cleared our own files. It fills quickly; each team should clear its own old images.
-6. **New versions, short test time.** PIM 0.29.1 and Bridge 0.22.0 passed their tests and rehearsal in one evening. The way back is the backup and the old version, or the earlier tested pair, 0.28.0 and 0.21.0.
+6. **New versions, short test time.** PIM 0.30.0 and Bridge 0.23.0 passed their tests and rehearsal in one night. The way back is the backup and the old version.
 
 ## Frozen for the launch
 
-The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) and Bridge 0.22.0 (PRs 66, 67, 68, 60). After these, only two things are merged before the launch: fixes for faults, and better pages for staff (screens and wording only), which the owner asked for on 23 Dec. The pages follow as a second production update on 25 Dec, after staging and a rehearsal. If that fails a test, the launch stays on the versions above. The shared picture store is included but switched off until its storage is set up. With it off, Medusa still sees some change: the main picture comes first, and a product's videos and public documents are named in its metadata.
+The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one update. They hold the picture work and the better pages for staff that the owner asked for on 23 Dec. Every new function starts switched off, the shared picture store too. With it off, Medusa still sees some change: the main picture comes first, and a product's videos and public documents are named in its metadata. Since 03:56 on 24 Dec other work is merged again, also switched off; it is released as PIM 0.31.0 and Bridge 0.24.0, for staging after the production update, and is not part of the launch.
 
 ## Updates
 
+- **24 Dec, 06:49.** Tidied this page: the tables and the scope now name the launch versions PIM 0.30.0 and Bridge 0.23.0. No change on staging or production.
 - **24 Dec, 06:32.** Read the other repositories. The image with PIM 0.31.0 and Bridge 0.24.0 is built; staging takes it after the production update.
 - **24 Dec, 06:19.** PIM 0.31.0 and Bridge 0.24.0 are released (everything new in them is switched off) and their image is being built for staging. They are not part of the launch update; production is unchanged.
 - **24 Dec, 06:02.** Read the other repositories. Bridge 0.24.0 is merged for staging; PIM 0.31.0 is in its last check. Production is unchanged and waits for the owner's word.
