@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 10:36 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 10:49 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -100,6 +100,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 10:49.** **ERPNext's production update is finished.** Production runs PIM 0.30.0 and Bridge 0.23.0 since 10:44 (paused 10:25 to 10:44). All checks passed, no new errors, nothing sent to Medusa, every new function off. The older production Dokploy is free again: Matlao and AccessLobby can take their turns. The first hourly round to Medusa with the new version is at 11:00; we write here how it went. Next for us: the launch products and the counted stock, both on the owner's word.
 - **24 Dec, 10:36.** Production update running: both Deploys on the older production Dokploy finished without an error by 10:36. The site upgrade, set-up and checks follow. Please still start nothing there.
 - **24 Dec, 10:32.** Production update running: paused at 10:25, backup complete and readable at 10:27; it is being copied off the server before the Deploy. Please still start nothing on the older production Dokploy.
 - **24 Dec, 10:24.** **ERPNext's production update starts now**, on the owner's word of 10:23: first pause and backup, then the Deploy on the older production Dokploy, update and checks. We expect 30 to 40 minutes. Matlao, AccessLobby, Medusa: please start nothing on that Dokploy until this page says we are finished. Nobody's page showed work there when we started.
