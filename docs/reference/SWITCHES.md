@@ -2,7 +2,7 @@
 
 <!-- Made by scripts/make_reference.py. Do not edit by hand. -->
 
-Read from the code of `cetech_pim` 0.31.0 at `a5854ddf`; `cetech_commerce_bridge` 0.24.0 at `fc305715`. This is what `main` holds, which can be newer than what a site runs.
+Read from the code of `cetech_pim` 0.31.0 at `64ddc315`; `cetech_commerce_bridge` 0.25.0 at `458a7eaf`. This is what `main` holds, which can be newer than what a site runs.
 
 Every tick box on the apps' settings pages and on a store's connection, from the code, with the value it starts at. **Whether a switch is on at a site is not written here**: look at the site. A switch that reaches a shop, a customer or money is turned on by the owner only (ARCHITECTURE.md, section 12.3).
 
@@ -31,6 +31,12 @@ Every tick box on the apps' settings pages and on a store's connection, from the
 | Editors Too | off | When ticked, a PIM Editor can have the PIM make the ERPNext Item as well, on the product's page and from a sheet, and need not wait for a PIM Manager. The product is still checked and approved by someone else. When unticked, only a PIM Manager can. |
 | New Items Are Stock Items | on | When ticked, an Item made by the PIM keeps stock in ERPNext. Untick for services and other things that are not counted. The PIM never enters any stock itself. |
 | Every Item Needs a Shop or Business Cost Centre | off | When ticked, ERPNext saves no Item, new or changed, unless one of its Item Defaults rows has a shop or business as Selling Cost Center: a cost centre of that row's company that is not a group and not the company's own default (which counts only for a company with no shops of its own). A switched-off Item can still be saved. Fill in the cost centres of the existing Items before ticking it. An Item the PIM makes gets the one chosen on its product, or on the product's family; without one, the PIM does not make it. |
+
+## AccessLobby Settings (Commerce Bridge)
+
+| Switch | Starts | What it says on the page |
+|---|---|---|
+| Let Staff Sign In with AccessLobby | off | Adds the button to the sign-in page. Passwords go on working. Taking the tick away ends every session that was opened with AccessLobby. |
 
 ## Bridge Alerts (Commerce Bridge)
 
@@ -69,7 +75,8 @@ Every tick box on the apps' settings pages and on a store's connection, from the
 | Make Draft Payment Entries for Paid Orders | off | Off by default. When a Sales Order made from a paid store order is submitted, a draft Payment Entry for what the store was paid is made against it, into the account chosen below for the order's payment method. A person checks it and submits it: nothing is submitted by the store app. Cash on delivery orders, refunded orders and orders whose payment needs checking get none. |
 | Send Products to This Store | off | Every hour, and with Send products now, put on the send list each product the PIM approved for the sales surfaces below that changed since its last sending: its words, pictures and variants, each variant's price from the store's price list, its company and its sales channels. A new product is made at the store; one the store has is changed, never deleted. Only while sending to this store is allowed. Nothing is changed in the PIM or ERPNext. |
 | New Products Are Published at Once | off | Off: a product the store app makes at Medusa is a draft, and the shop's administrator publishes it there. On: it is made published. A product the store has keeps its status either way. |
-| Send Packs of Several Units | off | Off: only single units are sent, and packs are counted as left out. On: a pack goes as a choice (Pack size) of the product its single unit is sold as, at so many times the unit's price, and Medusa counts it from the unit's stock. |
+| Send Packs of Several Units | off | Off: only single units are sent, and packs are counted as left out. On: a pack goes as a choice (Pack size) of the product its single unit is sold as, at the price of that many single units, and Medusa counts it from the unit's stock. Leave it off for now: a basket with a pack and its single unit could sell more than there is in stock, until the people who look after the Medusa server have changed that. |
+| Send Categories | off | Off until ticked. Then each product sent goes in the store's own categories, which follow the PIM's: one the store lacks is made and customers can see it. Categories are never deleted. The store's key must be allowed to reach categories; if not, the product goes without them and its attempt says so. |
 | Send Specifications, Search Words and Handling | off | Off until ticked. Then each product also carries, from the PIM's approved copy, its specifications, its search title and search description, and whether it is fragile, flammable, holds a battery or may be sent abroad. The shop shows and filters by them, and can keep goods a carrier refuses from being sent abroad. Untick it, and the store keeps what it last had. |
 | Several Companies May Sell the Same Product | off | Off: a product listed for two companies is left out. On: the lines below say who sells it in each shop and currency. The seller of each order line follows them, and all its sellers share one stock figure. Tick it only after a trial on the staging store. |
 | Send Tax Lines to This Store | off | Every hour, with Send tax lines now, and soon after a sales template is saved: tell the store, for each company of its stock locations, the tax lines of that company's sales template with the tax inside the price (VAT, NHIL, GETFund and their rates), or that it charges no tax when that template is switched off. The store shows them inside the price and keeps no rates of its own. Only while sending to this store is allowed. Nothing is changed in ERPNext. |
@@ -82,6 +89,9 @@ Every tick box on the apps' settings pages and on a store's connection, from the
 | Send Group Prices to This Store | off | Every hour, each group's price from its price list goes to the store's products, under B2BKing's own price for that group. Only products the store already has, only a price that changed, never an empty price or nought. |
 | Add VAT to Group Prices | off | Tick when the groups' price lists are written before VAT and the store shows prices with tax included. Each group price then goes with the company's VAT, NHIL and GETFund added (20% in Ghana), from the company's default sales template. When the company's VAT is switched off nothing is added. Unticked, the price goes as the list holds it. |
 | Set Customers' Groups from the Store | off | When a draft Sales Order is made, the customer is put in the ERPNext Customer Group paired with their B2BKing group at the store. A Customer whose group a person chose in ERPNext is left as it is. |
+| Send Trade Prices to This Store | off | Every hour, each group's prices go to the store as one price list for that group only, with VAT added where the list is before VAT, and its quantity prices. A group price above the price everyone pays, at the same quantity, is held back and listed below. A price removed in ERPNext is taken off at the store. |
+| Put Trade Customers in Their Group at This Store | off | When a Customer's group in ERPNext is one of the trade groups, the customer is put in its customer group at the store, and taken out when it changes. Only for customers under Trade Customers: never found by email. |
+| Receive Trade Account Requests from This Store | off | The shop sends a business's request for a trade account; it comes in as a Lead for the sales team, with a Trade Request beside it. |
 
 ## Delivery HQ Settings (Commerce Bridge)
 
