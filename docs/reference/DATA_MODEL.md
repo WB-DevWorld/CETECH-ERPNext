@@ -2,7 +2,7 @@
 
 <!-- Made by scripts/make_reference.py. Do not edit by hand. -->
 
-Read from the code of `cetech_pim` 0.31.0 at `a5854ddf`; `cetech_commerce_bridge` 0.24.0 at `fc305715`. This is what `main` holds, which can be newer than what a site runs.
+Read from the code of `cetech_pim` 0.31.0 at `64ddc315`; `cetech_commerce_bridge` 0.25.0 at `458a7eaf`. This is what `main` holds, which can be newer than what a site runs.
 
 What each record holds is in its own words, from the app's code. Records of ERPNext itself are not listed; which of them the apps read or change is in [ARCHITECTURE.md](../ARCHITECTURE.md), sections 4 and 7. How the records follow each other from product to order is in [DATA_FLOWS.md](../engineering/DATA_FLOWS.md).
 
@@ -84,12 +84,15 @@ What each record holds is in its own words, from the app's code. Records of ERPN
 | PIM Surface Business Not Sold | row | 2 | One business whose goods are not sold on a sales surface, and why. | Company |  |
 | PIM Sync Log | record | 18 | Local integration ledger. A row records a preflight, snapshot, or identity write. A Sent to Store row records a change that a store has confirmed to the store app. The PIM itself sends nothing. | PIM External Instance, PIM Listing, PIM Publication Snapshot, PIM Sales Surface |  |
 
-## Commerce Bridge: 40 record types
+## Commerce Bridge: 47 record types
 
 ### Module Commerce Bridge
 
 | Record type | Kind | Boxes | What it is | Links to | Changed by |
 |---|---|---|---|---|---|
+| AccessLobby Link | record | 6 | Which AccessLobby person opens which ERPNext user. Each member of staff makes their own; delete one to take the connection away. | User |  |
+| AccessLobby Session | record | 10 | Each sign-in made with AccessLobby, open or ended. The store app fills this in. Ended ones are removed after 30 days. | User |  |
+| AccessLobby Settings | settings | 5 | Lets staff sign in with AccessLobby, the companies' own sign-in service, beside their password. Off until ticked. How to set it up: docs/SIGN_IN.md. |  | System Manager |
 | Bridge Alerts | settings | 5 | Whether PIM Managers are told when something needs them, and what was counted last time. |  | PIM Manager, System Manager |
 | Bridge B2BKing Group | row | 5 | One B2BKing group of a store, with the ERPNext Customer Group and the price list it is paired with. | Customer Group, Price List |  |
 | Bridge Difference | record | 15 | One difference the regular comparison found between a store and what the store app and the PIM hold. A PIM Manager looks, puts it right, and marks it. | Bridge Import Run, Bridge Store Product, DocType, PIM External Instance, User |  |
@@ -107,6 +110,7 @@ What each record holds is in its own words, from the app's code. Records of ERPN
 | Bridge Medusa Channel | row | 4 | A sales channel of a Medusa store, the Sales Channel its orders are tagged with in ERPNext, and the PIM sales surface that says what may be sold in it. | PIM Sales Surface, Sales Channel |  |
 | Bridge Medusa Seller | row | 6 | In one sales channel of a Medusa store: a company, the PIM sales surface whose products it sells there, and the price list it sells them from. | Company, Currency, PIM Sales Surface, Price List, Warehouse |  |
 | Bridge Medusa Surface | row | 2 | A PIM Sales Surface of a Medusa store, and the ERPNext Company that sells what is listed on it. | Company, PIM Sales Surface |  |
+| Bridge Medusa Trade Group | row | 7 | (no description in the code) | Customer Group, Price List |  |
 | Bridge Outgoing Change | record | 31 | One change waiting to go to a store, or already sent. Written by the send list, not by hand. | DocType, Language, PIM External Instance, User |  |
 | Bridge Payment Account | row | 3 | The account a store's payment method is paid into, for draft Payment Entries. | Account, Mode of Payment |  |
 | Bridge Picture Copy | record | 16 | One approved picture or document and the addresses of its public copies. Made by the store app. | PIM Media Asset |  |
@@ -114,14 +118,17 @@ What each record holds is in its own words, from the app's code. Records of ERPN
 | Bridge Product Feed | record | 20 | A product file in Google's format, made from the approved listings of one sales surface, with the price from an ERPNext price list and availability from stock. The file is only made here and downloaded. Nothing is sent to Google, and nothing in ERPNext is changed. | Bridge Product Feed Line, Bridge Stock Warehouse, Currency, Language, PIM Sales Surface, Price List, User | PIM Manager, System Manager |
 | Bridge Product Feed Line | row | 7 | One listing in the last product file made: in the file, in it with problems, or left out, and why. | PIM Listing |  |
 | Bridge Send Attempt | record | 10 | One attempt to send an outgoing change, with what came of it. Written by the send list and never changed. | Bridge Outgoing Change |  |
+| Bridge Shared Payment | row | 11 | In one sales channel of a Medusa store: the company that takes the payments, another company that sells there, and the two accounts that show what the first owes the second. | Account, Company |  |
 | Bridge Stock Hold Back | row | 2 | Units of each item of one PIM family kept back from what a store may sell. | PIM Product Family |  |
 | Bridge Stock Warehouse | row | 1 | One warehouse whose stock a store shows. | Warehouse |  |
-| Bridge Store Connection | record | 81 | How the store app reaches one store: the store's key, kept encrypted, and the last test. Only a System Manager may enter or change a key. | Account, Bridge B2BKing Group, Bridge Market, Bridge Medusa Channel, Bridge Medusa Seller, Bridge Medusa Surface, Bridge Payment Account, Bridge Stock Hold Back, Bridge Stock Warehouse, Company, Cost Center, PIM External Instance, Price List, Sales Channel, User, Warehouse | System Manager |
+| Bridge Store Connection | record | 90 | How the store app reaches one store: the store's key, kept encrypted, and the last test. Only a System Manager may enter or change a key. | Account, Bridge B2BKing Group, Bridge Market, Bridge Medusa Channel, Bridge Medusa Seller, Bridge Medusa Surface, Bridge Medusa Trade Group, Bridge Payment Account, Bridge Shared Payment, Bridge Stock Hold Back, Bridge Stock Warehouse, Company, Cost Center, PIM External Instance, Price List, Sales Channel, User, Warehouse | System Manager |
 | Bridge Store Customer | record | 10 | Which ERPNext Customer a customer of a store is, by the customer number the store gives them. Kept by the store app, so that a customer who changes their email at the store keeps one Customer. | Bridge Store Order, Customer, PIM External Instance |  |
-| Bridge Store Order | record | 56 | One order from a store, as the store has it, and the draft Sales Order made from it. | Bridge Outgoing Change, Company, Cost Center, Currency, Customer, Delivery Note, PIM External Instance, Payment Entry, Sales Order, User, Warehouse |  |
+| Bridge Store Order | record | 57 | One order from a store, as the store has it, and the draft Sales Order made from it. | Bridge Outgoing Change, Company, Cost Center, Currency, Customer, Delivery Note, Journal Entry, PIM External Instance, Payment Entry, Sales Order, User, Warehouse |  |
 | Bridge Store Price Line | record | 15 | One wholesale price, quantity price or price rule a store holds, as the last reading found it, beside what ERPNext holds. The store app only reads these; a person decides what to change, in ERPNext or at the store. | Customer Group, Item, PIM External Instance |  |
 | Bridge Store Product | record | 39 | One product or variation as a store has it, brought in by an import to be matched to the PIM. Changes nothing in the PIM, in ERPNext or at the store. | Bridge Import Run, Bridge Intake Batch, DocType, Item, PIM External Instance, PIM Product Model |  |
 | Bridge Take-In Run | record | 26 | One run of Take in as imported: every product of a store's holding list made a draft PIM product, a batch at a time, with what could not be read listed. | Bridge Store Product, PIM External Instance, User |  |
+| Bridge Trade Customer | record | 7 | Which customer at a Medusa store is which ERPNext Customer, for trade prices. Made when a Customer is made from a trade request, or typed by sales staff who checked it; never from an email alone. | Bridge Trade Request, Customer, PIM External Instance | Sales Manager, System Manager |
+| Bridge Trade Request | record | 18 | A business asked the shop for a trade account. Made by the shop through the Bridge (docs/TRADE_PRICES.md); never typed here. | Customer, Lead, PIM External Instance |  |
 | Delivery HQ Origin | row | 5 | (no description in the code) | Warehouse |  |
 | Delivery HQ Settings | settings | 2 | Delivery HQ, the one delivery authority (CETECH-ERPNext ADR-0012): which warehouses it is told about, and a preview of what would be sent. Nothing is sent from this version. | Delivery HQ Origin | System Manager |
 | PIM WooCommerce Plan Snapshot | record | 19 | Captured for review; publication not approved | Language, PIM External Instance, PIM Product Model, PIM Sales Surface, PIM WooCommerce Plan Snapshot Source, PIM WooCommerce Publication Profile, User |  |

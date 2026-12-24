@@ -117,6 +117,7 @@ The main ones, with the reason to know them. The full list, made from the code, 
 | Item and File permission hooks (deny only) | PIM | `hooks.py` |
 | Three stock and cost routes and two delete routes overridden | PIM | `hooks.py` `override_whitelisted_methods` |
 | Sign-in lands on the PIM | PIM | `hooks.py` `on_login`, `doc_events.User` |
+| Staff sign-in with AccessLobby: a button on the sign-in page, a check of each request of a session opened that way (off by default) | Bridge | `signin/`, `hooks.py` `before_request`, `on_logout`, `page_renderer`, `update_website_context` ([ADR-0015](adr/0015-staff-sign-in-with-accesslobby.md)) |
 | Delivery Note submit, cancel and delete tell the store | Bridge | `doc_events."Delivery Note"` |
 | Draft Sales Order, Customer, Contact, Address, Delivery Note created | Bridge | `woocommerce/orders.py`, `delivery.py` |
 | Desk Sales Invoice refused for a cashier-only user (till sales untouched) | Bridge | `tills.py`, `doc_events."Sales Invoice".validate` |
