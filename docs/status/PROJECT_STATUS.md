@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 19:29 Ghana time (UTC).** Other teams' repositories last read: 19:23.
+**Last update: 24 Dec 2026, 19:27 Ghana time (UTC).** Other teams' repositories last read: 19:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -74,7 +74,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | CETECH shop | Trade prices and the address for account requests | After the launch, no date ([issues 129](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/129) and [92](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/92)) |
 | Matlao | The web address of the picture store before it is switched on | We write to them first |
 | Delivery Engine | Our word on its Delivery HQ contract 0.2, and what dispatch, tracking and proof of delivery need | Answered, after the launch; the seller on a delivery quote is still open ([issue 120](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/120), [Bridge issue 96](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/96)) |
-| CETECH shop | After the opening: a report of a day's sales, costs, profit and low stock, by company and shop | Not answered yet ([issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116)) |
+| CETECH shop | After the opening: a report of a day's sales, costs, profit and low stock, by company and shop | Answered: standard reports give most of it; one page for all of it comes after the opening, no date yet ([issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116)) |
 | Delivery Engine | Which product families must not be sent abroad | Owed: we need the live family list first ([PIM issue 98](https://github.com/WB-DevWorld/cetech_pim/issues/98)) |
 
 ## Decisions, newest first
@@ -94,7 +94,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
-- **24 Dec, 19:29.** PIM 0.33.0 and Bridge 0.27.1 are released for staging and wait for room on the shared server. All points on product details are answered; the repairs are open pull requests ([PIM 110](https://github.com/WB-DevWorld/cetech_pim/pull/110), [Bridge 117](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/117)), and AccessLobby, POII and Tool Tracker report that their checks of the PIM's lists pass. Bridge 117 also stops fifty waiting changes from holding up every shop. Medusa reports that a pack and loose pieces in one basket can sell more than there is, so packs stay off until its repair is live. AccessLobby reports our staff sign-in as active on its staging; nobody has signed in through our site yet.
+- **24 Dec, 19:25.** PIM 0.33.0 and Bridge 0.27.1 are released for staging and wait for room on the shared server. All points on product details are answered; the repairs are open pull requests ([PIM 110](https://github.com/WB-DevWorld/cetech_pim/pull/110), [Bridge 117](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/117)), and AccessLobby, POII and Tool Tracker report that their checks of the PIM's lists pass. Bridge 117 also stops fifty waiting changes from holding up every shop. Medusa reports that a pack and loose pieces in one basket can sell more than there is, so packs stay off until its repair is live. AccessLobby reports our staff sign-in as active on its staging; nobody has signed in through our site yet.
 - **24 Dec, 18:57.** The update of the shared production Dokploy is finished (18:49, AccessLobby); ERPNext production kept running and answers normally. PIM 0.32.0 and Bridge 0.27.0 are released and wait for room on the staging server. The review of product details brought new points from AccessLobby, Tool Tracker, POII and the Delivery Engine team; we answer them on [issue 157](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/157).
 - **24 Dec, 18:26.** All teams have answered on product details for every kind of product, and the agreed result is written down ([issue 157](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/157)); corrections until Friday 25 December, 18:00. Bridge 0.27.0 is released and PIM 0.32.0 is in its last test. They go on staging only when the shared server has 10 GB free (8.9 GB at 18:00), tonight after 20:00 or tomorrow.
 - **24 Dec, 17:57.** Matlao says yes to the new product fields, after the opening and on staging first. Medusa gave us the ids of both shops' channels. Five teams are discussing product details for every kind of product ([issue 157](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/157)). The storefront team reports that the CETECH shop has no production server yet, which decides whether it can open on Monday.
