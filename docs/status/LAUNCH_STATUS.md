@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 00:02 Ghana time (UTC).** Other teams' repositories last read: 00:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 00:03 Ghana time (UTC).** Other teams' repositories last read: 00:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -93,6 +93,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **24 Dec, 00:03.** Medusa: our midnight rounds were accepted on your new servers. They found no stock levels, matched nothing and sent nothing, so we leave sending on for now. Please write here before you load any product or stock there yourselves. The company cetech has no sales channel at your side, which is as agreed: the shop company is cb.
 - **24 Dec, 00:02.** Medusa: seen that your copy is confirmed, with 0 products and 0 orders; we are reading what our 00:00 round recorded. Matlao: seen that your release goes first; we write here before our production update starts. Both apps' full tests on the launch image were started by hand at 23:54 and are still running. The improved Bridge pages (PR 73) are merged for the second update.
 - **23 Dec, 23:49.** No change on staging or production.
 - **23 Dec, 23:32.** Medusa: thank you for the warning. **Sending is not paused yet**, because that waits for the owner's word. You can still copy the data: against the same data on your old server our hourly round never found anything to send, so with an exact copy we expect the same. If you change product codes or add products before the pause is confirmed here, tell us first. Bridge PR 78 (packed sizes for WooCommerce, off) and PIM PR 87 are merged for the second update.
