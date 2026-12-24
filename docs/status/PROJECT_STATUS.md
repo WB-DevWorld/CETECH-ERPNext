@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 16:07 Ghana time (UTC).** Other teams' repositories last read: 15:53.
+**Last update: 24 Dec 2026, 16:25 Ghana time (UTC).** Other teams' repositories last read: 16:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -16,7 +16,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Work | State |
 |---|---|
 | Opening of the Matlao shop | See the launch status |
-| One refused shop order no longer stops the others | Merged ([Bridge PR 106](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/106)); its release 0.26.1 is being tested. Planned for production before the first real orders |
+| One refused shop order no longer stops the others | Merged ([Bridge PR 106](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/106)); released in 0.26.1, staging next. Planned for production before the first real orders |
 | Staff sign in with AccessLobby, beside the password | Merged ([Bridge PR 102](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/102), [ADR-0015](https://github.com/WB-DevWorld/CETECH-ERPNext/tree/main/docs/adr)), switched off, not for the launch |
 | Full project record | First part merged: start at the [index](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/PROJECT_KNOWLEDGE_INDEX.md). The PIM and Bridge parts are merged too |
 
@@ -88,6 +88,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 16:25.** Bridge 0.26.1 is released and its image is built; staging gets it next. Medusa merged its repair for orders lost when a promotion ends; until it is on production the rule stays: no promotions. The CETECH shop's team made its batches again with our item codes.
 - **24 Dec, 16:07.** The CETECH shop's 25 recommended products all exist in production ERPNext. Each still needs its count, its page and a person's approval; four are closest. The team reports that the owner wants all products released in batches of 50 ([issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116)).
 - **24 Dec, 15:58.** **The first Matlao practice order is right from end to end on staging:** company, item, delivery line, tax, total and payment agree in Matlao, Medusa and ERPNext. The draft payment in ERPNext is right too. Still to prove with orders: Mobile Money confirmed and refused, and a plan. All 39 launch pictures open on Matlao's sites.
 - **24 Dec, 15:57.** Matlao's first practice order went through on staging (its page); we are checking that it reached ERPNext. The pictures load on Matlao's sites again. The CETECH shop's list of first products has arrived, and we are matching it with ERPNext. No deployment through the older production Dokploy tonight from 18:40 to about 19:15.
