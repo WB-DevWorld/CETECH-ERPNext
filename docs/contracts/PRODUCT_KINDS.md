@@ -13,7 +13,7 @@ They are files in the PIM, so every site has the same ones. The files are the tr
 | List | Where | Holds |
 |---|---|---|
 | Dictionary of details | [`data/product_kinds/details.json`](https://github.com/WB-DevWorld/cetech_pim/blob/main/cetech_pim/data/product_kinds/details.json) | 307 details in 24 groups: code, name, type, units, choices, a help line, and the field in Google's file where there is one |
-| Kinds of product | [`data/product_kinds/kinds.json`](https://github.com/WB-DevWorld/cetech_pim/blob/main/cetech_pim/data/product_kinds/kinds.json) | 153 kinds. Together they cover all 5,595 categories of Google's list |
+| Kinds of product | [`data/product_kinds/kinds.json`](https://github.com/WB-DevWorld/cetech_pim/blob/main/cetech_pim/data/product_kinds/kinds.json) | 154 kinds. Together they cover all 5,595 categories of Google's list |
 
 Each kind names its details as **must have** (`required`) or **good to have** (`recommended`). A detail in neither list is not asked. A kind also names what its versions differ by (`versions`), the photos and documents to collect, what goods sold used need as well (`used`), and how it may travel.
 
@@ -195,3 +195,4 @@ The Bridge fills condition, gender, age group, sizes, amount inside, highlights 
 | 24 Dec 2026 | Lists corrected to 146 kinds and 303 details (cetech_pim pull request 107). What the teams agreed in issue 157 |
 | 24 Dec 2026 | Second round: 153 kinds and 307 details (cetech_pim pull request 110) |
 | 24 Dec 2026 | Third round: eight more categories, products refused one by one by Delivery HQ, the answers of Medusa and Matlao |
+| 24 Dec 2026 | 154 kinds; only real parts must say which makes and models they fit; a family remembers the edition of the list it came from (cetech_pim pull request 115) |
