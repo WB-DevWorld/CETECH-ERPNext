@@ -52,7 +52,8 @@ The way in to everything this project knows. Every decision, discovery, procedur
 [0011 the shop company sells](docs/adr/0011-shop-company-sells.md) ·
 [0012 Delivery HQ](docs/adr/0012-delivery-hq-connected-mode.md) ·
 [0013 dispatch in the Bridge](docs/adr/0013-dispatch-in-the-bridge.md) ·
-[0014 several sellers](docs/adr/0014-several-sellers-of-one-product.md).
+[0014 several sellers](docs/adr/0014-several-sellers-of-one-product.md) ·
+[0015 staff sign-in with AccessLobby](docs/adr/0015-staff-sign-in-with-accesslobby.md).
 Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/DECISIONS.md).
 
 ## Development
