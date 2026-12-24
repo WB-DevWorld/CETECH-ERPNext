@@ -4,12 +4,14 @@ Each contract between the two CETECH apps, or between an app and something outsi
 
 | Contract | Owner | Defined in | Consumers | Version |
 |---|---|---|---|---|
-| Publication snapshot payload | PIM | `cetech_pim/publication/__init__.py` (`CONTRACT_VERSION`), `contract.py`, `canonical.py` | Bridge | 1.4 |
-| PIM public functions | PIM | `cetech_pim/api.py` (`__all__`); test helpers `cetech_pim/testing.py` (planned) | Bridge | Started 16 Dec 2026 |
+| Publication snapshot payload | PIM | `cetech_pim/publication/__init__.py` (`CONTRACT_VERSION`), `contract.py`, `canonical.py` | Bridge | 1.5 |
+| PIM public functions | PIM | `cetech_pim/api.py` (`__all__`); test helpers `cetech_pim/testing.py` (planned). Listed in [INTERFACES.md](../reference/INTERFACES.md) | Bridge | By the PIM's changelog |
 | Hook `pim_publication_adapters` | PIM declares, Bridge fills | `cetech_pim/publication/adapter.py` | Bridge | — |
 | Hook `pim_store_systems` | PIM declares, Bridge fills | `cetech_pim/services/external.py` (D28) | Bridge | — |
 | Store identity table (`PIM External Entity Mapping`) | PIM, written only by `record_external_identity` | `cetech_pim/publication/identity.py` | Bridge | — |
 | WooCommerce, B2BKing, WoodMart, delivery engine | Bridge | `cetech_commerce_bridge/docs/` | — | — |
+| What any new shop must do, with its acceptance cases | Bridge | [`SHOP_CONTRACT.md`](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/SHOP_CONTRACT.md), held by `tests/test_shop_contract.py` | Shop teams | — |
+| Fields on a Medusa product that storefronts may read | Bridge | [`MEDUSA.md`](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/MEDUSA.md) | Medusa and storefront teams | — |
 | Delivery HQ (proposed 0.1, ADR-0012) | Delivery Engine team (HQ side); clients: Bridge, Medusa connector, WooCommerce add-on | `docs/contracts/delivery-hq/` (`openapi.yaml`, conformance `examples/`) | Bridge, Medusa connector, WooCommerce add-on | 0.1 |
 | Release manifest | CETECH-ERPNext | `release/manifests/*.json`, checked by `scripts/validate.py` | Suite image and Integration workflows, Dokploy | — |
 

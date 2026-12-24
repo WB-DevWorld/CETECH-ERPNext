@@ -1,10 +1,13 @@
 # What this project learned
 
-One place for the history of the CETECH commerce project, what it taught us, and what the next person or AI agent should do with that. It covers the three CETECH repositories: this one, [cetech_pim](https://github.com/WB-DevWorld/cetech_pim) and [cetech_commerce_bridge](https://github.com/WB-DevWorld/cetech_commerce_bridge).
+One place for the history of the CETECH commerce project, what it taught us, and what the next person or AI agent should do with that. This page covers the three CETECH repositories: this one, [cetech_pim](https://github.com/WB-DevWorld/cetech_pim) and [cetech_commerce_bridge](https://github.com/WB-DevWorld/cetech_commerce_bridge).
+
+All documents of the project, not only these, are found from [PROJECT_KNOWLEDGE_INDEX.md](../../PROJECT_KNOWLEDGE_INDEX.md).
 
 | Read this | When |
 |---|---|
 | [AI_AGENT_GUIDE.md](AI_AGENT_GUIDE.md) | First, if you are an AI agent about to work here |
+| [HANDOVER.md](HANDOVER.md) | If you take over, join, or build something similar |
 | [LESSONS_LEARNED.md](LESSONS_LEARNED.md) | Before a kind of work you have not done here: releases, integrations, product data, tests |
 | [WHAT_WE_WOULD_DO_DIFFERENTLY.md](WHAT_WE_WOULD_DO_DIFFERENTLY.md) | When you start something similar, or plan the next stage |
 | [RECOMMENDATIONS.md](RECOMMENDATIONS.md) | To choose what to improve next, in order |
@@ -12,6 +15,9 @@ One place for the history of the CETECH commerce project, what it taught us, and
 | [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md) | To find why something is the way it is, and whether we would choose it again |
 | [PROJECT_HISTORY.md](PROJECT_HISTORY.md) | To know what was done, when, and what came of it |
 | [PROJECT_RETROSPECTIVE.md](PROJECT_RETROSPECTIVE.md) | For our own honest review, area by area |
+| [REUSABLE_PATTERNS.md](REUSABLE_PATTERNS.md) | To take a solution along to another project |
+| [RISKS.md](RISKS.md) | When you plan, or decide what to protect |
+| [DOCUMENTATION_MAINTENANCE.md](DOCUMENTATION_MAINTENANCE.md) | Whenever you change anything |
 
 These pages explain and point. The rules themselves stay where they were: [AGENTS.md](../../AGENTS.md), [ARCHITECTURE.md](../ARCHITECTURE.md), the [ADRs](../adr/), the [PIM's decisions](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/DECISIONS.md), the [Bridge's jobs](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/JOBS.md) and [engineering notes](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/ENGINEERING_NOTES.md). If a page here disagrees with one of those, that one wins and this one needs correcting.
 
@@ -32,9 +38,13 @@ These pages explain and point. The rules themselves stay where they were: [AGENT
 - the architecture documents, ADRs, decisions, quality audits and history files;
 - the project's 36 work threads from 15 to 23 December, and its main chat.
 
+**Added on 24 December 2026:** both apps' records, public functions, hooks, jobs and switches, read by script from the code; every document in the three repositories, compared with the code where it makes a claim about it; and the project's private folder on one of the owner's two computers, for the early history. Its early papers were read; its thousands of work files were listed, not read.
+
 **Not reviewed, or only in part:**
 
-- Conversations before 15 December. That period is known only from the repositories and their history files.
+- Conversations before 15 December. That period is known from the repositories, their history files and the private papers.
+- The project folder on the owner's second computer. It could not be reached.
+- The code line by line. The reference pages read all of its declarations, not its logic.
 - Parts of the ten longest threads. Their results are covered through the pull requests they produced.
 - Other teams' work (Medusa, Matlao, AccessLobby, the Delivery Engine and the new storefront platform), except where it met ours. They have their own records.
 - Live servers. Nothing here comes from reading them for this review.
@@ -55,3 +65,4 @@ A review runs every three days and adds only what is new. For whoever does it:
 | Reviewed up to | CETECH-ERPNext | cetech_pim | cetech_commerce_bridge | What was added |
 |---|---|---|---|---|
 | 23 Dec 2026, 23:50 UTC | `c383400` | `08f35ee` | `c31926f` | First version, from the start of the project |
+| 24 Dec 2026, 10:30 UTC | `81019c2` | `a5854dd` | `fc30571` | The complete knowledge base: index, overview, engineering, operations, quality, reference pages, handover, patterns, risks and maintenance rules. History H-25 to H-28, lessons L-54 to L-57, ten lessons in full. K-04 closed |

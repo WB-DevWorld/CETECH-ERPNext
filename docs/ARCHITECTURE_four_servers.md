@@ -1,5 +1,7 @@
 # Architecture
 
+> **History, November 2026.** Written for the first images on Frappe 15. Production and staging run Frappe 16 from the suite image and do not follow this page. Today: [ARCHITECTURE.md](ARCHITECTURE.md). Kept because it records how the four servers were planned.
+
 - Four distinct Docker Compose projects on independent VMs managed by Dokploy; no Docker Swarm required.
 - **Application**: Frappe backend, frontend, WebSocket and one authoritative configurator.
 - **Workers**: Redis cache, Redis queue, RQ workers and one scheduler.

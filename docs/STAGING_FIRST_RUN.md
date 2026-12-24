@@ -1,5 +1,7 @@
 # Dokploy staging first-run checklist
 
+> **History, November 2026.** Written for the first images on Frappe 15. Production and staging run Frappe 16 from the suite image and do not follow this page. Today: [deploy/staging](../deploy/staging/README.md). Kept because deploy/staging still uses its order of installing the apps.
+
 **Scope:** a new, isolated OVHcloud staging environment. Never reuse or modify the existing live ERPNext site, its database, its NFS files, or its Dokploy Compose resource.
 
 ## Preconditions

@@ -1,5 +1,7 @@
 # OVHcloud staging hosts and NFS provisioning runbook
 
+> **History, November 2026.** Written for the first images on Frappe 15. Production and staging run Frappe 16 from the suite image and do not follow this page. Today: [deploy/staging](../deploy/staging/README.md). Kept because it records how the four servers were planned.
+
 This is the staging **planning and execution checklist** for our four independent Dokploy Compose projects. These examples must be replaced with actual values and validated on the chosen OVHcloud region before use. Never reuse the current live ERPNext database or NFS data for the trial.
 
 ## Required infrastructure inventory

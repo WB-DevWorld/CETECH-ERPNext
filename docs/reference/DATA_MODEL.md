@@ -1,0 +1,132 @@
+# Data model: every record type of the two apps
+
+<!-- Made by scripts/make_reference.py. Do not edit by hand. -->
+
+Read from the code of `cetech_pim` 0.31.0 at `a5854ddf`; `cetech_commerce_bridge` 0.24.0 at `fc305715`. This is what `main` holds, which can be newer than what a site runs.
+
+What each record holds is in its own words, from the app's code. Records of ERPNext itself are not listed; which of them the apps read or change is in [ARCHITECTURE.md](../ARCHITECTURE.md), sections 4 and 7. How the records follow each other from product to order is in [DATA_FLOWS.md](../engineering/DATA_FLOWS.md).
+
+**Kind:** *settings* is one record for the site, *row* lives inside another record, *submitted* is final once submitted, *record* is everything else. **Boxes** counts the fields that hold a value. **Links to** names the other record types it points at. **Changed by** names the roles that may write it, besides rows, which follow the record they are in.
+
+## PIM: 64 record types
+
+### Module ItemProduct Pricing
+
+| Record type | Kind | Boxes | What it is | Links to | Changed by |
+|---|---|---|---|---|---|
+| ItemProduct Pricing Settings | settings | 5 | How the price floors of ItemProduct Pricing are used. | Company | Accounts Manager, System Manager |
+| Price Floor | record | 12 | The lowest price of an Item on a price list, worked out from its landed cost and its pricing policy. Made and changed only by ItemProduct Pricing. | Company, Item, Price List, Pricing Policy |  |
+| Price Floor Exception | submitted | 9 | A Pricing Approver's permission to sell an Item below its floor, down to a price, until a date. Saved by anyone who may ask; it counts only once a Pricing Approver submits it. | Item, Price List, User | Accounts Manager, Item Manager, Pricing Approver, Sales Manager, System Manager |
+| Pricing Policy | record | 14 | The margins a business needs on its goods. Staff enter only the landed cost on an Item; the floors come from this. | Company, Item Group, Pricing Policy Price List, Sales Taxes and Charges Template | Accounts Manager, System Manager |
+| Pricing Policy Price List | row | 3 | One price list a pricing policy works out floors for. | Price List |  |
+| Purchase Cost | record | 6 | The latest cost of one stock unit of an Item, from the purchases of the business that owns it. Written by ItemProduct Pricing when its settings take the cost from purchases; never typed. | Company, DocType, Item |  |
+
+### Module PIM
+
+| Record type | Kind | Boxes | What it is | Links to | Changed by |
+|---|---|---|---|---|---|
+| PIM AI Proposal | record | 14 | What an AI provider proposed for one product, value by value, each naming its evidence. Nothing reaches the product until a person accepts it. | PIM AI Proposed Value, PIM AI Question, PIM AI Run, PIM Product Model, User | PIM Editor, PIM Manager, System Manager |
+| PIM AI Proposed Value | row | 15 | One value an AI provider proposed for a product, the evidence it named, and the person's decision. | PIM Attribute, UOM, User |  |
+| PIM AI Question | row | 3 | Something the evidence did not say. It stays empty on the product until a person finds the answer. |  |  |
+| PIM AI Run | record | 20 | Each run shows which instructions were used, the provider and model, who started it and when, the tokens and the cost, and what came of each product. The PIM writes it; nobody changes it. | PIM AI Run Product, User |  |
+| PIM AI Run Product | row | 12 | One product of a write-up run, with what it cost and what came of it. | PIM AI Proposal, PIM Check In, PIM Local Text, PIM Product Model |  |
+| PIM AI Settings | settings | 11 | How the PIM asks an AI provider for write-ups: the switch, the provider and its key, the prices and the spending limits. |  | PIM Manager, System Manager |
+| PIM Application | record | 4 | Controlled vocabulary of what a product is used for. Not a category. |  | PIM Manager, System Manager |
+| PIM Attribute | record | 11 | Reusable typed product attribute definition. | DocType, PIM Attribute Group, PIM Attribute Unit | PIM Manager, System Manager |
+| PIM Attribute Group | record | 5 | Organises product attributes into stable catalogue groups. |  | PIM Manager, System Manager |
+| PIM Attribute Option | record | 5 | One allowed value for a Select or Multi Select attribute. | PIM Attribute | PIM Manager, System Manager |
+| PIM Attribute Unit | row | 1 | (no description in the code) | UOM |  |
+| PIM Audience | record | 4 | Who a listing is for. Not a locale and not a sales surface. |  | PIM Manager, System Manager |
+| PIM Category | record | 10 | CETECH internal catalogue taxonomy. Not an ERPNext Item Group. | PIM Google Category | PIM Manager, System Manager |
+| PIM Check In | record | 19 | Photos of goods taken at check-in, before they are a product. Used on the page Start from photos. | PIM AI Run, PIM Check In Photo, PIM Product Family, PIM Product Model | PIM Editor, PIM Manager, System Manager |
+| PIM Check In Photo | row | 5 | One photo of goods being checked in. | File |  |
+| PIM Content Benefit | row | 2 | One structured benefit for a localized content record. |  |  |
+| PIM Example Record | record | 3 | One row for each record the example products created. Remove example products deletes exactly these. |  |  |
+| PIM External Entity Mapping | record | 9 | Instance-scoped external id. This record does not call the remote system. | Language, PIM External Instance | PIM Manager, System Manager |
+| PIM External Instance | record | 8 | One copy of an External System, such as the staging store or the live store. Create its External System first. Saving this connects to nothing. | PIM External System | PIM Manager, System Manager |
+| PIM External System | record | 5 | A kind of platform, such as WooCommerce. Not a site, an address or a password. Create this first, then an External Instance, then a Sales Surface. |  | PIM Manager, System Manager |
+| PIM Family Attribute | row | 6 | Schema row linking one attribute to a product family. | PIM Attribute |  |
+| PIM Family Media Requirement | row | 2 | Extra media required for products in one family. | PIM Media Role |  |
+| PIM Google Category | record | 9 | Google's list of product categories, in English and in French, as Google publishes it. Loaded by the PIM from Google's own files; nobody changes it by hand. |  |  |
+| PIM Listing | record | 32 | One sellable offer on one sales surface in one locale. Audiences are not a separate listing. | Language, PIM Listing Audience, PIM Sales Surface, PIM Sellable Offer, User, Workflow State | PIM Editor, PIM Manager, PIM Reviewer, System Manager |
+| PIM Listing Audience | row | 1 | One audience on a listing. | PIM Audience |  |
+| PIM Local Text | record | 22 | What is different in a product's text for one place and one language. It has its own check; the product's approval is not touched. | Language, PIM Place, PIM Product Model, PIM Sales Surface, User | PIM Editor, PIM Manager, System Manager |
+| PIM Localized Content | record | 12 | Customer-facing copy for one product and one locale. Not a sales surface. | Language, PIM Content Benefit, PIM Product Model | PIM Editor, PIM Manager, System Manager |
+| PIM Media Asset | record | 15 | Reusable media identity. The binary lives on Frappe File, or the source is an external URL that is not fetched. | File | PIM Editor, PIM Manager, System Manager |
+| PIM Media Role | record | 9 | Controlled media placement role. The code is the identity, not the label. |  | PIM Manager, System Manager |
+| PIM Name Translation | record | 6 | The name of a specification, a choice, a unit or an offer in a language other than English, such as French. A listing in that language uses it; where there is none, the English name is used and the catalogue snapshot says so. | Language | PIM Editor, PIM Manager, System Manager |
+| PIM Offer Logistics | record | 17 | Package size and gross weight of one sellable offer. This is not the ERPNext Item weight. | PIM Sellable Offer, UOM, User | PIM Editor, PIM Manager, System Manager |
+| PIM Picture Copy | record | 17 | A cleaned copy of a product picture (trimmed, set on a white square, resized), offered beside the original. It replaces the original on the product only when a person accepts it; the original is kept. | File, PIM Media Asset, PIM Media Role, PIM Product Media, PIM Product Model, User | PIM Editor, PIM Manager, System Manager |
+| PIM Place | record | 10 | A country, region or city that product text can be written for. | Country, PIM Required Locale | PIM Manager, System Manager |
+| PIM Product Application | row | 1 | One use assigned to a Product Model. | PIM Application |  |
+| PIM Product Attribute Value | row | 15 | Typed value for one attribute on a product model. Multi Select uses one row per option. | PIM Attribute, PIM Attribute Option, UOM |  |
+| PIM Product Category | row | 1 | Additional PIM Category placement for one Product Model. | PIM Category |  |
+| PIM Product Evidence | record | 13 | What a write-up may be based on: a picture or a document of the product, the shop's present text, or a note typed by staff. Ticked rows are sent to the AI provider. | File, PIM Media Asset, PIM Product Model, User | PIM Editor, PIM Manager, System Manager |
+| PIM Product Family | record | 13 | Product-information schema for a family of products. | Cost Center, Item Group, PIM Family Attribute, PIM Family Media Requirement | PIM Manager, System Manager |
+| PIM Product Media | record | 10 | One placement of a media asset on a product in a role. Standalone so it can be queried, indexed, and reused. | PIM Media Asset, PIM Media Role, PIM Product Media Version, PIM Product Model | PIM Editor, PIM Manager, System Manager |
+| PIM Product Media Version | row | 4 | A value, such as Colour Red, that a picture shows. | PIM Attribute, PIM Attribute Option |  |
+| PIM Product Model | record | 45 | The products of the catalogue. Each product has its items (SKUs) under it, one for each thing on the shelf. | Brand, Company, Cost Center, PIM Category, PIM External Instance, PIM Google Category, PIM Product Application, PIM Product Attribute Value, PIM Product Category, PIM Product Family, PIM Product Not Sold On, User, Workflow State | PIM Editor, PIM Manager, PIM Reviewer, System Manager |
+| PIM Product Not Sold On | row | 2 | One sales surface a product is not sold on, and why. | PIM Sales Surface |  |
+| PIM Publication Snapshot | record | 18 | Immutable approved catalogue payload for one Listing. This is not a published channel state. | Language, PIM External Instance, PIM Listing, PIM Product Model, PIM Sales Surface, PIM Sellable Offer, User |  |
+| PIM Quality Issue | record | 13 | One current or historical quality finding. The quality engine updates it; users do not type the status. | DocType, PIM Attribute, PIM Quality Rule | System Manager |
+| PIM Quality Rule | record | 9 | Enabled catalogue-quality check. The evaluator key selects application code and is not executable text. |  | PIM Manager, System Manager |
+| PIM Required Locale | row | 1 | One language every product needs its text in. | Language |  |
+| PIM Required Media Role | row | 2 | One globally required media role. | PIM Media Role |  |
+| PIM Sales Surface | record | 13 | A place where offers are sold, such as the web store or the shop counter. Three short forms, in this order: first an External System, then an External Instance, then the Sales Surface. All three are under Channels. | PIM External Instance, PIM Surface Audience, PIM Surface Business Not Sold | PIM Manager, System Manager |
+| PIM Search Phrase | record | 7 | What people really type when they look for goods, by language and country, with where it was read. The AI uses the ones that fit a product. | Country, Language | PIM Editor, PIM Manager, System Manager |
+| PIM Sellable Offer | record | 15 | A package or unit in which one PIM SKU can be sold. Not a stock identity, variant, barcode, or price. | PIM SKU, UOM | PIM Editor, PIM Manager, System Manager |
+| PIM Settings | settings | 18 | Settings of the catalogue: its languages, the pictures and documents every product needs, the review rule and ERPNext Items. | Company, Item Group, Language, PIM Required Locale, PIM Required Media Role, UOM | PIM Manager, System Manager |
+| PIM Shop Media | record | 5 | What one shop shows of one product's pictures, videos and documents, where it differs from the shop's usual. | PIM Product Model, PIM Sales Surface, PIM Shop Media Choice | PIM Editor, PIM Manager, System Manager |
+| PIM Shop Media Choice | row | 3 | One picture, video or document chosen for one shop. | PIM Product Media |  |
+| PIM SKU | record | 13 | PIM enrichment link between a product model and one ERPNext Item. | Item, PIM Product Attribute Value, PIM Product Model, UOM | PIM Editor, PIM Manager, System Manager |
+| PIM SKU Logistics | record | 8 | Physical dimensions of one stock identity. ERPNext Item weight is shown read-only. | PIM SKU, UOM | PIM Editor, PIM Manager, System Manager |
+| PIM Surface Audience | row | 1 | One audience allowed on a sales surface. | PIM Audience |  |
+| PIM Surface Business Not Sold | row | 2 | One business whose goods are not sold on a sales surface, and why. | Company |  |
+| PIM Sync Log | record | 18 | Local integration ledger. A row records a preflight, snapshot, or identity write. A Sent to Store row records a change that a store has confirmed to the store app. The PIM itself sends nothing. | PIM External Instance, PIM Listing, PIM Publication Snapshot, PIM Sales Surface |  |
+
+## Commerce Bridge: 40 record types
+
+### Module Commerce Bridge
+
+| Record type | Kind | Boxes | What it is | Links to | Changed by |
+|---|---|---|---|---|---|
+| Bridge Alerts | settings | 5 | Whether PIM Managers are told when something needs them, and what was counted last time. |  | PIM Manager, System Manager |
+| Bridge B2BKing Group | row | 5 | One B2BKing group of a store, with the ERPNext Customer Group and the price list it is paired with. | Customer Group, Price List |  |
+| Bridge Difference | record | 15 | One difference the regular comparison found between a store and what the store app and the PIM hold. A PIM Manager looks, puts it right, and marks it. | Bridge Import Run, Bridge Store Product, DocType, PIM External Instance, User |  |
+| Bridge Dispatch Run | record | 5 | One rider's run, as a Delivery Trip, with its link and each drop's delivery code and cash (CETECH-ERPNext ADR-0013). Made from the Dispatch Board. | Bridge Dispatch Run Stop, Delivery Trip, Driver | System Manager |
+| Bridge Dispatch Run Stop | row | 8 | (no description in the code) | Customer, Delivery Note, Payment Entry |  |
+| Bridge Dispatch Settings | settings | 11 | Packing and delivering customer orders (CETECH-ERPNext ADR-0013): the fulfilment plan of each paid order, the dispatch board and the rider page. Everything is off until ticked here. | Account, Company, Vehicle, Warehouse | System Manager |
+| Bridge Handling Attempt | record | 9 | One attempt to deal with an incoming message, with what came of it. Written by the incoming list and never changed. | Bridge Incoming Message |  |
+| Bridge Import Run | record | 22 | One reading of a store's products into the holding list. Reads only. | PIM External Instance, User |  |
+| Bridge Incoming Message | record | 29 | One message from a store, kept until it has been dealt with. Written by the incoming list, not by hand. | PIM External Instance, User |  |
+| Bridge Intake Batch | record | 11 | One approval of several store products at once: matches confirmed, or left for later. It can be undone. | Bridge Intake Batch Item, Bridge Take-In Run, PIM External Instance, User |  |
+| Bridge Intake Batch Item | row | 10 | One store product in an intake batch, and what it was before. | Bridge Store Product, PIM External Entity Mapping, PIM Product Model |  |
+| Bridge Intake Exception | record | 17 | What Take in as imported could not read into the PIM, kept as the store wrote it, with the reason, for a person. | Bridge Intake Batch, Bridge Map Line, Bridge Store Product, Bridge Take-In Run, PIM External Instance, PIM Product Model, PIM SKU, User |  |
+| Bridge Map Line | record | 17 | One category, attribute or brand as a store has it, and the PIM record it becomes. Filled from the products brought in; a PIM Manager confirms or corrects it. | Brand, PIM Attribute, PIM Category, PIM External Instance, PIM Product Family, User | PIM Manager, System Manager |
+| Bridge Market | record | 14 | A market: the country and currency stores sell in, and the company, warehouses, price lists and tax they use. A store belongs to a market when its Store Connection names it; its stores are listed under Connections on its form. | Account, Bridge Stock Warehouse, Company, Cost Center, Country, Currency, Price List, Sales Region, Sales Taxes and Charges Template, Warehouse | System Manager |
+| Bridge Medusa Channel | row | 4 | A sales channel of a Medusa store, the Sales Channel its orders are tagged with in ERPNext, and the PIM sales surface that says what may be sold in it. | PIM Sales Surface, Sales Channel |  |
+| Bridge Medusa Seller | row | 6 | In one sales channel of a Medusa store: a company, the PIM sales surface whose products it sells there, and the price list it sells them from. | Company, Currency, PIM Sales Surface, Price List, Warehouse |  |
+| Bridge Medusa Surface | row | 2 | A PIM Sales Surface of a Medusa store, and the ERPNext Company that sells what is listed on it. | Company, PIM Sales Surface |  |
+| Bridge Outgoing Change | record | 31 | One change waiting to go to a store, or already sent. Written by the send list, not by hand. | DocType, Language, PIM External Instance, User |  |
+| Bridge Payment Account | row | 3 | The account a store's payment method is paid into, for draft Payment Entries. | Account, Mode of Payment |  |
+| Bridge Picture Copy | record | 16 | One approved picture or document and the addresses of its public copies. Made by the store app. | PIM Media Asset |  |
+| Bridge Picture Store | settings | 15 | Where approved product pictures are copied, so that shops load them from fast public storage and not from this site. |  | System Manager |
+| Bridge Product Feed | record | 20 | A product file in Google's format, made from the approved listings of one sales surface, with the price from an ERPNext price list and availability from stock. The file is only made here and downloaded. Nothing is sent to Google, and nothing in ERPNext is changed. | Bridge Product Feed Line, Bridge Stock Warehouse, Currency, Language, PIM Sales Surface, Price List, User | PIM Manager, System Manager |
+| Bridge Product Feed Line | row | 7 | One listing in the last product file made: in the file, in it with problems, or left out, and why. | PIM Listing |  |
+| Bridge Send Attempt | record | 10 | One attempt to send an outgoing change, with what came of it. Written by the send list and never changed. | Bridge Outgoing Change |  |
+| Bridge Stock Hold Back | row | 2 | Units of each item of one PIM family kept back from what a store may sell. | PIM Product Family |  |
+| Bridge Stock Warehouse | row | 1 | One warehouse whose stock a store shows. | Warehouse |  |
+| Bridge Store Connection | record | 81 | How the store app reaches one store: the store's key, kept encrypted, and the last test. Only a System Manager may enter or change a key. | Account, Bridge B2BKing Group, Bridge Market, Bridge Medusa Channel, Bridge Medusa Seller, Bridge Medusa Surface, Bridge Payment Account, Bridge Stock Hold Back, Bridge Stock Warehouse, Company, Cost Center, PIM External Instance, Price List, Sales Channel, User, Warehouse | System Manager |
+| Bridge Store Customer | record | 10 | Which ERPNext Customer a customer of a store is, by the customer number the store gives them. Kept by the store app, so that a customer who changes their email at the store keeps one Customer. | Bridge Store Order, Customer, PIM External Instance |  |
+| Bridge Store Order | record | 56 | One order from a store, as the store has it, and the draft Sales Order made from it. | Bridge Outgoing Change, Company, Cost Center, Currency, Customer, Delivery Note, PIM External Instance, Payment Entry, Sales Order, User, Warehouse |  |
+| Bridge Store Price Line | record | 15 | One wholesale price, quantity price or price rule a store holds, as the last reading found it, beside what ERPNext holds. The store app only reads these; a person decides what to change, in ERPNext or at the store. | Customer Group, Item, PIM External Instance |  |
+| Bridge Store Product | record | 39 | One product or variation as a store has it, brought in by an import to be matched to the PIM. Changes nothing in the PIM, in ERPNext or at the store. | Bridge Import Run, Bridge Intake Batch, DocType, Item, PIM External Instance, PIM Product Model |  |
+| Bridge Take-In Run | record | 26 | One run of Take in as imported: every product of a store's holding list made a draft PIM product, a batch at a time, with what could not be read listed. | Bridge Store Product, PIM External Instance, User |  |
+| Delivery HQ Origin | row | 5 | (no description in the code) | Warehouse |  |
+| Delivery HQ Settings | settings | 2 | Delivery HQ, the one delivery authority (CETECH-ERPNext ADR-0012): which warehouses it is told about, and a preview of what would be sent. Nothing is sent from this version. | Delivery HQ Origin | System Manager |
+| PIM WooCommerce Plan Snapshot | record | 19 | Captured for review; publication not approved | Language, PIM External Instance, PIM Product Model, PIM Sales Surface, PIM WooCommerce Plan Snapshot Source, PIM WooCommerce Publication Profile, User |  |
+| PIM WooCommerce Plan Snapshot Source | row | 2 | (no description in the code) | PIM Publication Snapshot |  |
+| PIM WooCommerce Profile Listing | row | 1 | (no description in the code) | PIM Listing |  |
+| PIM WooCommerce Publication Profile | record | 9 | How one product on one WooCommerce surface is grouped. This is not a remote product and it stores no credentials. | Language, PIM External Instance, PIM Product Model, PIM Sales Surface, PIM WooCommerce Profile Listing | PIM Manager, System Manager |
+| Sales Channel | record | 2 | Where a customer placed the order: the shop till, the desk, the CETECH web store, the Matlao app. Not the shop or business that earns the sale (that is the cost centre, from the Item) and not where the goods are kept (that is the warehouse). ERPNext's accounting dimension on Sales Channel puts it on every ledger line beside the cost centre, so profit and loss can be read by channel and by shop. Its store connections are listed under Connections on its form. |  | System Manager |
+| Sales Region | record | 1 | A place where sales are made, such as Ghana, Nigeria or Togo, so that ERPNext's accounts can show revenue, cost and profit for each place. A market names its Sales Region, and the store app puts it on the draft Sales Orders it makes for that market's stores. Its markets are listed under Connections on its form. |  | System Manager |
