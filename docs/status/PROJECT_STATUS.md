@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 19:41 Ghana time (UTC).** Other teams' repositories last read: 19:23.
+**Last update: 24 Dec 2026, 19:58 Ghana time (UTC).** Other teams' repositories last read: 19:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -94,6 +94,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 19:58.** The Bridge's repair for waiting changes is merged ([PR 117](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/117)); a second one, for goods that are stopped and have no price any more, is in its checks ([PR 120](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/120)). Both are meant for the update before the opening. No product opens with packs, in either shop. The CETECH shop's signed-in test order on staging passed (its page). The debate about the long-term product architecture gave 26 decision records, all proposed and none decided by the owner ([PR 167](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/167)).
 - **24 Dec, 19:41.** Staff sign-in with AccessLobby is on at our staging since 19:27; the owner connected an account, signed out and signed in again (19:39). Two tests are left there: refusal without a grant, and signing out of all apps ([AccessLobby issue 365](https://github.com/WB-DevWorld/AccessLobby/issues/365)). It stays off on production.
 - **24 Dec, 19:25.** PIM 0.33.0 and Bridge 0.27.1 are released for staging and wait for room on the shared server. All points on product details are answered; the repairs are open pull requests ([PIM 110](https://github.com/WB-DevWorld/cetech_pim/pull/110), [Bridge 117](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/117)), and AccessLobby, POII and Tool Tracker report that their checks of the PIM's lists pass. Bridge 117 also stops fifty waiting changes from holding up every shop. Medusa reports that a pack and loose pieces in one basket can sell more than there is, so packs stay off until its repair is live. AccessLobby reports our staff sign-in as active on its staging; nobody has signed in through our site yet.
 - **24 Dec, 18:57.** The update of the shared production Dokploy is finished (18:49, AccessLobby); ERPNext production kept running and answers normally. PIM 0.32.0 and Bridge 0.27.0 are released and wait for room on the staging server. The review of product details brought new points from AccessLobby, Tool Tracker, POII and the Delivery Engine team; we answer them on [issue 157](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/157).
