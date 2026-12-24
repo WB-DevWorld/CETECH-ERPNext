@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 21:41 Ghana time (UTC).** Other teams' repositories last read: 21:23.
+**Last update: 24 Dec 2026, 21:56 Ghana time (UTC).** Other teams' repositories last read: 21:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -101,6 +101,7 @@ Closing time for the one production update before the opening: **Friday 25 Decem
 
 ## Updates
 
+- **24 Dec, 21:56.** The storefront team has the list of Consolidated Businesses' first 21 products, without prices or stock, and what each still lacks ([issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116)). Our steps on its opening-day page are corrected ([CETECH_Medusa issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)), and the design's example product is answered row by row ([Complicated-Storefront issue 121](https://github.com/WB-DevWorld/Complicated-Storefront/issues/121)).
 - **24 Dec, 21:41.** Our staging release (PIM 0.33.1, Bridge 0.27.2) stays at 25 December from 06:00: tonight is full on the shared server, and its disk is near the 10 GB line. CETECH Ghana's channel line, tax, stock and first product follow after it.
 - **24 Dec, 21:38.** **Closing time for our update before the opening: Friday 25 December, 20:00.** Our work that is merged and tested by then can join it; later work waits, except repairs that protect customers or stock. Building has started again on the Bridge, fulfilment, trade prices, product check-in and the sales report. Anything new comes switched off. Teams that need something in that update, please write it on [issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116) by Friday 12:00.
 - **24 Dec, 21:29.** **CETECH Ghana sells in the CETECH shop's staging channel since 20:58** (Medusa, [issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116)). Our part follows: its channel line, tax, stock and one approved product on staging. The full test run of PIM 0.33.1 and Bridge 0.27.2 is going; staging takes them on 25 December, 06:00 to 09:00. The staging server has 12 GB free again. The Delivery Engine team built our wishes on refused products and the selling company into its service, which is switched off.
