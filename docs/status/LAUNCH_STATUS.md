@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 04:26 Ghana time (UTC).** Other teams' repositories last read: 04:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 04:27 Ghana time (UTC).** Other teams' repositories last read: 04:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -100,6 +100,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **24 Dec, 04:27.** Write test on staging after Medusa's move to 2.24.3: one stock figure sent by Bridge 0.23.0, accepted at the first attempt and read back correctly; no other stock level or product changed at the store. Not tested on the new version: sending a product or tax lines. The production update still waits for the owner's word.
 - **24 Dec, 04:26.** Staging Medusa moved to 2.24.3 (its team's page: since 03:37). After that, Bridge 0.23.0 on staging read it without errors: connection test, products round and stock round (worked out only), and a comparison in which the six launch products did not differ. The connection does not show Medusa's version, so 2.24.3 is by the Medusa team's word. Sending to the new version is not tested yet; a one-figure stock test is next.
 - **24 Dec, 04:19.** No change on staging or production.
 - **24 Dec, 04:02.** Read the other repositories: nothing that changes our work.
