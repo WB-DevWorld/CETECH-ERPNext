@@ -52,13 +52,12 @@ Amounts are decimal strings with exactly the currency's minor digits (`"30.00"`)
 ## Conformance
 Every client and HQ must pass the cases in `examples/`. The amounts there are made-up test values, not CETECH's prices.
 
-## Selling company (proposed to the Delivery Engine team, 24 Dec 2026)
-One company sells each order (ADR-0011: the shop company sells everything online and at the till; ERPNext keeps one company per sales document). Proposed fields:
-- `QuoteRequest.selling_company` (string, optional): the ERPNext Company name exactly as in ERPNext. Omitted = the channel's default seller, set when the channel's client is added in HQ.
-- `ConfirmRequest.selling_company` (string, optional): the same, for the order as placed; a different value from the quote's is a mismatch `seller_differs`.
-- The frozen record's snapshot carries `selling_company`, so the Bridge can check it against the Sales Order's company.
-- `Origin.company` stays as it is: the company that owns the warehouse, which may be another company than the seller (goods of a supplying company on the shop's shelves).
-- Tax stays out of HQ: ERPNext is the one source of tax and sets the tax on the delivery line from the seller's tax template.
+## Selling company (under discussion, not sent to the Delivery Engine team yet)
+Since ADR-0014 one Medusa order can hold goods of two sellers, and the Bridge makes one Sales Order for each. So the seller cannot be one field on the quote. The shape being settled with the several-sellers work:
+- `QuoteLine.seller` (optional): the ERPNext Company name that sells the line, included in `cart_hash`.
+- `QuoteGroup.charged_by`: the company that books that group's delivery charge, from the channel's delivery company, or the lines' one seller.
+- The frozen record carries both; the Bridge puts each group's delivery line on that company's Sales Order. Tax on it comes from ERPNext.
+HQ keeps refusing these fields until they are agreed here.
 
 ## Who fills in the product facts (proposed, for Frank to confirm)
 - **Packed weight and size:** PIM Editors, on the simple product page when a product is checked in (PIM D40, kept on PIM Offer Logistics), read from the packaging; a Reviewer checks them with the product.
