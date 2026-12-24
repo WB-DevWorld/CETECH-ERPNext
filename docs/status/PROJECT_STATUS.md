@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 10:31 Ghana time (UTC).** Other teams' repositories last read: 10:23.
+**Last update: 24 Dec 2026, 10:50 Ghana time (UTC).** Other teams' repositories last read: 10:50.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -8,17 +8,17 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 | Place | PIM | Bridge | State |
 |---|---|---|---|
-| Production | 0.21.0 | 0.15.2 | **The update to 0.30.0 and 0.23.0 is running** (started 24 Dec, about 10:24) |
+| Production | 0.30.0 | 0.23.0 | Since 24 Dec, 10:44. All checks passed, every new function off. Not proved there yet: sending to Medusa, an order, a till sale |
 | Staging | 0.30.0 | 0.23.0 | Since 24 Dec, 03:35 |
-| Next for staging | 0.31.0 | 0.24.0 | Released, image built. Goes on staging after the production update |
+| Next for staging | 0.31.0 | 0.24.0 | Released, image built. Goes on staging next |
 
 ## In progress
 
 | Work | State |
 |---|---|
 | Opening of the Matlao shop | See the launch status |
-| Bookkeeping for a basket with goods of two sellers | Being built in the Bridge, will start switched off |
 | Price of a pack, quantity price included | In review ([Bridge PR 95](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/95)) |
+| One payment for a basket with goods of two sellers | In review ([Bridge PR 98](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/98), [PR 132](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/132)), switched off |
 | Full project record | First part merged: start at the [index](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/PROJECT_KNOWLEDGE_INDEX.md). The PIM and Bridge parts are in review |
 
 ## Merged, switched off, not yet tried on staging
@@ -36,6 +36,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Done lately
 
+- 24 Dec: production updated to PIM 0.30.0 and Bridge 0.23.0.
 - 24 Dec: the seven Bridge pull requests above merged; PIM 0.31.0 and Bridge 0.24.0 released.
 - 24 Dec: PIM 0.30.0 and Bridge 0.23.0 on staging; 2,153 tests ran, none failed.
 - 23 Dec: plainer pages for staff in the PIM and the Bridge; one shared picture store, switched off.
@@ -43,11 +44,10 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Waiting on the owner
 
-1. Pressing Deploy during the production update.
-2. The launch items in the launch status.
-3. How orders in dollars are paid.
-4. The first products for the CETECH shop (asked by its team).
-5. The storage for the shared picture store.
+1. The launch items in the launch status.
+2. How orders in dollars are paid.
+3. The first products for the CETECH shop (asked by its team).
+4. The storage for the shared picture store.
 
 ## What we need from other teams
 
@@ -63,9 +63,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 | Team | Waits for | Our answer |
 |---|---|---|
-| Matlao, Medusa, AccessLobby | Our production update | Running since about 10:24. The launch status says when it ends |
-| Tool Tracker | Our turn on the shared production server to end | We write on [issue 117](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/117) |
-| CETECH shop | Quantity prices on staging | After the production update, no date. They have the exact data for a local test ([issue 84](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/84)) |
+| CETECH shop | Quantity prices on staging | With the next staging release, no date. They have the exact data for a local test ([issue 84](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/84)) |
 | CETECH shop | Trade prices and the address for account requests | After the launch, no date ([issues 129](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/129) and [92](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/92)) |
 | Matlao | The web address of the picture store before it is switched on | We write to them first |
 | Delivery Engine | Our word on its Delivery HQ contract 0.2, and what dispatch, tracking and proof of delivery need | Answered, after the launch; the seller on a delivery quote is still open ([issue 120](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/120), [Bridge issue 96](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/96)) |
@@ -82,12 +80,12 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Next steps
 
-1. Finish the production update.
-2. PIM 0.31.0 and Bridge 0.24.0 on staging, then each switched-off function tried there, one at a time.
-3. Tell the teams above as each one works on staging.
+1. PIM 0.31.0 and Bridge 0.24.0 on staging, then each switched-off function tried there, one at a time.
+2. Tell the teams above as each one works on staging.
 
 ## Updates
 
+- **24 Dec, 10:50.** Our production update is finished: PIM 0.30.0 and Bridge 0.23.0 since 10:44. Tool Tracker is told. The older production Dokploy is free for the others.
 - **24 Dec, 10:31.** Trade prices for business customers (Bridge PR 93) are merged, switched off. The Delivery Engine team has our answers on issues 120 and 96; one point, the seller on a delivery quote, is still open.
 - **24 Dec, 10:24.** Our production update has started, on the owner's word. Please start nothing on the older production Dokploy until the launch status says it is finished.
 - **24 Dec, 10:24.** Read all teams. The CETECH shop runs on staging, with payment off (its page). The Delivery Engine team has two requests for after the launch; we are preparing the answers.
