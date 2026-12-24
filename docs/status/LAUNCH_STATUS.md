@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 03:49 Ghana time (UTC).** Other teams' repositories last read: 03:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 03:56 Ghana time (UTC).** Other teams' repositories last read: 03:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -21,7 +21,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 | What | Where it was checked |
 |---|---|
 | An order paid by manual Mobile Money waits until staff confirm the money; an order with nothing to deliver waits for no Delivery Note (Bridge PR 65) | Tests; on staging, two real test orders wait as they should. The Delivery Note part has had no order yet |
-| Both apps' full tests, together on the launch image | GitHub, 24 Dec, 00:19: 2,030 tests ran, none failed, 16 skipped |
+| Both apps' full tests, together on the launch image (PIM 0.30.0, Bridge 0.23.0) | GitHub, 24 Dec, 03:55: 2,153 tests ran, none failed, 16 skipped |
 | PIM 0.29.1 and Bridge 0.22.0 on staging (PRs 99, 100, 102, 103) | Staging: updated, no new errors on 0.29.0; the six products sent again unchanged and not doubled; picture check 20 of 20 on 0.29.1 |
 | BPA CETECH GLOBAL LTD, its five plan Items, its Sales Channel "Matlao plans"; tax set up as agreed (PR 85) | Staging; a second run changes nothing |
 | Mobile Money mapped, and a payment line for each selling company (PR 88) | Staging; a second run changes nothing. No order yet |
@@ -33,7 +33,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 
 | What | State |
 |---|---|
-| **Production update** to PIM 0.29.1 and Bridge 0.22.0, with the set-up of runbook part B, rows 1 to 6 and 6b | **Not done.** Tested, rehearsed and loaded on the servers. Waits for the owner's word, then: pause, new backup, the owner's Deploy, update, checks. About 30 minutes. It is deployed from the older production Dokploy, so it takes turns with that Dokploy's own update and with Matlao's release |
+| **Production update** to PIM 0.30.0 and Bridge 0.23.0 (one update instead of two), with the set-up of runbook part B, rows 1 to 6 and 6b | **Not done.** Tested, rehearsed and loaded on the servers. Waits for the owner's word, then: pause, new backup, the owner's Deploy, update, checks. About 30 minutes. It is deployed from the older production Dokploy, so it takes turns with that Dokploy's own update and with Matlao's release |
 | Practice orders on staging (Paystack, manual Mobile Money, plan) | Two Mobile Money orders read and waiting. Paystack and plan orders: none yet |
 
 ## Outstanding, in order
@@ -100,6 +100,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **24 Dec, 03:56.** **The full tests passed on the new image** (2,153 tests, none failed, 16 skipped), so the launch versions are now PIM 0.30.0 and Bridge 0.23.0, fixed by their tags. The mains are open again: the waiting Bridge pull requests merge one by one, switched off, for staging only.
 - **24 Dec, 03:49.** PIM 0.30.0 and Bridge 0.23.0 run on staging since about 03:35: no new errors, data and send list unchanged, new functions off. Two lines of the send list check fail there: one expects the old first page (its correction is in a pull request, not run yet), the other is about three tax changes left waiting since 23 Dec. The pages were opened on a copy of staging, not on staging itself. The rehearsal went from the old versions straight to these on a copy of production: no migrate errors, counts and prices the same, set-up repeated with 0 changes; the same first-page line failed. Not covered: the Dokploy deploy, real sending, scheduled jobs, a sale on the till screen. Production will get this as one update; it waits for the owner. The full tests on the image are still running.
 - **24 Dec, 03:32.** Read the other repositories: nothing that changes our work. The new image's staging deploy and its full tests have been started.
 - **24 Dec, 03:21.** The image with PIM 0.30.0 and Bridge 0.23.0 is built and goes to staging next. Its rehearsal on a copy of production has been started on the owner's PC. Production: no change.
