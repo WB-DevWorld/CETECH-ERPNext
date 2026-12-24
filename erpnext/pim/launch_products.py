@@ -15,6 +15,10 @@ alone. With --send, each product that has everything the PIM asks for goes to "R
 a person to check and approve; one that still lacks something, or that the content file does not mark
 "ready", stays a draft, and the run says why.
 
+A product that comes in sizes or kinds has `versions` in the file: one line for each Item, with what
+it differs by. Its own `item` is then only its name in the file (the ERPNext template). Either all its
+versions are loaded or none.
+
 Run from the bench's `sites` folder, as plain Python (never with bench console), after a backup:
 
         ../env/bin/python /path/to/launch_products.py <site> --content products.json --only 10606,10648
@@ -75,11 +79,41 @@ def value_row(attribute, value, attributes):
 	return row
 
 
+def versions(product):
+	"""The Items a product is sold as: its versions, or the one Item it is."""
+	return product.get("versions") or [{"item": product["item"], "values": {}}]
+
+
+def version_problems(product, dimensions, attributes):
+	"""What is wrong with a product's versions, in plain words."""
+	problems, item, seen = [], product["item"], set()
+	if dimensions and not product.get("versions"):
+		return [f"{item}: {product['family']} differs by {', '.join(sorted(dimensions))}, and it has no versions"]
+	if product.get("versions") and not dimensions:
+		return [f"{item}: it has versions, and {product['family']} differs by nothing"]
+	problems += [f"{item}: {a} belongs on its versions" for a in sorted(dimensions & set(product["details"]))]
+	for version in product.get("versions") or []:
+		if set(version["values"]) != dimensions:
+			problems.append(f"{version['item']}: must say its {', '.join(sorted(dimensions))}, and nothing else")
+			continue
+		for attribute, value in version["values"].items():
+			try:
+				value_row(attribute, value, attributes)
+			except (ValueError, KeyError, TypeError) as error:
+				problems.append(f"{version['item']}: {error}")
+		kind = json.dumps(version["values"], sort_keys=True)
+		if kind in seen:
+			problems.append(f"{version['item']}: another version of {item} is the same")
+		seen.add(kind)
+	return problems
+
+
 def check_content(content):
 	"""Problems of the content file, before a site is touched."""
 	problems = []
 	attributes = {a["code"]: a for a in content["attributes"]}
 	families = {f["code"]: {row["attribute"] for row in f["attributes"]} for f in content["families"]}
+	differ = {f["code"]: {row["attribute"] for row in f["attributes"] if row.get("variant")} for f in content["families"]}
 	groups = {c["code"]: c["is_group"] for c in content["categories"]}
 	problems += [f"detail {a['code']}: unknown type {a['type']}" for a in content["attributes"] if a["type"] not in KINDS]
 	for code, rows in families.items():
@@ -87,15 +121,19 @@ def check_content(content):
 	seen = set()
 	for product in content["products"]:
 		item = product["item"]
-		if item in seen:
-			problems.append(f"{item} is in the file twice")
-		seen.add(item)
+		for code in {item, *(version["item"] for version in versions(product))}:
+			if code in seen:
+				problems.append(f"{code} is in the file twice")
+			seen.add(code)
+		if len({version["item"] for version in versions(product)}) < len(versions(product)):
+			problems.append(f"{item}: one of its versions is in the file twice")
 		for box in ("name", "title", "short_description", "long_description", "offer"):
 			if not str(product.get(box) or "").strip():
 				problems.append(f"{item}: {box} is empty")
 		if product["family"] not in families:
 			problems.append(f"{item}: no family {product['family']}")
 			continue
+		problems += version_problems(product, differ[product["family"]], attributes)
 		if groups.get(product["category"], 1):
 			problems.append(f"{item}: category {product['category']} is a group or is not in the file")
 		for attribute, value in product["details"].items():
@@ -215,14 +253,27 @@ def set_up(frappe, run, content, products):
 			)
 	for f in families:
 		rows = [
-			{"attribute": row["attribute"], "required": row["required"], "sort_order": n * 10}
+			{
+				"attribute": row["attribute"], "required": row["required"], "sort_order": n * 10,
+				"variant_dimension": int(bool(row.get("variant"))),
+			}
 			for n, row in enumerate(f["attributes"], 1)
 		]
 		if frappe.db.exists("PIM Product Family", f["code"]):
-			have = set(frappe.get_all("PIM Family Attribute", filters={"parent": f["code"], "parenttype": "PIM Product Family"}, pluck="attribute"))
-			lacks = sorted({row["attribute"] for row in rows} - have)
+			have = {
+				row.attribute: row.variant_dimension
+				for row in frappe.get_all(
+					"PIM Family Attribute",
+					filters={"parent": f["code"], "parenttype": "PIM Product Family"},
+					fields=["attribute", "variant_dimension"],
+				)
+			}
+			lacks = sorted({row["attribute"] for row in rows} - set(have))
 			if lacks:
 				raise SystemExit(f"REFUSED: family {f['code']} is there already without: {', '.join(lacks)}. Nothing kept")
+			other = sorted(row["attribute"] for row in rows if bool(have[row["attribute"]]) != bool(row["variant_dimension"]))
+			if other:
+				raise SystemExit(f"REFUSED: family {f['code']} is there already, and {', '.join(other)} tells its versions apart only in one of the two. Nothing kept")
 		ensure(
 			frappe, run, "PIM Product Family", f["code"], f"family {f['name']}",
 			{"family_code": f["code"], "family_name": f["name"], "family_attributes": rows},
@@ -318,10 +369,19 @@ def make_product(frappe, content, product, surface, send):
 				"sort_order": number * 10,
 			}
 		).insert()
-	sku = frappe.get_doc({"doctype": "PIM SKU", "product_model": doc.name, "erp_item": item, "enabled": 1}).insert()
-	frappe.get_doc(
-		{"doctype": "PIM Sellable Offer", "display_label": product["offer"], "sku": sku.name, "quantity": 1, "enabled": 1}
-	).insert()
+	for version in versions(product):
+		sku = frappe.get_doc(
+			{
+				"doctype": "PIM SKU",
+				"product_model": doc.name,
+				"erp_item": version["item"],
+				"variant_values": [value_row(a, v, attributes) for a, v in version["values"].items()],
+				"enabled": 1,
+			}
+		).insert()
+		frappe.get_doc(
+			{"doctype": "PIM Sellable Offer", "display_label": product["offer"], "sku": sku.name, "quantity": 1, "enabled": 1}
+		).insert()
 	if surface:
 		result = bulk_items.create_listings(doc.name, sales_surfaces=[surface])
 		bad = [row["message"] for row in result["rows"] if not row["ok"]]
@@ -361,17 +421,27 @@ def main(argv):
 			raise SystemExit(f"REFUSED: no sales surface {surface} in use here. Nothing done")
 		todo = []
 		for product in products:
-			item = product["item"]
-			on = frappe.db.get_value("PIM SKU", {"erp_item": item, "enabled": 1}, "product_model")
-			if on:
-				run.ok(f"{item}: already on product {on}")
+			codes = [version["item"] for version in versions(product)]
+			on = {
+				code: model
+				for code in codes
+				if (model := frappe.db.get_value("PIM SKU", {"erp_item": code, "enabled": 1}, "product_model"))
+			}
+			if len(on) == len(codes):
+				run.ok(f"{product['item']}: already on product {', '.join(sorted(set(on.values())))}")
 				continue
-			problem, notes = item_problem(frappe, item, opts["--prices"])
-			for note in notes:
-				run.differ(item, note)
-			if problem:
-				run.differ(item, f"{problem}; left out")
-			else:
+			if on:
+				run.differ(product["item"], f"only {', '.join(on)} of its versions are in the PIM already; left out, add the rest there by hand")
+				continue
+			usable = True
+			for code in codes:
+				problem, notes = item_problem(frappe, code, opts["--prices"])
+				for note in notes:
+					run.differ(code, note)
+				if problem:
+					run.differ(code, f"{problem}; left out" + (f", and {product['item']} with it" if product.get("versions") else ""))
+					usable = False
+			if usable:
 				todo.append(product)
 		set_up(frappe, run, content, todo)
 		for number, product in enumerate(todo):
