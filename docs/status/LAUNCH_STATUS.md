@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 07:49 Ghana time (UTC).** Other teams' repositories last read: 07:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 08:02 Ghana time (UTC).** Other teams' repositories last read: 08:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -78,7 +78,7 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
-## Read in the other repositories, 24 Dec, 07:32
+## Read in the other repositories, 24 Dec, 08:02
 
 - **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` a3e17d2): its staging runs the launch version, with the new delivery choices, manual Mobile Money and the plan company. Mobile Money test order 20 waits for the money check; 21 ran out of time and is cancelled. The shop opens on three new production servers, created this evening and not set up yet, and waits for them even past 26 December (the owner). From us: one pause in sending during that move, then a connection test. Our production update does not wait for it.
 - **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 4c40f91, release commit 517dcdc): its production release is on hold until the Dokploy update and a sign-in change are finished or moved. No fixed clock times any more. Product pictures from our website and from Matlao addresses are allowed there (read in its code).
@@ -100,6 +100,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 08:02.** Read the other repositories. No change on staging or production.
 - **24 Dec, 07:49.** No change on staging or production.
 - **24 Dec, 07:32.** Read the other repositories. No change on staging or production.
 - **24 Dec, 07:19.** No change on staging or production.
