@@ -13,12 +13,20 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## In progress
 
-| Work | State |
+Closing time for the one production update before the opening: **Friday 25 December, 20:00.** New functions come switched off.
+
+| Work | State, 24 Dec, 21:40 |
 |---|---|
-| Opening of the Matlao shop | See the launch status |
-| One refused shop order no longer stops the others | Merged ([Bridge PR 106](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/106)); released in 0.26.1, on staging since 16:36 and tried on a copy of it. Planned for production before the first real orders |
-| Staff sign in with AccessLobby, beside the password | Merged ([Bridge PR 102](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/102), [ADR-0015](https://github.com/WB-DevWorld/CETECH-ERPNext/tree/main/docs/adr)). On at staging since 24 Dec, 19:27, and tried there by the owner; off on production, not for the launch |
-| Full project record | First part merged: start at the [index](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/PROJECT_KNOWLEDGE_INDEX.md). The PIM and Bridge parts are merged too |
+| Opening of the shops | See the launch status |
+| Next version for staging: PIM 0.33.1, Bridge 0.27.2, with the repairs for waiting changes and stopped goods | Released; full test run going ([PR 173](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/173), draft). Staging on 25 December from 06:00, if 10 GB are free |
+| Trade prices for business customers | A read-only preview and the steps for the staging trial ([Bridge PR 122](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/122)), open |
+| Picture store: smaller pictures, the mark "made with AI", pictures of past orders | [Bridge PR 118](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/118), open |
+| Private papers and size guides | [PIM PR 111](https://github.com/WB-DevWorld/cetech_pim/pull/111), draft |
+| Ready-made kinds: eight categories that ask for safety facts | [PIM PR 112](https://github.com/WB-DevWorld/cetech_pim/pull/112), open |
+| Lasting ids for products, versions and packs | [PIM PR 114](https://github.com/WB-DevWorld/cetech_pim/pull/114), draft |
+| Rules for choosing a product's category | Started tonight |
+| Rest of the Bridge's work, fulfilment, product check-in, daily sales report | Started again tonight; no pull request open yet |
+| Staff sign-in with AccessLobby, beside the password | On at staging since 19:27 and tried there by the owner; two tests left ([AccessLobby issue 365](https://github.com/WB-DevWorld/AccessLobby/issues/365)). Off on production |
 
 ## On staging, switched off, not yet tried there
 
