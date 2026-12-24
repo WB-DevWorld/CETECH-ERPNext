@@ -83,6 +83,10 @@ jobs:
           docker exec bench bash -lc '
             set -e
             cd /home/frappe/frappe-bench
+            # The entrypoint, skipped above, links the built screen files into the sites folder.
+            # Without the link no web page can be drawn.
+            ln -sfn /home/frappe/frappe-bench/assets sites/assets
+            test -f sites/assets/assets.json
             bench set-config -g db_host mariadb
             bench set-config -g redis_cache redis://redis:6379
             bench set-config -g redis_queue redis://redis:6379
