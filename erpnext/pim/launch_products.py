@@ -108,6 +108,18 @@ def version_problems(product, dimensions, attributes):
 	return problems
 
 
+def feature_problems(product):
+	"""What is wrong with a product's key features. They may be left out: not every maker gives any."""
+	features = product.get("key_features", [])
+	if not isinstance(features, list) or not all(isinstance(line, str) and line.strip() for line in features):
+		return [f"{product['item']}: key_features must be a list of lines, none of them empty"]
+	if any("<" in line for line in features):
+		return [f"{product['item']}: key_features must be plain words, without HTML"]
+	if len({line.strip().lower() for line in features}) < len(features):
+		return [f"{product['item']}: a key feature is there twice"]
+	return []
+
+
 def check_content(content):
 	"""Problems of the content file, before a site is touched."""
 	problems = []
@@ -130,6 +142,7 @@ def check_content(content):
 		for box in ("name", "title", "short_description", "long_description", "offer"):
 			if not str(product.get(box) or "").strip():
 				problems.append(f"{item}: {box} is empty")
+		problems += feature_problems(product)
 		if product["family"] not in families:
 			problems.append(f"{item}: no family {product['family']}")
 			continue
@@ -345,6 +358,10 @@ def make_product(frappe, content, product, surface, send):
 			"title": product["title"],
 			"short_description": product["short_description"],
 			"long_description": product["long_description"],
+			"benefits": [
+				{"benefit_text": line.strip(), "sort_order": number * 10}
+				for number, line in enumerate(product.get("key_features", []), 1)
+			],
 		}
 	).insert()
 	for number, url in enumerate(product["pictures"], 1):

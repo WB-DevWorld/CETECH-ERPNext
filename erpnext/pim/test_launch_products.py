@@ -55,6 +55,14 @@ class TestContent(unittest.TestCase):
 		for part in ("title is empty", "http://example.com", "½.jpg", "base is not a detail of brushes", "'E27' is not a choice", "tools is a group", "B2 is in the file twice", "no family none"):
 			self.assertIn(part, text)
 
+	def test_key_features_are_optional_plain_lines(self):
+		brush = self.content["products"][0]
+		brush["key_features"] = ["Soft hair", "Wooden handle"]
+		self.assertEqual(lp.check_content(self.content), [])
+		for wrong, why in (("Soft hair", "a list of lines"), (["Soft", " "], "a list of lines"), (["<b>Soft</b>"], "without HTML"), (["Soft", "soft "], "there twice")):
+			brush["key_features"] = wrong
+			self.assertIn(why, "\n".join(lp.check_content(self.content)))
+
 	def test_brands_once(self):
 		rows = [{"brand": "Max"}, {"brand": "MAX"}, {"brand": None}, {}, {"brand": "Cica"}]
 		self.assertEqual(lp.brands(rows), ["Max", "Cica"])
