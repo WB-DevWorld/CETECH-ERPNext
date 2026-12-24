@@ -44,13 +44,15 @@ How the fields look exactly is in the Bridge's [MEDUSA.md](https://github.com/WB
 | # | On the page | Owned by | The storefront reads | State | Still needed, and from whom |
 |---|---|---|---|---|---|
 | 10 | Short summary under the price | PIM, Short Description | `subtitle`, in the product's leading language | Built | Matlao: agree before it is switched on, because its contract with Medusa lists `subtitle` for its product card and page. Empty when a product has only a short text, which is then the `description`. The new theme uses the start of the description meanwhile |
-| 11 | Description (Overview) | PIM, Long Description | `description` | Live | Business: approve the words |
+| 11 | Description (Overview) | PIM, Long Description | `description`, HTML with the tags below | Live | Business: approve the words. Storefront: show the tags below |
 | 12 | Key features | PIM, Benefits | `metadata.cetech_key_features`, `{"en-GH": ["..."]}` | Built | Storefront: read it. The new theme takes the first list in the description instead; use the field first, and the list only without it, so nothing is said twice |
 | 13 | Four highlights with drawings | PIM, the first specifications | `metadata.cetech_specifications` | Staging | Nothing new. The theme draws the first four specifications, so their order in the PIM's family decides |
 | 14 | What it is for (Application) | PIM, Applications | `metadata.cetech_applications`, `["..."]`, in one language | Built | Storefront: read it. Until then a specification called Application works |
 | 15 | Words for one country, or for this shop alone | PIM, Local Text | `metadata.cetech_local_texts` | Live | Nothing |
 | 16 | Title and description for search engines | PIM, Search Title and Search Description | `metadata.cetech_search` | Staging, fill in | Business: approve the PIM's suggestions |
 | 17 | Questions and answers (FAQ) for one product | Nobody | Nothing | Other team | Storefront: general questions as a page. We hold none for single products, and suggest none for the opening |
+
+**The HTML in a description** (PIM D59, 24 December 2026; for texts written or changed from then on, older ones stay as they were until somebody changes them): `h2`, `h3`, `h4`, `p`, `br`, `strong`, `em`, `u`, `sub`, `sup`, `ul`, `ol`, `li`, `blockquote`, `a` (http, https, mailto, tel), `table` with `caption`, `thead`, `tbody`, `tfoot`, `tr`, `th` and `td`, and rarely `img` with an https address. The only style is `text-align`. No classes, scripts, fonts or colours. The PIM cleans it, and a storefront still puts it through its own list of allowed tags, because texts can reach a shop another way. A table needs a box that scrolls sideways on a phone. The page's title is the `h1`, so a description starts at `h2`. `subtitle` is always plain words, without tags.
 
 ## 3. Specifications
 
