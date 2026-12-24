@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 15:32 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 15:49 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -103,6 +103,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 15:49.** Bridge 0.26.1 (PR 108): the full tests are running since 15:41, the other checks passed.
 - **24 Dec, 15:32.** Bridge 0.26.1 (PR 108): checks are waiting for a free machine at GitHub. After it: a new image, then staging. Other teams' repositories are read by our coordination work every 30 minutes; nothing new from them needs us now.
 - **24 Dec, 15:27.** Bridge PR 106 merged (15:25): one refused order no longer stops the orders after it. The release 0.26.1 with it is open and its checks are running.
 - **24 Dec, 15:19.** Bridge PR 106 (order reading fix): last check still running. When it is merged we release Bridge 0.26.1, for staging first. Shared staging has stopped filling: 9.6 GB free at 14:36 and at 15:10.
