@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 23:32 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 23:45 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -104,6 +104,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 23:45.** **The Bridge's joined pull request (130) is merged with every check green**: daily sales and profit report, payments checked with Paystack (off), stopped products off sale at WooCommerce (off), Delivery Engine progress (off), whole CFA francs, formatted descriptions. All open work of the PIM and the Bridge is now in main, except one PIM pull request (121) that is in its tests. None of it is on staging or production; it goes into the next version.
 - **24 Dec, 23:32.** The Bridge's joined pull request (130) is in its second full test run. One more PIM pull request (121) is in its tests. Production and staging: no change.
 - **24 Dec, 23:28.** **The PIM's joined pull request (120) is merged with every check green** (1,042 tests): lasting ids, three answers for dangerous goods, barcode and size at check-in, Google's most exact category, formatted descriptions. The Bridge's (130) runs its full tests again against it. Neither is on staging or production; both go into the next version.
 - **24 Dec, 23:19.** The joined Bridge pull request (130): 1,576 of 1,577 tests passed. The one that failed asks for a function that comes with the PIM's joined pull request (120), so 120 is merged first and the Bridge's tests then run again. 120 is in GitHub's queue or running. Production and staging: no change.
