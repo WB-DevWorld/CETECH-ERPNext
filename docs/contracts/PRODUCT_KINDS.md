@@ -34,8 +34,8 @@ Codes that a storefront may want to treat in a special way:
 | `age_limit` | Lowest age to buy, 18 or 21. Showing it is not a check of the age |
 | `net_weight`, `net_volume` | What is inside. This is not the weight of the parcel |
 | `size_label`, `size_system` | The size on the label, and whose sizes they are |
-| `warranty_months` | 0 means there is none |
-| `country_made` | Made in |
+| `warranty` | The length in words, such as 2 years. None means there is none |
+| `country_of_origin` | Made in |
 | `regulator_number` | Food and drugs registration number |
 
 A site that made its own detail with another code before the lists came keeps its own. A storefront hides what it does not get and never fills it with an example.
