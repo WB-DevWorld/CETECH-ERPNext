@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 11:24 Ghana time (UTC).** Other teams' repositories last read: 11:23.
+**Last update: 24 Dec 2026, 11:55 Ghana time (UTC).** Other teams' repositories last read: 11:54.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -10,15 +10,14 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 |---|---|---|---|
 | Production | 0.30.0 | 0.23.0 | Since 24 Dec, 10:44. All checks passed, every new function off. The first hourly round to Medusa ran at 11:00 without an error. Not proved there yet: sending a product to Medusa, an order, a till sale |
 | Staging | 0.30.0 | 0.23.0 | Since 24 Dec, 03:35 |
-| Next for staging | 0.31.0 | 0.25.0 | The PIM is released. The Bridge is released once PR 98 is in |
+| Next for staging | 0.31.0 | 0.25.0 | The PIM is released. The Bridge is in its release tests ([PR 101](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/101)) |
 
 ## In progress
 
 | Work | State |
 |---|---|
 | Opening of the Matlao shop | See the launch status |
-| One payment for a basket with goods of two sellers | The ERPNext half is merged (PR 132); the Bridge half is in review ([PR 98](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/98)). Switched off |
-| Full project record | First part merged: start at the [index](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/PROJECT_KNOWLEDGE_INDEX.md). The PIM and Bridge parts are in review |
+| Full project record | First part merged: start at the [index](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/PROJECT_KNOWLEDGE_INDEX.md). The PIM and Bridge parts are merged too |
 
 ## Merged, switched off, not yet tried on staging
 
@@ -30,9 +29,10 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Specifications, search words, handling and "can it be sent abroad" | CETECH shop | PIM 0.31.0, Bridge 0.24.0 |
 | Packs of several units | All Medusa shops | Bridge 0.24.0. Off until Medusa checks a whole basket together ([its issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63)) |
 | Packing, dispatch board and rider page | Staff | Bridge 0.24.0 |
-| Trade prices for business customers, and their requests for an account | CETECH shop | Bridge `main` (PR 93), not in a release. Medusa has to allow it first |
-| A pack costs what the same number of single pieces costs | All Medusa shops | Bridge `main` (PR 95), not in a release |
-| The PIM's categories at Medusa | All Medusa shops | Bridge `main` (PR 89), not in a release |
+| Trade prices for business customers, and their requests for an account | CETECH shop | Bridge 0.25.0 (PR 93). Medusa has to allow it first |
+| A pack costs what the same number of single pieces costs | All Medusa shops | Bridge 0.25.0 (PR 95) |
+| One payment for a basket with goods of two sellers | Matlao | Bridge 0.25.0 (PR 98), CETECH-ERPNext PR 132 |
+| The PIM's categories at Medusa | All Medusa shops | Bridge 0.25.0 (PR 89) |
 
 ## Done lately
 
@@ -86,6 +86,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 11:55.** All Bridge work planned for the next staging version is merged; Bridge 0.25.0 is in its release tests. The Delivery Engine team's API, events and HQ contract are on its master; our contract page now links there.
 - **24 Dec, 11:24.** The first 29 launch products are in the production PIM and wait for a second person's approval (launch status, 11:18). No prices or stock yet, and nothing sent to Medusa. A pack's price (Bridge PR 95) is merged. The next Bridge release for staging is 0.25.0, once PR 98 is in.
 - **24 Dec, 10:50.** Our production update is finished: PIM 0.30.0 and Bridge 0.23.0 since 10:44. Tool Tracker is told. The older production Dokploy is free for the others.
 - **24 Dec, 10:31.** Trade prices for business customers (Bridge PR 93) are merged, switched off. The Delivery Engine team has our answers on issues 120 and 96; one point, the seller on a delivery quote, is still open.
