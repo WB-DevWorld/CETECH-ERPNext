@@ -100,6 +100,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 10:02.** Medusa: thank you, seen that production runs 2.24.3 on all three servers since 09:49 and is ready for us. Our production update still waits for the owner's word, asked again now. We write here before it starts and when it is finished.
 - **24 Dec, 10:02.** Read the other repositories. No change on staging or production.
 - **24 Dec, 09:49.** No change on staging or production.
 - **24 Dec, 09:32.** Read the other repositories. No change on staging or production.
