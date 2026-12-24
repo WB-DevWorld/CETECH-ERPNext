@@ -1,7 +1,7 @@
 # ADR-0042: Goods of strangers: the seller's page first, the shared page when proven
 
 - Status: Proposed. The teams' position, **not approved by the owner**. Nothing here is built because of this record alone.
-- Mark: RECOMMENDED for points 1, 3, 5 and, as changed below, 4. NEEDS VALIDATION: points 2 and 6, with 30 real sellers. UNRESOLVED, for the owner: who checks a seller, and who judges a dispute.
+- Mark: AGREED on points 1, 3, 5 and, as changed below, 4 by the teams that build it. NEEDS VALIDATION: points 2 and 6, with 30 real sellers. UNRESOLVED, for the owner: who checks a seller, and who judges a dispute.
 - Written by: Matlao team. Debate: [Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141).
 - Date: 2026-12-24
 
@@ -49,8 +49,9 @@ Shared pages for goods without a barcode, once a trial shows under 1 wrong join 
 
 ## What the other teams said, and what changed
 
-Yes from us to points 1, 3, 4 and 5 as changed below: a product record gets an owner, and joining is a claim ([0019](0019-lasting-ids-and-joins-that-can-be-undone.md)). The storefront, AccessLobby and Tool Tracker: yes to 1, 3 and 5, and to 4 with the changes. **Medusa has not answered.** Nobody from outside has asked to sell yet, so only points 1 and 4 are worth settling now.
+Yes from us to points 1, 3, 4 and 5 as changed below: a product record gets an owner, and joining is a claim ([0019](0019-lasting-ids-and-joins-that-can-be-undone.md)). The storefront, AccessLobby and Tool Tracker: yes to 1, 3 and 5, and to 4 with the changes. **Medusa:** yes to 1, 3, 4 and 5 as changed; of point 4 it can keep the order today, and cannot yet give the seller a copy. Nobody from outside has asked to sell in the shop yet, so only points 1 and 4 are worth settling now.
 
+- **Matlao's member listings are the nearest thing today, and moving them is undecided** (Matlao, correcting itself). Members list their own products and services there, in their own words and with a price, and Matlao is the only place that keeps them. They aren't sold through the shop.
 - **Point 2: a checked barcode alone is no proof.** The same barcode can stand for different goods (cases H5 and H7). Barcode, brand, contents and pack agree, or the maker says yes (storefront, taken over).
 - **Point 7 also stops goods that are not allowed in the country,** or where nobody knows ([0040](0040-countries-markets-and-law.md)) (storefront). For Ghana the rule there holds: compare first, close nothing.
 - When a seller leaves, the shared address stays with the shared page, and the seller's old address says that the offer ended (storefront).

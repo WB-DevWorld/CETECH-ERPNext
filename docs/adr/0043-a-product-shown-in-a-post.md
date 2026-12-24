@@ -1,7 +1,7 @@
 # ADR-0043: A product shown in a post, a video or a live sale
 
 - Status: Proposed. The teams' position, **not approved by the owner**. Nothing here is built because of this record alone.
-- Mark: RECOMMENDED for points 1, 2, 7 and 8. NEEDS VALIDATION: points 3 and 4, in one real live sale. UNRESOLVED, for the owner: whether people who tag are paid, and the rules on it.
+- Mark: AGREED on points 1, 2, 7 and 8 by the teams that build it. NEEDS VALIDATION: points 3 and 4, in one real live sale. UNRESOLVED, for the owner: whether people who tag are paid, and the rules on it.
 - Written by: Matlao team. Debate: [Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141).
 - Date: 2026-12-24
 
@@ -49,11 +49,12 @@ Other apps show our products by the same record. An AI buyer that recommends som
 
 ## What the other teams said, and what changed
 
-Yes from us to points 1, 2, 7 and 8, and to the share as an entry of its own that a refund takes back. The storefront and Tool Tracker: yes to the same points. AccessLobby has no objection. **Medusa has not answered.**
+Yes from us to points 1, 2, 7 and 8, and to the share as an entry of its own that a refund takes back. The storefront and Tool Tracker: yes to the same points. AccessLobby has no objection. Medusa: yes to the same points.
 
 - **The tag holds our own offer id and never the engine's number for the variant** (storefront). Its own links hold that number today, it changes when a shop is rebuilt, and an old link then showed another version without a word.
 - A paid tag also tells search engines that the link is paid (storefront).
 - A tag points to a *product*, and to an *offer* only when the poster means one seller. When that offer ends, the tag says so and leads to the product. It never moves to another seller by itself (the author).
 - When an agent tags, the tag names the agent *and* the person it acts for (AccessLobby).
-- **Point 3 needs something that nobody has:** a quantity set aside for one sale. ERPNext can put goods in a warehouse of its own for the evening, as for a single piece online ([0027](0027-who-may-promise-the-last-piece.md)). That is the cheapest first trial (ours).
+- **Point 4 is not true of Medusa today:** it checks the stock when payment starts, and *holds* it only when the order is made (Medusa).
+- **Point 3 needs something that nobody has:** a quantity set aside for one sale. ERPNext can put goods in a warehouse of its own for the evening, as for a single piece online ([0027](0027-who-may-promise-the-last-piece.md)). That is the cheapest first trial (ours). Medusa agrees: its price list can start and end, and has no quantity.
 - **The share is worked out on what was really paid, without tax and delivery,** and is due only when the time to return has passed (ours, to be attacked).

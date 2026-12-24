@@ -77,7 +77,7 @@ flowchart TB
 | One writer for each fact | **Yes** | [ARCHITECTURE.md](../ARCHITECTURE.md), section 4 |
 | Source on each value | **No.** AI proposals have it, and the accepted value loses it | PIM `services/ai/decisions.py` |
 | "Nobody looked" | **Partly.** Sent as unknown to Medusa and Delivery HQ since Bridge PR 117. PIM PR 115 lets a person answer Yes, No or nothing for three marks. The sealed copy still says "no" | PIM `publication/contract.py` |
-| Typed values with unit and language | **Yes.** But 144 of the 307 ready-made details are free text (130 short, 14 long) | PIM |
+| Typed values with unit and language | **Yes.** But 144 of the 308 ready-made details are free text (130 short, 14 long) | PIM |
 | Which batch left with which order | **No.** ERPNext can do it and it isn't set up: the loader for opening stock refuses Items with batches. ERPNext locks that choice once stock has moved | ERPNext |
 | What was ended, kept outside the database | **No.** Stops and files taken down stand in the same database as everything else | [0039](../adr/0039-a-restore-is-an-event.md) |
 | Business id on every private record | **Partly.** A field and not a wall | PIM |

@@ -54,10 +54,11 @@ A merged protocol, stable for two years, can become our public shape. Signing st
 **Yes from us.** Delivery Engine: yes, and delivery in a feed is information as well. POII, Medusa and Matlao: yes. AccessLobby: yes to point 3.
 
 - On point 5 we side with the author: new and used get a page each. Our check for Google's file already refuses new and used in one group.
-- Google's file must stop saying *new* when nobody filled in the condition. It is the next repair after the opening.
+- Google's file no longer says *new* when nobody filled in the condition: repaired on 24 December (Bridge PR 126). Feeds that existed before keep saying it until a person unticks a box.
 - The offer id gets a field of its own, and the item ids Google already has never change.
 - The case numbers in the text above are one behind the list: H29 and H30 there are **H30** (a person with two businesses) and **H31** (an agent whose sponsor lost the right). H29 is the restored counter.
 - Before an agent may see a business price, two rights have to be built: "see business prices" and "order". Until then it gets public prices (AccessLobby).
+- AccessLobby says yes to both rights and gives no date; see [0038](0038-acting-for-a-business.md).
 - Matlao gives up one page for new and used, which its model could hold: a shared link must say what the friend will get.
 
 The author's own marks, written before some of the answers above: **Mark:** RECOMMENDED for 1 to 4 and 6 to 9. NEEDS VALIDATION for 5: the Google pages we read do not say how to group used goods. UNRESOLVED: how many minutes the promise lasts. *Would change it:* agents that check signed claims; a stable merged protocol.
