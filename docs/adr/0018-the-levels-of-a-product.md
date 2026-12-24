@@ -68,11 +68,11 @@ Quantity is written in two systems. The rule in point 2 needs judgement. Made-to
 
 **Cases that this record fails today, and which stay open:**
 - Cloth from three rolls: ten yards on each show as thirty, and twelve in one piece can't be cut. The answer is known (a hold names one roll) and nothing of ours can do it.
-- A sofa with 720 combinations: one side wants a version when it is ordered, the other a frozen choice on the order line. Nobody owns "price by rule" yet.
+- A sofa with 720 combinations: the order line holds a frozen choice, see below. Nobody owns "price by rule" yet.
 - The stock unit changes from box to piece: ERPNext wants a new Item. A dated link from version to Item, with a factor, would solve it.
 
 Would change this record: twenty real products of which the simple ones need more than one form.
 
 ## What the other teams said, and what changed
 
-Delivery Engine and Medusa propose the same levels. The storefront's product review attacked "the nearest level wins" with a bottle of 0.5 litres in a pack of twelve, and it was right: point 4 is new. It withdrew sets of questions that carry their own must-haves after counting. **Still a disagreement:** whether a made-to-order sofa becomes a version (the data model review) or a frozen choice on the order line (the storefront, and Delivery Engine, which gave up its own third way). Delivery Engine and the storefront said yes to *shared, counted, own*.
+Delivery Engine and Medusa propose the same levels. The storefront's product review attacked "the nearest level wins" with a bottle of 0.5 litres in a pack of twelve, and it was right: point 4 is new. It withdrew sets of questions that carry their own must-haves after counting. **Settled since:** what is ordered of a made-to-order sofa is a frozen choice on the order line, and the piece gets an id of its own when it is *made*, so that a repair a year later has something to hang on (the storefront, Delivery Engine, and Matlao, which tried it with 720 combinations in a model). Our data model review had wanted a version, and we give that up. Nobody owns "price by rule" yet. Delivery Engine and the storefront said yes to *shared, counted, own*.

@@ -71,3 +71,6 @@ GS1's, UNSPSC, ETIM and ECLASS codes are added when a named partner asks. Would 
 ## What the other teams said, and what changed
 
 Tool Tracker sides with this text. The storefront withdrew its own finer list after testing it. **Still a disagreement, a small one:** a local category is added after one clear gap (the storefront) or after ten equal ones (our identity review).
+
+- When a code is retired without one clear successor, the products left without a place are **listed for a person** (Tool Tracker, case H21).
+- Matlao: yes. It keeps no list of kinds.

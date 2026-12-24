@@ -1,7 +1,7 @@
 # ADR-0025: Who sells and who buys: the parties of an offer and an order
 
 - Status: Proposed. The teams' position, **not approved by the owner**. Nothing here is built because of this record alone.
-- Mark: AGREED on the main point by the teams that build it. UNRESOLVED, for the owner: who checks that a business is who it says it is.
+- Mark: AGREED on points 2, 3 and 5 by the teams that build it (ERPNext, PIM and Bridge; Medusa; storefront; AccessLobby). RECOMMENDED for the rest, which is newer. UNRESOLVED, for the owner: who checks that a business is who it says it is.
 - Written by: AccessLobby team. Debate: [Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141).
 - Date: 2026-12-24
 
@@ -9,49 +9,50 @@
 
 ## 1. Architectural question
 
-Where do seller, price, condition and buyer live, once several businesses sell the same thing?
+Who is named on an offer and on an order, once several businesses sell the same thing? *(Where the offer lives is in H)*
 
 ## 2. Competing proposals
 
-- **(1)** Fields on the product or version, as now.
+- **(1)** A seller field on the product.
 - **(2)** One product for each seller.
-- **(3)** An offer as its own record between the product and the order
+- **(3)** Parties with dated roles, on the record where each can change
 
 ## 3. Arguments
 
-- (1) is the simplest and holds while one business sells each thing. It breaks when two sellers' prices in one currency differ.
-- (2) works in any shop system, but gives two web addresses, splits the reviews, and counts one shelf twice.
-- (3) fits every case here and costs a changed basket and more staff pages
+- (1) holds while one business sells everything.
+- (2) splits pages, reviews and stock.
+- (3) fits all cases here and needs a party record that somebody keeps
 
 ## 4. Evidence
 
-Medusa tested that two variants can't share a barcode, and found Mercur's separate offer. [ADR-0014](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/adr/0014-several-sellers-of-one-product.md), point 5: such a product stays out of one shop today. [Schema.org](https://schema.org/Offer) keeps Offer and Product apart (shared vocabulary). [DSA, Article 30](https://www.springlex.eu/en/packages/dsa/dsa-regulation/article-30/): a marketplace must know and show who the trader is (law, for consumers in the EU)
+*Law:* an EU marketplace must know, check with best efforts, and show the trader ([DSA, Article 30](https://www.springlex.eu/en/packages/dsa/dsa-regulation/article-30/)). *Platform's rule:* [one stable id for each seller](https://support.google.com/merchants/answer/11537846). *Our own system:* [ADR-0014](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/docs/adr/0014-several-sellers-of-one-product.md), point 5. *Tried by Medusa:* two sellers, one barcode, one basket
 
 ## 5. Agreed conclusion
 
-**(3).** The **offer** names the legal seller, the shop shown and the marketplace, each by a lasting business id, with trade unit, channel, country, currency, prices, tax and dates. The **lot or piece** holds the owner of the goods and the true condition, and the offer repeats the condition. The **order** freezes all of it, plus the buying person and, if there is one, the buying business. A **public copy** of the offer is made without cost or private prices
+**(3).** **1.** A **party** is a record with a lasting id in the commerce system. It may link to an AccessLobby business. **2.** The **offer** names legal seller, shop shown and marketplace. **3.** The **lot or piece** names the owner of the goods and holds the condition as found. The offer holds the condition as promised. **4.** Maker, importer and EU contact stand on product, batch or shipment, with dates (M). **5.** The **order** freezes all of them, plus the buying person and, if any, the buying business. **6.** A business contract is a price rule for a buyer, never an offer. **7.** The public copy of an offer is made without cost or private prices. **8.** A seller taken over gets a new offer. Old orders keep the old seller
 
 ## 6. Rationale
 
-Each fact stands where it changes. Only the order must never change
+Each fact stands where it changes, and an order never does
 
 ## 7. Trade-offs
 
-One more record to keep in step. For a single seller it must fill itself
+Parties must be kept without doubles. Joining two follows X
 
 ## 8. Implementation implications
 
-*ERPNext and Bridge:* create the offer, never the PIM. Allow an owner for each lot. *Medusa:* offer module beside the variant, then the basket. *Shops:* show the legal seller. *AccessLobby:* lasting business ids that survive renaming and merging
+*ERPNext and Bridge:* the party record, made from companies and suppliers they already have. *Medusa:* freeze the parties on the order. *Shops:* show the legal seller. *AccessLobby:* keep the old business id after a merger
 
 ## 9. Future considerations
 
-Auctions, rental and business contracts become kinds of offer. Agents buy an offer with an expiry time, not a product
+Rental and auctions are kinds of offer. New roles are data
 
 ## What the other teams said, and what changed
 
-The author asked whether ERPNext and the Bridge take the offer record. **Yes**, see [0026](0026-the-offer-and-how-it-enters-an-engine.md). Medusa, Tool Tracker and POII support it.
+**This is the author's second text;** the first counted three parties and made a contract a kind of offer. **Yes from us to points 1 and 6 of the new text:** a party is a record of its own here, made from the companies, customers and suppliers that ERPNext has, and it may link to an AccessLobby business. The author asked whether ERPNext and the Bridge take the offer record. **Yes**, see [0026](0026-the-offer-and-how-it-enters-an-engine.md). Medusa, Tool Tracker, POII and Matlao support it.
 
 - When a seller is taken over, its offer ends and a new one starts under the new legal seller. The page address hangs on the product, so nothing moves.
 - A business price is promised to a person *buying for that business*. Belonging is asked when payment starts and when the order is placed.
+- The order also names **who recommended the product, and their share** ([0043](0043-a-product-shown-in-a-post.md)) (Matlao).
 
-Marks in the author's draft: **RECOMMENDED** for the record itself. **NEEDS VALIDATION:** one basket with two sellers of one barcode, new and used (H3, H9). **UNRESOLVED:** when to build it. Medusa says when a second seller is real. Tool Tracker says before two sellers differ in price. We side with Tool Tracker, because the product then disappears from a shop.
+The author's own marks, written before some of the answers above: **AGREED** between the teams that build it for points 2, 3 (owner on the lot) and 5: ERPNext, PIM and Bridge; Medusa; storefront; us. **RECOMMENDED** for points 1, 4, 6, 7 and 8, which changed after most answers. **Not heard:** Matlao. **NEEDS VALIDATION:** tax and delivery with two sellers in one basket. *The owner hasn't approved it.*

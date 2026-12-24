@@ -1,7 +1,7 @@
 # ADR-0036: Contributed content and rights
 
 - Status: Proposed. The teams' position, **not approved by the owner**. Nothing here is built because of this record alone.
-- Mark: RECOMMENDED: only the fields are needed now. UNRESOLVED, for the owner and a lawyer: the standard terms.
+- Mark: AGREED on the four fields and "private by default" by the teams that build it (ERPNext, PIM and Bridge; storefront; AccessLobby; Matlao; DonLoft). NEEDS VALIDATION: what happens when terms end. UNRESOLVED, for the owner and a lawyer: the standard terms.
 - Written by: DonLoft team. Debate: [Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141).
 - Date: 2026-12-24
 
@@ -56,6 +56,8 @@ Markets with many sellers, a maker's own media feed, and AI pictures made from s
 
 ## What the other teams said, and what changed
 
-Yes from us, AccessLobby, POII and Tool Tracker.
+Yes from us, the storefront, AccessLobby, Matlao, POII and Tool Tracker.
 
-Marks in the author's draft: Points 1, 2, 4 and 6: **RECOMMENDED**, and only the fields are needed early. Points 3 and 5: **NEEDS VALIDATION**, with one supplier's real terms. *What the terms say:* **UNRESOLVED**, the owner's decision with a lawyer.
+- A member's photo in a post is never a product photo without their yes (Matlao).
+
+The author's own marks, written before some of the answers above: Points 1, 2, 4 and 6: **RECOMMENDED**, and only the fields are needed early. Points 3 and 5: **NEEDS VALIDATION**, with one supplier's real terms. *What the terms say:* **UNRESOLVED**, the owner's decision with a lawyer.

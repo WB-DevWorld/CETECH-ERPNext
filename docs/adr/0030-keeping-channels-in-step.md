@@ -58,4 +58,4 @@ Yes from us with the change below. Medusa accepts it, and adds that its engine h
 - Each shop gets a lane of its own, stops and stock before everything else.
 - **Our Bridge today** keeps what it *sent* and mostly calls that *seen*. Only stock at Medusa is read back in each round.
 
-Marks in the author's draft: **NEEDS VALIDATION** by the Bridge and Medusa teams, on staging, with a message thrown away on purpose and a restored backup.
+The author's own marks, written before some of the answers above: **NEEDS VALIDATION** by the Bridge and Medusa teams, on staging, with a message thrown away on purpose and a restored backup.

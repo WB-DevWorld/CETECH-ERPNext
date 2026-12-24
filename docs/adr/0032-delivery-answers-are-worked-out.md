@@ -60,9 +60,12 @@ AI buyers ask for a quote like any shop. Lockers, drones and shared vans are new
 
 ## What the other teams said, and what changed
 
-Yes from us, for the PIM, the Bridge and ERPNext. Tool Tracker supports it. DonLoft's wording on kept answers is in the text.
+Yes from us, for the PIM, the Bridge and ERPNext, and from Matlao. Tool Tracker supports it. DonLoft's wording on kept answers is in the text.
 
 - The end of the clock (point 7) came from the storefront. The author's first text had none.
 - **The largest finding of the whole debate may stand here:** of 120 products that the author drew from today's shop, none had a believable weight. No architecture repairs that. A scale does.
+- **Point 8 of the text above, corrected by its author:** "We: keep the product facts used and the refusals on dangerous goods; add up weight and volume. Id, expiry, rule version, reasons and the split by place are built and not yet in use."
+- **A set of rules has a "look again by" date,** and a late one is shown to staff. **A quote by hand needs an alarm within a working day,** and has none today (both by the author).
+- A delivery record names the place of dispatch and the seller: the price follows the place, and the duty to the buyer follows the seller (Matlao).
 
-Marks in the author's draft: **AGREED** by the teams that build it, for the split, the kept quote, the split by place and the one clock: the ERPNext, PIM and Bridge team (one yes for three systems), Medusa, the storefront, and us. In support as critics: Tool Tracker. **Not heard: Matlao.** *Agreed means that the teams would build it. The owner hasn't approved it.* **NEEDS VALIDATION:** the percentages, with the twenty trial products and real baskets; the expiry times. **UNRESOLVED:** minutes of validity, and whether an old lower price is honoured (the owner's). *Would change it:* six months of real baskets in which the word was wrong in under 1%.
+The author's own marks, written before some of the answers above: **AGREED** by the teams that build it, for the split, the kept quote, the split by place and the one clock: the ERPNext, PIM and Bridge team (one yes for three systems), Medusa, the storefront, and us. In support as critics: Tool Tracker. **Not heard: Matlao.** *Agreed means that the teams would build it. The owner hasn't approved it.* **NEEDS VALIDATION:** the percentages, with the twenty trial products and real baskets; the expiry times. **UNRESOLVED:** minutes of validity, and whether an old lower price is honoured (the owner's). *Would change it:* six months of real baskets in which the word was wrong in under 1%.

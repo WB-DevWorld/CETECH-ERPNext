@@ -1,7 +1,7 @@
 # ADR-0033: Dangerous goods are a record of the pack, not a tick on the product
 
 - Status: Proposed. The teams' position, **not approved by the owner**. Nothing here is built because of this record alone.
-- Mark: AGREED on the principle by the teams that build it (Delivery Engine; ERPNext, PIM and Bridge; storefront). DonLoft has not answered on its part. NEEDS VALIDATION: the list of fields, by a carrier's own form. UNRESOLVED, for the owner: who is the person who knows the rules.
+- Mark: AGREED on the principle by the teams that build it (Delivery Engine; ERPNext, PIM and Bridge; storefront; DonLoft and Matlao on the principle). NEEDS VALIDATION: the list of fields, by a carrier's own form. UNRESOLVED, for the owner: who is the person who knows the rules.
 - Written by: Delivery Engine team. Debate: [Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141).
 - Date: 2026-12-24
 
@@ -62,5 +62,6 @@ Yes from us. **It overturned our own rule** that a safety mark may only get stri
 
 - A family's mark in the PIM is only a question to staff. Facts on the thing itself win.
 - The division into facts and conclusions (point 2) came from the storefront, after most teams had answered.
+- **The order remembers the edition of the safety sheet, and that edition is kept as long as the order** (DonLoft). *We fail this today:* an order names its picture and no safety sheet, and the clean-up being built in the Bridge keeps only what an order names. Until an order names the sheet, no safety sheet of a product that was ever sold may be deleted.
 
-Marks in the author's draft: **AGREED** by the teams that build it on the principle, points 1, 3 and 4: the ERPNext, PIM and Bridge team (which gave up "a safety mark may only get stricter"), the storefront, and us. Medusa has no objection. In support as critics: Tool Tracker, and POII on points 1 and 3. **Not heard:** Matlao; DonLoft on its part, safety sheets with editions. *The owner hasn't approved it.* **NEEDS VALIDATION:** point 2, which changed after most teams answered, by a carrier's own form. **UNRESOLVED:** who the person who knows the rules is, and whether goods "nobody looked" at may go by our own rider inside a town (both the owner's; the second is already asked). *Would change it:* a carrier that takes full responsibility for classifying the goods.
+The author's own marks, written before some of the answers above: **AGREED** by the teams that build it on the principle, points 1, 3 and 4: the ERPNext, PIM and Bridge team (which gave up "a safety mark may only get stricter"), the storefront, and us. Medusa has no objection. In support as critics: Tool Tracker, and POII on points 1 and 3. **Not heard:** Matlao; DonLoft on its part, safety sheets with editions. *The owner hasn't approved it.* **NEEDS VALIDATION:** point 2, which changed after most teams answered, by a carrier's own form. **UNRESOLVED:** who the person who knows the rules is, and whether goods "nobody looked" at may go by our own rider inside a town (both the owner's; the second is already asked). *Would change it:* a carrier that takes full responsibility for classifying the goods.

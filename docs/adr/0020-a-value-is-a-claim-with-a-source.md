@@ -69,8 +69,10 @@ NEEDS VALIDATION: whether the twenty trial products ever use the source to corre
 
 ## What the other teams said, and what changed
 
-Yes from us, the storefront, DonLoft, Delivery Engine and Tool Tracker. Medusa has no objection.
+Yes from us, the storefront, DonLoft, Delivery Engine, Matlao and Tool Tracker. Medusa has no objection.
 
 - **A second claim is also kept when an independent source agrees** (ours, supported by Tool Tracker). It is in the text above now.
 - *Measured by us on 24 December 2026, the point left open above:* in Frappe, a product with 40 values opens in 3.3 ms without and 3.4 ms with a source and a state on each value, and saves in 65.8 and 66.3 ms (middle values, one user, a test site).
 - A dispute over a shared fact closes the offers of the business that raised it, and warns the others. Nobody can close a rival's sales by contradicting it.
+- *Tried by the Matlao team* in PostgreSQL with 1,000,000 products and 27.8 million claims, on one machine: a warm page took under 0.1 ms in all three ways of storing. **So the speed of a page must not decide the question.** Taking back one AI run over 5,000 products took 0.7 s with rows and 4.1 s with everything in one document.
+- **"Who said it" is a lasting id and never a name** (Matlao). The name stands in one place where it can be erased. As long as anybody can look up whose id it is, it is still personal data, so an erasure is finished only when that link is gone too, also in the backups ([0039](0039-a-restore-is-an-event.md)) (AccessLobby). A lawyer has to say what accounts and tax may keep.

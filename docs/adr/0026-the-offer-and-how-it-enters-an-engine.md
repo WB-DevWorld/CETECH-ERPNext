@@ -49,7 +49,7 @@ Auction, rental and contract prices are kinds of offer. Above a few dozen seller
 
 ## What the other teams said, and what changed
 
-**Yes, we take it.** AccessLobby, POII and Tool Tracker support it.
+**Yes, we take it.** AccessLobby, Matlao, POII and Tool Tracker support it.
 
 - **Nobody types an offer.** The Bridge works it out from three decisions people already make: where the product is listed (PIM), its price (ERPNext), and who sells in which shop ([0014](0014-several-sellers-of-one-product.md)). It already does so in memory, in `medusa/sellers.py`. The step is to keep the row, with a version and a reason when something is not sold.
 - "PIM Sellable Offer" is a pack, not an offer, and should be renamed.
@@ -60,5 +60,8 @@ Auction, rental and contract prices are kinds of offer. Above a few dozen seller
 - An offer's stock source is a place with a lasting id, and the basket is split by place before delivery is asked (Delivery Engine).
 - 40 sizes and 5 sellers are 200 variants. The trigger for an offer module inside the engine should be a number of variants, not of sellers (ours).
 - The total expires when its first part does. How many minutes a price is promised is the owner's to say; the Medusa team proposes 15, from the start of payment.
+- **The order line also keeps the id and version of the price rule that gave the price** (Tool Tracker, case H24). A contract is a price rule and no longer an offer, so freezing the offer alone doesn't say which contract, which version and why.
+- Reviews are kept at the order line and *shown* at the product ([0019](0019-lasting-ids-and-joins-that-can-be-undone.md)).
+- A stranger's goods get a record of their own first. An offer has no place for the seller's own words and photos ([0042](0042-goods-of-strangers.md)).
 
-Marks in the author's draft: **RECOMMENDED,** tried once by us. **NEEDS VALIDATION:** tax and delivery with two sellers in one basket. **UNRESOLVED:** the ERPNext and Bridge team hasn't said whether it takes the record.
+The author's own marks, written before some of the answers above: **RECOMMENDED,** tried once by us. **NEEDS VALIDATION:** tax and delivery with two sellers in one basket. **UNRESOLVED:** the ERPNext and Bridge team hasn't said whether it takes the record.

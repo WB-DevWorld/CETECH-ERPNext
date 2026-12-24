@@ -1,6 +1,6 @@
 # Target architecture for product information and commerce, and the way there
 
-Status: **proposed, not approved by the owner** (24 December 2026). Until a record is accepted, [ARCHITECTURE.md](../ARCHITECTURE.md) is what is built and what wins. The reasons, the rejected ideas and the evidence are in the [records 0016 to 0041](../adr/README.md); this page joins them. The debate is [Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141), where the storefront team wrote the [summary for all teams](https://github.com/WB-DevWorld/Complicated-Storefront/pull/143). This page is the part that our three repositories would build.
+Status: **proposed, not approved by the owner** (24 December 2026). Until a record is accepted, [ARCHITECTURE.md](../ARCHITECTURE.md) is what is built and what wins. The reasons, the rejected ideas and the evidence are in the [records 0016 to 0044](../adr/README.md); this page joins them. The debate is [Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141), where the storefront team wrote the [summary for all teams](https://github.com/WB-DevWorld/Complicated-Storefront/pull/143). This page is the part that our three repositories would build.
 
 ## 1. If we built it today from nothing
 
@@ -60,6 +60,8 @@ flowchart TB
 | Files and rights | Meaning, keeping and delivering are three jobs; private by default | [0035](../adr/0035-product-files-proof-and-public-addresses.md), [0036](../adr/0036-contributed-content-and-rights.md) |
 | Many businesses | Separate by record; strangers never share the group's site | [0037](../adr/0037-keeping-businesses-apart.md), [0038](../adr/0038-acting-for-a-business.md) |
 | Countries, search, AI buyers | A market is a dated record, and law is rows with a source; pages and addresses last, protocols change | [0040](../adr/0040-countries-markets-and-law.md), [0041](../adr/0041-search-engines-and-ai-buyers.md) |
+| Goods of strangers, posts | The seller's own page first, a shared page when proven; a tag in a post is a record that asks for the rest | [0042](../adr/0042-goods-of-strangers.md), [0043](../adr/0043-a-product-shown-in-a-post.md) |
+| Recall | A batch is known where it can hurt somebody or expires, and can be stopped and followed | [0044](../adr/0044-a-batch-can-be-called-back.md) |
 | Restore | What was ended stays ended, and what was given out stays given out | [0039](../adr/0039-a-restore-is-an-event.md) |
 
 ## 3. What our systems have of it today
@@ -76,6 +78,8 @@ flowchart TB
 | Source on each value | **No.** AI proposals have it, and the accepted value loses it | PIM `services/ai/decisions.py` |
 | "Nobody looked" | **Partly.** Sent as unknown to Medusa and Delivery HQ since Bridge PR 117. The sealed copy still says "no" | PIM `publication/contract.py` |
 | Typed values with unit and language | **Yes.** But 144 of the 307 ready-made details are free text (130 short, 14 long) | PIM |
+| Which batch left with which order | **No.** ERPNext can do it and it isn't set up: the loader for opening stock refuses Items with batches. ERPNext locks that choice once stock has moved | ERPNext |
+| What was ended, kept outside the database | **No.** Stops and files taken down stand in the same database as everything else | [0039](../adr/0039-a-restore-is-an-event.md) |
 | Business id on every private record | **Partly.** A field and not a wall | PIM |
 | Versioned contracts | **Partly.** The sealed copy has a version; raising it makes every approval out of date | PIM `publication/snapshots.py` |
 | Orders as frozen copies | **Mostly.** Price and seller are kept. The product's content version is not | Bridge |
@@ -116,7 +120,8 @@ The debate keeps a list of [more than thirty](https://github.com/WB-DevWorld/Com
 | Case | Why |
 |---|---|
 | Cloth from three rolls, twelve yards in one piece | We add up the rolls. A hold has to name one roll (in a model, 0% broken promises against 17% to 40%), and nothing of ours can do it |
-| A sofa with 720 combinations, made to order | Nobody owns "price by rule" |
+| A sofa with 720 combinations, made to order | The order line holds the choice. Nobody owns "price by rule" |
+| One batch has to be called back | We can stop the whole product. Which buyer got which batch isn't written down |
 | The stock unit changes from box to piece | ERPNext wants a new Item. The same shop code would then silently mean something else |
 | The last drill, which is also part of a set | Passes only if a hold locks all parts at once |
 | The maker makes 1 kg into 900 g and keeps the barcode | The records can hold it. Nobody would notice it: receiving must ask |
@@ -130,6 +135,9 @@ The Delivery Engine team asked the best open question: nobody has added up how o
 |---|---|---|
 | approves a product | Each product, and after each change | It waits. Safe, costs sales |
 | answers what "nobody looked" at | Each product, the largest number | Closed only where it is needed. Safe |
+| removes somebody who left a business | Each time | **Not safe:** they keep their rights. So rights that cost money end by themselves ([0038](../adr/0038-acting-for-a-business.md)) |
+| gives a delivery price by hand for a lorry load | Some orders | **Not safe:** the buyer waits. It has to alarm within a working day |
+| renews delivery prices and areas | After each change | Old prices stay. It costs money, so a set of rules has a "look again by" date |
 | lifts a stop | Rarely | It stays off. Safe |
 | looks at a stop that a channel hasn't confirmed | Rarely | **Not safe:** it may still be on sale. It has to alarm within a day |
 | calls the customer when the last piece was sold twice | Unknown, not counted today | **Not safe:** paid and nothing sent. It has to alarm within a working day |
@@ -141,13 +149,14 @@ The Delivery Engine team asked the best open question: nobody has added up how o
 
 ## 7. What only the owner can decide
 
-1. Whether any product may ever be released without a second person, and what counts as a dangerous detail.
+1. Whether any product of *ours* may ever be released without a second person, what counts as a dangerous detail, and, apart from that, who looks at goods of *strangers*.
 2. Who checks that a business is who it says it is, and who settles it when two businesses disagree about one product.
 3. How long a price is promised in a basket, and whether an old lower price is honoured.
 4. Who decides customs codes, and who confirms how dangerous goods may travel.
 5. Whether used goods are sold online, which marketplace comes first, and when a business outside the group may join.
 6. How much work may be lost after a disaster. One copy each night means up to a day.
-7. With a lawyer: returns (another team read that Ghana gives online buyers 14 days to cancel), rights to photos, consignment.
+7. Who starts a recall, and whether people who recommend products are paid.
+8. With a lawyer: returns (another team read that Ghana gives online buyers 14 days to cancel), rights to photos, consignment.
 
 ## 8. How far to trust this page
 

@@ -49,9 +49,10 @@ The triggers are reviewed with the owner once a year. A first outside business, 
 
 ## What the other teams said, and what changed
 
-Nobody objected. Yes from us, POII and the critics. Each team still has to mark what its own system has, lacks or has wrong; ours is in [the target page](../plans/TARGET_ARCHITECTURE.md).
+Nobody objected. Yes from us, POII, Delivery Engine, Matlao and the critics. Each team still has to mark what its own system has, lacks or has wrong; ours is in [the target page](../plans/TARGET_ARCHITECTURE.md).
 
 - **Nothing here is built before the twenty trial products are through**, apart from what can't be added later and plain faults (POII, supported by Tool Tracker and us). More than twenty records and not one real product through the kinds is the largest risk of all.
 - Load tests start at 100,000 products, not a million (POII).
+- Two more things belong on the first list. Reviews and tags in posts keep the order line or the offer they belong to (Matlao). Which batch left with which order can't be made up afterwards (Tool Tracker, [0044](0044-a-batch-can-be-called-back.md)).
 
-Marks in the author's draft: **RECOMMENDED.** *Would change it:* a signed customer with needs from the second list, or a load test that breaks the present systems.
+The author's own marks, written before some of the answers above: **RECOMMENDED.** *Would change it:* a signed customer with needs from the second list, or a load test that breaks the present systems.

@@ -105,7 +105,7 @@ Delivery HQ decides how goods travel and what that costs. The Bridge sends it th
 
 ### The second round
 
-The outside check brought 28 points (P13 to P18, T1 to T6, R1 to R6, DE1 to DE8, with P1 to P12 unchanged). The lists and the sending are repaired in cetech_pim pull request 110 and cetech_commerce_bridge pulls 115 and 117. Medusa and Matlao have not answered P13 to P18 yet.
+The outside check brought 28 points (P13 to P18, T1 to T6, R1 to R6, DE1 to DE8, with P1 to P12 unchanged). The lists and the sending are repaired in cetech_pim pull request 110 and cetech_commerce_bridge pulls 115 and 117. Medusa and Matlao answered on the same evening, and nobody objects to a point.
 
 **A rule for new must-haves:** the law asks for it, its absence can hurt somebody, or the twenty products or real returns show that buyers go wrong without it. Everything else is good to have. A category that needs a must moves to a kind that fits. A must is never added to a mixed kind that has no true answer for it.
 
@@ -113,9 +113,9 @@ The outside check brought 28 points (P13 to P18, T1 to T6, R1 to R6, DE1 to DE8,
 |---|---|---|
 | P13, T4 | Seven new kinds for goods that can hurt somebody: gas parts, batteries, chargers and power strips, fire extinguishers and alarms, electric shavers and dryers, condoms, needles and home tests, collectible weapons. Drinks name their allergens | Built |
 | P14, DE4 | Fragile, battery and flammable have three answers: yes, no, nobody looked. A known yes is always sent, and an empty box is never sent as no | Sending built. The three answers in the PIM are to build |
-| P15, T5 | A colour family beside the maker's colour name | Built |
+| P15, T5 | A colour family beside the maker's colour name. Matlao uses it for its filter only, and guesses none from the name | Built |
 | P16 | Only new goods sold by the piece go to a WooCommerce shop. Neither the Bridge nor the delivery plugin checks place, lowest age or marks there | A rule for staff until the marks are built |
-| P17 | Can it be returned: yes, no, only unopened, nobody looked. A no never means no help with faulty or wrong goods | To build. The rule is the owner's |
+| P17 | Can it be returned: yes, no, only unopened, nobody looked. A no never means no help with faulty or wrong goods | To build. The rule is the owner's. Medusa copies the mark to the order line, and Matlao shows "nobody looked" as its normal returns rule |
 | P18 | Only the last 6 characters of a chassis number are asked for | Built |
 | T1 | The present WooCommerce shop shows its own product number as the barcode. No import reads that field | The owner decides whether to empty it |
 | T2, R5 | For each new channel we write down what it needs, how it splits versions and what it takes | When a channel is chosen |
@@ -129,6 +129,12 @@ The outside check brought 28 points (P13 to P18, T1 to T6, R1 to R6, DE1 to DE8,
 | DE5 | A mark `dangerous`, worked out from the dangers | After Delivery HQ knows the mark |
 | DE6 | The battery box means lithium, and is ticked only where practically the whole kind has one | Built |
 | DE8 | Nobody asks Delivery HQ about services, tickets and downloads | With the marks |
+
+**A third round, on the same evening:**
+
+- **Eight more categories move** (Tool Tracker): extension cords, diving regulators, pool heaters, sauna heaters, electric knives, wood stoves and rugby headgear go to kinds that ask for what can hurt somebody, and lighters and matches get a kind of their own. In cetech_pim pull request 112, which waits until the opening is over. Hunting knives keep having no lowest age here until somebody who knows the law says otherwise.
+- **A product that Delivery HQ can't read is refused alone** (Delivery Engine). The rest of the set is taken, the answer stays `200` and lists `refused` with `product_code` and `reason`. The refused product then has no delivery price and no collection, and its old facts are never used. **The Bridge must show the list to staff.** Nothing is sent to Delivery HQ yet, so this goes into the first version of the sending: an answer with refusals is recorded as *partly taken*, never as done, and the same product shows up until it is accepted. If the answer has no `refused` field, the Bridge says that it doesn't know.
+- `null` or a missing mark in `cetech_handling` means "nobody looked" for every shop, and never "no" (Medusa tried it, Matlao agrees).
 
 No seller, business or buyer counts as verified because of an AccessLobby account today. "Verified purchase" comes from the order.
 
@@ -172,7 +178,6 @@ Also agreed: a PIM warning above about 100 versions, which blocks nothing.
 | Hair bundles apart from wigs, and Matlao's second count of must-haves | Matlao |
 | Whether the old shop's false barcodes are emptied | The owner |
 | Which goods can't be returned | The owner |
-| A word on P13 to P18 | Medusa and Matlao |
 | Who prepares the twenty products | The owner |
 | Whether goods with a lowest age or a licence are sold, and whether riders check a document | The owner |
 | Which ways of carrying are offered, at what price, and whether flammable goods or goods with a battery go by rider | The owner |
@@ -189,3 +194,4 @@ The Bridge fills condition, gender, age group, sizes, amount inside, highlights 
 | 24 Dec 2026 | First version |
 | 24 Dec 2026 | Lists corrected to 146 kinds and 303 details (cetech_pim pull request 107). What the teams agreed in issue 157 |
 | 24 Dec 2026 | Second round: 153 kinds and 307 details (cetech_pim pull request 110) |
+| 24 Dec 2026 | Third round: eight more categories, products refused one by one by Delivery HQ, the answers of Medusa and Matlao |

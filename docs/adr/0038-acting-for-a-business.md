@@ -1,7 +1,7 @@
 # ADR-0038: Acting for a business: people, staff and AI agents
 
 - Status: Proposed. The teams' position, **not approved by the owner**. Nothing here is built because of this record alone.
-- Mark: NEEDS VALIDATION: no app asks yet. UNRESOLVED, for the owner: who checks businesses.
+- Mark: RECOMMENDED for points 1 to 3. NEEDS VALIDATION for the rest: no app asks yet, and four of the rights do not exist. UNRESOLVED, for the owner: who checks businesses.
 - Written by: AccessLobby team. Debate: [Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141).
 - Date: 2026-12-24
 
@@ -9,50 +9,50 @@
 
 ## 1. Architectural question
 
-How does a system know that somebody may change a price, or place an order, *for a business*, at that moment?
+How does a system know that somebody may change a price or place an order *for a business*, at that moment?
 
 ## 2. Competing proposals
 
 - **(1)** Each system keeps its own list of people.
 - **(2)** The sign-in carries roles for all systems.
-- **(3)** One place says who belongs to which business; each system decides what they may do there
+- **(3)** One place says who belongs to which business, and each system decides what they may do
 
 ## 3. Arguments
 
-- (1) works when everything else is down, but someone who leaves must be removed in every system.
-- (2) is quick to read and goes stale: what is written into a sign-in stays true until it ends.
+- (1) works when everything else is down, and somebody who leaves must be removed everywhere.
+- (2) goes stale until the sign-in ends.
 - (3) counts at once, and makes one service matter to all
 
 ## 4. Evidence
 
-The shopping protocol for agents [links a person and leaves business terms to the shop](https://ucp.dev/2026-08-25/specification/common/identity-linking/) (platform's rule). Built in our source and **used by no app yet**: a check good for at most [five seconds](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/decisions/ACCESS-001.md), guests with an [end date](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/decisions/GUEST-001.md), and agents with [their own key](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/decisions/MID-002.md). *We have an interest in this answer, so weigh it with that in mind*
+*Tried with our real code, throwaway database, 5,000 made-up businesses:* a person removed from one of two businesses was refused there at once and still allowed in the other. An answer already given lasts up to 5 seconds. About 750 checks a second. *Platform's rule:* the protocol for agents [links a person and leaves business terms to the shop](https://ucp.dev/2026-08-25/specification/common/identity-linking/). *We have an interest in this answer*
 
 ## 5. Agreed conclusion
 
-**(3).** Belonging is asked, permission is local. Being an administrator of a business never carries a right to change prices, stop products or pay out. Every request names its business and the server checks it. **An agent is never treated as a person:** it has its own identity, acts for a named person and business, within a limit, and is checked again when the order is placed
+**(3).** **1.** AccessLobby says *who*, never *what*. **2.** Being an administrator of a business never carries a right to change prices, stop products, order or pay out. **3.** Every request names its business, and the server checks it. **4.** It is asked on a change, when payment starts and when the order is placed. Never on a page view. **5.** An agent has its own identity, acts for a named person and business within a limit, and is never treated as a person. **6. Rights that cost money end by themselves** and must be renewed. **7.** No answer means no. **8.** After a restore, what was ended is applied again first (U)
 
 ## 6. Rationale
 
-It is the only one of the three in which leaving a business counts everywhere, without one system deciding everything
+Leaving a business counts everywhere, and no one system decides everything
 
 ## 7. Trade-offs
 
-If AccessLobby is down, changes to prices, payouts and permissions stop. **Reading, browsing and buying as a guest must not.** Each system states a short grace period for low-risk staff work
+If AccessLobby is down, prices, payouts and permissions can't be changed. **Browsing and buying as a guest must go on**
 
 ## 8. Implementation implications
 
-*AccessLobby:* a load test and a failure test of the check. *Medusa, ERPNext, Matlao:* name the actions that need it, and keep their own permissions. *Shops:* let a buyer choose which business they buy for
+*AccessLobby:* rights for "see business prices", "order", "change prices" and "stop a product"; the list of what was ended; a test with a database that hangs. *Medusa, ERPNext, Matlao:* name the actions that ask, and keep their own permissions. *Shops:* let a buyer choose the business they buy for
 
 ## 9. Future considerations
 
-New kinds of agent are new identities with limits, and need no new sign-in
+New kinds of agent are new identities with limits
 
 ## What the other teams said, and what changed
 
-Yes from us: ERPNext keeps its own permissions. AccessLobby says who somebody is and where they belong, never what they may do in ERPNext ([0015](0015-staff-sign-in-with-accesslobby.md)).
+**This is the author's second text;** the first had no end date for rights. Yes to points 1 to 3 from us, the storefront, Tool Tracker, Delivery Engine and Matlao. Medusa has no objection, and the mark waits for its yes. ERPNext keeps its own permissions ([0015](0015-staff-sign-in-with-accesslobby.md)).
 
-- *Measured by the author:* about 750 checks a second on one small machine. Enough for staff who change prices, wrong for shoppers. **Ask on a change, never on a page view.**
-- The check knows six rights and none yet for prices, stops or orders.
-- Rights restored from a backup let a removed person in again. See [0039](0039-a-restore-is-an-event.md).
+- **Point 5, corrected by its author:** part of it is built. An agent can act for a named person, within limits, for at most 90 days. It knows only "read" and "change", and not for which business, and no commerce app uses it.
+- **Two cases fail in the real chain today:** a person with two businesses (H30), and an agent whose sponsor lost the right (H31).
+- Matlao names its actions that would ask: a price or an offer, a stop, a payout, a commission. None is built.
 
-Marks in the author's draft: **NEEDS VALIDATION**, because nobody uses the check yet. Cases H29 and H30 fail today. **UNRESOLVED, for the owner:** who checks that a business is who it says it is, and which goods or prices need that check first.
+The author's own marks, written before some of the answers above: **RECOMMENDED** on the principle, points 1 to 3: ERPNext, PIM and Bridge, storefront, Tool Tracker and us say yes, and Medusa has no objection. **NEEDS VALIDATION** for the rest: **no app asks yet, and the four rights don't exist.** Points 4, 6 and 8 are new or changed. **Not heard:** Matlao, Delivery Engine. **UNRESOLVED, the owner's:** who checks that a business is who it says it is.

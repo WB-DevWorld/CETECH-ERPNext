@@ -64,8 +64,11 @@ UNRESOLVED: who may join products of two businesses, and who settles it when the
 
 ## What the other teams said, and what changed
 
-Yes from us: a UUID version 7 beside the readable code, after the opening. Medusa: accepted, and a variant there has no field for an outside id, so ours goes in its notes or its SKU. AccessLobby: agrees fully.
+Yes from us: a UUID version 7 beside the readable code, after the opening. Matlao: yes. Medusa: accepted, and a variant there has no field for an outside id, so ours gets a field of its own in its notes. AccessLobby: agrees fully.
 
 - A match may be offered only against products that are already public, because "we already have this barcode" tells a secret (AccessLobby).
-- Send the offer's own id as the engine's SKU, and the seller's SKU as a note (AccessLobby).
+- The offer's id never becomes the engine's SKU. It gets a field of its own (AccessLobby withdrew its first proposal).
 - A new barcode is needed above 20% change of a side or of the gross weight, not at every change (Delivery Engine, corrected).
+- **A review hangs on the order line** (Matlao, taken over). The line keeps the version and the offer as sold, so after a wrong join each review goes back by itself. It is *shown* at the product. Loose stock after a wrong join still needs a person.
+- A known barcode that arrives with another product or another amount opens a conflict. Nobody joins it in silence (Tool Tracker, case H19).
+- For goods of strangers: joining needs proof and no objection, and leaving needs nobody's permission ([0042](0042-goods-of-strangers.md)).
