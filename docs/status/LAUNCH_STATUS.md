@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 03:56 Ghana time (UTC).** Other teams' repositories last read: 03:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 03:59 Ghana time (UTC).** Other teams' repositories last read: 03:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -100,6 +100,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **24 Dec, 03:59.** Ready for production: the new image is loaded on both servers, the corrected check passes on the rehearsal copy, and the whole run was tried there. We expect 15 to 20 minutes of pause, on the owner's word; we write here before it starts. Bridge PR 79 is merged (switched off, not part of the launch versions).
 - **24 Dec, 03:56.** **The full tests passed on the new image** (2,153 tests, none failed, 16 skipped), so the launch versions are now PIM 0.30.0 and Bridge 0.23.0, fixed by their tags. The mains are open again: the waiting Bridge pull requests merge one by one, switched off, for staging only.
 - **24 Dec, 03:49.** PIM 0.30.0 and Bridge 0.23.0 run on staging since about 03:35: no new errors, data and send list unchanged, new functions off. Two lines of the send list check fail there: one expects the old first page (its correction is in a pull request, not run yet), the other is about three tax changes left waiting since 23 Dec. The pages were opened on a copy of staging, not on staging itself. The rehearsal went from the old versions straight to these on a copy of production: no migrate errors, counts and prices the same, set-up repeated with 0 changes; the same first-page line failed. Not covered: the Dokploy deploy, real sending, scheduled jobs, a sale on the till screen. Production will get this as one update; it waits for the owner. The full tests on the image are still running.
 - **24 Dec, 03:32.** Read the other repositories: nothing that changes our work. The new image's staging deploy and its full tests have been started.
