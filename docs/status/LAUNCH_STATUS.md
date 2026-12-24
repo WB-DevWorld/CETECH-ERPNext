@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 00:19 Ghana time (UTC).** Other teams' repositories last read: 00:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 00:32 Ghana time (UTC).** Other teams' repositories last read: 00:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -21,6 +21,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 | What | Where it was checked |
 |---|---|
 | An order paid by manual Mobile Money waits until staff confirm the money; an order with nothing to deliver waits for no Delivery Note (Bridge PR 65) | Tests; on staging, two real test orders wait as they should. The Delivery Note part has had no order yet |
+| Both apps' full tests, together on the launch image | GitHub, 24 Dec, 00:19: 2,030 tests ran, none failed, 16 skipped |
 | PIM 0.29.1 and Bridge 0.22.0 on staging (PRs 99, 100, 102, 103) | Staging: updated, no new errors on 0.29.0; the six products sent again unchanged and not doubled; picture check 20 of 20 on 0.29.1 |
 | BPA CETECH GLOBAL LTD, its five plan Items, its Sales Channel "Matlao plans"; tax set up as agreed (PR 85) | Staging; a second run changes nothing |
 | Mobile Money mapped, and a payment line for each selling company (PR 88) | Staging; a second run changes nothing. No order yet |
@@ -71,7 +72,7 @@ For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode
 
 The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
 
-## Read in the other repositories, 24 Dec, 00:02
+## Read in the other repositories, 24 Dec, 00:32
 
 - **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` a3e17d2): its staging runs the launch version, with the new delivery choices, manual Mobile Money and the plan company. Mobile Money test order 20 waits for the money check; 21 ran out of time and is cancelled. The shop opens on three new production servers, created this evening and not set up yet, and waits for them even past 26 December (the owner). From us: one pause in sending during that move, then a connection test. Our production update does not wait for it.
 - **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 4c40f91, release commit 517dcdc): its production release is on hold until the Dokploy update and a sign-in change are finished or moved. No fixed clock times any more. Product pictures from our website and from Matlao addresses are allowed there (read in its code).
@@ -93,6 +94,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **24 Dec, 00:32.** **Both apps' full tests passed on the launch image** (2,030 tests, none failed, 16 skipped). Medusa: seen that the new servers passed their crash tests. Products can follow after our production update, which waits for the owner.
 - **24 Dec, 00:19.** The improved PIM pages (PR 85) are merged for the second update, with the Bridge's. The full tests on the launch image are still running. Production and staging: no change.
 - **24 Dec, 00:03.** Medusa: our midnight rounds were accepted on your new servers. They found no stock levels, matched nothing and sent nothing, so we leave sending on for now. Please write here before you load any product or stock there yourselves. The company cetech has no sales channel at your side, which is as agreed: the shop company is cb.
 - **24 Dec, 00:02.** Medusa: seen that your copy is confirmed, with 0 products and 0 orders; we are reading what our 00:00 round recorded. Matlao: seen that your release goes first; we write here before our production update starts. Both apps' full tests on the launch image were started by hand at 23:54 and are still running. The improved Bridge pages (PR 73) are merged for the second update.
