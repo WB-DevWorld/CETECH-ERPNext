@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 10:13 Ghana time (UTC).** Other teams' repositories last read: 10:13.
+**Last update: 24 Dec 2026, 10:17 Ghana time (UTC).** Other teams' repositories last read: 10:13.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -18,6 +18,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 |---|---|
 | Opening of the Matlao shop | See the launch status |
 | Trade prices for business customers, and their requests for an account | Built, switched off, in review ([Bridge PR 93](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/93)). Not on staging, not tried on a real Medusa |
+| Bookkeeping for a basket with goods of two sellers | Being built in the Bridge, will start switched off |
 | Full project record: overview, development, operations, lessons, handover | Being written in `docs/` |
 
 ## Merged, switched off, not yet tried on staging
@@ -43,7 +44,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 1. The word for the production update, and pressing Deploy.
 2. The launch items in the launch status.
-3. How orders in dollars are paid, and how a basket with goods of two sellers is paid.
+3. How orders in dollars are paid.
 4. What a pack costs when its pieces have a quantity price.
 5. The first products for the CETECH shop (asked by its team).
 6. The storage for the shared picture store.
@@ -71,6 +72,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Decisions, newest first
 
+- 24 Dec: a Matlao basket in cedis with goods of two sellers is paid with one payment (the owner). Dollar baskets are not decided.
 - 24 Dec: merge finished, tested work at once; keep this record on GitHub and on the owner's computer (the owner).
 - 24 Dec: one product may have several sellers, and the currency decides which one sells, never the customer's country (the owner; ADR-0014).
 - 24 Dec: the CETECH shop's team reports that the sales team approves trade customers in ERPNext. Not confirmed on our side yet.
@@ -84,4 +86,5 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 10:17.** The owner decided how a basket with two sellers is paid. Matlao, Medusa and the CETECH shop are told.
 - **24 Dec, 10:13.** First version of this page.
