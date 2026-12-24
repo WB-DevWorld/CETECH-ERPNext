@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 15:57 Ghana time (UTC).** Other teams' repositories last read: 15:53.
+**Last update: 24 Dec 2026, 15:58 Ghana time (UTC).** Other teams' repositories last read: 15:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -87,6 +87,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 15:58.** **The first Matlao practice order is right from end to end on staging:** company, item, delivery line, tax, total and payment agree in Matlao, Medusa and ERPNext. Still being tried: the draft payment after the order is submitted. All 39 launch pictures open on Matlao's sites.
 - **24 Dec, 15:57.** Matlao's first practice order went through on staging (its page); we are checking that it reached ERPNext. The pictures load on Matlao's sites again. The CETECH shop's list of first products has arrived, and we are matching it with ERPNext. No deployment through the older production Dokploy tonight from 18:40 to about 19:15.
 - **24 Dec, 15:25.** The full test run on staging's versions passed: 2,337 tests, none failed. Medusa confirmed that production has no promotions and is repairing the fault. Agreed with Medusa and the CETECH shop how sale prices and key features will be sent, after the opening.
 - **24 Dec, 15:04.** Found and repaired, not released yet: when ERPNext refused one shop order, the reading stopped there and later orders got no draft ([Bridge PR 106](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/106)). It is planned for production before order reading is switched on there.
