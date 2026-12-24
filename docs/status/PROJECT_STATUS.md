@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 14:38 Ghana time (UTC).** Other teams' repositories last read: 14:23.
+**Last update: 24 Dec 2026, 14:57 Ghana time (UTC).** Other teams' repositories last read: 14:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -9,7 +9,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Place | PIM | Bridge | State |
 |---|---|---|---|
 | Production | 0.30.0 | 0.23.0 | Since 24 Dec, 10:44. All checks passed, every new function off. The first hourly round to Medusa ran at 11:00 without an error. Not proved there yet: sending a product to Medusa, an order, a till sale |
-| Staging | 0.31.0 | 0.26.0 | Since 24 Dec, 13:43. No new errors, everything new is off. 4 of its 1,407 Bridge tests ended in an error, being looked into |
+| Staging | 0.31.0 | 0.26.0 | Since 24 Dec, 13:43. No new errors, everything new is off. A full test run is going |
 
 ## In progress
 
@@ -88,6 +88,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 14:57.** The 4 test errors come from how the test run starts the image, not from staging's versions; a new full run is going. The CETECH shop's team found that a customer who pays after a promotion ends gets no order ([CETECH_Medusa issue 78](https://github.com/WB-DevWorld/CETECH_Medusa/issues/78)): please make no promotions on production Medusa until it is repaired.
 - **24 Dec, 14:38.** **The shared staging server is filling up again: 9.6 GB free at 14:36.** Teams that build there, please pause what can wait. Details: [AccessLobby issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367).
 - **24 Dec, 14:25.** The full test run on staging's versions is not clean yet: all 930 PIM tests pass, 4 of the Bridge's 1,407 ended in an error, and a second run is finding out which. Production runs older versions whose tests all passed. Matlao and Medusa agreed to the trial of several sellers on staging, after the opening.
 - **24 Dec, 13:56.** Staging runs PIM 0.31.0 and Bridge 0.26.0 since 13:43, checked, with everything new still off. Next there: one practice product with two price steps for the CETECH shop.
