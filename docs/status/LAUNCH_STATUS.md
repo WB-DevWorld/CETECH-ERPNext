@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 22:19 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 22:34 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -104,6 +104,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 22:34.** Eleven open pull requests of the PIM (115, 117, 118, 119) and the Bridge (123 to 129) conflicted with each other after every merge. They are now joined on one branch per repository with the conflicts resolved, and wait for GitHub's tests; nothing of it is merged yet. Production and staging: no change.
 - **24 Dec, 22:19.** Merged for the next version, checks green: the Bridge's picture store repairs (118) and the trade price preview (122), the PIM's private papers and size guides (111). Nine more pull requests wait in GitHub's queue for their tests. A read-only check of the launch products on production found no empty number details and no doubtful stock item links. Production and staging: no change.
 - **24 Dec, 22:03.** Seven to eight pull requests of the PIM and the Bridge are in their tests at GitHub, for the next version (cut on 25 December, 20:00). Production and staging: no change.
 - **24 Dec, 21:56.** **The rehearsal of PIM 0.33.1 and Bridge 0.27.2 on a copy of production is clean**: update in about 2 minutes, no errors, counts and prices the same, all new switches off, nothing sent, and the three last set-up steps end with 0 changes when repeated. The image for it was built again on that computer from the same tags; the published image itself passed the full tests. The safe version for the opening is ready; staging gets it on 25 December from 06:00.
