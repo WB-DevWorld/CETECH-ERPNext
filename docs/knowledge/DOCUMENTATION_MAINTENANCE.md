@@ -77,8 +77,8 @@ GitHub is the only place where anyone writes. The project's folder on the owner'
 | | |
 |---|---|
 | Folder | `Project record (copy from GitHub)`, inside the project's folder |
-| Holds | The documents on `main` of the three repositories, and the newest status pages from the branches they are written on |
-| Made by | [`scripts/local_copy/Copy-ProjectRecord.ps1`](../../scripts/local_copy/Copy-ProjectRecord.ps1), every 15 minutes while the computer is on, as the Windows task `CETECH project record copy` |
+| Holds | The documents on `main` of the three repositories, and the newest status pages from the branches they are written on. The newest launch status also replaces the older one that `main` holds |
+| Made by | [`scripts/local_copy/Copy-ProjectRecord.ps1`](../../scripts/local_copy/Copy-ProjectRecord.ps1), every 15 minutes while the owner is signed in to the computer, as the Windows task `CETECH project record copy` |
 | How fresh | `LAST_COPY.txt` in that folder: time, commits and any trouble |
 | Safe because | It uses no key, only reads from GitHub, writes only inside its own folder, and refuses a folder it did not make |
 | Copy now | Task Scheduler, right-click the task, Run |

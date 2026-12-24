@@ -219,7 +219,7 @@ HISTORICAL: from the project's private notes.
 - **Changed in the PIM:** plainer pages throughout, a report of prices below the floor, drawings from measured sizes, white backgrounds, voice notes, photos of many products at once, and whether goods may be sent abroad ([0.30.0](https://github.com/WB-DevWorld/cetech_pim/pull/96), [0.31.0](https://github.com/WB-DevWorld/cetech_pim/pull/101)).
 - **Changed in the Bridge:** packs at Medusa, quantity prices, dollar orders and the day's rate, several sellers of one product ([ADR-0014](../adr/0014-several-sellers-of-one-product.md)), packing and delivery with a rider's page ([ADR-0013](../adr/0013-dispatch-in-the-bridge.md)), and a contract with 63 acceptance cases for any new shop ([0.23.0](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/82), [0.24.0](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/90)).
 - **Got in the way:** a real Medusa showed two things no test had (K-17, K-21).
-- **State when this was written:** PIM 0.30.0 with Bridge 0.23.0 on staging and rehearsed on a copy of production. Production not updated. The newer pair is built and waits.
+- **State when this was written:** PIM 0.30.0 with Bridge 0.23.0 on staging and rehearsed on a copy of production. Production was updated later that day (H-29). The newer pair is built and waits.
 
 ### H-28. The complete knowledge base (24 Dec)
 
@@ -228,3 +228,10 @@ HISTORICAL: from the project's private notes.
 - **Changed:** see [PROJECT_KNOWLEDGE_INDEX.md](../../PROJECT_KNOWLEDGE_INDEX.md).
 - **Outcome:** out-of-date claims corrected in all three repositories. Lesson L-54.
 - **Left:** what was not read is listed in [the knowledge README](README.md#what-was-reviewed-and-what-was-not).
+
+### H-29. One update of production for the launch (24 Dec, 10:44 UTC)
+
+- **Why:** production still ran PIM 0.21.0 and Bridge 0.15.2, and the launch needed what was built since.
+- **How:** one update instead of two, along [the runbook](../runbooks/PRODUCTION_UPDATE_2026-12.md). It was rehearsed the same day on a throwaway copy of production's data, straight from the old versions, and both apps' full tests ran together on the very image that was deployed. The owner gave the word and pressed Deploy.
+- **Outcome:** VERIFIED by the launch team: production runs PIM 0.30.0 and Bridge 0.23.0. Every check passed, and the set-up changed nothing when it ran a second time.
+- **Not proved yet:** sending to the shop's platform from production, an order there, and a till sale on the new versions. [The launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) says where these stand.
