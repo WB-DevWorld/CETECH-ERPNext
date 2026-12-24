@@ -1,11 +1,12 @@
-# Delivery HQ contract (proposed, version 0.1)
+# Delivery HQ contract
 
-The calls between Delivery HQ (the one delivery authority, ADR-0012) and its clients: the Commerce Bridge, the Medusa connector and the WooCommerce "Managed by HQ" add-on. The machine-readable form is [`openapi.yaml`](openapi.yaml); worked examples are in [`examples/`](examples/).
+The calls between Delivery HQ (the one delivery authority, ADR-0012) and its clients: the Commerce Bridge, the Medusa connector and the WooCommerce "Managed by HQ" add-on.
 
-- **Owner of the HQ side:** the Delivery Engine team. This file is the proposal they start from; once they publish their own OpenAPI file, that file wins and this one points at it.
-- **Status:** proposed. Nothing in production calls it. Not part of the 26 December 2026 launch.
-- **Base path:** `/wp-json/cetech-de/v1/hq` while HQ runs as an engine instance (it extends the `cetech-de/v1` namespace that the engine already has). Clients keep the base URL as a setting, so the path can change without a code change.
-
+- **The contract is the Delivery Engine team's file, version 0.2:** [`hq/contract/delivery-hq-v1.openapi.json`](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/batch/m3-m8-2026-11/hq/contract/delivery-hq-v1.openapi.json), with its reasons in [`hq/README.md`](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/batch/m3-m8-2026-11/hq/README.md). It is on their integration branch until their `master` has it; this link moves then. Where anything on this page differs from that file, that file wins.
+- **Agreed 24 Dec 2026** (issue 120): the four changes from 0.1 are accepted: `payable` on every quote, the signature covering method and path, `confirm` carrying `destination` and `lines`, and `origin_id` in the product facts.
+- [`openapi.yaml`](openapi.yaml) beside this page is the first proposal, 0.1, kept for history. The cases in [`examples/`](examples/) are still the agreed conformance cases.
+- **Status:** HQ is built, off and not deployed. Nothing in production calls it. Not part of the 26 December 2026 launch.
+- **Base path:** `/wp-json/cetech-de/v1/hq`. Clients keep the base URL as a setting.
 ## The rule behind it
 HQ decides what delivery costs and promises. Clients show, carry and check its answers; they never compute a price. The Bridge, ERPNext and the PIM never price a delivery.
 
@@ -37,11 +38,11 @@ Amounts are decimal strings with exactly the currency's minor digits (`"30.00"`)
 
 ## Security
 - Each client has its own key (`Authorization: Bearer`), scoped to its channel(s). The Bridge's key may also write masters and events.
-- Calls that change something (`confirm`, `events`, `masters`) also carry `X-HQ-Timestamp` and `X-HQ-Signature` = base64 HMAC-SHA256(secret, timestamp + "." + body). HQ refuses a timestamp more than 5 minutes off.
+- Calls that change something (`confirm`, `events`, `masters`) also carry `X-HQ-Timestamp` and `X-HQ-Signature` = base64 HMAC-SHA256(secret, timestamp + "\n" + METHOD + "\n" + path + "\n" + body), the path starting at `/quotes`, `/records` or `/masters` (0.2). HQ refuses a timestamp more than 5 minutes off.
 - No personal data is sent to `/options`. `/quotes` takes the destination's place fields; the recipient's name and phone are sent only on `confirm`.
 
 ## Errors
-`application/problem+json` with `type`, `title`, `status`, `detail` and a stable `code` (list in `openapi.yaml`). A quote for a cart HQ cannot fully price is not an error: it answers `200` with `status: partly_priced` or `not_deliverable` and lists the lines and reasons.
+`application/problem+json` with `type`, `title`, `status`, `detail` and a stable `code` (list in `openapi.yaml`). A quote for a cart HQ cannot fully price is not an error: it answers `200` with `status: partly_priced` or `not_deliverable`, `payable: false`, and lists the lines and reasons. **A client reads `payable` first**: a total of `0.00` with `payable: false` never means free delivery (0.2).
 
 ## Speed and fallback
 - HQ should answer `/options` and `/quotes` in a few hundred milliseconds. Clients give up after 3 seconds.
@@ -51,5 +52,20 @@ Amounts are decimal strings with exactly the currency's minor digits (`"30.00"`)
 ## Conformance
 Every client and HQ must pass the cases in `examples/`. The amounts there are made-up test values, not CETECH's prices.
 
+## Selling company (proposed to the Delivery Engine team, 24 Dec 2026)
+One company sells each order (ADR-0011: the shop company sells everything online and at the till; ERPNext keeps one company per sales document). Proposed fields:
+- `QuoteRequest.selling_company` (string, optional): the ERPNext Company name exactly as in ERPNext. Omitted = the channel's default seller, set when the channel's client is added in HQ.
+- `ConfirmRequest.selling_company` (string, optional): the same, for the order as placed; a different value from the quote's is a mismatch `seller_differs`.
+- The frozen record's snapshot carries `selling_company`, so the Bridge can check it against the Sales Order's company.
+- `Origin.company` stays as it is: the company that owns the warehouse, which may be another company than the seller (goods of a supplying company on the shop's shelves).
+- Tax stays out of HQ: ERPNext is the one source of tax and sets the tax on the delivery line from the seller's tax template.
+
+## Who fills in the product facts (proposed, for Frank to confirm)
+- **Packed weight and size:** PIM Editors, on the simple product page when a product is checked in (PIM D40, kept on PIM Offer Logistics), read from the packaging; a Reviewer checks them with the product.
+- **Delivery class:** the family's **logistics profile** in the PIM (Motorbike Parcel, Car, Bulky Truck Load), set by the PIM Manager or Reviewer for each family. The Bridge sends it as `motorbike_parcel`, `car` or `bulky_truck_load`. HQ's rule set prices these three codes.
+- **Battery, flammable, fragile:** the Reviewer or Manager, on the family or the pack, as today.
+- **Origin:** not a PIM field. Places belong to ERPNext (ADR-0012, CM4): the Item's default warehouse in ERPNext (Item Defaults), set by stores staff. The Bridge sends it as `origin_id` when that warehouse is listed on Delivery HQ Settings.
+
 ## Changes
+- 0.2 (24 Dec 2026): the Delivery Engine team's file becomes the contract; their four changes accepted.
 - 0.1 (23 Dec 2026): first proposal, from the connected-mode design (ADR-0012).
