@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 05:32 Ghana time (UTC).** Other teams' repositories last read: 05:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 05:45 Ghana time (UTC).** Other teams' repositories last read: 05:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -100,6 +100,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **24 Dec, 05:45.** Bridge PR 87 (packing and dispatch, switched off) is merged. Releases PIM 0.31.0 and Bridge 0.24.0 are being made for staging. The production update for the launch stays on 0.30.0 and 0.23.0, and staging keeps those too until that update is done.
 - **24 Dec, 05:32.** Read the other repositories. Bridge PR 88 (several sellers, switched off) is merged; it stays off on production until it is tried on staging and Matlao says it reads the new field.
 - **24 Dec, 05:19.** No change on staging or production. Bridge PR 83 (switched off) is merged; 88 and 87 follow, then one PIM and Bridge release for staging.
 - **24 Dec, 05:02.** Read the other repositories: Matlao now plans one release of its own before the shop opens, not two (its page, 04:34); correct our 04:32 line accordingly. Bridge PR 85 (quantity prices, switched off) is merged, not part of the launch versions; PR 83 is in its checks.
