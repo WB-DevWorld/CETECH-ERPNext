@@ -7,7 +7,7 @@ In order of value for the effort. "Who" says who can take the step. Nothing here
 | No. | Do | Why | Who | State |
 |---|---|---|---|---|
 | R-01 | Take one product from a photo to a paid, delivered and refunded order on staging, and repeat it after each release that touches orders | W-01. No whole order has gone through on the launch versions | Launch thread, with the owner for the payment | Open |
-| R-13 | Start `integration.yml` from `auto-merge.yml` after a new image, as "Suite image" and "Staging deploy" already are; until then, start it by hand for the launch image | K-04 | An agent; the launch thread decides when | Changed; watch it on the next image |
+| R-13 | Start `integration.yml` from `auto-merge.yml` after a new image, as "Suite image" and "Staging deploy" already are; until then, start it by hand for the launch image | K-04 | An agent; the launch thread decides when | **Done** 24 Dec, seen working (K-04) |
 | R-02 | Keep a small set of questions to the real staging shops as a script, with their answers as test data | L-11, W-08 | An agent | Open |
 | R-11 | One list each morning of what only the owner can do: what, why, how long, by when | W-17 | Coordinator | Open |
 | R-04 | Put every format shared with another team in `docs/contracts/`, with an example, a version and an owner | L-12, W-09 | Whoever changes it | Begun: Delivery HQ |
@@ -20,7 +20,7 @@ In order of value for the effort. "Who" says who can take the step. Nothing here
 | R-06 | One small file for each change instead of one changelog, joined at release; the same for decision numbers. Let the image workflow open the fingerprint pull request | L-42, K-14, K-15 | An agent | Open |
 | R-08 | Write the lowest PIM version in the Bridge as data, and make the image build refuse a pair that does not fit | L-02, K-16 | An agent | Open |
 | R-05 | One requirements table: number, owner, state, proof | L-44, W-03 | Coordinator | Open |
-| R-14 | One table of all switches: what it does, state on staging and production, what must be checked first, who turns it on | K-05 | An agent, kept by whoever adds a switch | Open |
+| R-14 | One table of all switches: what it does, state on staging and production, what must be checked first, who turns it on | K-05 | An agent, kept by whoever adds a switch | Begun: [the list](../reference/SWITCHES.md) is made from the code. States, checks and names are missing |
 | R-07 | Remove old script copies from the apps, after comparing and keeping what is used | K-10 | An agent | Held until after the launch |
 | R-10 | For each launch: a branch cut from the tag a week ahead, written cut-off times, only faults after that | W-14 | Release owner | Open |
 | R-12 | Look again at branch protection, now that all three repositories are public | K-20 | The owner decides | Open |
@@ -33,6 +33,9 @@ In order of value for the effort. "Who" says who can take the step. Nothing here
 | R-15 | One outside watcher for all systems that checks results: the newest order read, the newest stock sent, the newest nightly copy | L-08 | Agent builds, the owner chooses the tool | Open |
 | R-16 | Restore a full copy into an empty place on a schedule, with the list in [FROM_CETECH_PLATFORM](../runbooks/FROM_CETECH_PLATFORM.md) section 2 | A copy is proven by a restore | Release owner | Open |
 | R-17 | Use the PIM for a real group of products by real staff before adding functions | Much is built and not yet used | The owner | Open |
+| R-18 | Choose a licence for this repository, or say in the README that all rights are kept | K-23 | The owner | Open |
+| R-19 | Decide two figures: how many hours of work may be lost, and how long the shop may be down. Then set the copies to match | [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md) | The owner | Open |
+| R-20 | Move the laptop stack to the versions CI uses | K-22 | An agent | Open |
 
 ## If you build something similar
 

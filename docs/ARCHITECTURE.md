@@ -38,7 +38,7 @@ Three facts drive the rest:
 | Repository | Kind | Owns | Must not contain |
 |---|---|---|---|
 | `WB-DevWorld/CETECH-ERPNext` | Suite, infrastructure, architecture | This file, ADRs, the connection register, contract index, plans. The pinned Frappe 16 base and the suite image with both apps. The release manifests. Dokploy Compose for the four servers (application, workers, database, insights) and for staging. Server scripts: rehearse, upgrade, checks, backup, rebuild. ERPNext configuration as code (set-up scripts, fixtures, go-live set-up). The laptop development stack. | Application code of the CETECH apps. Site data, backups, keys, passwords. |
-| `WB-DevWorld/CETECH-ERPNext-Pim` (today `cetech_pim`) | Frappe app `cetech_pim` | Families, attributes, products, items (SKUs), offers, listings, media, text and translations, review and approval, CT codes, the sealed publication snapshot and its contract, AI write-ups, Item creation (identity only), PIM roles, product decisions D1 to D30. | Anything that names a store. Prices, stock, orders, customers. Images, Dockerfiles, server scripts. |
+| `WB-DevWorld/CETECH-ERPNext-Pim` (today `cetech_pim`) | Frappe app `cetech_pim` | Families, attributes, products, items (SKUs), offers, listings, media, text and translations, review and approval, CT codes, the sealed publication snapshot and its contract, AI write-ups, Item creation (identity only), PIM roles, lowest prices (its own module, D34), product decisions (D1 and up). | Anything that names a store. Prices, stock, orders, customers. Images, Dockerfiles, server scripts. |
 | `WB-DevWorld/CETECH_ERPNext_Commerce_Bridge` (today `cetech_commerce_bridge`) | Frappe app `cetech_commerce_bridge` | Everything about one kind of store: connections and keys, store ids, take-in, send and incoming lists, store plans, stock, prices, orders, customers, delivery, Google feed, markets, comparisons. One folder per store kind. The shop-side helper plugins. | Rules true of every store (they belong in the PIM's contract). Writes to PIM tables except through the PIM's public functions. Images, Dockerfiles, server scripts. |
 
 The Frappe app names (`cetech_pim`, `cetech_commerce_bridge`) stay as they are. Renaming a Frappe app changes module paths and installed-app records on every site; the repository name can change without it.
@@ -84,7 +84,7 @@ One writer for each kind of information; everyone else copies. Sources: the 11 D
 | Fulfilment and dispatch | ERPNext | Shop, Delivery Engine | Bridge document events | ERPNext wins |
 | Which shop record is which PIM record | PIM table `PIM External Entity Mapping`, written only by `record_external_identity` | Bridge | Bridge calls the PIM | One reference per record per store; a clash stops for a person |
 | Integration state (lists, attempts, differences) | Bridge | Staff screens | — | — |
-| Who sells to the customer, and which business owns what | ERPNext: Consolidated Businesses (the shop) sells at the till and online (online, a product may have several sellers once that is switched on, ADR-0013); seven businesses and CETECH Ghana are companies that supply it (CETECH Ghana also keeps its own till); two are cost centres of it | Bridge (orders go to the shop), PIM (owning business per item) | ADR-0011 | ADR-0011 wins |
+| Who sells to the customer, and which business owns what | ERPNext: Consolidated Businesses (the shop) sells at the till and online (online, a product may have several sellers once that is switched on, ADR-0014); seven businesses and CETECH Ghana are companies that supply it (CETECH Ghana also keeps its own till); two are cost centres of it | Bridge (orders go to the shop), PIM (owning business per item) | ADR-0011 | ADR-0011 wins |
 | Which versions run where | CETECH-ERPNext release manifest | Dokploy | Frank's Deploy | The manifest wins |
 
 ## 5. Integration principles
@@ -107,7 +107,9 @@ One writer for each kind of information; everyone else copies. Sources: the 11 D
 
 Rules: a function, hook or payload field the Bridge uses is public; changing it needs a changelog line, and if it breaks something, an ADR and the procedure in §9. After a breaking change the PIM keeps reading the old snapshot version for one release. The Bridge has a test that fails if it imports anything outside the public surface.
 
-## 7. Changes to ERPNext behaviour (the full list)
+## 7. Changes to ERPNext behaviour
+
+The main ones, with the reason to know them. The full list, made from the code, is [reference/HOOKS_AND_JOBS.md](reference/HOOKS_AND_JOBS.md).
 
 | Change | App | Where |
 |---|---|---|
@@ -118,6 +120,12 @@ Rules: a function, hook or payload field the Bridge uses is public; changing it 
 | Delivery Note submit, cancel and delete tell the store | Bridge | `doc_events."Delivery Note"` |
 | Draft Sales Order, Customer, Contact, Address, Delivery Note created | Bridge | `woocommerce/orders.py`, `delivery.py` |
 | Desk Sales Invoice refused for a cashier-only user (till sales untouched) | Bridge | `tills.py`, `doc_events."Sales Invoice".validate` |
+| A price below the floor refused or sent for approval; purchases feed the cost used for it (off by default) | PIM | `itemproduct_pricing/` (D34) |
+| An Item needs a cost centre (off by default) | PIM | `services/item_cost_centre.py` (D35) |
+| Orders and invoices carry storefront, platform and store order number | Bridge | `order_tags.py` |
+| Stock changes, orders and till sales are noted for the shops | Bridge | `woocommerce/stock.py` |
+| Sales between our own companies are not rounded | Bridge | `internal_rounding.py` |
+| Supply orders, payments and a delivery plan follow a submitted Sales Order (each off by default) | Bridge | `supply_orders.py`, `payments.py`, `dispatch/` (ADR-0010, 0011, 0013) |
 | Accounts, price lists, groups, go-live set-up | CETECH-ERPNext | `erpnext/` (moved from the two apps) |
 
 A new row is a cross-repository change (§9).
@@ -168,7 +176,7 @@ Enforcement on GitHub Free is described in ADR-0007.
 
 ## 11. Decisions
 
-ADRs: `CETECH-ERPNext/docs/adr/`. Product decisions D1 to D30 stay in the PIM repository (`docs/DECISIONS.md`) because they are product rules.
+ADRs: `CETECH-ERPNext/docs/adr/`. Product decisions (D1 and up) stay in the PIM repository (`docs/DECISIONS.md`) because they are product rules.
 
 ## 12. Continuous development, integration, testing, delivery and deployment
 

@@ -1,6 +1,6 @@
 # Known issues and technical debt
 
-State on 23 December 2026. Each line says how we know. The open findings about screens and journeys have their own lists, which stay the source: [PIM audit](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/quality/EXPERIENCE-AUDIT.md) and [Bridge audit](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/quality/EXPERIENCE-AUDIT.md). What the Bridge still has to build is in its [job list](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/JOBS.md). Launch matters are on the [status page](../status/LAUNCH_STATUS.md).
+State on 24 December 2026. Each line says how we know. The open findings about screens and journeys have their own lists, which stay the source: [PIM audit](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/quality/EXPERIENCE-AUDIT.md) and [Bridge audit](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/quality/EXPERIENCE-AUDIT.md). What the Bridge still has to build is in its [job list](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/JOBS.md). Launch matters are on the [status page](../status/LAUNCH_STATUS.md).
 
 **Not listed here on purpose:** anything about security that is still open. That goes to the owner directly, never into a public file.
 
@@ -11,8 +11,7 @@ State on 23 December 2026. Each line says how we know. The open findings about s
 | K-01 | No real member of staff has been watched using the simple pages, and nobody has tried them with a screen reader | PIM audit EA-002, EA-006, EA-015 | "Easy" is measured in presses, not seen in people |
 | K-02 | No load test. The system has never been given many orders at once | Audit of 19 Dec; no test found in the repositories | We do not know the limit |
 | K-03 | Medusa's newer parts (order changes after the draft, daily comparison, promised day) were tried with stand-ins | Work record of the change; [Bridge 67](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/67), [Bridge 68](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/68) | Expect surprises of the kind in L-11 |
-| K-04 | **Both apps' suites did not run by themselves on a built image after 21 December.** `integration.yml` waited for "Suite image", which `auto-merge.yml` started with GitHub's own token, and such a run starts nothing after it. `auto-merge.yml` now starts it directly. Close this line once it has been seen to start for a new image | Workflow runs, read 23 Dec: last one 50883844715; 16 images since | Each app's own CI still runs. The two together, in the image that ships, are checked only by the rehearsal. The launch image was given its run by hand on 23 Dec (51467828596) |
-| K-05 | A growing number of switches that are off, with no single list of who turns each on, when and after which check | `PIM Settings`, `Bridge Store Connection` and the module settings | Finished work can stay unused, or be turned on without its check |
+| K-05 | Many switches that are off. [SWITCHES.md](../reference/SWITCHES.md) now lists every one from the code, but not who turns each on, when and after which check | Made from the record types of both apps, 24 Dec | Finished work can stay unused, or be turned on without its check (R-14) |
 | K-06 | Photo reading, AI suggestions and voice notes were tested with a stand-in for the provider | Work records; PIM audit EA-021 | Quality and cost on real goods are unknown |
 | K-07 | One PIM test failed once in CI and passed when repeated (`test_simple_pages`). The cause was not found | Work record, 23 Dec | If it fails again, look for the cause before running it again |
 
@@ -34,11 +33,17 @@ State on 23 December 2026. Each line says how we know. The open findings about s
 | K-14 | The pull request that records a new image's fingerprint is made by hand each time | [suite 87](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/87), [suite 100](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/100), [suite 103](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/103) | Let the image workflow open it (R-06) |
 | K-15 | `CHANGELOG.md` is one file for all parallel work | L-42 | R-06 |
 | K-16 | The minimum PIM version a Bridge needs is written in words only | Changelogs; the image build imports only the two `hooks` files | R-08 |
-| K-17 | A Medusa pack of several units is left out until [Bridge 80](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/80) is tried on staging | The pull request, a draft on purpose | After the launch |
-| K-18 | Two stock places for one product can split an order | One staging order, 23 Dec. The likely cause is known, not confirmed; [Bridge 80](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/80) | After the launch |
+| K-17 | A Medusa pack of several units and its single pieces are not added up in one basket by Medusa, so the switch Send Packs of Several Units stays off | [Bridge 80](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/80), merged 24 Dec after a trial on a real Medusa 2.24.0 | Wait for the Medusa team, then the owner's word on the pack's price |
+| K-18 | Two stock places for one product can split an order | One staging order, 23 Dec. [Bridge 80](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/80), merged 24 Dec, sends stock only to the place of the company that sells the product | Try it again on staging with that version, then close |
 | K-19 | A changed detail field sends every product again | L-16 | Count before each release |
 | K-20 | Two documents still called the app repositories private; they are public on purpose since 22 Dec | [ADR-0007](../adr/0007-ownership-on-github-free.md) and earlier text | ARCHITECTURE.md corrected with this review; branch protection can now be looked at again (R-12) |
+| K-21 | Medusa 2.24.0 refuses to mark part of an order line as delivered when all of that item's stock there is promised | Tried on a real Medusa, 24 Dec; the same at Medusa's own screen | [Bridge 80](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/80) works around it. Until that version is live, [section D of the update page](../runbooks/PRODUCTION_UPDATE_2026-12.md) |
+| K-22 | The laptop stack is built on Frappe 16.52.0 and ERPNext 16.51.1, CI on 16.60.2 and 16.60.0 | The Dockerfile and `ci.yml`, 24 Dec | R-20 |
+| K-23 | This repository has no licence file; both apps are MIT | The files, 24 Dec | The owner chooses (R-18) |
+| K-24 | Five record types have no description in their own file | [DATA_MODEL.md](../reference/DATA_MODEL.md), 24 Dec | Add one with the next change to each |
 
 ## Closed since the last review
 
-First review: nothing yet.
+| No. | What it was | How it was closed |
+|---|---|---|
+| K-04 | Both apps' suites did not run by themselves on a built image after 21 December, because a run started with GitHub's own token starts nothing after it | [suite 114](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/114), merged 24 December. VERIFIED an hour later: run 51500453832 was started by the workflow for the image recorded that night, and passed |
