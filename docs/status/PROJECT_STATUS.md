@@ -10,7 +10,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 |---|---|---|---|
 | Production | 0.30.0 | 0.23.0 | Since 24 Dec, 10:44. All checks passed, every new function off. The first hourly round to Medusa ran at 11:00 without an error. Not proved there yet: sending a product to Medusa, an order, a till sale |
 | Staging | 0.30.0 | 0.23.0 | Since 24 Dec, 03:35 |
-| Next for staging | 0.31.0 | 0.25.0 | Both released, the image is being built ([PR 141](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/141)) |
+| Next for staging | 0.31.0 | 0.26.0 | Bridge 0.25.0 is released; staging takes the one after it |
 
 ## In progress
 
@@ -83,12 +83,12 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Next steps
 
-1. PIM 0.31.0 and Bridge 0.25.0 on staging, then each switched-off function tried there, one at a time.
+1. PIM 0.31.0 and Bridge 0.26.0 on staging, then each switched-off function tried there, one at a time.
 2. Tell the teams above as each one works on staging.
 
 ## Updates
 
-- **24 Dec, 12:55.** Bridge 0.25.0 is released, for staging only. We plan to hold our staging deploy until the CETECH shop's sign-in test there has ended (planned 12:55 to 13:25). To AccessLobby and DonLoft: we build nothing on the shared staging server, and we are looking at which of our backups can go.
+- **24 Dec, 12:55.** Bridge 0.25.0 is released, for staging only. Our staging deploy waits until the CETECH shop's sign-in test there has ended (planned 12:55 to 13:25). To AccessLobby and DonLoft: we build nothing on the shared staging server, and we are looking at which of our backups can go, and have removed nothing yet.
 - **24 Dec, 12:26.** Medusa's team has built and locally tested the addresses for categories and trade prices; they go live after the shop has opened. The Bridge's three switches for categories, trade prices and packs stay off until then.
 - **24 Dec, 11:55.** All Bridge work planned for the next staging version is merged; Bridge 0.25.0 is in its release tests. The Delivery Engine team's API, events and HQ contract are on its master; our contract page now links there.
 - **24 Dec, 11:24.** The first 29 launch products are in the production PIM and wait for a second person's approval (launch status, 11:18). No prices or stock yet, and nothing sent to Medusa. A pack's price (Bridge PR 95) is merged. The next Bridge release for staging is 0.25.0, once PR 98 is in.
