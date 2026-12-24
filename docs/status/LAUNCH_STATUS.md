@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 18:49 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 19:02 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -104,6 +104,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 19:02.** Full test run of the image with PIM 0.32.0 and Bridge 0.27.0 passed at 19:00: 2,347 tests, none failed, 16 skipped. PIM 0.33.0 and Bridge 0.27.1 are still in their tests; staging takes all of it in one step. Production: no change.
 - **24 Dec, 18:49.** Dokploy for ERPNext production was updated at 18:48, as AccessLobby had announced; ERPNext production kept running with the same versions and answers normally. We wait for AccessLobby's 'finished' before any deploy. PIM 0.33.0 and Bridge 0.27.1 (small additions) are in their tests and go to staging in one step with 0.32.0 and 0.27.0.
 - **24 Dec, 18:32.** PIM 0.32.0 and Bridge 0.27.0 are released (tags) and their image is built. It is not on staging yet: that waits for the older Dokploy's update tonight and for 10 GB free there. Production: no change.
 - **24 Dec, 18:19.** Bridge 0.27.0 is released (tag). PIM 0.32.0: its last test is running.
