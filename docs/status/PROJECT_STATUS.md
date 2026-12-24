@@ -8,7 +8,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 | Place | PIM | Bridge | State |
 |---|---|---|---|
-| Production | 0.21.0 | 0.15.2 | The update to 0.30.0 and 0.23.0 is tested, rehearsed and loaded. It waits for the owner's word |
+| Production | 0.21.0 | 0.15.2 | **The update to 0.30.0 and 0.23.0 is running** (started 24 Dec, about 10:24) |
 | Staging | 0.30.0 | 0.23.0 | Since 24 Dec, 03:35 |
 | Next for staging | 0.31.0 | 0.24.0 | Released, image built. Goes on staging after the production update |
 
@@ -43,7 +43,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Waiting on the owner
 
-1. The word for the production update, and pressing Deploy.
+1. Pressing Deploy during the production update.
 2. The launch items in the launch status.
 3. How orders in dollars are paid.
 4. The first products for the CETECH shop (asked by its team).
@@ -63,7 +63,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 | Team | Waits for | Our answer |
 |---|---|---|
-| Matlao, Medusa, AccessLobby | Our production update | Ready; waits for the owner. The launch status says when it starts and ends |
+| Matlao, Medusa, AccessLobby | Our production update | Running since about 10:24. The launch status says when it ends |
 | Tool Tracker | Our turn on the shared production server to end | We write on [issue 117](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/117) |
 | CETECH shop | Quantity prices on staging | After the production update, no date. They have the exact data for a local test ([issue 84](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/84)) |
 | CETECH shop | Trade prices and the address for account requests | After the launch, no date ([issues 129](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/129) and [92](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/92)) |
@@ -82,12 +82,13 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Next steps
 
-1. Production update, on the owner's word.
+1. Finish the production update.
 2. PIM 0.31.0 and Bridge 0.24.0 on staging, then each switched-off function tried there, one at a time.
 3. Tell the teams above as each one works on staging.
 
 ## Updates
 
+- **24 Dec, 10:24.** Our production update has started, on the owner's word. Please start nothing on the older production Dokploy until the launch status says it is finished.
 - **24 Dec, 10:24.** Read all teams. The CETECH shop runs on staging, with payment off (its page). The Delivery Engine team has two requests for after the launch; we are preparing the answers.
 - **24 Dec, 10:20.** The owner decided what a pack costs. The CETECH shop's team is told.
 - **24 Dec, 10:17.** The owner decided how a basket with two sellers is paid. Matlao, Medusa and the CETECH shop are told.
