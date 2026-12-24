@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 12:55 Ghana time (UTC).** Other teams' repositories last read: 12:53.
+**Last update: 24 Dec 2026, 13:04 Ghana time (UTC).** Other teams' repositories last read: 12:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -88,6 +88,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 13:04.** The shared staging server has room again: 18 GB free, 76% full. We removed 2.6 GB of our older backups there, on the owner's yes. We asked AccessLobby to look at the values for staff sign-in on our staging ([issue 365](https://github.com/WB-DevWorld/AccessLobby/issues/365)).
 - **24 Dec, 12:55.** Bridge 0.25.0 is released, for staging only. Our staging deploy waits until the CETECH shop's sign-in test there has ended (planned 12:55 to 13:25). To AccessLobby and DonLoft: we build nothing on the shared staging server, and we are looking at which of our backups can go, and have removed nothing yet.
 - **24 Dec, 12:26.** Medusa's team has built and locally tested the addresses for categories and trade prices; they go live after the shop has opened. The Bridge's three switches for categories, trade prices and packs stay off until then.
 - **24 Dec, 11:55.** All Bridge work planned for the next staging version is merged; Bridge 0.25.0 is in its release tests. The Delivery Engine team's API, events and HQ contract are on its master; our contract page now links there.
