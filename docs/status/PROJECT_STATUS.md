@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 21:56 Ghana time (UTC).** Other teams' repositories last read: 21:23.
+**Last update: 24 Dec 2026, 21:56 Ghana time (UTC).** Other teams' repositories last read: 21:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,17 +15,21 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 Closing time for the one production update before the opening: **Friday 25 December, 20:00.** New functions come switched off.
 
-| Work | State, 24 Dec, 21:40 |
+| Work | State, 24 Dec, 21:56 |
 |---|---|
 | Opening of the shops | See the launch status |
 | Next version for staging: PIM 0.33.1, Bridge 0.27.2, with the repairs for waiting changes and stopped goods | Released; full test run going ([PR 173](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/173), draft). Staging on 25 December from 06:00, if 10 GB are free |
 | Trade prices for business customers | A read-only preview and the steps for the staging trial ([Bridge PR 122](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/122)), open |
 | Picture store: smaller pictures, the mark "made with AI", pictures of past orders | [Bridge PR 118](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/118), open |
-| Private papers and size guides | [PIM PR 111](https://github.com/WB-DevWorld/cetech_pim/pull/111), draft |
-| Ready-made kinds: eight categories that ask for safety facts | [PIM PR 112](https://github.com/WB-DevWorld/cetech_pim/pull/112), open |
-| Lasting ids for products, versions and packs | [PIM PR 114](https://github.com/WB-DevWorld/cetech_pim/pull/114), draft |
+| Private papers and size guides | [PIM PR 111](https://github.com/WB-DevWorld/cetech_pim/pull/111), open |
+| Lasting ids for products, versions and packs; dangerous goods; the edition of a ready-made kind | [PIM PR 115](https://github.com/WB-DevWorld/cetech_pim/pull/115), open. It takes the place of PRs 112, 114 and 116 |
+| Barcode, size and weight at check-in | [PIM PR 117](https://github.com/WB-DevWorld/cetech_pim/pull/117), open |
+| Daily Sales and Profit report | [Bridge PR 123](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/123), open |
+| Payments checked with Paystack | [Bridge PR 124](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/124), open |
+| Waiting orders no longer fill the round; no half CFA francs | [Bridge PR 125](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/125), open |
+| Stopped products come off sale at WooCommerce | [Bridge PR 126](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/126), open |
+| The Delivery Engine is told how a delivery goes; rider's cash handed in | [Bridge PR 127](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/127), open |
 | Rules for choosing a product's category | Started tonight |
-| Rest of the Bridge's work, fulfilment, product check-in, daily sales report | Started again tonight; no pull request open yet |
 | Staff sign-in with AccessLobby, beside the password | On at staging since 19:27 and tried there by the owner; two tests left ([AccessLobby issue 365](https://github.com/WB-DevWorld/AccessLobby/issues/365)). Off on production |
 
 ## On staging, switched off, not yet tried there
@@ -58,6 +62,8 @@ Closing time for the one production update before the opening: **Friday 25 Decem
 2. How orders in dollars are paid.
 3. How the CETECH shop opens with two selling companies, and which colours and sizes first.
 4. The storage for the shared picture store.
+5. Who is called on Monday 28 December if something breaks on our side.
+6. A person to read the box of item `43289` and take four more photos, for the product page the design shows.
 
 ## What we need from other teams
 
@@ -77,7 +83,7 @@ Closing time for the one production update before the opening: **Friday 25 Decem
 |---|---|---|
 | CETECH shop | Quantity prices on staging | Next on staging: we make a practice product first. They have the exact data for a local test ([issue 84](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/84)) |
 | CETECH shop | Product page: model, summary, uses, barcode, groups of specifications, goes-with products | Merged, off until ticked, in the next staging release. Matlao agrees, after the opening and on staging first ([its issue 121](https://github.com/WB-DevWorld/Complicated-Storefront/issues/121)) |
-| Medusa, Matlao | Our last production update before the opening | Planned for the morning of Sunday 27 December, once the owner has confirmed the day to us. Products can go earlier, as drafts, once a person has approved them ([issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)) |
+| Medusa, Matlao | Our last production update before the opening | Planned for the morning of Sunday 27 December, once the owner has confirmed the day to us. Products follow after it, once a person has approved them ([issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)) |
 | CETECH shop | Trade prices and the address for account requests | After the launch, no date ([issues 129](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/129) and [92](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/92)) |
 | Matlao | The web address of the picture store before it is switched on | We write to them first |
 | Delivery Engine | Our word on its Delivery HQ contract 0.2, and what dispatch, tracking and proof of delivery need | Answered, after the launch; the seller on a delivery quote is still open ([issue 120](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/120), [Bridge issue 96](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/96)) |
