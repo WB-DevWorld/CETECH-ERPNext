@@ -7,7 +7,7 @@ In order of value for the effort. "Who" says who can take the step. Nothing here
 | No. | Do | Why | Who | State |
 |---|---|---|---|---|
 | R-01 | Take one product from a photo to a paid, delivered and refunded order on staging, and repeat it after each release that touches orders | W-01. No whole order has gone through on the launch versions | Launch thread, with the owner for the payment | Open |
-| R-13 | Start `integration.yml` from `auto-merge.yml` after a new image, as "Suite image" and "Staging deploy" already are; until then, start it by hand for the launch image | K-04 | An agent; the launch thread decides when | Open |
+| R-13 | Start `integration.yml` from `auto-merge.yml` after a new image, as "Suite image" and "Staging deploy" already are; until then, start it by hand for the launch image | K-04 | An agent; the launch thread decides when | Changed; watch it on the next image |
 | R-02 | Keep a small set of questions to the real staging shops as a script, with their answers as test data | L-11, W-08 | An agent | Open |
 | R-11 | One list each morning of what only the owner can do: what, why, how long, by when | W-17 | Coordinator | Open |
 | R-04 | Put every format shared with another team in `docs/contracts/`, with an example, a version and an owner | L-12, W-09 | Whoever changes it | Begun: Delivery HQ |
