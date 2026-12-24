@@ -1,0 +1,193 @@
+# Project history
+
+What was done, why, and what came of it. Times are UTC. States are as of 23 December 2026, 23:50.
+
+## In short
+
+| Period | What happened |
+|---|---|
+| 16 Oct to 3 Nov | The PIM's foundation: products, offers, listings, review, sealed copies, a WooCommerce plan that sends nothing. First practice site and images in `cetech-platform` |
+| 1 to 2 Nov | This repository begins, as `Frappie-prod`: suite images and Compose files for a system on several servers |
+| 11 to 14 Nov | First walk of the PIM as real staff roles. 0.9.0 to 0.14.0. The store part is split into its own app, the Commerce Bridge |
+| 17 Nov to 6 Dec | The Bridge learns to send products, stock and prices and to read orders. Staff pilots. PIM 0.20.4, Bridge 0.14.0 |
+| 15 to 17 Dec | Architecture audit. Three repositories with clear owners, one image build, automatic merging, a new staging, the overselling fix |
+| 18 to 21 Dec | Medusa support, first production installation, one shop company with supplying businesses, sales rules, the pricing engine, automatic releases |
+| 22 to 23 Dec | Simple staff pages, products from photos, words for each place, the website's catalogue loaded, one picture store, preparation for the 26 December launch |
+
+By then: 132 commits here, 465 in the PIM, 415 in the Bridge, 20 in `cetech-platform`; 35 PIM releases (from 0.9.0) and 38 Bridge releases.
+
+## Tasks
+
+Each entry says what it was for, how it was done, what got in the way, how it ended, what is left and what would have made it better.
+
+### H-01. PIM foundation (16 Oct to 3 Nov)
+
+- **Why:** product text, pictures and approval had no home outside the shop itself.
+- **How:** a Frappe app beside ERPNext. Products, sellable offers, listings for each place of sale, a review with a second person, and a sealed copy (snapshot) of what was approved. A plan for WooCommerce was built that could not send, so it could be checked safely.
+- **Changed:** `cetech_pim` from nothing to 0.8.2.
+- **Got in the way:** nothing recorded at the time. The next task showed what had been missed.
+- **Outcome:** the data model held: the sealed copy and the versioned publication contract are still the base of everything sent today.
+- **Better:** walk it as a real user in the first week (L-30).
+
+### H-02. Pilot readiness (11 to 14 Nov)
+
+- **Why:** staff had to take 10 to 20 real products to approval without a developer beside them.
+- **How:** a walk through the screens as Editor, Reviewer and Manager, then fixes in the order the walk gave, each released separately.
+- **Got in the way:** the walk found 19 places where a role was stuck or slowed. The worst: the form that adds a picture had no way to upload one. Four versions of one paint took twelve forms.
+- **Outcome:** 0.9.0 to 0.14.0 in four days. Codes were made plain: they identify and say nothing else (D21).
+- **Left:** the deeper problem, one product spread over six record types, waited until 22 December (H-19).
+
+### H-03. Two apps instead of one (13 Nov)
+
+- **Why:** the PIM should name no store.
+- **How:** the WooCommerce parts moved to `cetech_commerce_bridge`. Record types kept their names so that their rows stayed. Tried on two sites with data, comparing counts and fingerprints before and after.
+- **Outcome:** worked without data loss. But the Bridge still used the PIM's internals and its exact image, so every PIM release needed a Bridge release too. Solved in H-07.
+
+### H-04. The Bridge's engine and WooCommerce (14 Nov to 6 Dec)
+
+- **Why:** approved products, stock and prices had to reach the shop, and orders had to come back.
+- **How:** the engine first (a lasting list of what goes out and comes in, attempts, retries, a stop for a person), then read-only looks at a staging shop, then products, stock, prices and orders. Independent checkers followed the written test sheets.
+- **Changed:** Bridge 0.1.0 to 0.14.0.
+- **Outcome:** products, stock, prices, wholesale group prices, orders, customers and comparisons work against a staging shop. See the [job list](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/JOBS.md).
+- **Left:** stock could still be sold twice (H-08).
+
+### H-05. First practice site (28 Oct to 3 Nov)
+
+- **Why:** the PIM needed a real site.
+- **How:** a stock ERPNext image, then three apps, then twelve, in `cetech-platform`.
+- **Outcome:** retired. Its rules for restores, image identity and upgrades on a live site were kept in [FROM_CETECH_PLATFORM](../runbooks/FROM_CETECH_PLATFORM.md).
+
+### H-06. Architecture audit (15 Dec)
+
+- **Why:** four repositories, unclear owners, several AI sessions at work at once.
+- **How:** all code read; options compared; a hybrid recommended. The owner then set the number of repositories at three, and the plan was rewritten the same day.
+- **Changed:** [ARCHITECTURE.md](../ARCHITECTURE.md), [MIGRATION.md](../MIGRATION.md), ADR-0001 to 0008 ([suite 5](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/5)); the archive of `cetech-platform`.
+- **Got in the way:** the plan said production ran Frappe 15. The staging work read the live version a day later: it was already 16.54, so the "biggest risk" did not exist ([suite 11](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/11)).
+- **Outcome:** one home for architecture, images, releases and site scripts.
+- **Left:** two repository renames and the removal of old script copies, both held until after the launch.
+
+### H-07. A public surface between the apps (16 Dec)
+
+- **Why:** the Bridge reached into about 18 internal parts of the PIM.
+- **How:** `cetech_pim/api.py` names what other apps may use; a test in the Bridge fails on any other import ([PIM 47](https://github.com/WB-DevWorld/cetech_pim/pull/47), [Bridge 25](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/25), [ADR-0005](../adr/0005-pim-public-surface.md)).
+- **Outcome:** the apps can be released apart. The minimum version still has to be right (L-03).
+
+### H-08. Overselling (16 to 17 Dec)
+
+- **Why:** the stock figure sent to the shop left out web orders not yet submitted and till sales not yet booked, so the same goods could be sold twice.
+- **How:** both are now taken off, and a change reaches the shop in about a minute ([Bridge 26](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/26), [Bridge 28](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/28)).
+- **Got in the way:** the code took hours; getting it to staging took a day. The new Bridge was built with an old PIM and the update failed on a missing module. A tag was made one commit early. A failed image pull was called "registry lag" and given retries ([suite 29](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/29)); the server's log showed a missing read permission ([suite 30](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/30)).
+- **Outcome:** on staging 17 Dec. This day led directly to automatic releases (H-15).
+
+### H-09. New staging and rehearsals (15 to 18 Dec)
+
+- **Why:** nothing should reach production that has not run on a copy of its data.
+- **How:** staging as its own project, deployed from a release manifest ([suite 16](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/16), [suite 20](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/20)). The update was rehearsed on copies of production, with a timed way back.
+- **Got in the way:** the first recorded image fingerprint could not be pulled ([suite 10](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/10)); one tag was built twice ([suite 15](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/15)); an official app the old production used was missing from the new image ([suite 12](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/12)).
+- **Found by it:** a nightly job on the old system had been failing without anyone knowing (L-08).
+- **Outcome:** three clean rehearsals before the first production installation.
+
+### H-10. Moving the work to another computer (16 Dec)
+
+- **Why:** the project lived on one laptop.
+- **How:** a read-only comparison of both machines by file fingerprint, a full backup, additions only, then a second comparison.
+- **Got in the way:** code moved easily because it was on GitHub. The private folder, stored keys, linked Git worktrees and scheduled checks did not: each needed its own step.
+- **Outcome:** everything verified on the new machine; one last comparison before the old one is retired was asked for on 20 Dec. We did not see its result.
+
+### H-11. Medusa as a second kind of store (17 to 21 Dec)
+
+- **Why:** the new shops sell through Medusa.
+- **How:** first orders and stock, then products and prices, then fulfilment, payments, addresses and tax lines. Each has its own switch, off by default ([ADR-0009](../adr/0009-medusa-as-a-bridge-store-kind.md), [Bridge 32](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/32), [Bridge 34](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/34), [Bridge 36](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/36), [Bridge 38](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/38), [Bridge 43](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/43)).
+- **Got in the way:** the first real product was refused as a duplicate. The Bridge asked Medusa for one code with a parameter Medusa ignores, so Medusa answered with every product ([Bridge 40](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/40)). All tests had passed, because the stand-in for Medusa behaved as we expected and not as Medusa does.
+- **Outcome:** a product, its stock, a simulated order and its delivery went around the full circle on staging on 18 Dec, with no real money.
+- **Left:** packs of several units ([Bridge 80](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/80), a draft), categories and group prices.
+
+### H-12. First production installation (18 to 19 Dec)
+
+- **Why:** the shop teams needed ERPNext with both apps.
+- **How:** the existing system was updated in place. A clean new installation and a two-step move had been considered and rejected: more freezes, no tested data mapping.
+- **Got in the way:** the connection test to the shop passed, but nothing was sent. The test ran on one machine and the background jobs on another (L-07).
+- **Outcome:** PIM 0.21.0 and Bridge 0.15.2 on production, sending on, order reading off until a practice order.
+
+### H-13. Who sells and who supplies (18 to 21 Dec)
+
+- **Why:** several businesses share a till, a website and one checkout.
+- **How:** first one company with a cost centre for each business; two days later a shop company that sells, with supplying companies behind it ([ADR-0011](../adr/0011-shop-company-sells.md), [suite 45](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/45)). Every product and order line names its owner ([PIM 54](https://github.com/WB-DevWorld/cetech_pim/pull/54), [Bridge 52](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/52)).
+- **Got in the way:** the model changed after code for the earlier one was merged ([suite 36](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/36)).
+- **Outcome:** built, and run on staging.
+- **Better:** settle the seller, the owner of the goods and the receiver of the money before building checkout, books or orders (W-02).
+
+### H-14. Where a product may be sold (21 Dec)
+
+- **Why:** the shop team and ours both wanted to decide.
+- **How:** one rule: only upstream can say yes, either side can say no (D33, [PIM 56](https://github.com/WB-DevWorld/cetech_pim/pull/56), [Bridge 53](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/53)).
+- **Outcome:** clean split of work between two teams. The Medusa team added its own guard, since Medusa accepted a product in a cart that was not in the shop's channel.
+
+### H-15. Automatic releases (21 Dec)
+
+- **Why:** H-08.
+- **How:** a version and changelog heading on main make the tag; a manifest change builds the image and deploys staging ([PIM 60](https://github.com/WB-DevWorld/cetech_pim/pull/60), [Bridge 56](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/56), [suite 66](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/66)); a manifest records what production runs ([suite 68](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/68)).
+- **Got in the way:** a merge made by GitHub's own token starts no other workflow, so the first tag never came ([PIM 62](https://github.com/WB-DevWorld/cetech_pim/pull/62), [Bridge 59](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/59)).
+- **Outcome:** first release without hands on 21 Dec at 22:30. Eleven more app releases followed by the evening of 23 Dec.
+
+### H-16. Pricing engine (21 to 23 Dec)
+
+- **Why:** nothing stopped a sale below cost plus margin.
+- **How:** a separate module inside the PIM that neither imports the PIM nor is imported by it, so it can move out later (D34, [PIM 58](https://github.com/WB-DevWorld/cetech_pim/pull/58)).
+- **Got in the way:** the requirement had been written down for days. An audit on 19 Dec named the gap, but nobody was given the work until the owner asked on 21 Dec. After release, till staff could see cost on an Item ([PIM 63](https://github.com/WB-DevWorld/cetech_pim/pull/63)) and later on another form ([PIM 84](https://github.com/WB-DevWorld/cetech_pim/pull/84)).
+- **Outcome:** on staging, starting at "do nothing".
+
+### H-17. The website's catalogue into ERPNext (22 Dec)
+
+- **Why:** thousands of products existed only on the website.
+- **How:** the shop's own export, matched by code and name. Everything unclear went in disabled, with a list for a person. A trial of about a hundred, an undo, a full run on staging, then production.
+- **Got in the way:** the website refuses automated reading. We did not work around that; the owner made the export.
+- **Outcome:** loaded, with no existing Item changed.
+- **Left:** look-alikes and missing prices wait for a person; groups and brands are corrected after the launch ([suite 111](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/111)).
+
+### H-18. The PIM makes the ERPNext Item (22 to 23 Dec)
+
+- **Why:** staff had to enter a product twice.
+- **How:** tried on staging with one trial paint, from creation to the test shop (D35, [PIM 65](https://github.com/WB-DevWorld/cetech_pim/pull/65), [PIM 67](https://github.com/WB-DevWorld/cetech_pim/pull/67), [PIM 72](https://github.com/WB-DevWorld/cetech_pim/pull/72)).
+- **Got in the way:** the stock unit was silently ERPNext's default and not the one set; the picture did not arrive because the site did not know its own web address; the note about it named the wrong cause ([Bridge 66](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/66)); "Send products now" sent everything ([Bridge 63](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/63)).
+- **Outcome:** passed on staging. Planned for production at the end of the second launch update.
+
+### H-19. A PIM that staff can use (22 to 23 Dec)
+
+- **Why:** the owner asked whether a 16-year-old could use it. The honest answer was no.
+- **How:** other systems studied; one simple page over the same records (D36, [PIM 66](https://github.com/WB-DevWorld/cetech_pim/pull/66)). The next day one layout for every page of both apps (D44, [PIM 86](https://github.com/WB-DevWorld/cetech_pim/pull/86); [PIM 85](https://github.com/WB-DevWorld/cetech_pim/pull/85) and [Bridge 73](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/73) open).
+- **Outcome, measured by script:** a simple product went from 39 presses, 7 typed boxes and 6 forms to 15 or 16 presses, 4 boxes and 1 page.
+- **Left:** no real member of staff has been watched using it (K-01).
+
+### H-20. Products from photos, and words for each place (22 to 23 Dec)
+
+- **Why:** staff photograph goods first; and one English text served the whole world.
+- **How:** photos start a draft; suggestions stand beside each box and a person accepts or leaves them (D37, D38, [PIM 70](https://github.com/WB-DevWorld/cetech_pim/pull/70), [PIM 74](https://github.com/WB-DevWorld/cetech_pim/pull/74)). Five ideas were taken from the Matlao team's AI and four were rejected with reasons, such as AI-made product photos and publishing without a person.
+- **Outcome:** on staging. Tested with a stand-in for the AI, never with a real key or real goods.
+
+### H-21. One picture store (22 to 23 Dec)
+
+- **Why:** each shop kept its own copy of every picture.
+- **How:** each file stored once, and a choice for each product and shop: shared, own choice, or left to the shop (D42, D43, [PIM 78](https://github.com/WB-DevWorld/cetech_pim/pull/78), [PIM 79](https://github.com/WB-DevWorld/cetech_pim/pull/79), [Bridge 60](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/60)).
+- **Got in the way:** Frappe's uploader shrank photos before the PIM saw them ([PIM 68](https://github.com/WB-DevWorld/cetech_pim/pull/68)). A choice changed and then changed back never reached the shop; the check on staging found it hours before a production window ([PIM 81](https://github.com/WB-DevWorld/cetech_pim/pull/81)).
+- **Outcome:** released in PIM 0.29 and Bridge 0.22, switched off until the bucket exists.
+
+### H-22. Delivery (20 to 23 Dec)
+
+- **Why:** nobody had set out how an order is packed, priced and delivered for each company and shop.
+- **How:** a blueprint, then "Delivery HQ": the existing Delivery Engine's core as the one calculator for every shop ([ADR-0012](../adr/0012-delivery-hq-connected-mode.md), [suite 107](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/107)).
+- **Got in the way:** the first blueprint was written without reading the owner's own earlier plan. It gave order completion to the wrong system and proposed a courier service the owner had ruled out. Corrected the same day.
+- **Outcome:** a contract and set-up scripts are merged ([suite 112](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/112)); the Bridge's parts wait until after the launch ([Bridge 77](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/77), [Bridge 79](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/79)).
+
+### H-23. Whole-project review and quality standard (21 Dec)
+
+- **Why:** a check before the cut-over to a new year.
+- **How:** requirements, code, plans and other teams' documents compared; a shared [quality standard](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/quality/STANDARD.md) with a gate that only reports for its first month ([PIM 59](https://github.com/WB-DevWorld/cetech_pim/pull/59), [Bridge 55](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/55)).
+- **Outcome:** a numbered list of open findings in each app. The owner rejected a freeze on new functions, so new work goes behind switches instead.
+
+### H-24. Launch preparation (23 Dec, still running)
+
+- **Why:** a first shop opens on 26 December, or when the Medusa team's new servers have passed their tests.
+- **How:** one thread owns releases, staging, rehearsal and production, with written merge rules, a runbook ([suite 89](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/89), [suite 90](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/90)) and a public status page.
+- **Got in the way:** the versions chosen for the launch changed three times in a day. Two production windows closed without a deploy, because the one press that belongs to the owner did not come in time. Both ended at the announced minute with everything switched back on and checked.
+- **State when this was written:** not launched. Production still runs the versions of H-12. PIM 0.29.1 with Bridge 0.22.0 passed on staging and on a copy of production. See [the status page](../status/LAUNCH_STATUS.md).

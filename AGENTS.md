@@ -1,9 +1,9 @@
 # AGENTS.md: CETECH-ERPNext (the suite)
 
-Read this, then `docs/ARCHITECTURE.md`. Owner and only approver: Frank.
+Read this, then `docs/ARCHITECTURE.md`, then `docs/knowledge/AI_AGENT_GUIDE.md` (what went wrong before and how to avoid it). Owner and only approver: Frank.
 
 ## This repository owns
-- The architecture: `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/CONNECTIONS.md`, `docs/contracts/`, `docs/plans/`, `docs/runbooks/`.
+- The architecture: `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/CONNECTIONS.md`, `docs/contracts/`, `docs/plans/`, `docs/runbooks/`, `docs/knowledge/` (history and lessons, reviewed every three days).
 - The Frappe 16 base (`base/`, upstream apps pinned by commit), the suite image (`image/`), the Insights image (`insights/`).
 - Release manifests (`release/manifests/`): base digest, app tags, image digest, rehearsal evidence.
 - Dokploy Compose for production (four OVH servers: application, workers, database, insights) and staging (own project on the staging server), with `*.env.example` only.

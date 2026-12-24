@@ -83,8 +83,12 @@ for folder in ('sites', 'erpnext'):
         done = subprocess.run(['bash', '-n', str(path)], capture_output=True, text=True)
         if done.returncode:
             issues.append(f'{path.relative_to(root)}: {done.stderr.strip()}')
+# The history and lessons: links and numbers in docs/knowledge/ must lead somewhere.
+sys.path.insert(0, str(root / 'scripts'))
+import check_knowledge_links
+issues += check_knowledge_links.problems()
 if issues:
     print('\n'.join('FAIL '+i for i in issues), file=sys.stderr)
     sys.exit(1)
 
-print('Static validation passed: app manifests, release images, Compose syntax, workflow YAML, and site and ERPNext scripts.')
+print('Static validation passed: app manifests, release images, Compose syntax, workflow YAML, site and ERPNext scripts, and the knowledge pages.')
