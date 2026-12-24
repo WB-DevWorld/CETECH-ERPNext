@@ -126,14 +126,14 @@ The outside check brought 28 points (P13 to P18, T1 to T6, R1 to R6, DE1 to DE8,
 | DE1 | The family's way of carrying is a start, and a pack may have its own | To build |
 | DE2, DE7 | Delivery HQ gets a record for each piece and pack under the code it is sold by. Pickup Only becomes `collection_only` | Built, preview only |
 | DE3 | More pieces than one trip carries: charge by the trip, and a quote by staff above a highest number | Delivery Engine and storefront |
-| DE5 | A mark `dangerous`, worked out from the dangers | After Delivery HQ knows the mark |
+| DE5 | A mark `dangerous`, worked out from the dangers | Delivery HQ's code accepts it since 24 December (acid, poison, pressure or explosives), and the service runs nowhere yet. An older copy refuses the whole set because of it, so the Bridge first checks that the service is new enough. The sending is to build |
 | DE6 | The battery box means lithium, and is ticked only where practically the whole kind has one | Built |
 | DE8 | Nobody asks Delivery HQ about services, tickets and downloads | With the marks |
 
 **A third round, on the same evening:**
 
 - **Eight more categories move** (Tool Tracker): extension cords, diving regulators, pool heaters, sauna heaters, electric knives, wood stoves and rugby headgear go to kinds that ask for what can hurt somebody, and lighters and matches get a kind of their own. In cetech_pim pull request 112, which waits until the opening is over. Hunting knives keep having no lowest age here until somebody who knows the law says otherwise.
-- **A product that Delivery HQ can't read is refused alone** (Delivery Engine). The rest of the set is taken, the answer stays `200` and lists `refused` with `product_code` and `reason`. The refused product then has no delivery price and no collection, and its old facts are never used. **The Bridge must show the list to staff.** Nothing is sent to Delivery HQ yet, so this goes into the first version of the sending: an answer with refusals is recorded as *partly taken*, never as done, and the same product shows up until it is accepted. If the answer has no `refused` field, the Bridge says that it doesn't know.
+- **A product that Delivery HQ can't read is refused alone** (Delivery Engine). The rest of the set is taken, the answer stays `200` and lists `refused` with `product_code` and `reason`, and a short code and the field's name for programs. The refused product then has no delivery price and no collection, and its old facts are never used. **The Bridge must show the list to staff.** Nothing is sent to Delivery HQ yet, so this goes into the first version of the sending: an answer with refusals is recorded as *partly taken*, never as done, and the same product shows up until it is accepted. If the answer has no `refused` field, the Bridge says that it doesn't know.
 - `null` or a missing mark in `cetech_handling` means "nobody looked" for every shop, and never "no" (Medusa tried it, Matlao agrees).
 
 No seller, business or buyer counts as verified because of an AccessLobby account today. "Verified purchase" comes from the order.
