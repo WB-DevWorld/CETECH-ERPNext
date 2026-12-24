@@ -17,7 +17,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Work | State |
 |---|---|
 | Opening of the Matlao shop | See the launch status |
-| Staff sign in with AccessLobby, beside the password | In review ([Bridge PR 102](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/102), [ADR-0015](https://github.com/WB-DevWorld/CETECH-ERPNext/tree/main/docs/adr)), switched off, not for the launch |
+| Staff sign in with AccessLobby, beside the password | Merged ([Bridge PR 102](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/102), [ADR-0015](https://github.com/WB-DevWorld/CETECH-ERPNext/tree/main/docs/adr)), switched off, not for the launch |
 | Full project record | First part merged: start at the [index](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/PROJECT_KNOWLEDGE_INDEX.md). The PIM and Bridge parts are merged too |
 
 ## Merged, switched off, not yet tried on staging
