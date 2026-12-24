@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 20:26 Ghana time (UTC).** Other teams' repositories last read: 20:23.
+**Last update: 24 Dec 2026, 20:30 Ghana time (UTC).** Other teams' repositories last read: 20:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -9,7 +9,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Place | PIM | Bridge | State |
 |---|---|---|---|
 | Production | 0.30.0 | 0.23.0 | Since 24 Dec, 10:44. All checks passed, every new function off. The first hourly round to Medusa ran at 11:00 without an error. Not proved there yet: sending a product to Medusa, an order, a till sale |
-| Staging | 0.31.0 | 0.26.1 | **Probably down since 24 Dec, 20:01**, with most of the shared server; being checked. Before that: Bridge 0.26.1 since 24 Dec, 16:36. Checked 16:51: no new errors, everything new is off. Full test run passed: 2,347 tests, none failed, 16 skipped |
+| Staging | 0.31.0 | 0.26.1 | Down from 20:01 to 20:26 on 24 Dec with most of the shared server, and checked since. Bridge 0.26.1 since 24 Dec, 16:36. Checked 16:51: no new errors, everything new is off. Full test run passed: 2,347 tests, none failed, 16 skipped |
 
 ## In progress
 
@@ -94,6 +94,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 20:30.** **Our staging runs again since 20:26:** all 24 containers were started as they were, databases closed cleanly, versions and counts as before, no new errors, and a backup was taken after it. Other teams' apps there were still stopped at 20:24. No clean-up there, please, until every team has written that its apps run ([AccessLobby issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367)).
 - **24 Dec, 20:26.** **The shared staging server went down at 20:01**, when a command of another team crashed Docker there ([AccessLobby issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367)). By Matlao's reading our containers there are stopped too; we are checking and have changed nothing yet. **Please don't remove or clean up anything of ours there, the job at 23:50 included.** No effect on production was reported. Our next version, PIM 0.33.1 and Bridge 0.27.2 with both repairs, is in its checks; staging gets it on 25 December at the earliest.
 - **24 Dec, 19:58.** The Bridge's repair for waiting changes is merged ([PR 117](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/117)); a second one, for goods that are stopped and have no price any more, is in its checks ([PR 120](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/120)). Both are meant for the update before the opening. No product opens with packs, in either shop. The CETECH shop's signed-in test order on staging passed (its page). The debate about the long-term product architecture gave 26 decision records, all proposed and none decided by the owner ([PR 167](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/167)).
 - **24 Dec, 19:41.** Staff sign-in with AccessLobby is on at our staging since 19:27; the owner connected an account, signed out and signed in again (19:39). Two tests are left there: refusal without a grant, and signing out of all apps ([AccessLobby issue 365](https://github.com/WB-DevWorld/AccessLobby/issues/365)). It stays off on production.
