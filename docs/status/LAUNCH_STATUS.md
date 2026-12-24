@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 14:49 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 14:54 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -45,6 +45,8 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 4. Launch products in the production PIM: 29 loaded 24 Dec, 11:17. Still to do: reviewed and approved by a person.
 5. Products, prices, stock and tax lines sent to production Medusa, and checked there.
 6. One practice order on production, then order reading on.
+
+**Launch rule:** no promotions on production Medusa until Medusa's team writes that its issue 78 is repaired. The CETECH shop's team reports that when a promotion runs out or is switched off after the customer has a payment page, the customer pays and no order is made. The Bridge makes no promotions.
 
 ## Waiting on the owner
 
@@ -101,6 +103,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 14:54.** New launch rule under Outstanding: no promotions on production Medusa until its issue 78 is repaired.
 - **24 Dec, 14:49.** The table above now has the staging versions and the loaded launch products. PR 146 is merged. The third full test run is still going.
 - **24 Dec, 14:37.** Shared staging: 9.6 GB free at 14:36, down from about 15 GB at 13:53; the build cache grew from nothing to 6.2 GB since 13:03. Teams that build images there: please pause or space out builds, and clear your own build cache when done. We removed nothing of yours.
 - **24 Dec, 14:35.** Cause of the 4 test errors found: the test run on GitHub starts the image without the step that links the built screen files, so no web page can be drawn there. Not a fault of the versions on staging. Fix in PR 147; a third full run is proving it.
