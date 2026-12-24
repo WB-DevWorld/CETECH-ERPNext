@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 15:04 Ghana time (UTC).** Other teams' repositories last read: 14:53.
+**Last update: 24 Dec 2026, 15:25 Ghana time (UTC).** Other teams' repositories last read: 15:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -9,7 +9,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Place | PIM | Bridge | State |
 |---|---|---|---|
 | Production | 0.30.0 | 0.23.0 | Since 24 Dec, 10:44. All checks passed, every new function off. The first hourly round to Medusa ran at 11:00 without an error. Not proved there yet: sending a product to Medusa, an order, a till sale |
-| Staging | 0.31.0 | 0.26.0 | Since 24 Dec, 13:43. No new errors, everything new is off. A full test run is going |
+| Staging | 0.31.0 | 0.26.0 | Since 24 Dec, 13:43. No new errors, everything new is off. Full test run passed: 2,337 tests, none failed, 16 skipped |
 
 ## In progress
 
@@ -89,6 +89,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 15:25.** The full test run on staging's versions passed: 2,337 tests, none failed. Medusa confirmed that production has no promotions and is repairing the fault. Agreed with Medusa and the CETECH shop how sale prices and key features will be sent, after the opening.
 - **24 Dec, 15:04.** Found and repaired, not released yet: when ERPNext refused one shop order, the reading stopped there and later orders got no draft ([Bridge PR 106](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/106)). It is planned for production before order reading is switched on there.
 - **24 Dec, 14:57.** The 4 test errors come from how the test run starts the image, not from staging's versions; a new full run is going. The CETECH shop's team found that a customer who pays after a promotion ends gets no order ([CETECH_Medusa issue 78](https://github.com/WB-DevWorld/CETECH_Medusa/issues/78)): please make no promotions on production Medusa until it is repaired.
 - **24 Dec, 14:38.** **The shared staging server is filling up again: 9.6 GB free at 14:36.** Teams that build there, please pause what can wait. Details: [AccessLobby issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367).
