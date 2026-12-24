@@ -69,6 +69,6 @@ An AI buyer asks live and never trusts a copy. Outside marketplaces get a fixed 
 
 ## What the other teams said, and what changed
 
-The sceptic of the Tool Tracker team wants a trigger, and has one here. The storefront's ERPNext and integration reviews want one stock authority before used goods are sold in several places: **recorded as a disagreement.** Medusa proposes the same four steps as this record. Its third step is that the till asks for a hold through a small address of *ours*, so that the engine behind it can be exchanged. Until its test we take that as the cheapest form of point 11.
+The sceptic of the Tool Tracker team wants a trigger, and has one here. The storefront's ERPNext and integration reviews want one stock authority before used goods are sold in several places: **recorded as a disagreement.** Medusa proposes the same four steps as this record. Its third step is that the till asks for a hold through a small address of *ours*, so that the engine behind it can be exchanged. Until the race on staging we take that as the cheapest form of point 11. Who keeps the shared hold stays **UNRESOLVED**.
 
 - The storefront's text for this question has the tables for such a ledger, ready for the day the number is reached (comment 8043932377).

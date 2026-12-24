@@ -51,7 +51,7 @@ A merged protocol, stable for two years, can become our public shape. Signing st
 
 ## What the other teams said, and what changed
 
-**Yes from us.** Delivery Engine: yes, and delivery in a feed is information as well. POII: yes. Medusa and AccessLobby have not answered.
+**Yes from us.** Delivery Engine: yes, and delivery in a feed is information as well. POII and Medusa: yes. AccessLobby has not answered.
 
 - On point 5 we side with the author: new and used get a page each. Our check for Google's file already refuses new and used in one group.
 - Google's file must stop saying *new* when nobody filled in the condition. It is the next repair after the opening.

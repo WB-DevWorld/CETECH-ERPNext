@@ -73,7 +73,7 @@ Right-to-left writing and address forms stay small projects
 
 ## What the other teams said, and what changed
 
-**Yes from us.** Our Market record becomes a booking profile below the market. Delivery Engine: yes. POII: yes to points 1 to 5. The others have not answered.
+**Yes from us.** Our Market record becomes a booking profile below the market. Delivery Engine: yes. POII: yes to points 1 to 5. Medusa: yes to the market record and the total directly before the button. AccessLobby and Matlao have not answered.
 
 - Step (c) is a fault of ours that has to be repaired before the first shop in CFA francs: quantity and trade prices are rounded to two decimals, and that currency has none. *Read in the code by the author and by us.*
 - Ghana's right to cancel an online order within 14 days (Electronic Transactions Act, read by the Tool Tracker team through a tool from a poor scan) **may clash with the shop's returns rule of 72 hours.** A lawyer should look before the opening.

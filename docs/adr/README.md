@@ -57,4 +57,3 @@ The storefront team's page with who said yes to each record: [pull request 143](
 | When does one shared ledger of holds come? | At a number ([0027](0027-who-may-promise-the-last-piece.md)) | Before used goods are sold in several places (storefront) | A month of counting, and the race on staging |
 | What does an ordered, made-to-order sofa become? | A version (our data model review) | A frozen choice on the order line (storefront, Delivery Engine) | One real repair or return |
 | When may a field enter the core? | When it is true without any channel ([0031](0031-what-a-channel-can-hold.md)) | When two channels or a law need it (our challenger) | Twenty products under both rules |
-| One page for new and used of the same thing? | A page for each condition ([0041](0041-search-engines-and-ai-buyers.md)) | One page for the product (Medusa) | Twenty products both ways for eight weeks |
