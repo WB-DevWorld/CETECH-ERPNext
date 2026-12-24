@@ -292,7 +292,7 @@ class OnRealDocker(unittest.TestCase):
         def state():
             return [subprocess.run(["docker", *c], capture_output=True, text=True, check=True).stdout
                     for c in (["ps", "-aq", "--no-trunc"], ["image", "ls", "-aq", "--no-trunc"], ["volume", "ls", "-q"])]
-        before, since = state(), str(int(time.time()))
+        before, since = state(), f"{time.time():.6f}"  # not whole seconds: another test may have ended in this one
         with tempfile.TemporaryDirectory() as d:
             Path(d, "host.json").write_text('{"environment": "staging"}')
             self.assertEqual(lc.main(["report", "--host", f"{d}/host.json", "--out", d]), 0)
