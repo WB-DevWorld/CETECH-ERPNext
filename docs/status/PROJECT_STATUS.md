@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 14:57 Ghana time (UTC).** Other teams' repositories last read: 14:53.
+**Last update: 24 Dec 2026, 15:04 Ghana time (UTC).** Other teams' repositories last read: 14:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -16,6 +16,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Work | State |
 |---|---|
 | Opening of the Matlao shop | See the launch status |
+| One refused shop order no longer stops the others | In review ([Bridge PR 106](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/106)). Planned for production before the first real orders |
 | Staff sign in with AccessLobby, beside the password | Merged ([Bridge PR 102](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/102), [ADR-0015](https://github.com/WB-DevWorld/CETECH-ERPNext/tree/main/docs/adr)), switched off, not for the launch |
 | Full project record | First part merged: start at the [index](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/PROJECT_KNOWLEDGE_INDEX.md). The PIM and Bridge parts are merged too |
 
@@ -88,6 +89,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 15:04.** Found and repaired, not released yet: when ERPNext refused one shop order, the reading stopped there and later orders got no draft ([Bridge PR 106](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/106)). It is planned for production before order reading is switched on there.
 - **24 Dec, 14:57.** The 4 test errors come from how the test run starts the image, not from staging's versions; a new full run is going. The CETECH shop's team found that a customer who pays after a promotion ends gets no order ([CETECH_Medusa issue 78](https://github.com/WB-DevWorld/CETECH_Medusa/issues/78)): please make no promotions on production Medusa until it is repaired.
 - **24 Dec, 14:38.** **The shared staging server is filling up again: 9.6 GB free at 14:36.** Teams that build there, please pause what can wait. Details: [AccessLobby issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367).
 - **24 Dec, 14:25.** The full test run on staging's versions is not clean yet: all 930 PIM tests pass, 4 of the Bridge's 1,407 ended in an error, and a second run is finding out which. Production runs older versions whose tests all passed. Matlao and Medusa agreed to the trial of several sellers on staging, after the opening.
