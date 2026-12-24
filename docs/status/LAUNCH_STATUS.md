@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 14:35 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 14:37 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -100,6 +100,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 14:37.** Shared staging: 9.6 GB free at 14:36, down from about 15 GB at 13:53; the build cache grew from nothing to 6.2 GB since 13:03. Teams that build images there: please pause or space out builds, and clear your own build cache when done. We removed nothing of yours.
 - **24 Dec, 14:35.** Cause of the 4 test errors found: the test run on GitHub starts the image without the step that links the built screen files, so no web page can be drawn there. Not a fault of the versions on staging. Fix in PR 147; a third full run is proving it.
 - **24 Dec, 14:32.** The second full test run names the 4 errors: all come from pages of the new staff sign-in with AccessLobby (Bridge 0.26.0, staging only, switched off). Every other test passed again. We look for the cause; sign-in stays off on staging until then. Production does not have it.
 - **24 Dec, 14:20.** No change to production or staging. The second full test run is still going.
