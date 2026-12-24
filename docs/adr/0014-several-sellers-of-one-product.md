@@ -1,4 +1,4 @@
-# ADR-0013: One product may have several sellers; the shop, the listing and the currency decide who sells
+# ADR-0014: One product may have several sellers; the shop, the listing and the currency decide who sells
 
 - Status: Accepted for the rule (Frank, 24 Dec 2026). How it works is the assistant's choice. Built behind a switch that is off; not yet tried on a real Medusa.
 - Date: 2026-12-24
