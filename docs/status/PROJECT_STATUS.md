@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 16:56 Ghana time (UTC).** Other teams' repositories last read: 16:53.
+**Last update: 24 Dec 2026, 17:10 Ghana time (UTC).** Other teams' repositories last read: 16:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -55,6 +55,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 | Team | Need | Asked |
 |---|---|---|
+| Medusa | The opening day, at least one day ahead, and the last tests it depends on | [Issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52) |
 | Medusa | CETECH Ghana added to the CETECH shop's sales channel. It waits for the shop's new version, then for the owner's yes on production | [Issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116) |
 | Medusa | After the opening: put the category addresses live. Built and tested locally by its team | [Issue 53](https://github.com/WB-DevWorld/CETECH_Medusa/issues/53) |
 | Medusa | Before packs are switched on: put the check of a whole basket's stock live, after the opening. Built and tested locally by its team | [Issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63) |
@@ -76,6 +77,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Decisions, newest first
 
+- 24 Dec: production gets one major update just before the opening, not one tomorrow (the owner).
 - 24 Dec: a pack costs what the same number of single pieces costs, quantity price included (the owner).
 - 24 Dec: a Matlao basket in cedis with goods of two sellers is paid with one payment (the owner). Dollar baskets are not decided.
 - 24 Dec: merge finished, tested work at once; keep this record on GitHub and on the owner's computer (the owner).
@@ -90,6 +92,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 17:10.** **One more production update, just before the opening** (the owner, 17:07). Until then production stays on PIM 0.30.0 and Bridge 0.23.0, with order reading off; please place no order there that ERPNext should see. Medusa is asked for the opening day, at least one day ahead ([its issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52#issuecomment-8040537020)).
 - **24 Dec, 16:56.** Bridge 0.26.1 is on staging since 16:36 and passed its checks there; the rehearsal for production has started on a copy. All our rows of the CETECH shop's product page table are answered ([its issue 121](https://github.com/WB-DevWorld/Complicated-Storefront/issues/121)). Medusa's repair for ended promotions is on staging; on production the rule stays: no promotions.
 - **24 Dec, 16:25.** Bridge 0.26.1 is released and its image is built; staging gets it next. Medusa merged its repair for orders lost when a promotion ends; until it is on production the rule stays: no promotions. The CETECH shop's team made its batches again with our item codes.
 - **24 Dec, 16:07.** The CETECH shop's 25 recommended products all exist in production ERPNext. Each still needs its count, its page and a person's approval; four are closest. The team reports that the owner wants all products released in batches of 50 ([issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116)).
