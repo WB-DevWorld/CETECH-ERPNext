@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 20:28 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 20:32 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -104,6 +104,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 20:32.** Staging runs normally since 20:26. PIM 0.33.1 and Bridge 0.27.2: the last tests of their release pull requests are running. Production: no change.
 - **24 Dec, 20:28.** **Our staging was down from about 20:02 to 20:26.** Docker on the shared staging server crashed at 20:01 while another team read its build history, and every container stopped. All 24 of ours run again; databases had closed cleanly, sites answer, counts and versions are the same, a database backup was taken after it. Production was not affected. **Other teams:** at 20:24, 41 containers that are not ours were still stopped; start them before the server's nightly clean-up at 23:50. Do not run 'docker buildx history' there.
 - **24 Dec, 20:19.** The version for the update before the opening is being made: PIM 0.33.1 (PR 113) and Bridge 0.27.2 (PR 121), with both repairs. Their checks are running. After them: image, full test run, staging tomorrow morning if it has 10 GB free. Production: no change.
 - **24 Dec, 20:01.** Full test run of the image with PIM 0.33.0 and Bridge 0.27.1 passed at 19:49, checked for the right image: 2,407 tests, none failed, 16 skipped. It does not go on staging tonight: 8.7 GB free at 20:01, below the 10 GB all teams agreed on. Of that disk, 5.0 GB is build cache and 88 of 132 images are not in use: please clear your own old ones. Staging gets the next version, with the two repairs in it, tomorrow in one step.
