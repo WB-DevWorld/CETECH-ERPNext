@@ -104,7 +104,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
-- **24 Dec, 19:02.** Full test run of the image with PIM 0.32.0 and Bridge 0.27.0 passed at 19:00: 2,347 tests, none failed, 16 skipped. PIM 0.33.0 and Bridge 0.27.1 are still in their tests; staging takes all of it in one step. Production: no change.
+- **24 Dec, 19:02.** Correction: this entry first said that the full test run of the image with PIM 0.32.0 and Bridge 0.27.0 had passed. That was wrong. The run of 18:33 to 19:00 tested the earlier image again (PIM 0.31.0, Bridge 0.26.1). The new image has **not** had its full test run yet; it gets one before staging takes it.
 - **24 Dec, 18:49.** Dokploy for ERPNext production was updated at 18:48, as AccessLobby had announced; ERPNext production kept running with the same versions and answers normally. We wait for AccessLobby's 'finished' before any deploy. PIM 0.33.0 and Bridge 0.27.1 (small additions) are in their tests and go to staging in one step with 0.32.0 and 0.27.0.
 - **24 Dec, 18:32.** PIM 0.32.0 and Bridge 0.27.0 are released (tags) and their image is built. It is not on staging yet: that waits for the older Dokploy's update tonight and for 10 GB free there. Production: no change.
 - **24 Dec, 18:19.** Bridge 0.27.0 is released (tag). PIM 0.32.0: its last test is running.
