@@ -41,6 +41,15 @@ The commands that worked, and what did not, are in [deploy/staging](../../deploy
 
 After a restore from an older copy, the shops are ahead of the site. Before sending is switched on: read orders since the copy's time, run the comparison, and let a person look at the differences. The figures the site would send are old.
 
+**Codes given out since the copy.** The counters come back with the data, so the site would give the same codes a second time, to other products, although they already stand on labels, in shops and in orders. Before anybody makes a product, move the PIM's counters forward by more than could have been given out since the copy. In `bench --site <name> console`:
+
+```python
+frappe.db.sql("update `tabSeries` set `current` = `current` + 1000 where `name` in ('CETECH-PIM-SKU-CODE', 'PIM-PM-', 'PIM-OFFER-')")
+frappe.db.commit()
+```
+
+Use a larger number if more were made in a day. The gap does no harm. Order and invoice numbers have the same fault; whoever keeps the books decides about a gap there. *Read in the code on 24 December 2026 and not rehearsed* ([ADR-0039](../adr/0039-a-restore-is-an-event.md)).
+
 ## What has been proven
 
 | Claim | Status |

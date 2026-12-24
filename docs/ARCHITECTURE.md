@@ -177,7 +177,7 @@ Enforcement on GitHub Free is described in ADR-0007.
 
 ## 11. Decisions
 
-ADRs: `CETECH-ERPNext/docs/adr/`. Product decisions (D1 and up) stay in the PIM repository (`docs/DECISIONS.md`) because they are product rules.
+ADRs: `CETECH-ERPNext/docs/adr/`. Records 0016 to 0041 are proposals; until one is accepted, this page wins ([list and marks](adr/README.md), [target and way there](plans/TARGET_ARCHITECTURE.md)). Product decisions (D1 and up) stay in the PIM repository (`docs/DECISIONS.md`) because they are product rules.
 
 ## 12. Continuous development, integration, testing, delivery and deployment
 
