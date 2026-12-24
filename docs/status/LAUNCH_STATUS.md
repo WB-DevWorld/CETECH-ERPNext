@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 02:19 Ghana time (UTC).** Other teams' repositories last read: 02:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 02:27 Ghana time (UTC).** Other teams' repositories last read: 02:02. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -33,7 +33,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 
 | What | State |
 |---|---|
-| **Production update** to PIM 0.29.1 and Bridge 0.22.0, with the set-up of runbook part B, rows 1 to 6 | **Not done.** Tested, rehearsed and loaded on the servers. Waits for the owner's word, then: pause, new backup, the owner's Deploy, update, checks. About 30 minutes. It is deployed from the older production Dokploy, so it takes turns with that Dokploy's own update and with Matlao's release |
+| **Production update** to PIM 0.29.1 and Bridge 0.22.0, with the set-up of runbook part B, rows 1 to 6 and 6b | **Not done.** Tested, rehearsed and loaded on the servers. Waits for the owner's word, then: pause, new backup, the owner's Deploy, update, checks. About 30 minutes. It is deployed from the older production Dokploy, so it takes turns with that Dokploy's own update and with Matlao's release |
 | Practice orders on staging (Paystack, manual Mobile Money, plan) | Two Mobile Money orders read and waiting. Paystack and plan orders: none yet |
 
 ## Outstanding, in order
@@ -59,6 +59,12 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 | Matlao | A signed-in checkout on its staging with the real Medusa, then the same version on production (it also allows product pictures from the shop's website) |
 
 ## Answers to the other teams
+
+For Complicated-Storefront: answered 24 Dec in issue 116 (sellers, fields, dates), cetech_commerce_bridge issue 84 and cetech_pim issue 97. The CETECH shop is not ready from our side by 26 December.
+
+For Medusa (PR 51) and Matlao (PR 280), several sellers and US dollars: read; answers follow on those pull requests. Nothing changes for the opening.
+
+For Tool Tracker: please install only after our comment on issue 117 that our updates are finished; there is no clock time yet.
 
 For Medusa, MATLAO-PLAN-PAYMENTS.md section 5:
 
@@ -94,6 +100,7 @@ The launch versions change to PIM 0.29.1 (PRs 76, 77, 78, 79 and the fix, 81) an
 
 ## Updates
 
+- **24 Dec, 02:27.** New order of work: the waiting Bridge pull requests for Medusa (79, 80, 83, several sellers) merge, switched off, once the second update has passed staging and its rehearsal. The launch itself stays on the tagged, rehearsed versions.
 - **24 Dec, 02:19.** Staging is backed up for the second update. PIM 0.30.0 is tagged; Bridge 0.23.0 is in its last checks. Production: no change.
 - **24 Dec, 02:02.** Read the other repositories. PIM 0.30.0 is merged; Bridge 0.23.0 is in its checks. Both are for staging first. No change on staging or production.
 - **24 Dec, 01:49.** Releases PIM 0.30.0 and Bridge 0.23.0 are in their checks. No change on staging or production.
