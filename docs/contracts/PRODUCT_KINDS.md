@@ -12,8 +12,8 @@ They are files in the PIM, so every site has the same ones. The files are the tr
 
 | List | Where | Holds |
 |---|---|---|
-| Dictionary of details | [`data/product_kinds/details.json`](https://github.com/WB-DevWorld/cetech_pim/blob/main/cetech_pim/data/product_kinds/details.json) | 296 details in 24 groups: code, name, type, units, choices, a help line, and the field in Google's file where there is one |
-| Kinds of product | [`data/product_kinds/kinds.json`](https://github.com/WB-DevWorld/cetech_pim/blob/main/cetech_pim/data/product_kinds/kinds.json) | 131 kinds. Together they cover all 5,595 categories of Google's list |
+| Dictionary of details | [`data/product_kinds/details.json`](https://github.com/WB-DevWorld/cetech_pim/blob/main/cetech_pim/data/product_kinds/details.json) | 303 details in 24 groups: code, name, type, units, choices, a help line, and the field in Google's file where there is one |
+| Kinds of product | [`data/product_kinds/kinds.json`](https://github.com/WB-DevWorld/cetech_pim/blob/main/cetech_pim/data/product_kinds/kinds.json) | 146 kinds. Together they cover all 5,595 categories of Google's list |
 
 Each kind names its details as **must have** (`required`) or **good to have** (`recommended`). A detail in neither list is not asked. A kind also names what its versions differ by (`versions`), the photos and documents to collect, what goods sold used need as well (`used`), and how it may travel.
 
@@ -32,7 +32,7 @@ Codes that a storefront may want to treat in a special way:
 |---|---|
 | `condition`, `condition_grade`, `known_faults` | New, refurbished, used or open box; how good it looks; faults and repairs. Show them near the price |
 | `age_limit` | Lowest age to buy, 18 or 21. Showing it is not a check of the age |
-| `net_weight`, `net_volume` | What is inside. This is not the weight of the parcel |
+| `net_amount`, `net_weight`, `net_volume` | What is inside. This is not the weight of the parcel |
 | `size_label`, `size_system` | The size on the label, and whose sizes they are |
 | `warranty` | The length in words, such as 2 years. None means there is none |
 | `country_of_origin` | Made in |
