@@ -2,7 +2,7 @@
 
 The calls between Delivery HQ (the one delivery authority, ADR-0012) and its clients: the Commerce Bridge, the Medusa connector and the WooCommerce "Managed by HQ" add-on.
 
-- **The contract is the Delivery Engine team's file, version 0.2:** [`hq/contract/delivery-hq-v1.openapi.json`](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/batch/m3-m8-2026-11/hq/contract/delivery-hq-v1.openapi.json), with its reasons in [`hq/README.md`](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/batch/m3-m8-2026-11/hq/README.md). It is on their integration branch until their `master` has it; this link moves then. Where anything on this page differs from that file, that file wins.
+- **The contract is the Delivery Engine team's file, version 0.2:** [`hq/contract/delivery-hq-v1.openapi.json`](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/master/hq/contract/delivery-hq-v1.openapi.json), with its reasons in [`hq/README.md`](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/master/hq/README.md). It is on their `master` since 24 December 2026. Where anything on this page differs from that file, that file wins.
 - **Agreed 24 Dec 2026** (issue 120): the four changes from 0.1 are accepted: `payable` on every quote, the signature covering method and path, `confirm` carrying `destination` and `lines`, and `origin_id` in the product facts.
 - [`openapi.yaml`](openapi.yaml) beside this page is the first proposal, 0.1, kept for history. The cases in [`examples/`](examples/) are still the agreed conformance cases.
 - **Status:** HQ is built, off and not deployed. Nothing in production calls it. Not part of the 26 December 2026 launch.
