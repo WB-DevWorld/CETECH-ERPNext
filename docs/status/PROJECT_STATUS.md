@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 13:55 Ghana time (UTC).** Other teams' repositories last read: 13:53.
+**Last update: 24 Dec 2026, 13:56 Ghana time (UTC).** Other teams' repositories last read: 13:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -9,8 +9,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Place | PIM | Bridge | State |
 |---|---|---|---|
 | Production | 0.30.0 | 0.23.0 | Since 24 Dec, 10:44. All checks passed, every new function off. The first hourly round to Medusa ran at 11:00 without an error. Not proved there yet: sending a product to Medusa, an order, a till sale |
-| Staging | 0.30.0 | 0.23.0 | Since 24 Dec, 03:35 |
-| Next for staging | 0.31.0 | 0.26.0 | Deploy started 24 Dec, 13:35. Not checked yet |
+| Staging | 0.31.0 | 0.26.0 | Since 24 Dec, 13:43. No new errors, everything new is off |
 
 ## In progress
 
@@ -20,7 +19,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Staff sign in with AccessLobby, beside the password | Merged ([Bridge PR 102](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/102), [ADR-0015](https://github.com/WB-DevWorld/CETECH-ERPNext/tree/main/docs/adr)), switched off, not for the launch |
 | Full project record | First part merged: start at the [index](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/main/PROJECT_KNOWLEDGE_INDEX.md). The PIM and Bridge parts are merged too |
 
-## Merged, switched off, not yet tried on staging
+## On staging, switched off, not yet tried there
 
 | What | For | Where |
 |---|---|---|
@@ -67,7 +66,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 | Team | Waits for | Our answer |
 |---|---|---|
-| CETECH shop | Quantity prices on staging | With the next staging release, no date. They have the exact data for a local test ([issue 84](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/84)) |
+| CETECH shop | Quantity prices on staging | Next on staging: we make a practice product first. They have the exact data for a local test ([issue 84](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/84)) |
 | CETECH shop | Trade prices and the address for account requests | After the launch, no date ([issues 129](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/129) and [92](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/92)) |
 | Matlao | The web address of the picture store before it is switched on | We write to them first |
 | Delivery Engine | Our word on its Delivery HQ contract 0.2, and what dispatch, tracking and proof of delivery need | Answered, after the launch; the seller on a delivery quote is still open ([issue 120](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/120), [Bridge issue 96](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/96)) |
@@ -84,11 +83,12 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Next steps
 
-1. PIM 0.31.0 and Bridge 0.26.0 on staging, then each switched-off function tried there, one at a time.
+1. Each switched-off function tried on staging, one at a time. Quantity prices first.
 2. Tell the teams above as each one works on staging.
 
 ## Updates
 
+- **24 Dec, 13:56.** Staging runs PIM 0.31.0 and Bridge 0.26.0 since 13:43, checked, with everything new still off. Next there: one practice product with two price steps for the CETECH shop.
 - **24 Dec, 13:55.** Matlao's release is on production since 13:23 (its page), so all three systems have their launch version there. The shop is still closed. Our staging update to PIM 0.31.0 and Bridge 0.26.0 started at 13:35; the checks are running. Most launch pictures don't show on Matlao's site yet; the owner has the step.
 - **24 Dec, 13:25.** Bridge 0.26.0 is released, and staging's update to PIM 0.31.0 and Bridge 0.26.0 is being prepared. Matlao's release has started, so we start nothing on the older production Dokploy. AccessLobby found our staff sign-in values in order.
 - **24 Dec, 13:04.** The shared staging server has room again: 18 GB free, 76% full. We removed 2.6 GB of our older backups there, on the owner's yes. We asked AccessLobby to look at the values for staff sign-in on our staging ([issue 365](https://github.com/WB-DevWorld/AccessLobby/issues/365)).
