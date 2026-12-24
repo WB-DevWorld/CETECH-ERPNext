@@ -4,7 +4,7 @@ What ERPNext, the PIM and the Commerce Bridge hold and send for the CETECH shop'
 
 **The shared matrix is the storefront team's:** [Complicated-Storefront issue 121](https://github.com/WB-DevWorld/Complicated-Storefront/issues/121). Our answers go there, by its row numbers. This page is the source behind them, and its row numbers are its own.
 
-**VERIFIED** on 24 December 2026 by reading the code of the PIM (0.31.0), the Bridge (0.26.1), CETECH_Medusa's `main` and the storefront's new theme (branch `claude/project-thread-4s2bwe`). Rows marked **Medusa** or **Storefront** are our reading of those teams' code. Those teams correct their own rows.
+**VERIFIED** on 24 December 2026 by reading the code of the PIM (0.31.0), the Bridge (0.26.1, and its `main` for what is Built), CETECH_Medusa's `main` and the storefront's new theme (branch `claude/project-thread-4s2bwe`). Rows marked **Medusa** or **Storefront** are our reading of those teams' code. Those teams correct their own rows.
 
 How the fields look exactly is in the Bridge's [MEDUSA.md](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/MEDUSA.md). Where the two differ, that page wins.
 
@@ -14,8 +14,7 @@ How the fields look exactly is in the Bridge's [MEDUSA.md](https://github.com/WB
 |---|---|
 | **Live** | In the Bridge that production runs. It arrives as soon as the product is approved and sent |
 | **Staging** | In the Bridge's release for staging, behind a switch that is off |
-| **Built** | Written and tested, not in a release yet |
-| **In work** | The Bridge's code is written and in its tests, under one box, Send Product Page Details, that starts off. The field names are the ones the storefront team proposed, except where a row says otherwise |
+| **Built** | Merged and tested, off by default, and not in a release yet. Rows 4, 7, 10, 14, 30 and 61 are under one box, Send Product Page Details |
 | **To build** | No code yet. A field name in this state is a proposal |
 | **Fill in** | The place for it exists and is mostly empty. The business enters it |
 | **Other team** | Not ours |
@@ -33,10 +32,10 @@ How the fields look exactly is in the Bridge's [MEDUSA.md](https://github.com/WB
 | 1 | Product name | PIM, Localized Title | `title` | Live | Nothing |
 | 2 | Web address | PIM, Web Path | `handle` | Live | Nothing |
 | 3 | SKU | PIM, Store SKU of the offer | `variants[].sku`. The ERPNext item code is in variant `metadata.erpnext_item` | Live | The owner chooses which code customers see. The design's 49255 is not this product's number: see section 8 |
-| 4 | Barcode (not in the picture) | ERPNext, Item Barcode | `variants[].barcode` | In work | Business: scan the maker's codes. A pack gets one only when its own unit has one in ERPNext, because Medusa takes each barcode once |
+| 4 | Barcode (not in the picture) | ERPNext, Item Barcode | `variants[].barcode` | Built | Business: scan the maker's codes. A pack gets one only when its own unit has one in ERPNext, because Medusa takes each barcode once |
 | 5 | Brand name | PIM, Brand | `metadata.cetech_brand` | Live, fill in | Business: many products have none |
 | 6 | Brand logo | Nobody | Nothing | Other team | Storefront: a picture for a brand can be set in its dashboard. Business: the files, with permission |
-| 7 | Model | PIM, Manufacturer Model | `metadata.cetech_model`, text or null | In work | Storefront: read it |
+| 7 | Model | PIM, Manufacturer Model | `metadata.cetech_model`, text or null | Built | Storefront: read it |
 | 8 | Product number that never changes | PIM, Product Model Code | `external_id` | Live | Nothing |
 | 9 | Breadcrumb and category | PIM, Primary and Additional Categories | `categories`, `metadata.cetech_category` | Staging | Medusa: open the category addresses to the Bridge's key (their issue 53). Business: agree the category tree |
 
@@ -44,11 +43,11 @@ How the fields look exactly is in the Bridge's [MEDUSA.md](https://github.com/WB
 
 | # | On the page | Owned by | The storefront reads | State | Still needed, and from whom |
 |---|---|---|---|---|---|
-| 10 | Short summary under the price | PIM, Short Description | `subtitle`, in the product's leading language | In work | Matlao: agree before it is switched on, because its contract with Medusa lists `subtitle` for its product card and page. Empty when a product has only a short text, which is then the `description`. The new theme uses the start of the description meanwhile |
+| 10 | Short summary under the price | PIM, Short Description | `subtitle`, in the product's leading language | Built | Matlao: agree before it is switched on, because its contract with Medusa lists `subtitle` for its product card and page. Empty when a product has only a short text, which is then the `description`. The new theme uses the start of the description meanwhile |
 | 11 | Description (Overview) | PIM, Long Description | `description` | Live | Business: approve the words |
 | 12 | Key features | PIM, Benefits | `metadata.cetech_key_features`, `{"en-GH": ["..."]}` | Built | Storefront: read it. The new theme takes the first list in the description instead; use the field first, and the list only without it, so nothing is said twice |
 | 13 | Four highlights with drawings | PIM, the first specifications | `metadata.cetech_specifications` | Staging | Nothing new. The theme draws the first four specifications, so their order in the PIM's family decides |
-| 14 | What it is for (Application) | PIM, Applications | `metadata.cetech_applications`, `["..."]`, in one language | In work | Storefront: read it. Until then a specification called Application works |
+| 14 | What it is for (Application) | PIM, Applications | `metadata.cetech_applications`, `["..."]`, in one language | Built | Storefront: read it. Until then a specification called Application works |
 | 15 | Words for one country, or for this shop alone | PIM, Local Text | `metadata.cetech_local_texts` | Live | Nothing |
 | 16 | Title and description for search engines | PIM, Search Title and Search Description | `metadata.cetech_search` | Staging, fill in | Business: approve the PIM's suggestions |
 | 17 | Questions and answers (FAQ) for one product | Nobody | Nothing | Other team | Storefront: general questions as a page. We hold none for single products, and suggest none for the opening |
@@ -67,7 +66,7 @@ All of these are PIM attributes, sent together as `metadata.cetech_specification
 | 23 | Warranty | Attribute, for example Warranty: 2 years | Business: the length, who honours it and what it covers. ERPNext's own Warranty Period in days is not used |
 | 24 | Colour | Attribute, or a choice when the product is sold in several | Business: enter it |
 | 25 | Country of origin (not in the picture) | Attribute recommended. ERPNext's Item has a field too, which nothing reads | Business: enter it from the label |
-| 26 | Headings between specifications | Attribute Group in the PIM | To build. PIM: `cetech_pim.api.specification_groups` (its pull request 105). Bridge: send it as `group`, which the storefront already shows |
+| 26 | Headings between specifications | Attribute Group in the PIM | Built: `group` in words and `group_order` as a number, both null for none. Business: put each specification in its group |
 | 27 | Filters on list pages | The same list | Storefront: built. They work once the list is sent |
 
 ## 4. Pictures and files
@@ -76,7 +75,7 @@ All of these are PIM attributes, sent together as `metadata.cetech_specification
 |---|---|---|---|---|---|
 | 28 | Main picture and gallery | PIM, Product Media in its order | `thumbnail`, `images[].url` | Live | Business: most products have one picture and the design shows five |
 | 29 | Zoom, and small sizes for phones | The shared picture store | `metadata.cetech_pictures[].sizes` | Staging | The owner: the storage bucket. Until then the storefront resizes the pictures itself |
-| 30 | What a picture shows, in words | PIM, What the Picture Shows | `metadata.cetech_pictures[].alt` | Staging | Only sent with the picture store on. Without the picture store: `metadata.cetech_picture_words`, `{picture address: words}`, in work |
+| 30 | What a picture shows, in words | PIM, What the Picture Shows | `metadata.cetech_pictures[].alt` | Staging | Only sent with the picture store on. Without the picture store: `metadata.cetech_picture_words`, `{picture address: words}`, built |
 | 31 | Pictures of the chosen colour or size | PIM, Versions It Shows | Variant: `metadata.cetech_variant_pictures` | Live | Nothing |
 | 32 | Other pictures for this shop | PIM, choice for each shop | `metadata.cetech_media_by_channel` | Live | Nothing |
 | 33 | Manuals and data sheets | PIM, documents | `metadata.cetech_documents[]`: `title`, `kind`, `url` | Live, fill in | Business: add them where the maker gives any |
@@ -114,30 +113,30 @@ All of these are PIM attributes, sent together as `metadata.cetech_specification
 | 55 | Delivery by city | Delivery HQ | Nothing | Other team | Delivery HQ is built and not yet deployed |
 | 56 | Weight and packed size, for delivery prices | PIM, Offer Logistics | Variant: `weight`, `length`, `width`, `height`, `metadata.cetech_package` | Staging, fill in | Business: weigh and measure the packed goods |
 | 57 | Handling: fragile, battery, flammable, may go abroad | PIM, family and pack | `metadata.cetech_handling` | Staging, fill in | Business: answer it for each family |
-| 58 | Returns, warranty terms, checked before dispatch | The business | The storefront's pages | Other team | The owner chooses one returns rule |
+| 58 | Returns, warranty terms, checked before dispatch | The business | The storefront's pages | Other team | Returns: Medusa's team reports the owner's rule for now, within 72 hours of receiving the item. What happens with faulty or wrong goods is open. Warranty terms and the check before dispatch: the owner |
 | 59 | Payment marks | Medusa and Paystack | Medusa's payment providers | Other team | Show only what the live account takes |
 | 60 | Rating and reviews | Storefront | Its dashboard | Other team | Real buyers only |
-| 61 | You May Also Need | PIM, chosen by a person | `metadata.cetech_related`, `{"needs": [external_id, ...]}` | To build | PIM: a "goes with" list on the product. Bridge: send it. Storefront: read it. Until then the theme shows products of the same category |
+| 61 | You May Also Need | PIM, chosen by a person | `metadata.cetech_related`, `{"needs": [external_id, ...]}` | Built | Business: pick the products under "Goes well with" in the PIM. The list can name a product this shop doesn't have; the page leaves it out. Without a list the theme shows products of the same category |
 
 ## 7. What is missing: six answers for each
 
 | # | Missing | In another system? | Readable today? | New field needed? | Bridge work? | Kept up by the business? | Who does it |
 |---|---|---|---|---|---|---|---|
-| 4 | Barcode | ERPNext, where scanned | No | No, Medusa has one | In work | Yes | Bridge, then shop staff |
-| 7 | Model | PIM | No | Metadata only | In work | Yes | Bridge, then storefront |
+| 4 | Barcode | ERPNext, where scanned | No | No, Medusa has one | Done, not released | Yes | Bridge, then shop staff |
+| 7 | Model | PIM | No | Metadata only | Done, not released | Yes | Bridge, then storefront |
 | 9 | Category | PIM | On staging, off | No | Done | Yes | Medusa opens the address |
-| 10 | Short summary | PIM | No | No, Medusa has one | In work | Yes | Bridge, then storefront |
+| 10 | Short summary | PIM | No | No, Medusa has one | Done, not released | Yes | Bridge, then storefront |
 | 12 | Key features | PIM | Not yet | Metadata only | Done, not released | Yes | Storefront reads it, shop staff write them |
-| 14 | Application | PIM | No | Metadata only | In work | Yes | Bridge, then storefront |
+| 14 | Application | PIM | No | Metadata only | Done, not released | Yes | Bridge, then storefront |
 | 19 to 25 | Values of the specifications | On labels, and partly in the present website's text | On staging, off | No | Done | Yes | Shop staff |
-| 26 | Groups of specifications | PIM | No | No | Yes | Yes | PIM, then Bridge |
+| 26 | Groups of specifications | PIM | No | No | Done, not released | Yes | Shop staff |
 | 37 | Sale price | ERPNext | No | No | Done, not released | Yes | Medusa opens it, the owner decides sales |
 | 38 | Bulk prices | ERPNext | On staging, off | No | Done | Yes | The owner decides the steps |
 | 47, 48 | Sold, viewing | Medusa's orders, the shop's visits | No | No | None | No | Storefront |
 | 51, 52, 58 | Shop facts and rules | The present website, where pages disagree | No | In the storefront's settings | None | Yes | The owner, then storefront |
 | 55 | Delivery by city | Delivery Engine | No | One calculated choice at Medusa (their issue 56) | Later, places and sizes | Yes | Delivery Engine and Medusa |
 | 60 | Reviews | None that we found | No | No | None | No | Storefront |
-| 61 | Goes-with products | Nowhere | No | Yes, in the PIM | Yes | Yes | PIM, Bridge, storefront |
+| 61 | Goes-with products | PIM, empty until a person picks | No | Done, not released | Done, not released | Yes | Shop staff |
 
 Also asked for in issue 121, and not shown in the design:
 
@@ -147,7 +146,8 @@ Also asked for in issue 121, and not shown in the design:
 | Safety notes | Documents: safety data sheet, manual, installation guide (row 33). No field for short notes | A document or a specification |
 | Customs code | ERPNext's Item has a box that neither the PIM nor the Bridge reads | Not planned until goods are sold abroad |
 | Smallest amount and step | PIM, on the offer and in the approved copy | Sent as variant `metadata.cetech_order_rule`, `{"min": 1, "step": 1}`, once Medusa's basket enforces it |
-| End of a sale | ERPNext, the sale price list's last day | To build with row 37: variant `metadata.cetech_sale_ends` |
+| End of a sale | ERPNext, the sale price list's last day | Built with row 37: variant `metadata.cetech_sale_ends`, a moment with its offset or null. It can name a sale that starts later or is over, so it is shown only while `calculated_price` is a sale and the moment is still to come |
+| How it is sold: yard, pair, piece | ERPNext, the item's unit | Built with row 10: variant `metadata.cetech_unit`, exactly as ERPNext names it. The storefront leaves out a unit it has no customer's word for |
 | Specifications in French | PIM, names in other languages | To build after the opening, as a field of its own |
 | No longer made, and what took its place | PIM, Lifecycle Status. The successor: nowhere | Not planned for the opening. A product no longer listed leaves every sales channel, so its page ends |
 
@@ -175,3 +175,4 @@ A page for it is prepared for the PIM. It waits for the open facts above, a stoc
 |---|---|
 | 24 Dec 2026 | First version |
 | 24 Dec 2026 | The storefront team's issue 121 is the shared matrix. Its field names taken over in rows 10, 14 and 61, and its further questions answered in section 7 |
+| 24 Dec 2026 | The Bridge's part of rows 4, 7, 10, 14, 26, 37 and 61, the end of a sale and the unit are merged. The storefront team accepted the names |
