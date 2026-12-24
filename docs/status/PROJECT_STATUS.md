@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 13:56 Ghana time (UTC).** Other teams' repositories last read: 13:53.
+**Last update: 24 Dec 2026, 14:25 Ghana time (UTC).** Other teams' repositories last read: 14:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -9,7 +9,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Place | PIM | Bridge | State |
 |---|---|---|---|
 | Production | 0.30.0 | 0.23.0 | Since 24 Dec, 10:44. All checks passed, every new function off. The first hourly round to Medusa ran at 11:00 without an error. Not proved there yet: sending a product to Medusa, an order, a till sale |
-| Staging | 0.31.0 | 0.26.0 | Since 24 Dec, 13:43. No new errors, everything new is off |
+| Staging | 0.31.0 | 0.26.0 | Since 24 Dec, 13:43. No new errors, everything new is off. 4 of its 1,407 Bridge tests ended in an error, being looked into |
 
 ## In progress
 
@@ -88,6 +88,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 14:25.** The full test run on staging's versions is not clean yet: all 930 PIM tests pass, 4 of the Bridge's 1,407 ended in an error, and a second run is finding out which. Production runs older versions whose tests all passed. Matlao and Medusa agreed to the trial of several sellers on staging, after the opening.
 - **24 Dec, 13:56.** Staging runs PIM 0.31.0 and Bridge 0.26.0 since 13:43, checked, with everything new still off. Next there: one practice product with two price steps for the CETECH shop.
 - **24 Dec, 13:55.** Matlao's release is on production since 13:23 (its page), so all three systems have their launch version there. The shop is still closed. Our staging update to PIM 0.31.0 and Bridge 0.26.0 started at 13:35; the checks are running. Most launch pictures don't show on Matlao's site yet; the owner has the step.
 - **24 Dec, 13:25.** Bridge 0.26.0 is released, and staging's update to PIM 0.31.0 and Bridge 0.26.0 is being prepared. Matlao's release has started, so we start nothing on the older production Dokploy. AccessLobby found our staff sign-in values in order.
