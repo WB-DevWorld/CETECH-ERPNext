@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 21:36 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 24 Dec 2026, 21:49 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -104,6 +104,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **24 Dec, 21:49.** PIM 0.33.1 and Bridge 0.27.2 are being rehearsed on a copy of production on the owner's PC. A full, checked backup of staging was made at 21:35. Open pull requests of the PIM and the Bridge merge as their checks pass, for the next version (cut on 25 December, 20:00). Production: no change.
 - **24 Dec, 21:36.** The full test run of the image with PIM 0.33.1 and Bridge 0.27.2 passed at 21:36, checked for the right image: 2,423 tests, none failed, 16 skipped. Staging takes it on 25 December from 06:00, because other teams build and install there this evening.
 - **24 Dec, 21:32.** **Plan for the update before the opening.** 25 December, 06:00: staging gets PIM 0.33.1 and Bridge 0.27.2, then a rehearsal on a copy of production. This is the safe version. 25 December, 20:00: what is finished and tested on the mains by then becomes PIM 0.34.0 and Bridge 0.28.0. 26 December, 08:00 to 14:00: that version on staging, with its checks and its rehearsal. If all of it is clean, production gets it before the opening; if not, production gets the safe version and the rest follows after the opening.
 - **24 Dec, 21:25.** **The version for the opening is fixed: PIM 0.33.1 and Bridge 0.27.2** (by their tags). Corrected at 21:35: there are no release branches; see the entry above. The mains of both apps are open again for all finished, tested work; it goes on staging after the production update before the opening.
