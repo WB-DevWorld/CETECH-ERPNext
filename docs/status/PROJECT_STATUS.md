@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 24 Dec 2026, 11:55 Ghana time (UTC).** Other teams' repositories last read: 11:54.
+**Last update: 24 Dec 2026, 12:26 Ghana time (UTC).** Other teams' repositories last read: 12:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -54,8 +54,9 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 | Team | Need | Asked |
 |---|---|---|
-| Medusa | Allow four category addresses for the Bridge's key, or say no | [Issue 53](https://github.com/WB-DevWorld/CETECH_Medusa/issues/53) |
-| Medusa | After the opening: allow the trade price addresses | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
+| Medusa | After the opening: put the category addresses live. Built and tested locally by its team | [Issue 53](https://github.com/WB-DevWorld/CETECH_Medusa/issues/53) |
+| Medusa | Before packs are switched on: check a whole basket's stock. Accepted, not built | [Issue 63](https://github.com/WB-DevWorld/CETECH_Medusa/issues/63) |
+| Medusa | After the opening: put the trade price addresses live. Built and tested locally by its team | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
 | Medusa | After the opening: say when PR 54 (sellers and dollars) is on staging | [PR 54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54) |
 | Matlao | After the opening: read the seller field on staging, then place a cedi order | [PR 280](https://github.com/WB-DevWorld/ContentDomains/pull/280) |
 | CETECH shop | The first product codes | [Issue 116](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/116) |
@@ -86,6 +87,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## Updates
 
+- **24 Dec, 12:26.** Medusa's team has built and locally tested the addresses for categories and trade prices; they go live after the shop has opened. The Bridge's three switches for categories, trade prices and packs stay off until then.
 - **24 Dec, 11:55.** All Bridge work planned for the next staging version is merged; Bridge 0.25.0 is in its release tests. The Delivery Engine team's API, events and HQ contract are on its master; our contract page now links there.
 - **24 Dec, 11:24.** The first 29 launch products are in the production PIM and wait for a second person's approval (launch status, 11:18). No prices or stock yet, and nothing sent to Medusa. A pack's price (Bridge PR 95) is merged. The next Bridge release for staging is 0.25.0, once PR 98 is in.
 - **24 Dec, 10:50.** Our production update is finished: PIM 0.30.0 and Bridge 0.23.0 since 10:44. Tool Tracker is told. The older production Dokploy is free for the others.
