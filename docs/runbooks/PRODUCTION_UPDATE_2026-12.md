@@ -1,6 +1,6 @@
 # Production update for the 26 December 2026 launch
 
-From PIM 0.21.0 and Bridge 0.15.2 to the versions in `release/manifests/candidate.json` (PIM 0.29.1, Bridge 0.22.0 since 23 Dec 2026, 21:24; the earlier candidate, PIM 0.28.0 with Bridge 0.21.0, is the way back if these fail). The base image is the same, so Frappe and ERPNext do not change version.
+From PIM 0.21.0 and Bridge 0.15.2 to the versions in `release/manifests/candidate.json` (PIM 0.30.0, Bridge 0.23.0 since 24 Dec 2026, 03:26). One update instead of two: PIM 0.29.1 with Bridge 0.22.0, also rehearsed, was never deployed and is the second choice if these fail. The base image is the same, so Frappe and ERPNext do not change version.
 
 **Nothing here runs without Frank's word for production. Frank changes the image setting in Dokploy and presses Deploy.** Real names of hosts, projects and connections are on the servers and in the project's own notes, not here.
 
@@ -46,6 +46,14 @@ Copy `erpnext/` into one folder in the backend container. Each script is first r
 | 5 | `tax/company_tax.py <site> --company "BPA CETECH GLOBAL LTD"`, then the same with `--vat off` | VAT ready for the plan seller, switched off (Frank, 23 Dec 2026) |
 | 6 | `companies/shop_payments.py <site> --held-by <name> --connection <connection> --paystack-for "Consolidated Businesses,BPA CETECH GLOBAL LTD"` | The Mobile Money account, and where Paystack money goes for each company |
 | 6b | `companies/delivery_income.py <site>` | The shop's account for delivery charges. Without one, every order with a delivery charge waits for a person. Production has it already, named on the shop's Medusa stock location (read 23 Dec), so 0 changes are expected. Never with `--replace` there: CETECH Ghana's own location has delivery too |
+
+Last, after the checks and only on the owner's word (run on 24 Dec 2026 on a copy of production, about a minute; L2 and L3 ended there with exit code 2, for the differences they list: four practice codes that only staging has, and a unit that allows halves):
+
+| # | Script | What for |
+|---|---|---|
+| L1 | `receipts/receipt_templates.py <site>` | Makes the "Owning business" box on Items, which L2 needs, and four receipt designs. No till is switched to them |
+| L2 | `companies/item_shops.py <site> <list>` | A shop for every Item without one. It must end with 0 Items without a shop |
+| L3 | `pim/pim_first.py <site> --unit Pieces --owner <company>` | The shop rule on, and the PIM makes the Items. Undo: `--off --apply` |
 
 By hand, in ERPNext:
 
