@@ -132,6 +132,10 @@ shop's account for manual Mobile Money that a sister company collects, the Mode 
 and, with `--connection`, the payment lines on the Medusa connection (Momo, and Paystack for each company of
 `--paystack-for`). Dry run unless `--apply`. Its docstring says how the weekly transfer is booked.
 
+## One payment for goods of two companies
+
+`one_payment.py <site> --seller "<company>"` (Frank, 24 Dec 2026) makes the two accounts that show what the shop received for another seller and has not sent over: "Online payments held by <shop>" in the seller's books and "Owed to <seller> for online sales" in the shop's. With `--connection` and `--channel` it adds the seller's line on the store app. With `--pay-over` it makes the weekly drafts, only when both books agree. Dry run unless `--apply`; nothing is submitted. Tests: `test_one_payment.py`.
+
 ## Where online delivery charges land
 
 `delivery_income.py <site> --connection <Store Connection>` makes the shop's income account "Delivery Income"

@@ -30,7 +30,7 @@ One product keeps one web address and one stock figure. A second product for eac
 - **PIM:** no change. It already lists one product on several sales surfaces.
 - **Supply.** A seller that sells goods standing with CETECH Ghana needs them ordered from it: "Supplies the shop per online order" on CETECH Ghana, and an internal supplier link for each selling company.
 - **Medusa has to change:** see "What the shop's side has to do" in the Bridge's `docs/MEDUSA.md`. Medusa 2.24 allows a country in one region only and refuses a delivery address outside the cart's region, so "anyone anywhere, in either currency" on Matlao needs work there.
-- **Mixed baskets.** One basket may hold goods of CETECH Ghana and of Consolidated Businesses, both in cedis. It becomes two Sales Orders, and the one payment waits for a person, as today for two companies.
+- **Mixed baskets.** One basket may hold goods of CETECH Ghana and of Consolidated Businesses, both in cedis. It becomes two Sales Orders. Frank, 24 Dec 2026: the customer pays once, into Consolidated Businesses' account, which then owes CETECH Ghana its share. The Bridge drafts both sides of that for a person to submit (its `docs/MEDUSA.md`, "One payment for several companies"); `erpnext/companies/one_payment.py` makes the accounts and the weekly pay-over drafts. Until that is set up, the one payment waits for a person. Assumed, to be confirmed: the seller is owed the full price of its goods, and Paystack's fees stay with Consolidated Businesses, as for Mobile Money.
 - Before the switch goes on: a trial on the staging store, after the Matlao launch of 26 December 2026.
 
 ## Alternatives rejected
