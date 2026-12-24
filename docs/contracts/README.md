@@ -12,6 +12,7 @@ Each contract between the two CETECH apps, or between an app and something outsi
 | WooCommerce, B2BKing, WoodMart, delivery engine | Bridge | `cetech_commerce_bridge/docs/` | — | — |
 | What any new shop must do, with its acceptance cases | Bridge | [`SHOP_CONTRACT.md`](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/SHOP_CONTRACT.md), held by `tests/test_shop_contract.py` | Shop teams | — |
 | Fields on a Medusa product that storefronts may read | Bridge | [`MEDUSA.md`](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/MEDUSA.md) | Medusa and storefront teams | — |
+| Every item on a shop's product page: owner, field, state and what is missing | Each team for its own rows; the page is here | [PRODUCT_PAGE_DATA.md](PRODUCT_PAGE_DATA.md) | Storefront and Medusa teams | — |
 | Delivery HQ (ADR-0012) | Delivery Engine team | Their `hq/contract/delivery-hq-v1.openapi.json`; pointer, conformance `examples/` and open proposals in `docs/contracts/delivery-hq/` | Bridge, Medusa connector, WooCommerce add-on | 0.2 |
 | Release manifest | CETECH-ERPNext | `release/manifests/*.json`, checked by `scripts/validate.py` | Suite image and Integration workflows, Dokploy | — |
 
