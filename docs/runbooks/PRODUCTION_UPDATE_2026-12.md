@@ -35,7 +35,7 @@ The scheduled links to the store keep their settings. Do this while the tills ar
 9. **Scheduler and sending** go back to what step 2 noted.
 9. Write the result in `release/manifests/production.json`: new image, and the old one under `rollback`.
 
-**Way back.** Before step 6: put the old image name back and Deploy. After step 6: the old image **and** the backup of step 4 together, because the old code cannot run on the migrated database. After the first real order the way back would lose it, so from then on faults are corrected forward.
+**Way back.** Before step 6: put the old image name back and Deploy. After step 6: the old image **and** the backup of step 4 together, because the old code cannot run on the migrated database. After the first real order the way back would lose it, so from then on faults are corrected forward. The nightly clean-up at 23:50 UTC removes every image that no container runs, so after the first night the old image is no longer on the servers (seen on 24 December). Then it is pulled again by its digest from the registry, or copied from the owner's PC, which keeps one: allow time for that, and check before the update that the old digest can still be pulled.
 
 ## B. The set-up, in this order
 
