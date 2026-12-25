@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 25 Dec 2026, 01:26 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 25 Dec 2026, 01:32 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -104,6 +104,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **25 Dec, 01:32.** The full tests of PIM 0.34.0 and Bridge 0.28.0 on their built image are running. No pull request of ours is open except one held for the owner. Signing in to staging is tried again by AccessLobby at 02:00; until then nobody tries.
 - **25 Dec, 01:26.** **The rehearsal of PIM 0.34.0 and Bridge 0.28.0 on a copy of production is clean, twice**: update under 90 seconds, no new errors, counts, prices, stock and texts the same, lasting ids complete, approved products still approved and nothing sent again, all new switches off, one sale at a real till screen. Not covered by it: real stores, real payments and the restart on two servers. Signing in to the shared staging server from one address is blocked since about 00:10 (AccessLobby issue 367); staging's update of 06:00 waits for that.
 - **25 Dec, 01:19.** The repairs from the first staff trial of the PIM (pull request 124) are merged with every check green, for 0.35.0: staging on Saturday after 0.34.0, production after the opening. The full tests of 0.34.0 and 0.28.0 on their image are in GitHub's queue or running.
 - **25 Dec, 01:02.** The image of PIM 0.34.0 and Bridge 0.28.0 is built, and the full tests of both apps on it are starting. It is on no server. The owner's PC is still offline, so the rehearsal waits. Matlao's storefront merged its product facts and sale prices (its M-161) in the last hour.
