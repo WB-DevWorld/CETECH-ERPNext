@@ -1,0 +1,64 @@
+# What the other teams teach us
+
+Nine teams work on systems that meet. Each keeps its own lessons in its own public repository. This page says where they are, what we took, and what we did with it. **Read the pages of the teams your work touches before you start.** They have already paid for these lessons.
+
+**The shared page of all nine teams is [POII issue 446](https://github.com/WB-DevWorld/POII/issues/446).** New lessons that others could need are told there, and POII keeps it.
+
+Their claims are theirs. We mark what we checked ourselves; the rest is advice.
+
+## Where each team writes
+
+Read on 25 December 2026, on each repository's main branch. "Last change" is the last commit to that page.
+
+| Team | Lessons | Last change | Read it before you |
+|---|---|---|---|
+| Storefront for many brands | [Lessons](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md), [for other teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/FOR-OTHER-TEAMS.md), [collected from all teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/README.md) | 25 Dec | Add a field that a shop should show |
+| Matlao | [Lessons](https://github.com/WB-DevWorld/ContentDomains/blob/main/docs/retrospective/LESSONS_LEARNED.md) | 25 Dec | Touch payments, or test with real accounts |
+| Medusa | [Lessons](https://github.com/WB-DevWorld/CETECH_Medusa/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 25 Dec | Change anything in the Bridge's `medusa/` |
+| AccessLobby | [Lessons](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/LESSONS_LEARNED.md) | 25 Dec | Change staff sign-in, or run agents in parallel |
+| Delivery Engine | [Lessons](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/master/docs/knowledge/LESSONS_LEARNED.md) | 24 Dec | Touch WooCommerce orders or delivery |
+| Tool Tracker | [Lessons](https://github.com/WB-DevWorld/Tool-Tracker/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 25 Dec | Design rights, or use a shared server |
+| DonLoft | [Lessons](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 25 Dec | Plan backups, or store files |
+| POII | [Lessons](https://github.com/WB-DevWorld/POII/blob/main/docs/lessons/LESSONS_LEARNED.md) | 24 Dec | Build a page that loads many records |
+
+Ours for them: [LESSONS_LEARNED.md](LESSONS_LEARNED.md), and [REUSABLE_PATTERNS.md](REUSABLE_PATTERNS.md) for solutions to copy.
+
+## What several teams learned separately
+
+When teams that did not compare notes write the same thing, believe it.
+
+| Lesson | Who wrote it | With us |
+|---|---|---|
+| A stand-in proves your belief, not the other system | Storefront, Medusa, Delivery Engine 1, Tool Tracker L-020, DonLoft 13, POII L-37 | L-11, L-57, R-02 |
+| A backup exists only after a restore | Medusa LL-039, AccessLobby D, DonLoft 9, POII L-26 | X-06, R-16: the first restore from the real store is **still to be done** |
+| "Merged" is far from "works for a customer" | Matlao L-01, Tool Tracker L-070, AccessLobby 15 | The five words in [DOCUMENTATION_MAINTENANCE.md](DOCUMENTATION_MAINTENANCE.md#labels) |
+| Files that everybody edits collide | Storefront, AccessLobby B, Medusa LL-043, DonLoft 20, POII L-52 | L-42; R-06 is **still open** |
+| "Placed" or "authorised" is not "paid" | Medusa LL-015, Matlao L-13 | The Bridge drafts an order only when the money is captured; the one exception is Medusa's own manual payment ([MEDUSA.md](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/MEDUSA.md)) |
+| A new setting must reach every layer | Storefront, Medusa LL-031, POII L-16 | Not checked by a machine here: R-21 |
+| Look at the live state before you report or ask | POII L-54, Matlao L-20, Medusa LL-042, DonLoft 4 | L-47, L-60 |
+| Test at the size you promise | Matlao L-08, Delivery Engine 4, DonLoft 27, POII L-34 | L-76 |
+
+## New to us, and worth doing
+
+RECOMMENDED. Nothing in this table is done unless it says so.
+
+| From | Lesson | What it means here |
+|---|---|---|
+| DonLoft 26, AccessLobby 66 | A restore brings back what people had withdrawn since the backup | After a full restore: stopped products, erased customers and removed users would return. Added to [Backup and recovery](../operations/BACKUP_AND_RECOVERY.md#what-a-restore-brings-back) |
+| Medusa LL-061 | Try every off switch once on staging. One of theirs had never been connected | R-14: "tried off" becomes a column |
+| Medusa LL-062 | A script that refuses production must look at the address it is given, and allow only safe targets by name | R-22: read ours for this |
+| AccessLobby E | Rehearse "everything off, then on". Two servers each waited for the other | R-22: our four servers have not been rehearsed that way in any record we found |
+| Storefront | A safety check that skips what it cannot read reports success about something it never saw | R-22: see what `check_public_safe.py` does with such files |
+| POII L-17 | An optional part with a bad setting must not stop the whole product | A question for each new integration |
+| DonLoft 6, POII L-43 | Keep "read", "empty" and "not read" apart; and "saved", "not saved" and "not confirmed" | L-65, L-71 |
+| AccessLobby H | Limit how much finished work may wait untried | Our own largest gap: K-05 |
+| Medusa LL-075 | With a cut-off backup file, a restore that first drops the tables leaves an empty database | **Checked 25 Dec:** our [restore test](../runbooks/RESTORE_TEST.md) reads the file to its last line and refuses it, with a test for that. The steps by hand did not say so; they do now ([Bringing it back](../operations/BACKUP_AND_RECOVERY.md#bringing-it-back)) |
+| DonLoft | A check whose output goes through a pipe stays green when it fails | **Checked 25 Dec:** found once in ours, L-78 and K-27 |
+| Matlao L-26 | A check that never starts looks green | Happened here twice: L-04, L-63 |
+
+## How we keep this alive
+
+1. Every day, a review looks at what changed on these pages ([rhythm](DOCUMENTATION_MAINTENANCE.md#who-does-it-and-when)).
+2. A lesson that fits us goes in the table above, with the number of our own lesson, issue or recommendation. "Interesting" is not enough: say what changes here.
+3. When one is carried out, say so in its row, with the link.
+4. A lesson of ours that another team needs is **told** to them on [the shared page](https://github.com/WB-DevWorld/POII/issues/446), not only written here.

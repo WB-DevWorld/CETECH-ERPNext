@@ -94,7 +94,9 @@ Work that exists only on a computer is not covered by this copy. It goes to GitH
 |---|---|---|
 | Every pull request | Its author | The table above |
 | Every release | The release owner | Changelog, reference pages, both apps' status |
-| Every three days | The review thread | [The review](README.md#keeping-it-current): what changed, new lessons, issues closed, one row in its table |
+| When a piece of work ends | Whoever did it | The lesson, if there is one: [how](#a-new-lesson) |
+| Every day | The review thread | Collects what the finished work taught, in all three repositories; looks at [the other teams' pages](FROM_OTHER_TEAMS.md); tells them what matters. A row in [the table](README.md#keeping-it-current) when something was added |
+| Every three days | The review thread | [The review](README.md#keeping-it-current): also issues closed, claims no longer true, reference pages |
 | Every third review | The review thread | [RISKS.md](RISKS.md); one long page read against the code from top to bottom |
 | Every 15 minutes | A task on the owner's desktop | [The copy](#the-copy-on-the-owners-computer) |
 | Every quarter | An agent, and the owner for the decisions | [STANDARDS.md](../quality/STANDARDS.md), and whether pages are still needed |
@@ -103,7 +105,12 @@ If a review finds the same page wrong twice, the page is the problem: make it fr
 
 ## A new lesson
 
-1. The next free L number in [LESSONS_LEARNED.md](LESSONS_LEARNED.md), tied to its task. Never renumber.
-2. What happened, then why, then **Do**.
-3. If it cost or saved a day, or touched customers or money, also the full form at the end of that page.
-4. If another team could use it, tell them in their repository. They merge it, not we.
+Set by the owner on 25 December 2026: knowledge goes in while the work is fresh, not at the end of a project, and important lessons are told to the other teams.
+
+**When a piece of work ends, ask four questions:** What surprised us? What did we assume that was wrong? What would have saved an hour? Would another team fall into it too? They are not only about code: a misunderstood request, a decision, a way of working that helped, all count. If every answer is "nothing", write nothing.
+
+1. **Say it in the pull request,** under a line that begins `Learned:`. One or two sentences: what happened, and what to do. This keeps ten people from editing one page at once (L-42). A lesson of your own subject may also go straight into the page.
+2. **The daily review** gives it the next free L number in [LESSONS_LEARNED.md](LESSONS_LEARNED.md), tied to its task. Never renumber.
+3. What happened, then why, then **Do**. Say what is not established.
+4. If it cost or saved a day, or touched customers or money, also the full form at the end of that page.
+5. **If another team could fall into it, tell them** the same day, in one short note with a link, on [the shared page of all teams](https://github.com/WB-DevWorld/POII/issues/446). A lesson about safety, money or a shared server does not wait for the daily review.

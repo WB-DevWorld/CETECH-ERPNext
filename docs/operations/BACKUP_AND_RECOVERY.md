@@ -29,6 +29,7 @@ A job that ran is not a copy that exists. Look for the newest file, its size, an
 
 Into an **empty** place, never over a running site.
 
+0. Before you load anything: the checksums agree, `gzip -t` passes, and the last line of the database file says `-- Dump completed`. A file that was cut short can load without a clear error and leave tables missing.
 1. A new site on the image the copy was made with: `bench new-site <name>`. A restore needs a site that exists.
 2. Load the database with the site's own login; unpack both file archives.
 3. Put the copy's `encryption_key` in the new site's config.
@@ -49,6 +50,17 @@ frappe.db.commit()
 ```
 
 Use a larger number if more were made in a day. The gap does no harm. Order and invoice numbers have the same fault; whoever keeps the books decides about a gap there. *Read in the code on 24 December 2026 and not rehearsed* ([ADR-0039](../adr/0039-a-restore-is-an-event.md)).
+
+## What a restore brings back
+
+A copy is a true picture of its moment, so decisions made after it are gone. Two other teams met this ([DonLoft 26](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md), [AccessLobby 66](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/LESSONS_LEARNED.md)). INFERRED for our system, not rehearsed. Before sending is switched on again, ask the owner and each reviewer what they did since the copy, and do it again:
+
+- products and offers that were stopped or taken back;
+- users and rights that were removed, and keys that were replaced;
+- customers' details that were erased on request;
+- prices and approvals that were withdrawn.
+
+If the old database can still be read, compare these with it instead of asking.
 
 ## What has been proven
 
