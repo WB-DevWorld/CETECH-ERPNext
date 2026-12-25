@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 25 Dec 2026, 00:02 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 25 Dec 2026, 00:11 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -104,6 +104,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **25 Dec, 00:11.** **The next version is already being released: PIM 0.34.0 (pull request 123) and Bridge 0.28.0 (132) are in their tests.** All threads' work is in main, so this comes 20 hours before the planned cut; what is still finished before 25 December 20:00 goes into a small follow-up. This version is not on staging or production. Staging gets 0.33.1 and 0.27.2 today from 06:00, as planned.
 - **25 Dec, 00:02.** PIM pull request 121 is merged with every check green (words for a place for many products, and a count of how often the AI's answers are used), for the next version. PIM 122 and Bridge 131 (Send by Courier, off) are in their tests. Staging gets PIM 0.33.1 and Bridge 0.27.2 today from 06:00. Production: no change.
 - **24 Dec, 23:49.** Two small PIM pull requests (121, 122) are in their tests for the next version. Staging gets PIM 0.33.1 and Bridge 0.27.2 on 25 December from 06:00. Production: no change.
 - **24 Dec, 23:45.** **The Bridge's joined pull request (130) is merged with every check green**: daily sales and profit report, payments checked with Paystack (off), stopped products off sale at WooCommerce (off), Delivery Engine progress (off), whole CFA francs, formatted descriptions. All open work of the PIM and the Bridge is now in main, except one PIM pull request (121) that is in its tests. None of it is on staging or production; it goes into the next version.
