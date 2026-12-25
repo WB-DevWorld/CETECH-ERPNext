@@ -39,6 +39,7 @@ In order of value for the effort. "Who" says who can take the step. Nothing here
 | R-21 | A test that compares the settings our code and servers read with the ones each compose file passes on | Three other teams were caught by one that never arrived ([FROM_OTHER_TEAMS](FROM_OTHER_TEAMS.md)) | An agent | Open |
 | R-22 | Read our scripts and checks with three questions: does it look at the address it is given; does it fail on what it cannot read; has "everything off, then on" been rehearsed | The same page | An agent | Open |
 | R-23 | A second, written way into each server we depend on, tried once | L-59 | The owner decides, the release owner tries it | Open |
+| R-24 | Rehearse a restore with a stand-in shop that is a day ahead: stop a product, deliver an order and change a price after the copy, restore it, switch sending on | [What the shops would be told](../operations/BACKUP_AND_RECOVERY.md#what-the-shops-would-be-told) was read, not tried | An agent, after the opening | Open |
 
 ## If you build something similar
 

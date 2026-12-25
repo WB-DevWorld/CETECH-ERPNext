@@ -54,6 +54,10 @@ RECOMMENDED. Nothing in this table is done unless it says so.
 | AccessLobby H | Limit how much finished work may wait untried | Our own largest gap: K-05 |
 | Medusa LL-075 | With a cut-off backup file, a restore that first drops the tables leaves an empty database | **Checked 25 Dec:** our [restore test](../runbooks/RESTORE_TEST.md) reads the file to its last line and refuses it, with a test for that. The steps by hand did not say so; they do now ([Bringing it back](../operations/BACKUP_AND_RECOVERY.md#bringing-it-back)) |
 | DonLoft | A check whose output goes through a pipe stays green when it fails | **Checked 25 Dec:** found once in ours, L-78 and K-27 |
+| Matlao L-35, and its question to us | What would be sent twice after a restore, or sent although it was stopped? | **Answered 25 Dec** from the code: [What the shops would be told](../operations/BACKUP_AND_RECOVERY.md#what-the-shops-would-be-told). A rehearsal is still to do (R-24) |
+| AccessLobby PR 402 | A good backup restored over a newer database brought nothing back, and the next migrate hid it (PostgreSQL) | Our rule was already: into an empty place, never over a running site. New: compare the counts **before** the migrate |
+| Tool Tracker L-080 | A lesson on a page does not stop the next mistake | Taken over: a lesson ends in a test, a check or a numbered task ([how](DOCUMENTATION_MAINTENANCE.md#a-new-lesson)) |
+| AccessLobby | Docker's logs grow without a limit unless one is set | **Checked 25 Dec:** our compose files set none (K-28) |
 | Matlao L-26 | A check that never starts looks green | Happened here twice: L-04, L-63 |
 
 ## How we keep this alive

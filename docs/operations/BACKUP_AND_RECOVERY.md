@@ -34,7 +34,7 @@ Into an **empty** place, never over a running site.
 2. Load the database with the site's own login; unpack both file archives.
 3. Put the copy's `encryption_key` in the new site's config.
 4. Before anything starts: email muted, scheduler off, sending off. A restored site believes it is the real one and will send to real shops.
-5. `bench --site <name> migrate`, only if the image is newer than the copy.
+5. Compare the record counts with those noted at the copy, **before** any migrate: a migrate makes missing tables again, empty, and hides that nothing came back (AccessLobby met this). Then `bench --site <name> migrate`, only if the image is newer than the copy.
 6. Check it with the list in [FROM_CETECH_PLATFORM.md](../runbooks/FROM_CETECH_PLATFORM.md#2-what-a-restore-rehearsal-must-show-from-restore_rehearsalmd), section 2.
 7. Then point people at it.
 
@@ -61,6 +61,21 @@ A copy is a true picture of its moment, so decisions made after it are gone. Two
 - prices and approvals that were withdrawn.
 
 If the old database can still be read, compare these with it instead of asking.
+
+### What the shops would be told
+
+Matlao's team asked on 25 December 2026 what the Bridge would send twice, or send although it had been stopped. *Read in the Bridge's code that day (`ba03a81`), not rehearsed.* Nothing goes while the stores' Outbound Mode is not Live. Once it is:
+
+| What | What would happen | So |
+|---|---|---|
+| Changes that waited on the send list at the moment of the copy | They go out, although newer ones went since. An old stock figure or price can replace a new one until the next round | Before Live, cancel waiting stock figures, prices and products. The rounds work them out again |
+| Stock | The Medusa round compares with the shop and puts back the site's figure. That figure is too high by every sale and delivery the copy does not know. A WooCommerce shop is compared only with what was last sent, so a wrong figure there can also stay | Enter the lost deliveries and sales first, then count |
+| A product stopped since the copy | It stays stopped at first, because nothing looks changed. The next change to its words or price sends it with its sales channels, **and it is on sale again** at Medusa. At WooCommerce the Bridge never publishes a stopped product again | Stop it again in the PIM before Live. The daily comparison shows such products as Sales Channels Differ. Do not answer that with "send even if nothing changed" |
+| Orders placed since the copy | They are read again and can become drafts again. Nothing is made twice at the shop. **An order already delivered can look undelivered here** | Compare each with the shop before anybody packs |
+| Deliveries told to a shop | The order is read first, and the same Delivery Note is never told twice. A note written again under another number is a new one to the Bridge | Look at the order in the shop first |
+| A change that was being sent at the moment of the copy | It becomes Not Confirmed and waits for a person | Look at the shop, then settle it |
+
+An order, a payment and a delivery are the three to check by hand. The rest comes right by itself once ERPNext is right.
 
 ## What has been proven
 

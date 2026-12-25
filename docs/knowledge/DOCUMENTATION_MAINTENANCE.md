@@ -112,5 +112,6 @@ Set by the owner on 25 December 2026: knowledge goes in while the work is fresh,
 1. **Say it in the pull request,** under a line that begins `Learned:`. One or two sentences: what happened, and what to do. This keeps ten people from editing one page at once (L-42). A lesson of your own subject may also go straight into the page.
 2. **The daily review** gives it the next free L number in [LESSONS_LEARNED.md](LESSONS_LEARNED.md), tied to its task. Never renumber.
 3. What happened, then why, then **Do**. Say what is not established.
-4. If it cost or saved a day, or touched customers or money, also the full form at the end of that page.
-5. **If another team could fall into it, tell them** the same day, in one short note with a link, on [the shared page of all teams](https://github.com/WB-DevWorld/POII/issues/446). A lesson about safety, money or a shared server does not wait for the daily review.
+4. **End it with something that acts:** a test, a check, a step in a runbook, or an R or K number with an owner. A sentence alone does not stop the next mistake (Tool Tracker L-080).
+5. If it cost or saved a day, or touched customers or money, also the full form at the end of that page.
+6. **If another team could fall into it, tell them** the same day, in one short note with a link, on [the shared page of all teams](https://github.com/WB-DevWorld/POII/issues/446). A lesson about safety, money or a shared server does not wait for the daily review.
