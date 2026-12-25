@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 25 Dec 2026, 22:49 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 25 Dec 2026, 22:54 Ghana time (UTC).** Other teams' repositories are read every half hour. Opening: planned for Monday 28 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -21,6 +21,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 | What | Where it was checked |
 |---|---|
 | An order paid by manual Mobile Money waits until staff confirm the money; an order with nothing to deliver waits for no Delivery Note (Bridge PR 65) | Tests; on staging, two real test orders wait as they should. The Delivery Note part has had no order yet |
+| **The opening version: PIM 0.34.0 with Bridge 0.28.1** (25 Dec) | Full test run on GitHub on its own image: 2,604 tests ran, none failed, 16 skipped. Rehearsed on a throwaway copy of production's data: no errors, counts, prices and stock the same, the set-up shows 0 changes the second time. **Not on staging yet** (draft pull request 185): it waits for the sign-in to the shared staging server. Production stays on 0.30.0 and 0.23.0 |
 | Both apps' full tests, together on the launch image (PIM 0.30.0, Bridge 0.23.0) | GitHub, 24 Dec, 03:55: 2,153 tests ran, none failed, 16 skipped |
 | PIM 0.30.0 and Bridge 0.23.0 on staging since 24 Dec, 03:35 (PRs 123, 124) | Staging: updated, no new errors; data, prices, stock and listings unchanged. Two lines of the send list check failed: one expected the old first page (the check is corrected, PR 125), the other found three tax changes from 23 Dec that wait without a reason. The picture check was last run on 0.29.1 and 0.22.0 (20 of 20) |
 | PIM 0.31.0 on **staging** since 24 Dec, 13:43, with Bridge 0.26.0, and Bridge 0.26.1 since 16:36. Everything new is switched off. Production stays on 0.30.0 and 0.23.0 | 0.26.1: full test run on GitHub, 24 Dec: 2,347 tests ran, none failed, 16 skipped. Checked on staging 16:51, counts and switches the same, no new errors. The order fix was tried on a copy of staging: the refused order waits for a person with the reason, the next one gets its draft, a second round makes nothing twice. One known check still fails: three tax changes from 23 Dec wait without a reason. 0.26.0: updated, no new errors; full test run on GitHub, 24 Dec, 15:07: 2,337 tests ran, none failed, 16 skipped. Two earlier runs had 4 errors because of how they started the image (corrected in PR 147) |
@@ -104,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **25 Dec, 22:54.** PIM 0.35.0 and Bridge 0.29.0 (the audit's repairs) are in their release checks, for staging after the opening version. This page's opening day and versions are brought up to date.
 - **25 Dec, 22:49.** Bridge 137 is merged; PIM 128 is in its last check, then PIM 0.35.0 and Bridge 0.29.0 are released for staging. Production unchanged.
 - **25 Dec, 22:32.** Bridge 133 and CETECH-ERPNext 181 are merged; the last two pull requests for PIM 0.35.0 and Bridge 0.29.0 are in their checks. Staging waits for the sign-in to the shared server; production unchanged.
 - **25 Dec, 22:19.** No change: PIM 0.35.0 and Bridge 0.29.0 are released when tonight's last pull requests are in. Staging waits for the sign-in to the shared server; production unchanged.
