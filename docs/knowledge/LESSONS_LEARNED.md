@@ -154,6 +154,8 @@ What 24 and 25 December taught us. New lessons go here as the work finishes, not
 
 **L-64. Turn on a few things at a time, and write the number that stops you.** (H-31) The runbook for the opening now names a few changes for each day and a figure at which to stop ([suite 180](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/180)). It has not been used yet. **Do:** write the stop figure before you start. Under pressure every figure looks acceptable.
 
+**L-78. A comparison of two empty answers says "the same".** (H-37) DonLoft warned that a check whose output runs through a pipe hides its own failure. We looked for it here and found one: the script that upgrades a site counts records before and after, and if the counting fails both times, two empty files are equal. Seen by reading and tried with two empty files; nothing shows that it has happened. **Do:** use `set -o pipefail`, and let a comparison refuse an empty side. Until it is repaired (K-27), read that both lines of counts hold numbers.
+
 ### Between teams
 
 **L-65. A missing list is not an empty list.** (H-33) One system tells the others on which days nothing is delivered. An older version sends no list at all. Read as "no holidays", that would promise a delivery on a holiday. **Do:** write in the contract what missing, empty and unreadable each mean, and test all three ([Bridge 136](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/136), still a draft).

@@ -281,5 +281,5 @@ HISTORICAL: from the project's private notes.
 ### H-37. Every team learns from every team (25 Dec)
 
 - **Why:** the owner asked that no team solves alone what another has already solved.
-- **How:** the lessons pages of all eight other teams read; [what we took from each](FROM_OTHER_TEAMS.md) written down; lessons collected every day and important ones announced.
+- **How:** the lessons pages of all eight other teams read; [what we took from each](FROM_OTHER_TEAMS.md) written down; lessons collected every day and important ones announced on [one shared page](https://github.com/WB-DevWorld/POII/issues/446), which POII opened and keeps.
 - **Left:** whether the habit lasts can only be seen in the dates of the pages.

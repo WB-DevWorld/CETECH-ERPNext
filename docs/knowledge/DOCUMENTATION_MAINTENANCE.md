@@ -113,4 +113,4 @@ Set by the owner on 25 December 2026: knowledge goes in while the work is fresh,
 2. **The daily review** gives it the next free L number in [LESSONS_LEARNED.md](LESSONS_LEARNED.md), tied to its task. Never renumber.
 3. What happened, then why, then **Do**. Say what is not established.
 4. If it cost or saved a day, or touched customers or money, also the full form at the end of that page.
-5. **If another team could fall into it, tell them** the same day, in one short note with a link, where they read. A lesson about safety, money or a shared server does not wait for the daily review.
+5. **If another team could fall into it, tell them** the same day, in one short note with a link, on [the shared page of all teams](https://github.com/WB-DevWorld/POII/issues/446). A lesson about safety, money or a shared server does not wait for the daily review.

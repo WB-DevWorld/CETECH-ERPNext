@@ -29,6 +29,7 @@ A job that ran is not a copy that exists. Look for the newest file, its size, an
 
 Into an **empty** place, never over a running site.
 
+0. Before you load anything: the checksums agree, `gzip -t` passes, and the last line of the database file says `-- Dump completed`. A file that was cut short can load without a clear error and leave tables missing.
 1. A new site on the image the copy was made with: `bench new-site <name>`. A restore needs a site that exists.
 2. Load the database with the site's own login; unpack both file archives.
 3. Put the copy's `encryption_key` in the new site's config.

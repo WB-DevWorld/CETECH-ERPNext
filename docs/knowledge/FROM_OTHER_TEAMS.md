@@ -2,6 +2,8 @@
 
 Nine teams work on systems that meet. Each keeps its own lessons in its own public repository. This page says where they are, what we took, and what we did with it. **Read the pages of the teams your work touches before you start.** They have already paid for these lessons.
 
+**The shared page of all nine teams is [POII issue 446](https://github.com/WB-DevWorld/POII/issues/446).** New lessons that others could need are told there, and POII keeps it.
+
 Their claims are theirs. We mark what we checked ourselves; the rest is advice.
 
 ## Where each team writes
@@ -50,6 +52,8 @@ RECOMMENDED. Nothing in this table is done unless it says so.
 | POII L-17 | An optional part with a bad setting must not stop the whole product | A question for each new integration |
 | DonLoft 6, POII L-43 | Keep "read", "empty" and "not read" apart; and "saved", "not saved" and "not confirmed" | L-65, L-71 |
 | AccessLobby H | Limit how much finished work may wait untried | Our own largest gap: K-05 |
+| Medusa LL-075 | With a cut-off backup file, a restore that first drops the tables leaves an empty database | **Checked 25 Dec:** our [restore test](../runbooks/RESTORE_TEST.md) reads the file to its last line and refuses it, with a test for that. The steps by hand did not say so; they do now ([Bringing it back](../operations/BACKUP_AND_RECOVERY.md#bringing-it-back)) |
+| DonLoft | A check whose output goes through a pipe stays green when it fails | **Checked 25 Dec:** found once in ours, L-78 and K-27 |
 | Matlao L-26 | A check that never starts looks green | Happened here twice: L-04, L-63 |
 
 ## How we keep this alive
@@ -57,4 +61,4 @@ RECOMMENDED. Nothing in this table is done unless it says so.
 1. Every day, a review looks at what changed on these pages ([rhythm](DOCUMENTATION_MAINTENANCE.md#who-does-it-and-when)).
 2. A lesson that fits us goes in the table above, with the number of our own lesson, issue or recommendation. "Interesting" is not enough: say what changes here.
 3. When one is carried out, say so in its row, with the link.
-4. A lesson of ours that another team needs is **told** to them, not only written here.
+4. A lesson of ours that another team needs is **told** to them on [the shared page](https://github.com/WB-DevWorld/POII/issues/446), not only written here.

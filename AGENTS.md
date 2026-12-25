@@ -26,7 +26,7 @@ Read this, then `docs/ARCHITECTURE.md` (everything else is found from `PROJECT_K
 7. Branch `claude/<topic>` or `suite/<topic>`, one pull request per slice; merged automatically when green unless it touches `deploy/production/`, a production manifest or another gate of ARCHITECTURE.md §12.3.
 
 8. The pull request that changes something also changes the page that describes it (`docs/knowledge/DOCUMENTATION_MAINTENANCE.md` says which). A new document gets a line in `PROJECT_KNOWLEDGE_INDEX.md`; `validate.py` fails without it.
-9. When a piece of work ends, put what it taught in the pull request under `Learned:`, technical or not, or say nothing if there is nothing. Before work that touches another team, read that team's lessons (`docs/knowledge/FROM_OTHER_TEAMS.md`). A lesson about safety, money or a shared server is told to the other teams the same day.
+9. When a piece of work ends, put what it taught in the pull request under `Learned:`, technical or not, or say nothing if there is nothing. Before work that touches another team, read that team's lessons (`docs/knowledge/FROM_OTHER_TEAMS.md`). A lesson about safety, money or a shared server is told to the other teams the same day, on [the shared page of all teams](https://github.com/WB-DevWorld/POII/issues/446).
 
 ## Checks
 `validate.yml`, `integration.yml` (both app suites on the candidate image), the `sites/checks/` scripts on a rehearsal copy.
