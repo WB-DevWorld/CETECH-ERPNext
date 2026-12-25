@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 25 Dec 2026, 02:02 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 25 Dec 2026, 02:19 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -104,6 +104,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **25 Dec, 02:19.** Signing in to the shared staging server still failed at 02:01 (one try by AccessLobby, issue 367), so **our staging update of 06:00 waits until that works**. Signing in to production works, and production is unchanged. The update runbook has two more precautions from the product audit: few changes at a time, and numbers typed with a point.
 - **25 Dec, 02:02.** Nothing of ours is running or waiting at GitHub. The staging update waits for AccessLobby's result on signing in to the shared server (02:00). Production: no change.
 - **25 Dec, 01:49.** **The full tests of PIM 0.34.0 and Bridge 0.28.0 on their built image passed: 2,603 tests, none failed, 16 skipped.** With the clean rehearsal this version is ready for staging, after 0.33.1 and 0.27.2 have run there. Production: no change.
 - **25 Dec, 01:32.** The full tests of PIM 0.34.0 and Bridge 0.28.0 on their built image are running. No pull request of ours is open except one held for the owner. Signing in to staging is tried again by AccessLobby at 02:00; until then nobody tries.
