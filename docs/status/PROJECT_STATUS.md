@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 25 Dec 2026, 15:58 Ghana time (UTC).** Other teams' repositories last read: 15:53.
+**Last update: 25 Dec 2026, 19:26 Ghana time (UTC).** Other teams' repositories last read: 19:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 25 Dec, 15:58 |
+| Work | State, 25 Dec, 19:26 |
 |---|---|
 | Opening of the shops | See the launch status |
 | Next version for staging: PIM 0.33.1, Bridge 0.27.2, with the repairs for waiting changes and stopped goods | Released; full tests and a rehearsal on a copy of production passed ([PR 173](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/173), draft). Staging as soon as signing in to the shared server works again and 10 GB are free; no new time yet |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **25 Dec, 19:26.** Delivery days: by the Delivery Engine team's notes, the owner decided today that next day counts from when an order is paid by 5:00 pm, that deliveries run Monday to Saturday, and that there are none on Friday 1 January. The Bridge already counts paid orders and Monday to Saturday. To do by 30 December: check 1 January in the companies' holiday lists on production, and change the promised day after 5:00 pm before a Sunday or holiday. The list of holidays that admins fill in is being worked on; we answer in [their issue 285](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285).
 - **25 Dec, 15:58.** The Delivery Engine team switched its REST API on at WooCommerce staging (15:44). Our trial of sending delivery progress there now waits for Bridge 0.28.0 on our staging and a check of the key ([Bridge issue 96](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/96)). Our staging still waits for the sign-in to the shared server.
 - **25 Dec, 05:55.** All 2,869 tests of the two apps passed with the audit's repairs, and the upgrade ran on a copy with 6,500 products. They merge after the opening. Staging still waits for the sign-in to the shared server.
 - **25 Dec, 04:26.** Our staging update does not start at 06:00. It waits for the sign-in to the shared staging server, without a new time; the other teams need not hold back for us.
