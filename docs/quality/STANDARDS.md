@@ -28,7 +28,7 @@ Our own standard, which decides day to day, is the PIM's [quality standard](http
 | Characteristic | State | Evidence or gap |
 |---|---|---|
 | Functional suitability | In part | Suites pass; a whole order on the launch versions is not proven (R-01) |
-| Performance efficiency | Not yet measured under load | K-02. Single pages measured (PIM audit EA-007) |
+| Performance efficiency | Staff pages measured under load on a development machine; orders and production not | K-02. Single pages measured (PIM audit EA-007) |
 | Compatibility | In place | Works beside ERPNext and nine other apps in one image, tested there |
 | Interaction capability | In part | Pages walked as each role on a phone; no real staff yet (K-01) |
 | Reliability | In part | Retries, repeats dropped, a person at the end of every failure; no failure drill yet |

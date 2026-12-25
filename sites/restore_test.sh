@@ -7,6 +7,7 @@
 #
 #   SETTINGS   for the bucket: a file only its owner can read, with the RESTORE_S3_... lines of restore_test.py.
 #              Used by one container that only lists and downloads, before the test. Remove it afterwards.
+#   RECORD     for the bucket: the <stamp>-...-record.json of that copy, when it is not in the bucket itself
 #   WORK       where the results are written (/root/restore-tests)
 #
 # IMAGE is the image the copy was made with, or a newer one. Not to be run on a server that sells: use the
@@ -46,6 +47,7 @@ if [ "$SOURCE" = "bucket" ]; then
 	docker run --rm --name $P-fetch --user 0 --env-file "$SETTINGS" \
 		-v "$HERE":/scripts:ro -v "$FETCHED":/copy -w $BENCH/sites --entrypoint bash "$IMAGE" -c \
 		'[ -f apps.txt ] || touch apps.txt; ../env/bin/python -W ignore /scripts/restore_test.py fetch /copy '"${2:+--stamp $2}" || exit 1
+	[ -z "${RECORD:-}" ] || cp "$RECORD" "$FETCHED/" || exit 1
 	echo "fetched in $(($(date +%s) - START)) seconds"
 	SOURCE="$FETCHED"
 fi

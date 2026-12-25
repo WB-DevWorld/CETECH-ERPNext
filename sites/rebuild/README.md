@@ -9,7 +9,7 @@ Nothing here contacts production. The source is its backup in storage (productio
 | File | What it does |
 | --- | --- |
 | `rebuild.sh` | The steps, run on the PIM server as root (or on the laptop for a rehearsal) |
-| `fetch_backup.py` | Lists the bucket and fetches the newest backup set: the database and the public files only |
+| `fetch_backup.py` | Lists the bucket and fetches the newest backup set: the database and the public files only. **Not in this repository** (found 25 Dec 2026: `.gitignore` leaves out every name with "backup"), so `rebuild.sh fetch` stops. `../restore_test.py fetch <folder>` fetches a set, with the private files and the site config |
 | `site_steps.py` | The steps that run inside a bench on one site: counts, switching off what reaches outside, removing the staff chat, the quiet check, the PIM layer out and in, the set-up after a swap, roles |
 
 ## The order
@@ -31,7 +31,7 @@ Nothing here contacts production. The source is its backup in storage (productio
 
 ## What "switched off" covers
 
-Site config `pause_scheduler` and `mute_emails`; the scheduler in System Settings; every switch with "enable" in its name on S3 Backup Settings, Dropbox Settings, Google Drive, Google Settings, Push Notification Settings, CRM Twilio, CRM Exotel, CRM Enrichment, Raven Settings (its AI) and on `offsite_backups`' own records; every Webhook, Notification, Auto Email Report, Google Calendar and Google Contacts sync; incoming and outgoing on every Email Account; the SMS gateway address; mail waiting to go is marked as not to be sent. `muted.json` holds what was on, so each can be switched on again on purpose when the build becomes production.
+Site config `pause_scheduler` and `mute_emails`; the scheduler in System Settings; every switch with "enable" in its name on S3 Backup Settings, Dropbox Settings, Google Drive, Google Settings, Push Notification Settings, CRM Twilio, CRM Exotel, CRM Enrichment, Raven Settings (its AI) and on `offsite_backups`' own records; every Webhook, Notification, Auto Email Report, Google Calendar and Google Contacts sync; incoming and outgoing on every Email Account; every store set to Disabled, with sending, stock, prices and order reading off on its connection; the SMS gateway address; mail waiting to go is marked as not to be sent. `muted.json` holds what was on, so each can be switched on again on purpose when the build becomes production.
 
 ## How PIM work done on the new site survives a catch-up
 

@@ -102,7 +102,8 @@ We do not use Conventional Commits. Titles are plain sentences, because the owne
 | | `auto-merge.yml` | Merges a green pull request from a work branch, unless it is a draft, labelled `needs-frank`, or touches a gated file |
 | | `release-tag.yml` | Tags `main` when the version has a changelog heading and no tag |
 | This one | `validate.yml` | Public-safety check, `scripts/validate.py`, Compose files |
-| | `erpnext-scripts.yml` | Tests of the set-up scripts |
+| | `erpnext-scripts.yml` | Tests of the set-up scripts and of the scripts in `scripts/` and `sites/` |
+| | `framework-updates.yml` | Monthly: one issue with newer versions of Frappe and its apps. Changes no pin |
 | | `suite-image.yml` | Builds the image a manifest names |
 | | `integration.yml` | Runs both suites on that image |
 | | `staging-deploy.yml` | Puts the candidate on staging, migrates, checks that it answers |

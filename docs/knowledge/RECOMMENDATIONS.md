@@ -16,7 +16,7 @@ In order of value for the effort. "Who" says who can take the step. Nothing here
 
 | No. | Do | Why | Who | State |
 |---|---|---|---|---|
-| R-03 | Watch three members of staff do five tasks without help, then fix what stopped them. Put the walk scripts in CI and fail a page that grows | L-30, K-01 | The owner names the staff; an agent prepares | Open |
+| R-03 | Watch three members of staff do five tasks without help, then fix what stopped them. Put the walk scripts in CI and fail a page that grows | L-30, K-01 | The owner names the staff; an agent prepares | Prepared: [Staff test](../runbooks/STAFF_TEST.md), now with five people. Waits for the names and a day |
 | R-06 | One small file for each change instead of one changelog, joined at release; the same for decision numbers. Let the image workflow open the fingerprint pull request | L-42, K-14, K-15 | An agent | Open |
 | R-08 | Write the lowest PIM version in the Bridge as data, and make the image build refuse a pair that does not fit | L-02, K-16 | An agent | Open |
 | R-05 | One requirements table: number, owner, state, proof | L-44, W-03 | Coordinator | Open |
@@ -29,9 +29,9 @@ In order of value for the effort. "Who" says who can take the step. Nothing here
 
 | No. | Do | Why | Who | State |
 |---|---|---|---|---|
-| R-09 | Load test on staging: many orders, till sales and stock changes at once. A screen reader walk. A day with a shop that does not answer | K-01, K-02 | An agent, with a person for the screen reader | Open |
+| R-09 | Load test on staging: many orders, till sales and stock changes at once. A screen reader walk. A day with a shop that does not answer | K-01, K-02 | An agent, with a person for the screen reader | Begun: [twenty staff logins on 10,000 products](../../sites/load_test/README.md), on a development machine. Orders, till sales, sending and staging are left |
 | R-15 | One outside watcher for all systems that checks results: the newest order read, the newest stock sent, the newest nightly copy | L-08 | Agent builds, the owner chooses the tool | Open |
-| R-16 | Restore a full copy into an empty place on a schedule, with the list in [FROM_CETECH_PLATFORM](../runbooks/FROM_CETECH_PLATFORM.md) section 2 | A copy is proven by a restore | Release owner | Open |
+| R-16 | Restore a full copy into an empty place on a schedule, with the list in [FROM_CETECH_PLATFORM](../runbooks/FROM_CETECH_PLATFORM.md) section 2 | A copy is proven by a restore | Release owner | Built: [Restore test](../runbooks/RESTORE_TEST.md), each quarter. The first one from the real bucket is still to be done |
 | R-17 | Use the PIM for a real group of products by real staff before adding functions | Much is built and not yet used | The owner | Open |
 | R-18 | Choose a licence for this repository, or say in the README that all rights are kept | K-23 | The owner | Open |
 | R-19 | Decide two figures: how many hours of work may be lost, and how long the shop may be down. Then set the copies to match | [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md) | The owner | Open |
