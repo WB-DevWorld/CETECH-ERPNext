@@ -44,7 +44,7 @@ jobs:
       MANIFEST: release/manifests/${{ inputs.manifest || 'candidate' }}.json
       NET: cetech-integration
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 1
           # Started by hand: the manifest of the branch it was started on, so an image can be
@@ -60,7 +60,7 @@ jobs:
           echo "Image: $image"
           echo "cetech_pim $(jq -r .apps.cetech_pim "$MANIFEST"), cetech_commerce_bridge $(jq -r .apps.cetech_commerce_bridge "$MANIFEST")"
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}

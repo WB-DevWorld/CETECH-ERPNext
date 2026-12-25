@@ -108,6 +108,8 @@ We do not use Conventional Commits. Titles are plain sentences, because the owne
 | | `staging-deploy.yml` | Puts the candidate on staging, migrates, checks that it answers |
 | | `build-images.yml`, `smoke-install.yml`, `verify-images.yml` | Legacy of November (K-13) |
 
+An action from another repository is named by its full commit, with its version beside it: `uses: actions/checkout@<40 characters> # v6.1.0`. `git ls-remote https://github.com/<owner>/<action> 'refs/tags/<version>*'` gives the commit; of an annotated tag, take the line that ends in `^{}`. Read what changed before moving to a newer one.
+
 `main` is not guarded by GitHub itself. The workflow is the rule, so nobody pushes to `main` by hand.
 
 A merge made by a workflow starts no other workflow by itself. When you add a link to a chain, watch it run once from end to end (L-04).
