@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 25 Dec 2026, 01:02 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 25 Dec 2026, 01:19 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -104,6 +104,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **25 Dec, 01:19.** The repairs from the first staff trial of the PIM (pull request 124) are merged with every check green, for 0.35.0: staging on Saturday after 0.34.0, production after the opening. The full tests of 0.34.0 and 0.28.0 on their image are in GitHub's queue or running.
 - **25 Dec, 01:02.** The image of PIM 0.34.0 and Bridge 0.28.0 is built, and the full tests of both apps on it are starting. It is on no server. The owner's PC is still offline, so the rehearsal waits. Matlao's storefront merged its product facts and sale prices (its M-161) in the last hour.
 - **25 Dec, 00:52.** The owner's PC is offline since shortly before 00:50. The rehearsal of 0.34.0 and 0.28.0 and the staging update of 06:00 need it for the backup and the checks, so they start when it is back. The image of the new version waits in GitHub's queue.
 - **25 Dec, 00:47.** **PIM 0.34.0 and Bridge 0.28.0 are released** (every check green, tags made). Their image is being built from a branch, so that main still names the version staging gets today at 06:00. After it: the full tests of both apps on that image, and a rehearsal on a copy of production. Production: no change.
