@@ -102,6 +102,7 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 | Document | Answers |
 |---|---|
 | [Lessons learned](docs/knowledge/LESSONS_LEARNED.md) | L numbers; the big ones in full |
+| [What the other teams teach us](docs/knowledge/FROM_OTHER_TEAMS.md) | Where all nine teams write their lessons, and what we took |
 | [What we would do differently](docs/knowledge/WHAT_WE_WOULD_DO_DIFFERENTLY.md) | W numbers |
 | [Retrospective](docs/knowledge/PROJECT_RETROSPECTIVE.md) | Our honest review, area by area |
 | [Reusable patterns](docs/knowledge/REUSABLE_PATTERNS.md) | What to take along |

@@ -9,6 +9,7 @@ All documents of the project, not only these, are found from [PROJECT_KNOWLEDGE_
 | [AI_AGENT_GUIDE.md](AI_AGENT_GUIDE.md) | First, if you are an AI agent about to work here |
 | [HANDOVER.md](HANDOVER.md) | If you take over, join, or build something similar |
 | [LESSONS_LEARNED.md](LESSONS_LEARNED.md) | Before a kind of work you have not done here: releases, integrations, product data, tests |
+| [FROM_OTHER_TEAMS.md](FROM_OTHER_TEAMS.md) | Before work that touches another team, or that another team has done before us |
 | [WHAT_WE_WOULD_DO_DIFFERENTLY.md](WHAT_WE_WOULD_DO_DIFFERENTLY.md) | When you start something similar, or plan the next stage |
 | [RECOMMENDATIONS.md](RECOMMENDATIONS.md) | To choose what to improve next, in order |
 | [KNOWN_ISSUES_AND_TECHNICAL_DEBT.md](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md) | Before you rely on a part, or are surprised by one |
@@ -53,7 +54,7 @@ These pages explain and point. The rules themselves stay where they were: [AGENT
 
 ## Keeping it current
 
-A review runs every three days and adds only what is new. For whoever does it:
+Lessons are collected every day, and a wider review runs every three days ([who and when](DOCUMENTATION_MAINTENANCE.md#who-does-it-and-when)). Both add only what is new. For whoever does it:
 
 1. Start from the last row of the table below. Read what changed since: commits, merged and closed pull requests, new decisions and ADRs, changelogs, finished threads.
 2. Add new tasks to PROJECT_HISTORY.md, new lessons to LESSONS_LEARNED.md with the next free number, and new debt to KNOWN_ISSUES_AND_TECHNICAL_DEBT.md.
@@ -66,3 +67,4 @@ A review runs every three days and adds only what is new. For whoever does it:
 |---|---|---|---|---|
 | 23 Dec 2026, 23:50 UTC | `c383400` | `08f35ee` | `c31926f` | First version, from the start of the project |
 | 24 Dec 2026, 10:30 UTC | `81019c2` | `a5854dd` | `fc30571` | The complete knowledge base: index, overview, engineering, operations, quality, reference pages, handover, patterns, risks and maintenance rules. History H-25 to H-28, lessons L-54 to L-57, ten lessons in full. K-04 closed |
+| 25 Dec 2026, 22:30 UTC | `bccfc03` | `6fd311e` | `ba03a81` | History H-30 to H-37, lessons L-58 to L-77, [what the other teams teach us](FROM_OTHER_TEAMS.md), daily collecting, reference pages made again. Read: commits, changelogs, decisions, the work records of these two days and the other teams' lessons pages. Not read: the code of each change |

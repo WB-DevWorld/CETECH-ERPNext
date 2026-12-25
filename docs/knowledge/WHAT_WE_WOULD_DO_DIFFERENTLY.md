@@ -151,7 +151,7 @@ If the project started again tomorrow, this is what we would change, most valuab
 
 - **Better:** each finished task leaves one lesson in the repository.
 - **Our way:** they stayed in chats until this review.
-- **When:** now; this folder is reviewed every three days.
+- **When:** now; lessons are added to this folder every day.
 
 ## What we would keep
 

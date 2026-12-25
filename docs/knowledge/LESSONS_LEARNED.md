@@ -134,6 +134,58 @@ The ten that cost or saved the most: L-01, L-02, L-07, L-08, L-11, L-13, L-20, L
 
 **L-57. Before you say a system does something, do it once on that system, whole.** (H-27) A part delivery passed every test here. On a real Medusa it is refused when the rest of the stock is promised, at Medusa's own screen too. A real copy of it took three minutes to start. **Do:** keep the steps to start it, and use them for each new kind of call.
 
+## Added on 25 December 2026
+
+What 24 and 25 December taught us. New lessons go here as the work finishes, not at a milestone ([how](DOCUMENTATION_MAINTENANCE.md#a-new-lesson)). Numbers keep running, whatever the subject.
+
+### Running it
+
+**L-58. A command that only reads can still stop a shared server.** (H-32) `docker buildx history` crashed Docker 28.5.0 on the shared staging server, and the containers of every team there stopped. Those set to `unless-stopped` stayed down. **Do:** agree with the neighbours which commands nobody runs there. After a crash of Docker, start the old containers, databases first; a deploy would build again. Do not switch on `live-restore` where Swarm is on: Docker then refuses to start. Rehearse a crash of Docker alone, not only a restart of the machine.
+
+**L-59. One way in is no way in.** (H-32) The staging server stopped accepting our sign-in shortly after midnight on 25 December, and that day's staging update waited all day. The cause is not established. **Do:** agree a second, written way in before a release week, and open one connection for a piece of work instead of many short ones.
+
+**L-60. Read your own records before you say what you did.** (H-32) Volumes were missing on a shared server and we first looked elsewhere. Our own earlier work had removed them, with a yes that had been asked for a smaller number. **Do:** ask with the exact list, stop if the list has grown, and write down who removed what. Nothing with data goes from a shared server without a written yes that names it.
+
+**L-61. The way back disappears by itself.** (H-29, H-32) A nightly clean-up removes the image you would go back to, and Frappe deletes older backup files each time it makes a new one. **Do:** copy each backup off the server at once, and check before every release that the old image and its backup both still exist ([suite 178](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/178)).
+
+**L-62. A freeze must hold by machine, not by message.** (H-31) `main` was closed to everything but repairs for the opening, but a pull request that is open and not a draft merges itself here when it is green. **Do:** open such work as a draft. Because tags are made only from `main`, plan the freeze before the opening, not during it (R-10).
+
+**L-63. A test can be green about the wrong thing.** (H-31) For days the run that tests both apps on an image tested the image named on `main`, whatever branch it was started on ([suite 163](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/163)). **Do:** let each run print the exact version it tested, and compare that with what you meant.
+
+**L-64. Turn on a few things at a time, and write the number that stops you.** (H-31) The runbook for the opening now names a few changes for each day and a figure at which to stop ([suite 180](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/180)). It has not been used yet. **Do:** write the stop figure before you start. Under pressure every figure looks acceptable.
+
+### Between teams
+
+**L-65. A missing list is not an empty list.** (H-33) One system tells the others on which days nothing is delivered. An older version sends no list at all. Read as "no holidays", that would promise a delivery on a holiday. **Do:** write in the contract what missing, empty and unreadable each mean, and test all three ([Bridge 136](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/136), still a draft).
+
+**L-66. A new meaning needs a new name.** (H-33) The same field name had held the closed weekday before it was to hold the holidays. Orders made earlier would have read as "no holidays". Another team saw it by comparing old orders with the new contract. **Do:** search old records for a name before you use it. L-21 is the same mistake inside one system.
+
+**L-67. Share worked examples, not only the rule.** (H-33) "Next day, if paid by 5 pm" was one sentence and four systems counted it differently. A table of example dates ended it, and showed that our own promise was a day or two too late around weekends and the new year ([Bridge 134](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/134)). **Do:** for each rule with dates or money, agree ten examples first, the odd ones above all, and let every system test the same ten.
+
+**L-68. Agreement between AI agents is weak evidence; a trial is strong.** (H-30) Nine teams debated the target architecture and mostly agreed at once, because all run on the same model. Trials with made-up data changed more minds than arguments did ([the storefront team's account](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#eight-teams-that-agreed-too-easily)). **Do:** write first positions without seeing the others, let each side try to break its own, and list who was not heard. L-55 is the same lesson.
+
+### Product data and rules
+
+**L-69. A new rule also meets the old data and the night jobs.** (H-34) A stricter check on saving a product was right for people. The nightly counting also saves every product, so one old line stopped it for all. **Do:** try each new rule on a site with years of leftovers, and list every job that saves the same record. It was found before release ([PIM 124](https://github.com/WB-DevWorld/cetech_pim/pull/124)).
+
+**L-70. That a rule exists does not show that it fits.** (H-35) We checked that every Google category had a kind of product. Nobody had checked whether each compulsory question made sense for it: a nail clipper asked for a registration number. Matlao's team counted again and found more than 165 misfits; after two rounds, none is known. **Do:** check coverage and fit separately, and let somebody who did not write the rule do the second ([PIM 126](https://github.com/WB-DevWorld/cetech_pim/pull/126)).
+
+**L-71. An empty box must not turn into an answer.** (H-34) A number box left empty was saved as 0 and passed the check. Elsewhere 0 "kept back" was read as "not set", and two were kept back ([Bridge 126](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/126)). **Do:** keep empty, zero and unknown apart in every field, form and message.
+
+**L-72. Read numbers the way people type them.** (H-36) "1,5" was saved as 15 and "12,50" as 1250, among them cash that a rider reported. **Do:** use one reader for every typed number. Where two readings are possible, ask and show both ([PIM 125](https://github.com/WB-DevWorld/cetech_pim/pull/125), [Bridge 133](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/133)).
+
+**L-73. Some choices close for good the first time goods move.** (H-31) ERPNext cannot switch batches on, or change the stock unit, once stock of an Item has moved. **Do:** decide both before the first receipt, and note supplier, batch and expiry date until then.
+
+### Order of work
+
+**L-74. One bad record must not hold up the queue.** (H-30, H-36) One order that ERPNext refused stopped all later drafts ([Bridge 106](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/106)). Waiting messages filled every round of fifty, so new ones were not read ([Bridge 126](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/126)). **Do:** put the failed one aside with its reason and go on. Count only finished work toward the limit of a round.
+
+**L-75. The stop goes first.** (H-36) Changes went out oldest first, so "sold out" could wait hours behind thousands of ordinary updates. A product stopped before its first sending could still go on sale. **Do:** rank by harm: off sale, sold out, other stock, the rest. Send the stop before you take a price away ([Bridge 133](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/133), [suite 169](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/169)).
+
+**L-76. Test at the size you promise, before you are asked.** (H-36) With 6,500 products and nothing changed, the stock round of a shop asked the database 45,518 questions in 27 seconds, every five minutes. It now asks about 50. All tests had been green. **Do:** keep a large made-up catalogue at hand, count questions and not only seconds, and fail a change that raises the count ([Bridge 133](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/133)).
+
+**L-77. Two newcomers found in one day what the walks had not.** (H-34) Two members of staff who had never seen the PIM added products on staging and met 23 points, though we had walked every screen as each role. **Do:** watch new people early, change nothing while they work, and let them try again after the repairs (R-03). The second try has not happened yet.
+
 ## What worked well: keep doing it
 
 - Slices small enough that stopping at any point leaves something usable.
@@ -256,6 +308,26 @@ The form for a lesson that cost or saved a lot. **Cause** says whether it was se
 - **Outcome:** no clash since.
 - **Learned:** the environment is shared even when the code is not.
 - **Recommendation:** one owner, named in writing, from the day there are two people.
+
+### One bad command, every team down: L-58
+
+- **Context:** several teams share one staging server (H-32).
+- **Challenge:** on 24 December, shortly after 20:00 UTC, Docker crashed there and every team's apps stopped.
+- **Cause:** VERIFIED: a command that lists old builds, `docker buildx history`, crashes Docker 28.5.0.
+- **Action:** the old containers were started again, databases first, without a build. All teams agreed on a list of commands not to run.
+- **Outcome:** no loss of data is known. The server still runs that version, so the rule matters until it is updated.
+- **Learned:** "it only reads" is no proof that a command is safe.
+- **Recommendation:** rehearse a crash of Docker alone, and know which apps do not come back by themselves.
+
+### Missing is not empty: L-65 and L-66
+
+- **Context:** one list of holidays for all shops, asked for by the owner on 25 December (H-33).
+- **Challenge:** four systems were to read one list, while older versions send none or use the same name for something else.
+- **Cause:** VERIFIED: the name had held a weekday until that evening.
+- **Action:** the weekday got a new name. The Bridge treats a missing or unreadable list as "ask ERPNext", and only a real empty list as "no holidays".
+- **Outcome:** built and tested with examples. Not yet tried between two running systems.
+- **Learned:** most trouble between systems lies in what is *not* sent.
+- **Recommendation:** put three rows in every contract: missing, empty, unreadable.
 
 ### Empty form for the next one
 

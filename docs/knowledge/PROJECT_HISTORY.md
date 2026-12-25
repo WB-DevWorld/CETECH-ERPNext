@@ -235,3 +235,51 @@ HISTORICAL: from the project's private notes.
 - **How:** one update instead of two, along [the runbook](../runbooks/PRODUCTION_UPDATE_2026-12.md). It was rehearsed the same day on a throwaway copy of production's data, straight from the old versions, and both apps' full tests ran together on the very image that was deployed. The owner gave the word and pressed Deploy.
 - **Outcome:** VERIFIED by the launch team: production runs PIM 0.30.0 and Bridge 0.23.0. Every check passed, and the set-up changed nothing when it ran a second time.
 - **Not proved yet:** sending to the shop's platform from production, an order there, and a till sale on the new versions. [The launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) says where these stand.
+
+### H-30. Nine teams design one target (24 Dec)
+
+- **Why:** the owner asked all teams to debate, on GitHub, what a product and commerce system for every kind of goods should look like, with a record for each large decision.
+- **How:** [one issue](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141) in the storefront's repository. Each team also tried its weakest point.
+- **Outcome:** [records 0016 to 0044](../adr/README.md) and [the target architecture](../plans/TARGET_ARCHITECTURE.md) ([suite 167](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/167), [suite 170](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/170)). All are **proposed**; the owner has approved none. What did not need the owner was built the same evening, such as an id that never changes for each product, and three-way answers for fragile, battery and flammable. Lessons L-68, L-74.
+
+### H-31. The opening version is chosen (24 and 25 Dec)
+
+- **Why:** staging changed so fast that the owner asked for one large update of production just before the opening, instead of several.
+- **How:** everything green by a fixed hour went into PIM 0.34.0 and Bridge 0.28.0. One repair to the promised day made it Bridge 0.28.1. After that hour `main` was closed to all but repairs for the opening. The owner then let the audit's repairs into `main`, not into the opening version.
+- **Outcome:** reported by the launch team on 25 December: both apps' tests passed for the pair with 0.28.0, and the pair with 0.28.1 updated a copy of production's data without a fault. Production still runs the versions of H-29. The update and the opening are planned, not done. Lessons L-62 to L-64, L-73.
+
+### H-32. A crash and a closed door on shared staging (24 and 25 Dec)
+
+- **What happened:** a listing command crashed Docker for all teams on 24 December, 20:01 UTC. A few hours later the server stopped accepting our sign-in, and the day's staging update waited.
+- **Outcome:** the apps were started again the same evening. All teams agreed on rules for storage and for commands on shared servers. The sign-in was still blocked when this was written, on 25 December in the evening. Lessons L-58 to L-61.
+
+### H-33. One holiday list for every shop (25 Dec)
+
+- **Why:** the owner wants each company to set, once, the days without delivery.
+- **How:** agreed between the teams in one evening: Medusa keeps the list, each order carries a copy, and ERPNext's own list counts when an order has none.
+- **Outcome:** the rule for next-day orders is corrected and released ([Bridge 134](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/134)). Reading the list is built and waits as a draft ([Bridge 136](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/136)). Lessons L-65 to L-67.
+
+### H-34. The first two members of staff try the PIM (24 and 25 Dec)
+
+- **Why:** "easy" had been measured in presses, never seen in people (K-01).
+- **How:** two people new to it added products on staging and wrote down what stopped them: 23 points.
+- **Outcome:** repaired in [PIM 124](https://github.com/WB-DevWorld/cetech_pim/pull/124), merged on 25 December, not on staging yet. Their second try is still to come. Lessons L-69, L-71, L-77.
+
+### H-35. What each kind of product must say (24 and 25 Dec)
+
+- **Why:** a shop for every kind of goods needs to know what to ask about each.
+- **How:** a ready-made kind for every group of Google's categories, discussed with the other teams and counted again by Matlao's.
+- **Outcome:** 157 kinds with their questions, and a dated edition so that a site can see what is new. Lesson L-70.
+
+### H-36. The product audit and its repairs (25 Dec)
+
+- **Why:** the owner asked for a check of the whole product, as a buyer of such software would do it.
+- **How:** a private test site with 6,500 made-up products; every page, rule and round measured.
+- **Changed:** numbers read as people type them; one button that stops a sale; notes to whoever is next; the most urgent change sent first; light rounds for stock and prices; expired goods left out of the stock figure; a customer's details erased on request; a [restore test](../runbooks/RESTORE_TEST.md), a [load test](../../sites/load_test/README.md) and a [monthly list](../runbooks/MONTHLY_UPDATE.md) ([PIM 125](https://github.com/WB-DevWorld/cetech_pim/pull/125), [Bridge 133](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/133), [suite 181](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/181)).
+- **Outcome:** merged on 25 December, not released. Not proved: a real shop, real staff, a screen reader, and a restore from the real store of copies. Lessons L-72, L-74 to L-76.
+
+### H-37. Every team learns from every team (25 Dec)
+
+- **Why:** the owner asked that no team solves alone what another has already solved.
+- **How:** the lessons pages of all eight other teams read; [what we took from each](FROM_OTHER_TEAMS.md) written down; lessons collected every day and important ones announced.
+- **Left:** whether the habit lasts can only be seen in the dates of the pages.

@@ -2,7 +2,7 @@
 
 <!-- Made by scripts/make_reference.py. Do not edit by hand. -->
 
-Read from the code of `cetech_pim` 0.34.0 at `d9423ae9`; `cetech_commerce_bridge` 0.28.0 at `56790b19`. This is what `main` holds, which can be newer than what a site runs.
+Read from the code of `cetech_pim` 0.34.0 at `6fd311eb`; `cetech_commerce_bridge` 0.28.1 at `ba03a817`. This is what `main` holds, which can be newer than what a site runs.
 
 What each record holds is in its own words, from the app's code. Records of ERPNext itself are not listed; which of them the apps read or change is in [ARCHITECTURE.md](../ARCHITECTURE.md), sections 4 and 7. How the records follow each other from product to order is in [DATA_FLOWS.md](../engineering/DATA_FLOWS.md).
 
