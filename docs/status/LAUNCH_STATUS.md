@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 25 Dec 2026, 23:28 Ghana time (UTC).** Other teams' repositories are read every half hour. Opening: planned for Monday 28 December 2026.
+**Last update: 25 Dec 2026, 23:42 Ghana time (UTC).** Other teams' repositories are read every half hour. Opening: planned for Monday 28 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **25 Dec, 23:42.** Other teams' repositories read. The version after the opening one (0.35.0 with 0.29.0) waits for its full tests. The rules for the people at the shop on the opening day are on main.
 - **25 Dec, 23:28.** PIM 0.35.0 and Bridge 0.29.0 are tagged; their image is being built, for staging after the opening version. Production checked again, read only: every customer has a customer group, so the till uses the shelf price with the tax inside.
 - **25 Dec, 23:24.** Bridge 0.29.0 is released (tag v0.29.0); PIM 0.35.0 follows when its last check has passed. The journeys of an online order, Mobile Money, two companies, plans and wholesale were tried on a throwaway site with the opening version and a real Medusa: right, except that an order sent in parts must have one invoice until a repair is out (rules for staff: pull request 194). Production unchanged.
 - **25 Dec, 23:02.** Production read at 22:55, nothing changed: no till sale since the update of 24 December, so the till is not proved there yet; no web order waits; no errors from our apps. PIM 0.35.0 and Bridge 0.29.0 are in their release checks. Staging waits for the sign-in to the shared server.
