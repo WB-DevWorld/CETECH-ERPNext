@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 25 Dec 2026, 02:08 Ghana time (UTC).** Other teams' repositories last read: 01:53.
+**Last update: 25 Dec 2026, 02:24 Ghana time (UTC).** Other teams' repositories last read: 02:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -103,6 +103,7 @@ Closing time for the one production update before the opening: **Friday 25 Decem
 
 ## Updates
 
+- **25 Dec, 02:24.** Medusa's team reports how customers would buy Intl Buyers Company's products on Matlao, after the opening. We gave a first answer from our code ([CETECH_Medusa PR 51](https://github.com/WB-DevWorld/CETECH_Medusa/pull/51)); the decision isn't confirmed on our side, and nothing is built from it.
 - **25 Dec, 02:08.** Signing in to the shared staging server still failed at 02:01; AccessLobby has asked the owner to check. Today's staging update starts when it works. The full tests of PIM 0.34.0 and Bridge 0.28.0 passed: 2,603 tests, none failed, 16 skipped.
 - **25 Dec, 01:26.** PIM 0.34.0 and Bridge 0.28.0 passed their rehearsal on a copy of production. They are planned for Sunday if staging is clean with them on Saturday.
 - **25 Dec, 01:24.** Signing in to the shared staging server fails for all teams since about 00:10; its websites answer. AccessLobby tries once at 02:00 ([issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367)). Today's staging update needs it. Matlao's staging site now reads the product details we can send ([issue 264](https://github.com/WB-DevWorld/ContentDomains/issues/264)).
