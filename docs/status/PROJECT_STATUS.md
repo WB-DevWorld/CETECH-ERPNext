@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 25 Dec 2026, 22:28 Ghana time (UTC).** Other teams' repositories last read: 22:23.
+**Last update: 25 Dec 2026, 22:58 Ghana time (UTC).** Other teams' repositories last read: 22:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 25 Dec, 22:28 |
+| Work | State, 25 Dec, 22:58 |
 |---|---|
 | Opening of the shops | See the launch status |
 | The opening version: PIM 0.34.0, Bridge 0.28.1 | Released; full tests (2,604, none failed) and a rehearsal on a copy of production passed ([PR 185](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/185), draft). On no server yet. Staging as soon as signing in to the shared server works again and 10 GB are free; no new time yet |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **25 Dec, 22:58.** The owner asked for the whole ecosystem to be made ready. The storefront team keeps [one readiness list for all repositories](https://github.com/WB-DevWorld/Complicated-Storefront/blob/claude/project-thread-y0ladg/docs/status/READINESS.md); we are checking our rows and its questions on the till ([190](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/190)), returns ([189](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/189)) and quotations and invoices ([Bridge 92](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/92)). All nine teams now use [one page for lessons](https://github.com/WB-DevWorld/POII/issues/446). Staging still waits for the sign-in.
 - **25 Dec, 22:28.** All teams now share what they learn on one page, [POII issue 446](https://github.com/WB-DevWorld/POII/issues/446). We answered there with five lessons and what we take over from others; our new lessons are merged ([pull request 188](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/188)). The audit repairs of the Bridge and of this repository are merged too (133 and 181), for the versions after the opening. Staging still waits for the sign-in.
 - **25 Dec, 21:57.** **The opening version, PIM 0.34.0 with Bridge 0.28.1, passed all its tests: 2,604 run, none failed, 16 skipped** (by the launch thread's page). It goes straight to staging as soon as the sign-in to the shared server works; the step through 0.33.1 is dropped. The PIM's audit repairs are merged (pull request 125) for PIM 0.35.0, after the opening. Production is unchanged.
 - **25 Dec, 21:26.** By the launch thread's page: the opening version (PIM 0.34.0 with Bridge 0.28.1) was rehearsed on a copy of production tonight, clean; its full tests are running. The repairs from the product audit (PIM 125, Bridge 133, CETECH-ERPNext 181) are being merged for the versions after the opening. Agreed with Medusa and the storefront on [issue 91](https://github.com/WB-DevWorld/CETECH_Medusa/issues/91), for after the opening: packing and sending stay with ERPNext; a shop's own dashboard only cancels and pays back, with a name and a reason. Staging still waits for the sign-in.
