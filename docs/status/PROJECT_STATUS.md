@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 25 Dec 2026, 00:54 Ghana time (UTC).** Other teams' repositories last read: 00:53.
+**Last update: 25 Dec 2026, 01:24 Ghana time (UTC).** Other teams' repositories last read: 01:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 Closing time for the one production update before the opening: **Friday 25 December, 20:00.** New functions come switched off.
 
-| Work | State, 25 Dec, 00:54 |
+| Work | State, 25 Dec, 01:24 |
 |---|---|
 | Opening of the shops | See the launch status |
 | Next version for staging: PIM 0.33.1, Bridge 0.27.2, with the repairs for waiting changes and stopped goods | Released; full tests and a rehearsal on a copy of production passed ([PR 173](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/173), draft). Staging on 25 December from 06:00, if 10 GB are free |
@@ -103,6 +103,7 @@ Closing time for the one production update before the opening: **Friday 25 Decem
 
 ## Updates
 
+- **25 Dec, 01:24.** Signing in to the shared staging server fails for all teams since about 00:10; its websites answer. AccessLobby tries once at 02:00 ([issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367)). Today's staging update needs it. Matlao's staging site now reads the product details we can send ([issue 264](https://github.com/WB-DevWorld/ContentDomains/issues/264)).
 - **25 Dec, 00:54.** PIM 0.34.0 and Bridge 0.28.0 are released, on no server yet. Today's staging update and the rehearsal need the owner's computer for the backup and the checks. It is not connected now, so they start when it is back. The CETECH shop's repair for formatted descriptions is merged; Matlao's is open ([PR 305](https://github.com/WB-DevWorld/ContentDomains/pull/305)).
 - **25 Dec, 00:24.** PIM 0.34.0 and Bridge 0.28.0 are in their release tests. The shared staging server has 29 GB free after the nightly clean-up; staging gets PIM 0.33.1 and Bridge 0.27.2 today from 06:00. The Delivery Engine's team ran our sending part against its plugin, and every step worked ([issue 96](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/96)).
 - **24 Dec, 23:46.** The joined pull requests for the next version are merged (PIM 120, Bridge 130), with the daily sales and profit report the CETECH shop asked for.
