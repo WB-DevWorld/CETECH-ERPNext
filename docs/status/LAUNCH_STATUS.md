@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 25 Dec 2026, 00:39 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
+**Last update: 25 Dec 2026, 00:47 Ghana time (UTC).** Other teams' repositories last read: 10:32. Launch day: 26 December 2026, or later if the new Medusa servers have not passed their tests by then (the owner, 23 Dec).
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -104,6 +104,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **25 Dec, 00:47.** **PIM 0.34.0 and Bridge 0.28.0 are released** (every check green, tags made). Their image is being built from a branch, so that main still names the version staging gets today at 06:00. After it: the full tests of both apps on that image, and a rehearsal on a copy of production. Production: no change.
 - **25 Dec, 00:39.** **Bridge 0.28.0 is merged with every check green**; its tag is being made. PIM 0.34.0 is in its full tests. Four findings of the staff walkthrough were checked in the code: after approval a PIM Manager must press "Make it ready for the shops", or nothing goes to a shop; this and three things to watch go into the update runbook (pull request 179). None of it changes the dates. Staging: today from 06:00. Production: no change.
 - **25 Dec, 00:19.** PIM 0.34.0 and Bridge 0.28.0 are in GitHub's tests. Production's update runbook now says that the previous image is gone from the servers after the first night (the nightly clean-up at 23:50), and how to get it back. Staging has 29 GB free after that clean-up; its update is today from 06:00.
 - **25 Dec, 00:11.** **The next version is already being released: PIM 0.34.0 (pull request 123) and Bridge 0.28.0 (132) are in their tests.** All threads' work is in main, so this comes 20 hours before the planned cut; what is still finished before 25 December 20:00 goes into a small follow-up. This version is not on staging or production. Staging gets 0.33.1 and 0.27.2 today from 06:00, as planned.
