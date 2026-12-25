@@ -160,10 +160,16 @@ def members(path):
 			for member in archive:
 				# As tar --strip 2 counts them: "./<site>/public/files/a.jpg"
 				parts = tuple(member.name.split("/"))[2:]
-				if ".." in parts or parts[:2] != start[: len(parts)] or not (member.isfile() or member.isdir()):
+				if (
+					".." in parts
+					or parts[:2] != start[: len(parts)]
+					or not (member.isfile() or member.isdir())
+				):
 					raise Refused(f"{path.name} holds something that does not belong there: {member.name}")
 				if member.isfile():
-					found["/".join(parts)] = hashlib.file_digest(archive.extractfile(member), "sha256").hexdigest()
+					found["/".join(parts)] = hashlib.file_digest(
+						archive.extractfile(member), "sha256"
+					).hexdigest()
 	except (tarfile.TarError, EOFError) as fault:
 		raise Refused(f"{path.name} does not read to its end: {fault}") from None
 	return found
@@ -205,7 +211,9 @@ def bucket_client():
 	import boto3
 
 	missing = [
-		name for name in ("RESTORE_S3_BUCKET", "RESTORE_S3_KEY_ID", "RESTORE_S3_SECRET") if not os.environ.get(name)
+		name
+		for name in ("RESTORE_S3_BUCKET", "RESTORE_S3_KEY_ID", "RESTORE_S3_SECRET")
+		if not os.environ.get(name)
 	]
 	if missing:
 		raise Refused(f"not set: {', '.join(missing)}")
@@ -320,7 +328,13 @@ def restore(site, files):
 def remove(site, out):
 	graveyard = Path(out) / f"removed-{secrets.token_hex(4)}"
 	bench(
-		"drop-site", site, "--no-backup", "--force", "--archived-sites-path", str(graveyard), secret=root_login()
+		"drop-site",
+		site,
+		"--no-backup",
+		"--force",
+		"--archived-sites-path",
+		str(graveyard),
+		secret=root_login(),
 	)
 	shutil.rmtree(graveyard)
 
@@ -340,7 +354,9 @@ def when(stamp):
 def counts(frappe, stamp):
 	"""Records made up to the moment of the copy: what was made while or after it was taken must not matter."""
 	return {
-		doctype: frappe.db.sql(f"select count(*) from `tab{doctype}` where creation <= %s", (when(stamp),))[0][0]
+		doctype: frappe.db.sql(f"select count(*) from `tab{doctype}` where creation <= %s", (when(stamp),))[
+			0
+		][0]
 		for doctype in COUNTED
 		if frappe.db.table_exists(doctype)
 	}
@@ -351,10 +367,14 @@ def key_opens(frappe, files, unproved):
 	from cryptography.fernet import Fernet, InvalidToken
 
 	rows = frappe.db.sql("select password from `__Auth` where encrypted = 1")
-	key = json.loads(files["site config"].read_text()).get("encryption_key") if "site config" in files else None
+	key = (
+		json.loads(files["site config"].read_text()).get("encryption_key") if "site config" in files else None
+	)
 	if not key or not rows:
 		unproved.append(
-			"the site config has no encryption key" if rows else "the copy holds no stored key to try the encryption key on"
+			"the site config has no encryption key"
+			if rows
+			else "the copy holds no stored key to try the encryption key on"
 		)
 		return 0
 	box, shut = Fernet(key.encode()), 0
@@ -395,7 +415,11 @@ def still_open(frappe, site):
 
 
 def compare_files(site, archives):
-	wrong = [name for name, digest in archives.items() if not (Path(site) / name).is_file() or sha256(Path(site) / name) != digest]
+	wrong = [
+		name
+		for name, digest in archives.items()
+		if not (Path(site) / name).is_file() or sha256(Path(site) / name) != digest
+	]
 	if wrong:
 		raise Refused(f"{len(wrong)} of {len(archives)} files did not come back as they are in the archive")
 
@@ -406,7 +430,8 @@ def files_without_a_file(frappe, site):
 		"select distinct file_url from `tabFile` where is_folder = 0 and (file_url like '/files/%%' or file_url like '/private/files/%%')"
 	)
 	return sum(
-		not (Path(site) / (url if url.startswith("/private") else f"/public{url}").lstrip("/")).is_file() for (url,) in rows
+		not (Path(site) / (url if url.startswith("/private") else f"/public{url}").lstrip("/")).is_file()
+		for (url,) in rows
 	)
 
 
@@ -441,7 +466,13 @@ def record(site, folder=None):
 	goal = folder / files["database"].name.replace(PARTS["database"], PARTS["record"])
 	goal.write_text(json.dumps(content, indent=1, sort_keys=True))
 	goal.chmod(0o600)
-	say("written:", goal.name, "for", len(files), "files. Upload it to the bucket, into the folder of the copy.")
+	say(
+		"written:",
+		goal.name,
+		"for",
+		len(files),
+		"files. Upload it to the bucket, into the folder of the copy.",
+	)
 
 
 def run(source, stamp=None, out=None, keep=False):
@@ -479,7 +510,9 @@ def run(source, stamp=None, out=None, keep=False):
 			if bad := broken_tables(frappe):
 				raise Refused(f"the database reports damage in: {', '.join(bad)}")
 			if lost := files_without_a_file(frappe, site):
-				notes.append(f"{lost} File records name a file that is not in the copy. Was it missing on the real site too?")
+				notes.append(
+					f"{lost} File records name a file that is not in the copy. Was it missing on the real site too?"
+				)
 			if doors := still_open(frappe, site):
 				raise Refused(f"still open on the copy: {', '.join(doors)}")
 		finally:
@@ -527,7 +560,9 @@ def run(source, stamp=None, out=None, keep=False):
 				timed("remove the restored site", lambda: remove(site, out))
 			except Exception as fault:
 				result["result"] = "FAILED"
-				result["why"] = f"{result.get('why', '')}\nThe restored site {site} could NOT be removed: {fault}".strip()
+				result["why"] = (
+					f"{result.get('why', '')}\nThe restored site {site} could NOT be removed: {fault}".strip()
+				)
 		if fetched and not keep:
 			shutil.rmtree(fetched, ignore_errors=True)
 	result.update(seconds=dict(parts), notes=notes, **{"not proved": unproved})
@@ -548,8 +583,10 @@ def report(result, path, kept):
 		say(f"{seconds:9.1f} s  {name}")
 	say(f"{result['seconds in all']:9.1f} s  in all")
 	if result.get("counts"):
-		say(f"{result['counts']['record types']} record types counted, {'the same as recorded' if result['counts']['compared'] else 'NOT compared'};",
-			f"{result['files compared']} files compared; {result['stored keys opened']} stored keys opened")
+		say(
+			f"{result['counts']['record types']} record types counted, {'the same as recorded' if result['counts']['compared'] else 'NOT compared'};",
+			f"{result['files compared']} files compared; {result['stored keys opened']} stored keys opened",
+		)
 	for line in result["not proved"]:
 		say("not proved:", line)
 	for line in result["notes"]:
@@ -560,9 +597,13 @@ def report(result, path, kept):
 
 
 def main():
-	parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+	parser = argparse.ArgumentParser(
+		description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+	)
 	parser.add_argument("step", choices=("record", "fetch", "run"))
-	parser.add_argument("source", help="the site for record; a folder for fetch; a folder or 'bucket' for run")
+	parser.add_argument(
+		"source", help="the site for record; a folder for fetch; a folder or 'bucket' for run"
+	)
 	parser.add_argument("folder", nargs="?", help="record only: where the copy lies, when not in the site")
 	parser.add_argument("--stamp")
 	parser.add_argument("--out")

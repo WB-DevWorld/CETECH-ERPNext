@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import restore_test as rt  # noqa: E402
+import restore_test as rt
 
 NEW, OLD = "20270102_020000", "20270101_020000"
 
@@ -43,7 +43,11 @@ class SetTest(unittest.TestCase):
 		self.archive("-private-files.tar", ["./site/private/files/b.pdf"])
 		(self.folder / f"{NEW}-site-site_config_backup.json").write_text("{}")
 		_stamp, files = rt.find_set(self.folder)
-		record = {"stamp": NEW, "counts": {}, "sha256": {path.name: rt.sha256(path) for path in files.values()}}
+		record = {
+			"stamp": NEW,
+			"counts": {},
+			"sha256": {path.name: rt.sha256(path) for path in files.values()},
+		}
 		(self.folder / f"{NEW}-site-record.json").write_text(json.dumps(record))
 		return rt.find_set(self.folder)[1]
 
@@ -125,14 +129,15 @@ class StandInBucket:
 		Path(goal).write_bytes(self.files[key][:-1] if self.short else self.files[key])
 
 
-class FetchTest(unittest.TestCase):
-	FILES = {
-		f"nightly/{OLD}/{OLD}-site-database.sql.gz": b"old",
-		f"nightly/{NEW}/{NEW}-site-database.sql.gz": b"new",
-		f"nightly/{NEW}/{NEW}-site-files.tar": b"files",
-		f"nightly/{NEW}/readme.txt": b"no",
-	}
+COPIES = {
+	f"nightly/{OLD}/{OLD}-site-database.sql.gz": b"old",
+	f"nightly/{NEW}/{NEW}-site-database.sql.gz": b"new",
+	f"nightly/{NEW}/{NEW}-site-files.tar": b"files",
+	f"nightly/{NEW}/readme.txt": b"no",
+}
 
+
+class FetchTest(unittest.TestCase):
 	def fetch(self, bucket, **more):
 		with (
 			tempfile.TemporaryDirectory() as folder,
@@ -144,11 +149,11 @@ class FetchTest(unittest.TestCase):
 
 	def test_only_the_files_of_the_newest_set_come_down(self):
 		names = [f"{NEW}-site-database.sql.gz", f"{NEW}-site-files.tar"]
-		self.assertEqual(self.fetch(StandInBucket(self.FILES)), (8, names))
+		self.assertEqual(self.fetch(StandInBucket(COPIES)), (8, names))
 
 	def test_a_short_download_and_an_empty_bucket_are_refused(self):
 		with self.assertRaisesRegex(rt.Refused, "another size"):
-			self.fetch(StandInBucket(self.FILES, short=True))
+			self.fetch(StandInBucket(COPIES, short=True))
 		with self.assertRaisesRegex(rt.Refused, "no copy"):
 			self.fetch(StandInBucket({}))
 
