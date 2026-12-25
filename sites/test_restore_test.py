@@ -46,7 +46,7 @@ class SetTest(unittest.TestCase):
 		record = {
 			"stamp": NEW,
 			"counts": {},
-			"sha256": {path.name: rt.sha256(path) for path in files.values()},
+			"sha256": {path.name: rt.sha256(path) for part, path in files.items() if part != "record"},
 		}
 		(self.folder / f"{NEW}-site-record.json").write_text(json.dumps(record))
 		return rt.find_set(self.folder)[1]
