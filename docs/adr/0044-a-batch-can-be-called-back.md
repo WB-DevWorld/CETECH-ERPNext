@@ -49,7 +49,7 @@ Reading batch and date from GS1 2D codes, when suppliers print them
 
 ## What the other teams said, and what changed
 
-**Yes from us,** for the PIM, ERPNext and the Bridge, after the opening. The storefront: yes to the principle and to points 3 to 5, and the trial with a cashier comes first. Medusa: yes. **Delivery Engine and Matlao have not answered.**
+**Yes from us,** for the PIM, ERPNext and the Bridge, after the opening. The storefront: yes to the principle and to points 3 to 5, and the trial with a cashier comes first. Medusa: yes. Matlao: yes to the principle and to "not known" below; a stop for a batch reaches its product pages and tags, and a tag shows the warning for the whole product, because it can't know the batch. **Delivery Engine has not answered.**
 
 - Medusa knows no batch. A stop for a batch closes the whole product there, as point 3 says (Medusa).
 - **Each shop has a public page with its recalls,** and the page of a recalled product keeps saying so after its sale has ended (storefront, which would build both). That is how a buyer without a phone number at the till can learn of it.
