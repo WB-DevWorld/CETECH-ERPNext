@@ -77,7 +77,7 @@ One writer for each kind of information; everyone else copies. Sources: the 11 D
 | CT code, Item identity (code, name, group, unit, brand) | PIM | ERPNext Item, shop SKU | `cetech_pim/services/items.py` | PIM wins; codes never reused |
 | Item master beyond identity | ERPNext | PIM reads code and name | Same database | ERPNext wins |
 | Prices, price lists, tiers, wholesale groups | ERPNext | Shop | Bridge, hourly, off by default | ERPNext wins |
-| Stock | ERPNext | Shop | Bridge: changed items within about a minute, all figures hourly; off by default | ERPNext wins; the shop never writes stock |
+| Stock | ERPNext | Shop | Bridge: changed items within about two minutes, all figures hourly; off by default | ERPNext wins; the shop never writes stock |
 | Order as placed | Shop | ERPNext draft Sales Order | Bridge reads, then webhooks | Source id kept; never a second order |
 | Payment outcome | Payment method at the shop | ERPNext draft Payment Entry, submitted by a person | With the order, off by default per connection | ADR-0010 (Frank, 17 Dec; replaces "no Payment Entry" of 20 Nov) |
 | Web customers | Shop | ERPNext Customer, Contact, Address | Bridge, duplicate check | Match by email or phone |
