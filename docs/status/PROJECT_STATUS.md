@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 25 Dec 2026, 21:26 Ghana time (UTC).** Other teams' repositories last read: 21:23.
+**Last update: 25 Dec 2026, 21:57 Ghana time (UTC).** Other teams' repositories last read: 21:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,10 +15,10 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 25 Dec, 21:26 |
+| Work | State, 25 Dec, 21:57 |
 |---|---|
 | Opening of the shops | See the launch status |
-| Next version for staging: PIM 0.33.1, Bridge 0.27.2, with the repairs for waiting changes and stopped goods | Released; full tests and a rehearsal on a copy of production passed ([PR 173](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/173), draft). Staging as soon as signing in to the shared server works again and 10 GB are free; no new time yet |
+| The opening version: PIM 0.34.0, Bridge 0.28.1 | Released; full tests (2,604, none failed) and a rehearsal on a copy of production passed ([PR 185](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/185), draft). On no server yet. Staging as soon as signing in to the shared server works again and 10 GB are free; no new time yet |
 | Trade prices for business customers | A read-only preview ([Bridge PR 122](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/122)), merged. The staging trial waits for Medusa: 29 December at the earliest ([its issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64)) |
 | Picture store: smaller pictures, the mark "made with AI", pictures of past orders | [Bridge PR 118](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/118), merged for the next version |
 | Private papers and size guides | [PIM PR 111](https://github.com/WB-DevWorld/cetech_pim/pull/111), merged for the next version |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **25 Dec, 21:57.** **The opening version, PIM 0.34.0 with Bridge 0.28.1, passed all its tests: 2,604 run, none failed, 16 skipped** (by the launch thread's page). It goes straight to staging as soon as the sign-in to the shared server works; the step through 0.33.1 is dropped. The PIM's audit repairs are merged (pull request 125) for PIM 0.35.0, after the opening. Production is unchanged.
 - **25 Dec, 21:26.** By the launch thread's page: the opening version (PIM 0.34.0 with Bridge 0.28.1) was rehearsed on a copy of production tonight, clean; its full tests are running. The repairs from the product audit (PIM 125, Bridge 133, CETECH-ERPNext 181) are being merged for the versions after the opening. Agreed with Medusa and the storefront on [issue 91](https://github.com/WB-DevWorld/CETECH_Medusa/issues/91), for after the opening: packing and sending stay with ERPNext; a shop's own dashboard only cancels and pays back, with a name and a reason. Staging still waits for the sign-in.
 - **25 Dec, 20:57.** The image of the opening version (PIM 0.34.0 with Bridge 0.28.1) is made and its full tests are running, by the launch thread's page. Staging still waits for the sign-in to the shared server. Answered on [Medusa's issue 91](https://github.com/WB-DevWorld/CETECH_Medusa/issues/91) what packing, cancelling and paying back in a shop's own dashboard would mean for ERPNext.
 - **25 Dec, 20:27.** Answered the storefront on [issue 121](https://github.com/WB-DevWorld/Complicated-Storefront/issues/121): specifications, short texts and key features don't reach their staging yet, because our staging update still waits for the sign-in to the shared server. Pictures of a product in use already have their own mark in the PIM. Bridge 0.28.1 is merged for the opening version; it is on no server.
