@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 25 Dec 2026, 02:24 Ghana time (UTC).** Other teams' repositories last read: 02:23.
+**Last update: 25 Dec 2026, 02:53 Ghana time (UTC).** Other teams' repositories last read: 02:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -13,9 +13,9 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## In progress
 
-Closing time for the one production update before the opening: **Friday 25 December, 20:00.** New functions come switched off.
+The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 25 Dec, 02:08 |
+| Work | State, 25 Dec, 02:53 |
 |---|---|
 | Opening of the shops | See the launch status |
 | Next version for staging: PIM 0.33.1, Bridge 0.27.2, with the repairs for waiting changes and stopped goods | Released; full tests and a rehearsal on a copy of production passed ([PR 173](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/173), draft). Staging on 25 December from 06:00, if 10 GB are free |
@@ -103,6 +103,7 @@ Closing time for the one production update before the opening: **Friday 25 Decem
 
 ## Updates
 
+- **25 Dec, 02:53.** Our main branches take only repairs of faults until the opening. Today's staging update still waits for the sign-in to the shared staging server.
 - **25 Dec, 02:24.** Medusa's team reports how customers would buy Intl Buyers Company's products on Matlao, after the opening. We gave a first answer from our code ([CETECH_Medusa PR 51](https://github.com/WB-DevWorld/CETECH_Medusa/pull/51)); the decision isn't confirmed on our side, and nothing is built from it.
 - **25 Dec, 02:08.** Signing in to the shared staging server still failed at 02:01; AccessLobby has asked the owner to check. Today's staging update starts when it works. The full tests of PIM 0.34.0 and Bridge 0.28.0 passed: 2,603 tests, none failed, 16 skipped.
 - **25 Dec, 01:26.** PIM 0.34.0 and Bridge 0.28.0 passed their rehearsal on a copy of production. They are planned for Sunday if staging is clean with them on Saturday.
