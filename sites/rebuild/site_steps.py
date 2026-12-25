@@ -11,9 +11,9 @@ Steps. Each prints one fact a line; a line starting with "FAILED" means stop.
 	mute [file]          before any migrate and before the scheduler runs: switch off everything that could
 	                     reach outside (backups to storage, email accounts, webhooks, notifications, automatic
 	                     email reports, push relays, SMS, CRM telephony and enrichment, Raven's AI, Google
-	                     sync), pause and disable the scheduler, mute email, and mark mail waiting to go as
-	                     not to be sent. What was on is written to [file], so it can be switched on again on
-	                     purpose later.
+	                     sync, and sending to and reading from every store), pause and disable the
+	                     scheduler, mute email, and mark mail waiting to go as not to be sent. What was on is
+	                     written to [file], so it can be switched on again on purpose later.
 	forget-app <app>     take an app the image does not carry off the site's list, before any migrate
 	strip-chat           remove the staff chat's messages and what hangs on them, and their File records.
 	                     Channels and members stay.
@@ -114,6 +114,10 @@ OUTWARD_TABLES = (  # (record type, switch field): every row is switched off
 	("Google Contacts", "enable"),
 	("Email Account", "enable_incoming"),
 	("Email Account", "enable_outgoing"),
+	("Bridge Store Connection", "sending_allowed"),
+	("Bridge Store Connection", "send_stock"),
+	("Bridge Store Connection", "send_prices"),
+	("Bridge Store Connection", "read_orders_hourly"),
 )
 
 # What hangs on a PIM record in Frappe's own tables: (record type, field naming the record type).
@@ -238,6 +242,14 @@ def mute(path=None):
 			was["SMS Settings.sms_gateway_url"] = url
 			frappe.db.set_single_value("SMS Settings", "sms_gateway_url", "")
 			say("SMS gateway address emptied (kept in the file)")
+	if has_table("PIM External Instance"):
+		live = frappe.get_all(
+			"PIM External Instance", filters={"outbound_mode": ["!=", "Disabled"]}, fields=["name", "outbound_mode"]
+		)
+		if live:
+			was["PIM External Instance.outbound_mode"] = {row.name: row.outbound_mode for row in live}
+			frappe.db.sql("update `tabPIM External Instance` set outbound_mode = 'Disabled'")
+			say("stores set to Disabled:", len(live))
 	waiting = frappe.get_all(
 		"Email Queue", filters={"status": ["in", ["Not Sent", "Sending", "Partially Sent"]]}, pluck="name"
 	)

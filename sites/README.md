@@ -15,6 +15,9 @@ This repository is public, so no real name is written here. Each script reads th
 |---|---|---|
 | `rehearse_on_copy.sh` | Rehearses an upgrade on a throwaway copy made from a backup | No (the live stack is only read) |
 | `upgrade_site.sh` | After a Deploy: backup, install the store app if missing, migrate, compare counts, run the checks | **Yes**, on the owner's word only |
+| `restore_test.sh`, `restore_test.py` | Brings a copy back into a new, closed site on a throwaway bench, compares and times it: [the page](../docs/runbooks/RESTORE_TEST.md). `record`, on the real site, only reads and writes one small file beside the copy | No |
+| `load_test/` | Fills a test site and lets twenty logins work on it: [its page](load_test/README.md). Refuses any other site | Only a test site |
+| `page_check/` | Opens the staff pages in a browser and fails on a script error or on typed script that runs: [its page](page_check/README.md). Refuses any other site | Only a test site |
 | `checks/` | Read-only checks run by the two scripts above (`check_after_migrate.py`, `check_send_list.py`, `try_examples_on_copy.py`, which refuses any site not named `rehearse*`) | No |
 | `rebuild/` | Rebuilds the PIM site from production's backup in storage; see its README | Only `swap`, with `--confirm` |
 

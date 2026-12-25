@@ -62,7 +62,7 @@ In order, smallest first:
 | Step | Do |
 |---|---|
 | 1. Contain | Stop what makes it worse, with the list above. Customers and money first |
-| 2. Tell | The owner, at once: what is seen, who is affected, what was stopped. Not the cause, unless it was read in a log |
+| 2. Tell | The owner, at once (not to be reached: [this page](../runbooks/SECOND_KEY_HOLDER.md)): what is seen, who is affected, what was stopped. Not the cause, unless it was read in a log |
 | 3. Keep evidence | Copy the log lines and the record names to a private note before you restart anything |
 | 4. Correct | Smallest change, from the tag that is live, not from `main`. Staging first, unless the owner says otherwise |
 | 5. Check | From outside: the shop's page, a real order, the newest copy |
@@ -87,6 +87,8 @@ If customers' details may have leaked, the owner decides whom to tell and by whe
 7. The owner sets the image and presses Deploy, workers first.
 8. `sites/upgrade_site.sh`. A failed migrate is never repeated blindly.
 9. Check; put scheduler and sending back as they were; record it in `production.json`.
+
+Newer versions of Frappe and ERPNext: [each month](../runbooks/MONTHLY_UPDATE.md), and not together with our own apps.
 
 Agree the time with the owner before step 5, with a limit after which everything goes back on (L-09).
 

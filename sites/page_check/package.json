@@ -1,0 +1,5 @@
+{
+	"private": true,
+	"description": "The page check's browser driver. The browser is the machine's own Chrome.",
+	"dependencies": { "playwright-core": "1.66.1" }
+}

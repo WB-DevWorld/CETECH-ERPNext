@@ -4,12 +4,12 @@ State on 24 December 2026. Chance and harm are our judgement, not measurements. 
 
 | No. | Risk | Chance | Harm | What lowers it today | What would lower it more |
 |---|---|---|---|---|---|
-| X-01 | One person approves everything and holds all access. If they are away, production waits | High | High | Written gates; a limit and a way back for each window (L-09) | A second person with the keys and a written mandate. The owner decides |
-| X-02 | The first busy day finds a limit nobody measured | Medium | High | Work goes through queues and is not lost | R-09, before the next season |
+| X-01 | One person approves everything and holds all access. If they are away, production waits | High | High | Written gates; a limit and a way back for each window (L-09) | A second person with the keys and a written mandate: [the page for it](../runbooks/SECOND_KEY_HOLDER.md). The owner fills in the paper copy |
+| X-02 | The first busy day finds a limit nobody measured | Medium | High | Work goes through queues and is not lost; a [load test](../../sites/load_test/README.md) for the staff pages | The same test on staging, and the rest of R-09, before the next season |
 | X-03 | Staff go around the PIM because it does not suit them | Medium | High | Simple pages; the old way still works | R-03, R-17: watch real people |
 | X-04 | A shop or its team changes something we rely on | High | Medium | Contracts, the shop acceptance cases, the daily comparison | R-04; try each new version on staging |
-| X-05 | An update of Frappe or ERPNext changes what our hooks rely on | Medium | High | Pinned by commit; both suites on the image; rehearsal | Read the release notes for each hook in [HOOKS_AND_JOBS.md](../reference/HOOKS_AND_JOBS.md) |
-| X-06 | A copy that cannot be restored is found on the day it is needed | Low | Very high | Copies of production were loaded several times in December | R-16, from the bucket itself |
+| X-05 | An update of Frappe or ERPNext changes what our hooks rely on | Medium | High | Pinned by commit; both suites on the image; rehearsal; a [monthly list](../runbooks/MONTHLY_UPDATE.md) of newer versions | Do the update each month, and read the release notes for each hook in [HOOKS_AND_JOBS.md](../reference/HOOKS_AND_JOBS.md) |
+| X-06 | A copy that cannot be restored is found on the day it is needed | Low | Very high | Copies of production were loaded several times in December | R-16, from the bucket itself: the [restore test](../runbooks/RESTORE_TEST.md) is ready and has not been run on it |
 | X-07 | Finished work stays switched off and is forgotten, or is switched on unchecked | High | Medium | [SWITCHES.md](../reference/SWITCHES.md) lists them all | R-14: who, when, after which check |
 | X-08 | Many agents change things faster than anyone understands them | Medium | High | Small slices, tests, one owner for each environment | Pauses to walk the whole; reviews every three days |
 | X-09 | Private facts enter a public repository | Medium | High | A check on each pull request; rules for writers | A person's eye on names and figures |

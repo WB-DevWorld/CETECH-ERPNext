@@ -45,6 +45,11 @@ RUN env/bin/python -m pip install --no-cache-dir --no-deps -e apps/cetech_pim -e
  && env/bin/python -c "import cetech_pim as p, cetech_commerce_bridge as b, importlib.metadata as m; assert p.__version__ == '${PIM_VERSION}' == m.version('cetech_pim'), p.__version__; assert b.__version__ == '${BRIDGE_VERSION}' == m.version('cetech_commerce_bridge'), b.__version__" \
  && test -f assets/cetech_pim/js/pim_form_guidance.js \
  && test -d assets/cetech_commerce_bridge/js
+# Browsers may keep the built screen files, which carry a code of their content in the name, for a year.
+USER root
+COPY ctx/cache_headers.py /tmp/cache_headers.py
+RUN python3 /tmp/cache_headers.py /templates/nginx/frappe.conf.template && rm /tmp/cache_headers.py
+USER frappe
 LABEL org.opencontainers.image.title="cetech-frappe-suite" \
       cetech.pim.version="${PIM_VERSION}" \
       cetech.bridge.version="${BRIDGE_VERSION}"

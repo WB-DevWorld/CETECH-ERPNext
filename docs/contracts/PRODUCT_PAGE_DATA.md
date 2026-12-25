@@ -151,7 +151,7 @@ Also asked for in issue 121, and not shown in the design:
 | End of a sale | ERPNext, the sale price list's last day | Built with row 37: variant `metadata.cetech_sale_ends`, a moment with its offset or null. It can name a sale that starts later or is over, so it is shown only while `calculated_price` is a sale and the moment is still to come |
 | How it is sold: yard, pair, piece | ERPNext, the item's unit | Built with row 10: variant `metadata.cetech_unit`, exactly as ERPNext names it. The storefront leaves out a unit it has no customer's word for |
 | Specifications in French | PIM, names in other languages | To build after the opening, as a field of its own |
-| No longer made, and what took its place | PIM, Lifecycle Status. The successor: nowhere | Not planned for the opening. A product no longer listed leaves every sales channel, so its page ends |
+| No longer made, and what took its place | PIM, Lifecycle Status. The successor: nowhere | Not planned for the opening. A product marked Discontinued or Archived, or no longer listed, leaves every sales channel, so its page ends |
 
 ## 8. The product in the design
 

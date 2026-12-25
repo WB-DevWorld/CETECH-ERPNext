@@ -72,6 +72,9 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 |---|---|
 | [Operations guide](docs/operations/OPERATIONS_GUIDE.md) | Watching, faults, incidents, updates |
 | [Backup and recovery](docs/operations/BACKUP_AND_RECOVERY.md) | What is copied, how it comes back, what is proven |
+| [Restore test](docs/runbooks/RESTORE_TEST.md) | Bringing a copy back each quarter: how, who, and what came of it |
+| [If the key holder is away](docs/runbooks/SECOND_KEY_HOLDER.md) | What a second person needs, the envelope and the mandate. No values |
+| [Monthly update](docs/runbooks/MONTHLY_UPDATE.md) | Frappe, ERPNext and the other apps, month by month |
 | [Security](SECURITY.md) | Reporting, and how the project protects itself |
 | [Secrets](docs/SECRETS.md) | Where keys live, Redis and database access |
 | [Staging](deploy/staging/README.md), [production](deploy/production/README.md) | The Compose files and how they are deployed |
@@ -87,6 +90,10 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 | [Known issues and debt](docs/knowledge/KNOWN_ISSUES_AND_TECHNICAL_DEBT.md) | K numbers |
 | [Recommendations](docs/knowledge/RECOMMENDATIONS.md) | What to do next, in order (R numbers): roadmap and backlog |
 | [Risks](docs/knowledge/RISKS.md) | What could go wrong and what lowers it |
+| [Load test](sites/load_test/README.md) | Twenty staff at once on 10,000 products: how, and the figures |
+| [Page check](sites/page_check/README.md) | The staff pages in a real browser, on every suite image |
+| [Staff test](docs/runbooks/STAFF_TEST.md) | Five people, twenty real products: what to say, watch and count |
+| [Batches and expiry dates](docs/plans/BATCHES_AND_EXPIRY.md) | Which goods get a batch, why, and what is still to decide |
 | [Standards](docs/quality/STANDARDS.md) | How we stand against ISO, OWASP, WCAG and others |
 | [Moving the repositories](docs/MIGRATION.md) | What was moved in December, and what is left |
 

@@ -23,7 +23,7 @@ Also outside the site, and easy to forget: the settings in Dokploy (the owner), 
 | Before each update | `sites/upgrade_site.sh`, and once by hand | Part of the steps |
 | Staging | Its own bucket; by hand before risky work | See row 9 |
 
-A job that ran is not a copy that exists. Look for the newest file, its size, and that it reads to the end (L-08). The upload step reports failure only by email and writes nothing in the Error Log.
+A job that ran is not a copy that exists. Look for the newest file, its size, and that it reads to the end (L-08). Each quarter the [restore test](../runbooks/RESTORE_TEST.md) brings one back and compares it. The upload step reports failure only by email and writes nothing in the Error Log.
 
 ## Bringing it back
 
@@ -57,7 +57,8 @@ Use a larger number if more were made in a day. The gap does no harm. Order and 
 | A production copy loads and migrates | VERIFIED: 16 December twice, and again on 23 and 24 December for the launch update |
 | The migrate takes about a minute | VERIFIED: 39 to 71 seconds on those copies |
 | Loading a copy back during work | HISTORICAL: staging was put back from a copy ten minutes after a clash (L-40) |
-| The off-site copy, fetched from the bucket, restores | UNKNOWN: the rehearsals used copies taken from the server |
+| The script of the [restore test](../runbooks/RESTORE_TEST.md) fetches, checks, restores, compares and removes | VERIFIED on 25 December 2026 with made-up data and a stand-in for the bucket |
+| The off-site copy, fetched from the real bucket, restores | UNKNOWN: the rehearsals used copies taken from the server, and the restore test has not been run on production's bucket yet |
 | Losing the whole database server | UNKNOWN: never rehearsed |
 | How much may be lost, and how long the shop may be down | UNKNOWN: the owner has not been asked for a figure. With one copy each night, up to a day's work could be lost |
 
@@ -71,4 +72,4 @@ RECOMMENDED order; not rehearsed:
 4. The newest copy from the bucket, as above.
 5. Orders since the copy: read from the shops. Till sales since then: from paper.
 
-The next steps are R-16 (a scheduled restore from the bucket into an empty place) and the owner's two figures above.
+The next steps are R-16 (the first [restore test](../runbooks/RESTORE_TEST.md) from the real bucket), a [second key holder](../runbooks/SECOND_KEY_HOLDER.md) and the owner's two figures above.
