@@ -163,13 +163,13 @@ class Person:
 			changes=json.dumps({"text": {"title": text}}),
 		)
 		pause()
-		warranty = f"{self.random.randrange(1, 10**6)} days"
+		platform = f"Load test {self.random.randrange(1, 10**6)}"  # a detail that stays free text
 		self.post(
 			"save a detail",
 			SIMPLE + "save",
-			lambda a: warranty in json.dumps(a),
+			lambda a: platform in json.dumps(a),
 			name=name,
-			changes=json.dumps({"details": {"warranty": warranty}}),
+			changes=json.dumps({"details": {"cordless_platform": platform}}),
 		)
 
 	def reviewer(self, pause):

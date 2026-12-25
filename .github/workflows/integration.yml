@@ -124,6 +124,24 @@ jobs:
           rm -f run-*.log
           exit "$status"
 
+      # Kept apart from the suites: a fault here says that a page is broken, not a test.
+      - name: Open the staff pages in a browser
+        if: ${{ !cancelled() }}
+        run: |
+          export PAGE_PASSWORD="$(openssl rand -hex 12)Aa1!"
+          docker cp sites/page_check/prepare.py bench:/tmp/prepare.py
+          product="$(docker exec -e PAGE_PASSWORD -w /home/frappe/frappe-bench/sites bench ../env/bin/python /tmp/prepare.py \
+            test_site --this-is-a-test-site 2> /dev/null | tail -1)"
+          case "$product" in PIM-*) ;; *) echo "The test product was not made"; exit 1;; esac
+          docker exec -d -w /home/frappe/frappe-bench/sites bench \
+            ../env/bin/gunicorn -b 0.0.0.0:8000 --workers 2 --threads 4 --timeout 120 frappe.app:application --preload
+          docker exec -d -e BACKEND=127.0.0.1:8000 -e SOCKETIO=127.0.0.1:9000 -e FRAPPE_SITE_NAME_HEADER=test_site bench nginx-entrypoint.sh
+          address="http://$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' bench):8080"
+          for i in $(seq 1 60); do curl -sf -o /dev/null "$address/login" && break; sleep 1; done
+          cd sites/page_check
+          npm ci --silent --no-audit --no-fund
+          PAGE_BASE="$address" node check.js "$product"
+
       - name: Clean up
         if: always()
         run: |

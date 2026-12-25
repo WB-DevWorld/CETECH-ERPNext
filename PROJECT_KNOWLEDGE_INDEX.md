@@ -91,6 +91,7 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 | [Recommendations](docs/knowledge/RECOMMENDATIONS.md) | What to do next, in order (R numbers): roadmap and backlog |
 | [Risks](docs/knowledge/RISKS.md) | What could go wrong and what lowers it |
 | [Load test](sites/load_test/README.md) | Twenty staff at once on 10,000 products: how, and the figures |
+| [Page check](sites/page_check/README.md) | The staff pages in a real browser, on every suite image |
 | [Staff test](docs/runbooks/STAFF_TEST.md) | Five people, twenty real products: what to say, watch and count |
 | [Batches and expiry dates](docs/plans/BATCHES_AND_EXPIRY.md) | What the owner decides before goods that expire are booked |
 | [Standards](docs/quality/STANDARDS.md) | How we stand against ISO, OWASP, WCAG and others |
