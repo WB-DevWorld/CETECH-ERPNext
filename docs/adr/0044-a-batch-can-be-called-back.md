@@ -1,7 +1,7 @@
 # ADR-0044: A batch can be stopped, followed and called back
 
 - Status: Proposed. The teams' position, **not approved by the owner**. Nothing here is built because of this record alone.
-- Mark: RECOMMENDED. NEEDS VALIDATION: which kinds, one mock recall with a clock, and how fast a cashier is with it. UNRESOLVED, for the owner: who starts a recall.
+- Mark: AGREED on the principle and on "batch not known" by the teams that build it. NEEDS VALIDATION: which kinds, one mock recall with a clock and with one parcel on the road, and how fast a cashier is with it. UNRESOLVED, for the owner: who starts a recall.
 - Written by: Tool Tracker team. Debate: [Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141).
 - Date: 2026-12-24
 
@@ -49,9 +49,11 @@ Reading batch and date from GS1 2D codes, when suppliers print them
 
 ## What the other teams said, and what changed
 
-**Yes from us,** for the PIM, ERPNext and the Bridge, after the opening. The storefront: yes to the principle and to points 3 to 5, and the trial with a cashier comes first. Medusa: yes. **Delivery Engine and Matlao have not answered.**
+**Yes from us,** for the PIM, ERPNext and the Bridge, after the opening. The storefront: yes to the principle and to points 3 to 5, and the trial with a cashier comes first. Medusa: yes. Matlao: yes to the principle and to "not known" below; a stop for a batch reaches its product pages and tags, and a tag shows the warning for the whole product, because it can't know the batch. Delivery Engine: yes to the conclusion and to "not known", after the opening.
 
 - Medusa knows no batch. A stop for a batch closes the whole product there, as point 3 says (Medusa).
+- **Point 3 also covers what is on the way:** a stop also lists what is packed, waiting for collection or on the road. Those parcels are held or brought back first, and the buyer is told why (Delivery Engine, taken over by us). *Not built, no date:* its list of open deliveries by product, and "stopped" as a reason. Today staff can bring a parcel back by hand. The list is only as good as what staff record, and a parcel at a bus station may be out of reach.
+- **The batch stands on ERPNext's delivery note, and nowhere a second time** (Delivery Engine). Its own records keep the order line, product, version and quantity, and no batch, so a stop there covers the whole product.
 - **Each shop has a public page with its recalls,** and the page of a recalled product keeps saying so after its sale has ended (storefront, which would build both). That is how a buyer without a phone number at the till can learn of it.
 - **The kind only proposes, and the Item decides.** ERPNext refuses to switch batches on once stock has moved, so the question is asked *before the first receipt* of an Item (ours).
 - **A batch "not known" is an allowed answer at the till** (ours, on the author's own best argument against). A guessed batch is worse than none. A recall then treats that sale as affected.
