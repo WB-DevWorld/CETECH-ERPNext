@@ -81,6 +81,7 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 | [Site scripts](sites/README.md), [rebuild](sites/rebuild/README.md) | Rehearse, upgrade, check |
 | [Storage report](storage/README.md) | What uses storage on a server, what may go, and what never goes |
 | [Production update for the launch](docs/runbooks/PRODUCTION_UPDATE_2026-12.md) | The update of December 2026, step by step |
+| [Opening day: rules for the people at the shop](docs/runbooks/OPENING_DAY_2026-12-28.md) | Till, web orders and products from 28 December 2026: fifteen short rules, each with its reason |
 | [What we keep from cetech-platform](docs/runbooks/FROM_CETECH_PLATFORM.md) | Rules for releases, restores and live upgrades |
 
 ## Quality, plans and what is not right yet
