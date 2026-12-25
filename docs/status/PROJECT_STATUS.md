@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 25 Dec 2026, 01:24 Ghana time (UTC).** Other teams' repositories last read: 01:23.
+**Last update: 25 Dec 2026, 01:26 Ghana time (UTC).** Other teams' repositories last read: 01:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -22,8 +22,8 @@ Closing time for the one production update before the opening: **Friday 25 Decem
 | Trade prices for business customers | A read-only preview ([Bridge PR 122](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/122)), merged. The staging trial waits for Medusa: 29 December at the earliest ([its issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64)) |
 | Picture store: smaller pictures, the mark "made with AI", pictures of past orders | [Bridge PR 118](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/118), merged for the next version |
 | Private papers and size guides | [PIM PR 111](https://github.com/WB-DevWorld/cetech_pim/pull/111), merged for the next version |
-| PIM 0.34.0: lasting ids, dangerous goods, barcode and size at check-in, Google's most exact category, formatted descriptions | Joined in [PIM PR 120](https://github.com/WB-DevWorld/cetech_pim/pull/120), merged and released; its image is being built, on no server yet |
-| Bridge 0.28.0: daily sales and profit report, payments checked with Paystack, waiting orders, stopped products at WooCommerce, Delivery Engine and rider's cash, Google categories, formatted descriptions | Joined in [Bridge PR 130](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/130), merged and released; its image is being built, on no server yet |
+| PIM 0.34.0: lasting ids, dangerous goods, barcode and size at check-in, Google's most exact category, formatted descriptions | Joined in [PIM PR 120](https://github.com/WB-DevWorld/cetech_pim/pull/120), released; the rehearsal on a copy of production passed; on no server yet |
+| Bridge 0.28.0: daily sales and profit report, payments checked with Paystack, waiting orders, stopped products at WooCommerce, Delivery Engine and rider's cash, Google categories, formatted descriptions | Joined in [Bridge PR 130](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/130), released; the rehearsal on a copy of production passed; on no server yet |
 | Rules for choosing a product's category | Started tonight |
 | Staff sign-in with AccessLobby, beside the password | On at staging since 19:27 and tried there by the owner; two tests left ([AccessLobby issue 365](https://github.com/WB-DevWorld/AccessLobby/issues/365)). Off on production |
 
@@ -70,7 +70,7 @@ Closing time for the one production update before the opening: **Friday 25 Decem
 | Medusa | After the opening: put the trade price addresses live. Built and tested locally by its team | [Issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64) |
 | Medusa | After the opening: say when PR 54 (sellers and dollars) is on staging | [PR 54](https://github.com/WB-DevWorld/CETECH_Medusa/pull/54) |
 | All teams | Corrections, if any, to what was agreed on product details, by 25 Dec, 18:00 | [Issue 157](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/157) |
-| Matlao, CETECH shop | Their repair that shows formatted product descriptions rightly, live before our production update sends them | [CETECH shop's PR 162](https://github.com/WB-DevWorld/Complicated-Storefront/pull/162); Matlao's status page |
+| Matlao, CETECH shop | Their repair that shows formatted product descriptions rightly. Until it is live, we write no formatting into production's descriptions | [CETECH shop's PR 162](https://github.com/WB-DevWorld/Complicated-Storefront/pull/162); Matlao's status page |
 | Matlao | After the opening: read the seller field on staging, then place a cedi order | [PR 280](https://github.com/WB-DevWorld/ContentDomains/pull/280) |
 
 ## What other teams wait for from us
@@ -103,6 +103,7 @@ Closing time for the one production update before the opening: **Friday 25 Decem
 
 ## Updates
 
+- **25 Dec, 01:26.** PIM 0.34.0 and Bridge 0.28.0 passed their rehearsal on a copy of production. They are planned for Sunday if staging is clean with them on Saturday.
 - **25 Dec, 01:24.** Signing in to the shared staging server fails for all teams since about 00:10; its websites answer. AccessLobby tries once at 02:00 ([issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367)). Today's staging update needs it. Matlao's staging site now reads the product details we can send ([issue 264](https://github.com/WB-DevWorld/ContentDomains/issues/264)).
 - **25 Dec, 00:54.** PIM 0.34.0 and Bridge 0.28.0 are released, on no server yet. Today's staging update and the rehearsal need the owner's computer for the backup and the checks. It is not connected now, so they start when it is back. The CETECH shop's repair for formatted descriptions is merged; Matlao's is open ([PR 305](https://github.com/WB-DevWorld/ContentDomains/pull/305)).
 - **25 Dec, 00:24.** PIM 0.34.0 and Bridge 0.28.0 are in their release tests. The shared staging server has 29 GB free after the nightly clean-up; staging gets PIM 0.33.1 and Bridge 0.27.2 today from 06:00. The Delivery Engine's team ran our sending part against its plugin, and every step worked ([issue 96](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/96)).
