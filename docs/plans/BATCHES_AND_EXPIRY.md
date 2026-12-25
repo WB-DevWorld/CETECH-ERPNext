@@ -1,12 +1,14 @@
-# For the owner to decide: batches and expiry dates
+# Batches and expiry dates
 
-**The question.** Which goods carry a batch number and an expiry date in ERPNext? It has to be answered for an Item **before its first stock is booked.** The reasons, the other ways and recalls are in [ADR-0044](../adr/0044-a-batch-can-be-called-back.md) (proposed). This page is only what has to be decided, and it changes nothing.
+**Decided, 25 December 2026 (Frank): choice C.** Only goods that expire or can hurt somebody get a batch. A person ticks it on the Item; the PIM warns and lists, and does not tick. The number of days before its date that goods leave the shop, and who may call a batch back, are still open (below).
+
+**The question.** Which goods carry a batch number and an expiry date in ERPNext? It has to be answered for an Item **before its first stock is booked.** The reasons, the other ways and recalls are in [ADR-0044](../adr/0044-a-batch-can-be-called-back.md) (proposed). This page holds the reasons and what is left to decide.
 
 **Why before.** ERPNext refuses to switch batches on once a stock document of the Item is submitted. The way round is a second Item and moving all its stock. And nobody can make up later which batch went to which customer.
 
-**Two facts to know,** read in the code of ERPNext 16.60 and the Bridge on 25 December 2026, not tried:
+**Two facts to know** (ERPNext 16.60, tried on a test site on 25 December 2026):
 
-- ERPNext refuses to deliver a batch after its date. But the stock figure that goes to the shops counts all pieces in the warehouse, also expired ones. So a shop would sell goods that cannot be sent, until somebody takes them out.
+- ERPNext refuses to deliver a batch after its date. ERPNext's own figure still counts expired pieces until somebody takes them out. The figure the Bridge sends to the shops leaves them out from the release after 0.28.1.
 - Our loader for the opening stock refuses Items with batches. They have to be received by a normal purchase receipt, or the loader is changed first.
 
 ## The choices
@@ -19,7 +21,7 @@
 
 **RECOMMENDED: C**, in this way:
 
-1. In **Stock Settings**, tick **Activate Serial / Batch No for Item** (off in a new ERPNext). Decide by group, below. The person who makes the Item ticks **Has Batch No** and **Has Expiry Date** before the first receipt. In doubt: tick. It can stay unused; it cannot be added.
+1. In **Stock Settings**, tick **Activate Serial / Batch No for Item** (off in a new ERPNext). Decide by group, below. The person who makes the Item ticks **Has Batch No** and **Has Expiry Date** before the first receipt. In doubt about the batch: tick it before the first stock. But know what it costs: every receipt then needs a batch, and ERPNext refuses one without. **Has Expiry Date** can be added later, also with stock. Leave **Automatically Create New Batch** unticked: ERPNext would make up the number.
 2. Receiving writes supplier, batch and date from the carton. No date on the carton: do not book it in, ask.
 3. ERPNext picks the batch that expires first (**Stock Settings, Pick Serial / Batch Based On: Expiry**).
 4. Goods leave the selling warehouse a number of days before their date. Once a week somebody moves them to a warehouse that no shop reads.
@@ -41,10 +43,10 @@
 | Seeds and plants | yes | yes | yes, if sold | |
 | Tools, bolts, cable, furniture, clothing and all else | no | no | no | |
 
-- [ ] Choice A, B or C
+- [x] Choice A, B or C: **C**, 25 December 2026
 - [ ] The table above
 - [ ] How many days before its date goods leave the shop
 - [ ] Who may stop a batch and call it back
 - [ ] What law asks for each group in Ghana: ask the authority or a lawyer. Nobody of us has checked it
 
-After the answer: the marks on the product kinds (PIM), expired stock taken out of the figure for the shops (Bridge), the loader, and a page for the people who receive goods. None of it is built.
+**Built, 25 December 2026** (PIM D70, off until **Batches for Goods That Expire** is ticked in PIM Settings): the marks on the ready-made kinds, a line on the product's page, the report **Items Without Batches**, and a part of the PIM's staff guide for the people who receive goods. **Not built:** the loader for the opening stock still refuses Items with batches.

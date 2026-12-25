@@ -12,7 +12,7 @@ They are files in the PIM, so every site has the same ones. The files are the tr
 
 | List | Where | Holds |
 |---|---|---|
-| Dictionary of details | [`data/product_kinds/details.json`](https://github.com/WB-DevWorld/cetech_pim/blob/main/cetech_pim/data/product_kinds/details.json) | 308 details in 24 groups: code, name, type, units, choices, a help line, and the field in Google's file where there is one |
+| Dictionary of details | [`data/product_kinds/details.json`](https://github.com/WB-DevWorld/cetech_pim/blob/main/cetech_pim/data/product_kinds/details.json) | 314 details in 24 groups: code, name, type, units, choices, a help line, and the field in Google's file where there is one |
 | Kinds of product | [`data/product_kinds/kinds.json`](https://github.com/WB-DevWorld/cetech_pim/blob/main/cetech_pim/data/product_kinds/kinds.json) | 157 kinds. Together they cover all 5,595 categories of Google's list |
 
 Each kind names its details as **must have** (`required`) or **good to have** (`recommended`). A detail in neither list is not asked. A kind also names what its versions differ by (`versions`), the photos and documents to collect, what goods sold used need as well (`used`), and how it may travel.
@@ -34,7 +34,7 @@ Codes that a storefront may want to treat in a special way:
 | `age_limit` | Lowest age to buy, 18 or 21. Showing it is not a check of the age |
 | `net_amount`, `net_weight`, `net_volume` | What is inside. This is not the weight of the parcel |
 | `size_label`, `size_system` | The size on the label, and whose sizes they are |
-| `warranty` | The length in words, such as 2 years. None means there is none |
+| `warranty` | The length, such as 2 years: a choice from a list (edition 2026-12-25.2), and words on a site that had it as text before. None means there is none |
 | `warranty_by` | Who gives it: `maker`, `seller` or `maker_and_seller`. Empty means that nobody asked: then show no warranty |
 | `country_of_origin` | Made in |
 | `regulator_number`, `regulator` | Registration number, and the office that gave it |
@@ -197,4 +197,5 @@ The Bridge fills condition, gender, age group, sizes, amount inside, highlights 
 | 24 Dec 2026 | Third round: eight more categories, products refused one by one by Delivery HQ, the answers of Medusa and Matlao |
 | 24 Dec 2026 | 154 kinds; only real parts must say which makes and models they fit; a family remembers the edition of the list it came from (cetech_pim pull request 115) |
 | 24 Dec 2026 | 308 details: who gives the warranty (cetech_pim pull request 122) |
+| 25 Dec 2026 | 314 details: 51 that were typed as text are picked from a list, so that a shop can filter by them (PIM D69). A detail may come with several choices, one entry for each |
 | 25 Dec 2026 | Matlao's second count: from at least 165 categories with a must-have that doesn't fit to 28, and its objection is closed. 157 kinds: hair pieces apart from wigs, cookers and water heaters by what they run on, and goods for hunting and archery that are no weapons (cetech_pim pull request 126). Still open: hand-driven coffee grinders and popcorn makers are asked for a power in watts, until "doesn't apply" is built |
