@@ -44,6 +44,7 @@ State on 24 December 2026. Each line says how we know. The open findings about s
 | K-25 | The repairs of the staff trial and the audit are in `main` and in no release. Production will open without them | [PIM 124](https://github.com/WB-DevWorld/cetech_pim/pull/124), [PIM 125](https://github.com/WB-DevWorld/cetech_pim/pull/125), [Bridge 133](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/133), 25 Dec | Release them after the opening, on staging first |
 | K-26 | The shared staging server runs a Docker version that a listing command can crash, and apps then stay down | L-58; seen on 24 Dec | Do not run it. The teams plan the update together in January |
 | K-27 | `sites/upgrade_site.sh` says "the same before and after" when the counting gave nothing both times, and goes on when the checks print nothing | Read on 25 Dec, L-78 | Read the counts and the line `ALL CHECKS PASSED` yourself. Repair it after the opening, because the present script is the one that was rehearsed |
+| K-28 | Our compose files set no limit for container logs. Whether the servers set one themselves was not looked at | The files under `deploy/`, 25 Dec | Set one on staging in January as agreed with the other teams, then on production |
 
 ## Closed since the last review
 
