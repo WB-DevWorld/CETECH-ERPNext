@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 25 Dec 2026, 20:27 Ghana time (UTC).** Other teams' repositories last read: 20:23.
+**Last update: 25 Dec 2026, 20:57 Ghana time (UTC).** Other teams' repositories last read: 20:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 25 Dec, 20:27 |
+| Work | State, 25 Dec, 20:57 |
 |---|---|
 | Opening of the shops | See the launch status |
 | Next version for staging: PIM 0.33.1, Bridge 0.27.2, with the repairs for waiting changes and stopped goods | Released; full tests and a rehearsal on a copy of production passed ([PR 173](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/173), draft). Staging as soon as signing in to the shared server works again and 10 GB are free; no new time yet |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **25 Dec, 20:57.** The image of the opening version (PIM 0.34.0 with Bridge 0.28.1) is made and its full tests are running, by the launch thread's page. Staging still waits for the sign-in to the shared server. Answered on [Medusa's issue 91](https://github.com/WB-DevWorld/CETECH_Medusa/issues/91) what packing, cancelling and paying back in a shop's own dashboard would mean for ERPNext.
 - **25 Dec, 20:27.** Answered the storefront on [issue 121](https://github.com/WB-DevWorld/Complicated-Storefront/issues/121): specifications, short texts and key features don't reach their staging yet, because our staging update still waits for the sign-in to the shared server. Pictures of a product in use already have their own mark in the PIM. Bridge 0.28.1 is merged for the opening version; it is on no server.
 - **25 Dec, 19:58.** Bridge 0.28.1 is being prepared as the opening version together with PIM 0.34.0: it is 0.28.0 plus the repaired promised day of next-day orders paid after 5:00 pm (pull request 134, merged). It is not on any server. All teams agree that Medusa keeps the list of holidays; the Bridge will read it from each order, which is built as a draft (pull request 136) and waits for Medusa's list on staging. 1 January is not in ERPNext's holiday lists yet; the owner is asked. Our staging update still waits for the sign-in to the shared server.
 - **25 Dec, 19:26.** Delivery days: by the Delivery Engine team's notes, the owner decided today that next day counts from when an order is paid by 5:00 pm, that deliveries run Monday to Saturday, and that there are none on Friday 1 January. The Bridge already counts paid orders and Monday to Saturday. To do by 30 December: check 1 January in the companies' holiday lists on production, and change the promised day after 5:00 pm before a Sunday or holiday. The list of holidays that admins fill in is being worked on; we answer in [their issue 285](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285).
