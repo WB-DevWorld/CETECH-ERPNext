@@ -169,7 +169,7 @@ class Units(unittest.TestCase):
 
 
 class TheCheck(unittest.TestCase):
-	ours = [(reading, 0, bs.ANSWER) for reading in bs.READINGS]
+	ours = [(reading, 0, 1, bs.PASSES) for reading in bs.READINGS]
 
 	def test_five_plain_readings(self):
 		self.assertEqual(len(bs.READINGS), 5)
@@ -179,11 +179,22 @@ class TheCheck(unittest.TestCase):
 		self.assertIsNone(bs.template_problem(self.ours))
 		self.assertIsNone(bs.template_problem(list(reversed(self.ours))))
 
+	def test_yes_passes_in_any_letters_and_nothing_else_does(self):
+		for answer, passes in (("Yes", True), ("yes", True), (" YES ", True), ("no", False), ("", False), (None, False), ("y", False)):
+			self.assertIs(eval(bs.PASSES, {}, {"reading_value": answer}), passes, answer)  # noqa: S307 - our own rule
+
+	def test_the_rows_ask_for_no_number(self):
+		rows = bs.template_rows()
+		self.assertEqual([row["specification"] for row in rows], list(bs.READINGS))
+		self.assertTrue(all(row["numeric"] == 0 and row["formula_based_criteria"] == 1 for row in rows))
+		self.assertIsNone(bs.template_problem([tuple(row.values()) for row in rows]))
+
 	def test_one_a_person_changed_is_listed(self):
 		self.assertIn("without The right goods", bs.template_problem(self.ours[1:]))
-		self.assertIn("with Weight", bs.template_problem([*self.ours, ("Weight", 1, "")]))
-		self.assertTrue(bs.template_problem([(self.ours[0][0], 1, ""), *self.ours[1:]]))
-		self.assertTrue(bs.template_problem([(self.ours[0][0], 0, "OK"), *self.ours[1:]]))
+		self.assertIn("with Weight", bs.template_problem([*self.ours, ("Weight", 1, 0, "")]))
+		self.assertTrue(bs.template_problem([(self.ours[0][0], 1, 0, ""), *self.ours[1:]]))
+		self.assertTrue(bs.template_problem([(self.ours[0][0], 0, 0, None), *self.ours[1:]]))
+		self.assertTrue(bs.template_problem([(self.ours[0][0], 0, 1, "True"), *self.ours[1:]]))
 
 	def test_an_item_gets_the_tick_and_keeps_a_template_of_its_own(self):
 		self.assertEqual(

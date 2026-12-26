@@ -37,6 +37,7 @@
 | Stock moved, stock counted | **Testing** | Walked: the shop's figure follows | None | Us |
 | Customer brings goods back | **Testing** | Walked: quarantine, credit note, shelf, money back | Correct tax and fee by hand on a part, until the release | Us |
 | Store down, answer lost | **Testing** | Walked: waits and arrives; never fulfilled twice | None | Us |
+| Buying: request, quotation, order, receipt, units, landed cost | **Testing** | Walked on 26 December on the practice system, as a buyer, a storekeeper and an accounts person: five journeys, 46 checks, with the rule that a bill needs an order and a receipt. The set-up ([`erpnext/buying`](../../erpnext/buying/README.md)) has run there and nowhere else | The set-up on staging. The owner's word on who gets which role, which goods are inspected on arrival, and whether a bill includes damaged pieces | Owner, us |
 | Restore from the real store of copies | **Not started** | Tried on test copies only | A read-only key and a day ([R-16](../knowledge/RECOMMENDATIONS.md)) | Owner, us |
 | Seven businesses with tills of their own | **In progress** | Scripts, rehearsed | Cut-over on 1 January | Owner, us |
 

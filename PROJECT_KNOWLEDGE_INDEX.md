@@ -64,7 +64,7 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 | [Development guide](docs/engineering/DEVELOPMENT_GUIDE.md) | Set-up, coding standards, tests, CI and CD, release, troubleshooting |
 | [Contributing](CONTRIBUTING.md) | The five steps |
 | [Base image](base/full/README.md) | How Frappe and the other apps are pinned and built |
-| [ERPNext set-up scripts](erpnext/README.md) | [Bridge](erpnext/bridge/README.md), [companies](erpnext/companies/README.md), [consolidated businesses](erpnext/consolidated/README.md), [PIM](erpnext/pim/README.md), [receipts](erpnext/receipts/README.md), [tax](erpnext/tax/README.md) |
+| [ERPNext set-up scripts](erpnext/README.md) | [Bridge](erpnext/bridge/README.md), [buying](erpnext/buying/README.md), [companies](erpnext/companies/README.md), [consolidated businesses](erpnext/consolidated/README.md), [PIM](erpnext/pim/README.md), [receipts](erpnext/receipts/README.md), [tax](erpnext/tax/README.md) |
 
 ## Operations and security
 
@@ -93,7 +93,7 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 | [Risks](docs/knowledge/RISKS.md) | What could go wrong and what lowers it |
 | [Load test](sites/load_test/README.md) | Twenty staff at once on 10,000 products: how, and the figures |
 | [Page check](sites/page_check/README.md) | The staff pages in a real browser, on every suite image |
-| [Journeys](sites/journeys/README.md) | Whole orders, a day at the till and more, with a real Medusa, into the books |
+| [Journeys](sites/journeys/README.md) | Whole orders, a day at the till, buying and more, with a real Medusa, into the books |
 | [Launch readiness](docs/status/LAUNCH_READINESS.md) | What of our part is proven, how, and what is open |
 | [Staff test](docs/runbooks/STAFF_TEST.md) | Five people, twenty real products: what to say, watch and count |
 | [Batches and expiry dates](docs/plans/BATCHES_AND_EXPIRY.md) | Which goods get a batch, why, and what is still to decide |

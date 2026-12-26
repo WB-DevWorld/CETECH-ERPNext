@@ -529,6 +529,29 @@ def quotation(customer, quantity):
 # ------
 
 
+RULE = ("po_required", "pr_required")
+
+
+def buying_rule():
+    return tuple(frappe.db.get_single_value("Buying Settings", field, cache=False) for field in RULE)
+
+
+@contextmanager
+def orders_and_receipts_first():
+    """Buying Settings as step E3 of the set-up leaves them on production: no receipt and no bill without a Purchase
+    Order, and no bill without a receipt. Afterwards they are as they were. In front of a journey, the whole of it."""
+    was = buying_rule()
+    frappe.db.set_single_value("Buying Settings", dict.fromkeys(RULE, "Yes"))
+    keep()
+    try:
+        yield
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        frappe.db.set_single_value("Buying Settings", dict(zip(RULE, was, strict=True)))
+        keep()
+
+
 def books(*docs):
     """What these documents put in each account of the shop, together: debit less credit, accounts at nought left out."""
     names = [doc.name for doc in docs]
@@ -616,7 +639,7 @@ def arrived(order, quantity, damaged=0):
 
 
 def inspected(receipt):
-    """The storekeeper checks the goods of a receipt, for each Item that demands it, and answers every reading with Yes."""
+    """The storekeeper checks the goods of a receipt, for each Item that demands it, and answers every reading with yes."""
     from erpnext.controllers.stock_controller import make_quality_inspections
 
     with as_the("storekeeper"):
@@ -628,7 +651,7 @@ def inspected(receipt):
         for name in make_quality_inspections(SHOP, receipt.doctype, receipt.name, lines, "Incoming"):
             inspection = frappe.get_doc("Quality Inspection", name)
             for reading in inspection.readings:
-                reading.reading_value = "Yes"
+                reading.reading_value = "yes"
             inspection.save()
             inspection.submit()
         keep()
@@ -688,6 +711,7 @@ def sent_back(receipt, bill, pieces):
 
 
 @journey
+@orders_and_receipts_first()
 def goods_are_bought_for_a_request():
     """Shop staff ask for goods we have none of. Two suppliers are asked, the cheaper gets the order, and the goods
     come in two parts, two of them damaged. What waits to be checked is not sold. The bill, the books and the request."""
@@ -773,35 +797,21 @@ def goods_are_bought_for_a_request():
 def bought_at_the_market_for_cash():
     """With the rule that a bill needs an order and a receipt, a cash purchase is still booked: one bill for the
     market supplier that takes the goods in and is paid from the cash box."""
-    code = "J-SOAP"
-    before = order_and_receipt_rule("Yes", "Yes")
-    try:
+    code, before = "J-SOAP", buying_rule()
+    with orders_and_receipts_first():
         told = refused_to("accounts", lambda: submitted(cash_bill(SUPPLIERS[0], code, 12, 4)))
         check("Purchase Order Required" in told, "an ordinary supplier's bill without an order is refused", told[:60])
         told = refused_to("storekeeper", lambda: submitted(receipt_without_order(MARKET, code, 12, 4)))
         check("Purchase Order" in told, "a receipt without an order is refused for every supplier, the market too", told[:60])
         told = refused_to("buyer", lambda: submitted(cash_bill(MARKET, code, 12, 4)))
-        check(told, "the buyer may not book a bill: the accounts person does", told[:90])
+        check("Permission" in told, "the buyer may not book a bill: the accounts person does", told[:90])
         on_shelf, in_cash = shelf(code), cash()
         with as_the("accounts"):
             bill = submitted(cash_bill(MARKET, code, 12, 4))
         seen = (shelf(code) - on_shelf, cash() - in_cash, bill.status, flt(bill.outstanding_amount))
         check(seen == (12, -48, "Paid", 0), "the market supplier's bill: twelve more on the shelf, 48 less in cash, nothing owed", seen)
         check(books(bill) == {"Stock In Hand": 48, cash_account().removesuffix(" - CB"): -48}, "in the books: stock for cash", books(bill))
-    finally:
-        order_and_receipt_rule(*before)
-    check(before == order_and_receipt_rule(), "the rule is as it was before", before)
-
-
-def order_and_receipt_rule(order=None, receipt=None):
-    """Buying Settings: is a Purchase Order needed before a receipt or bill, and a receipt before a bill? As step E3 of
-    the set-up sets them. Says what they were."""
-    fields = ("po_required", "pr_required")
-    was = tuple(frappe.db.get_single_value("Buying Settings", field, cache=False) for field in fields)
-    if order:
-        frappe.db.set_single_value("Buying Settings", dict(zip(fields, (order, receipt), strict=True)))
-        keep()
-    return was
+    check(buying_rule() == before, "the rule is as it was before", before)
 
 
 def cash_account():
@@ -877,6 +887,7 @@ def requests_for(code):
 
 
 @journey
+@orders_and_receipts_first()
 def a_carton_is_twelve_packs():
     """Toothbrushes: bought by the carton of 72, sold by the piece and by the pack of 6. Stock is kept in pieces."""
     from erpnext.selling.page.point_of_sale import point_of_sale
@@ -912,6 +923,7 @@ def barcodes(code):
 
 
 @journey
+@orders_and_receipts_first()
 def the_price_follows_the_landed_cost():
     """Cost, plus 30%, plus 20% tax (PIM D71). The cost is what the goods cost on our shelf: freight and duty count."""
     from cetech_pim.itemproduct_pricing import engine
@@ -922,7 +934,7 @@ def the_price_follows_the_landed_cost():
         receipt = received(ordered_from(SUPPLIERS[0], code, 10, 40), 10)
         check(price(code) == 62.4, "ten bought at 40.00: the price is 62.40, cost and 30% and 20% tax", price(code))
         told = refused_to("storekeeper", lambda: landed_cost(receipt, Freight=60))
-        check(told, "the storekeeper may not add freight and duty: that takes the role Stock Manager", told[:90])
+        check("Permission" in told, "the storekeeper may not add freight and duty: that takes the role Stock Manager", told[:90])
         with as_the("accounts"):
             landed_cost(receipt, **{"Freight": 60, "Import duty": 40})
         check(price(code) == 78, "freight 60 and duty 40 on ten pieces make each cost 50.00: the price is 78.00", price(code))
@@ -939,6 +951,7 @@ def the_price_follows_the_landed_cost():
         worth = flt(frappe.db.get_value("Bin", {"item_code": code, "warehouse": RECEIVING}, "valuation_rate"))
         check(worth == 55, "and the stock is worth 55.00 a piece in the books", worth)
     finally:
+        frappe.db.rollback()
         frappe.set_user("Administrator")
         prices_follow_purchases(False)
     to_the_shelf(code, 10)

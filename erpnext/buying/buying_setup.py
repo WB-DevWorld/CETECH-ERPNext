@@ -40,7 +40,8 @@ Seven steps. Each can be run alone with --only, and each leaves what a person se
               (Nos, Unit, Box and the rest) are left as they are and never renamed. How many pieces are
               in a pack or a carton is said on each Item, in its table of units.
   check       The Quality Inspection Template "Goods received check": five plain readings, each answered
-              Yes. It is given to no Item by this step.
+              Yes (in capitals or small letters; anything else rejects the goods). It is given to no
+              Item by this step.
   inspect     With --inspect-item-groups "A,B": the Items of these groups (and the groups under them)
               that are bought and kept in stock get "Inspection Required before Purchase", and the
               template where they have none. A receipt of such an Item cannot be submitted without a
@@ -91,7 +92,9 @@ WITHOUT_ORDER_AND_RECEIPT = (
 UNITS = ("Piece", "Pack", "Carton", "Pallet")
 
 TEMPLATE = "Goods received check"
-ANSWER = "Yes"
+# A reading passes when it is answered Yes. ERPNext's plain comparison would reject "yes" and "YES", and
+# with them the whole receipt, so each reading carries this rule instead.
+PASSES = '(reading_value or "").strip().lower() == "yes"'
 # reading -> what the person who checks looks at
 READINGS = {
 	"The right goods": "The goods are the ones that were ordered: the same product, size and colour.",
@@ -199,10 +202,16 @@ def supplier_plan(have):
 	return [field for field in WITHOUT_ORDER_AND_RECEIPT if not have.get(field)], None
 
 
+def template_rows():
+	"""The readings as rows of the template: no number is asked for, and the rule above decides."""
+	return [{"specification": reading, "numeric": 0, "formula_based_criteria": 1, "acceptance_formula": PASSES} for reading in READINGS]
+
+
 def template_problem(rows):
-	"""rows: [(reading, numeric, value)] of the template on the site. Why it differs from ours, or None."""
-	have = {name: (int(numeric or 0), value or "") for name, numeric, value in rows}
-	want = dict.fromkeys(READINGS, (0, ANSWER))
+	"""rows: [(reading, numeric, formula_based_criteria, acceptance_formula)] of the template on the site.
+	Why it differs from ours, or None."""
+	have = {name: (int(numeric or 0), int(by_rule or 0), (rule or "").strip()) for name, numeric, by_rule, rule in rows}
+	want = dict.fromkeys(READINGS, (0, 1, PASSES))
 	if have == want:
 		return None
 	missing = [name for name in want if name not in have]
@@ -463,16 +472,16 @@ def ensure_check(frappe, run):
 		rows = frappe.get_all(
 			"Item Quality Inspection Parameter",
 			filters={"parenttype": "Quality Inspection Template", "parent": TEMPLATE},
-			fields=["specification", "numeric", "value"],
+			fields=["specification", "numeric", "formula_based_criteria", "acceptance_formula"],
 			order_by="idx",
 		)
-		problem = template_problem([(row.specification, row.numeric, row.value) for row in rows])
+		problem = template_problem([tuple(row.values()) for row in rows])
 		if problem:
 			run.differ(f"quality inspection template {TEMPLATE}", f"{problem}; left")
 		else:
 			run.ok(f"quality inspection template {TEMPLATE}")
 		return True
-	run.change(f"quality inspection template {TEMPLATE}: {', '.join(READINGS)}; each answered {ANSWER}")
+	run.change(f"quality inspection template {TEMPLATE}: {', '.join(READINGS)}; each answered Yes")
 	if run.apply:
 		for reading, description in READINGS.items():
 			if not frappe.db.exists("Quality Inspection Parameter", reading):
@@ -481,7 +490,7 @@ def ensure_check(frappe, run):
 			{
 				"doctype": "Quality Inspection Template",
 				"quality_inspection_template_name": TEMPLATE,
-				"item_quality_inspection_parameter": [{"specification": reading, "numeric": 0, "value": ANSWER} for reading in READINGS],
+				"item_quality_inspection_parameter": template_rows(),
 			}
 		).insert()
 	return True
