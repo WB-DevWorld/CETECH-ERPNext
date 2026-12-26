@@ -9,7 +9,7 @@ What the owner asked for on 26 December 2026: one product, from the moment a cus
 - **Walked**: done from end to end on the practice system ([`sites/journeys`](../../sites/journeys/README.md)), as the staff who do it, with a real Medusa and ERPNext's own books.
 - **On staging** and **on production**: said only when it was put there and looked at there.
 
-**State on 26 December 2026.** Everything on this page is built and in main of its repository, unreleased, except the one piece named under "Waits for the owner's merge". It is meant for PIM 0.37.0 and Commerce Bridge 0.31.0, for staging first. **Walked:** 233 of 233 checks in 29 journeys, with both apps exactly as they stand on their main branches since that day's merges (PIM `58accb4`, Commerce Bridge `d75b1a7`). **On staging: nothing. On production: nothing.** Staging could not be reached that day.
+**State on 26 December 2026.** Everything on this page is built and in main of its repository, except the one piece named under "Waits for the owner's merge". It was released that day as PIM 0.37.0 and Commerce Bridge 0.31.0, which are for staging first; the two pieces under "Added after the walk" came after those releases and are unreleased. **Walked:** 233 of 233 checks in 29 journeys, with both apps exactly as they stand on their main branches since that day's merges (PIM `58accb4`, Commerce Bridge `d75b1a7`). **On staging: nothing. On production: nothing.** Staging could not be reached that day.
 
 Every new function starts off, or acts only when a person uses it. With every new box left as it is, a shop is sent exactly what it was sent before.
 
@@ -47,18 +47,25 @@ Each of these was found by doing the step at a real system, not by a test of its
 - A receipt line cannot be changed from cartons to pieces, and a part of a carton is refused. What works: take the whole carton in, then move broken pieces aside. Not repaired: it is ERPNext's rule, and the buying page says so.
 - A replacement piece cannot be received until the broken one is returned. ERPNext's rule as well.
 
+## Added after the walk
+
+Two pieces came from the other teams' answers after the walk and after the releases. Both are built and in main of the Commerce Bridge, unreleased, tried by their own tests on a bench, and **not walked**.
+
+- **An order past a last day that the Delivery Engine named says "ask the shop before putting the goods back."** The engine's day is read once, and its team wrote that staff at the shop can keep a ready pick-up longer afterwards (issue 205 of this repository). Words only. Following a moved day is not built.
+- **A shop can finish a line whose last pieces never come.** A line an online shop adds up for its own customers is marked as arrived only when all its pieces are here. Where the last pieces came broken and nobody sends new ones, the shop may have served its customers from the rest. Its call `told` is now also taken for such a line once its goods are ordered and some have come into its warehouse. Asked by the storefront team after its own walk (issue 206 of this repository); tried with real goods receipts on a bench, not at a shop.
+
 ## Not proven
 
 - Anything on staging or production.
 - A real AI provider: reading the pack, writing words, refining pictures. All three were tried against stand-ins only.
 - A real Delivery Engine, for an order the customer collects at a WooCommerce shop.
 - Medusa letting the store app's key mark a fulfilment delivered: it answered 403 (issue 204 of this repository). Until then staff mark it in Medusa and press Try again now.
-- An order past its last day to collect; the company's SKU beside each seller at Medusa; a shop's line taken back.
+- An order past its last day to collect; the company's SKU beside each seller at Medusa; a shop's line taken back; a shop's line finished after only part of its goods came.
 - Real staff doing each step without help.
 
 ## Waits for the owner's merge
 
-The PIM writing a pack's number of pieces to the units of its ERPNext Item (D77, the second part). It widens the standing rule on what the PIM may write to an Item by one row, and touches the test that guards that rule, so it is a pull request of its own that only the owner merges.
+The PIM writing a pack's number of pieces to the units of its ERPNext Item (D77, the second part). It widens the standing rule on what the PIM may write to an Item by one row, and touches the test that guards that rule, so it is a pull request of its own that only the owner merges (cetech_pim pull request 134). PIM 0.37.0 was released without it.
 
 ## Waits for the owner's word
 
@@ -67,5 +74,6 @@ Who approves a purchase and from what amount. Which goods are inspected when the
 ## Waits for other teams
 
 - Medusa's team: the key's right to mark a fulfilment delivered (issue 204 of this repository).
+- The Delivery Engine's team: a package that holds its last day to collect (`collect_by`) on its staging shop. It then walks one pick-up order through all four steps with us, and asks for Commerce Bridge 0.31.0 on our staging first (issue 205 of this repository).
 - The shops' teams: building against the door for customers' requests, and reading each shop's own words, the delivery wish and where wholesale begins.
 - The Delivery Engine's team: a staging engine that records pick-ups, to walk one order through its four steps.
