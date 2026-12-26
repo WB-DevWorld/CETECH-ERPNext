@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 00:27 Ghana time (UTC).** Other teams' repositories last read: 00:23.
+**Last update: 26 Dec 2026, 00:56 Ghana time (UTC).** Other teams' repositories last read: 00:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 26 Dec, 00:27 |
+| Work | State, 26 Dec, 00:56 |
 |---|---|
 | Opening of the shops | See the launch status |
 | The opening version: PIM 0.34.0, Bridge 0.28.1 | Released; full tests (2,604, none failed) and a rehearsal on a copy of production passed ([PR 185](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/185), draft). On no server yet. Staging as soon as signing in to the shared server works again and 10 GB are free; no new time yet |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **26 Dec, 00:56.** PIM 0.35.0 with Bridge 0.29.0: all 2,827 tests on the built image passed (by the launch thread's page). It goes to staging after the opening version. For the version after it, off to start: prices worked out from the landed cost. An order placed before reading is switched on, and not packed yet, gets its draft on request ([issue 285](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285)).
 - **26 Dec, 00:27.** The till was tried for a whole day's work on a private copy with the opening version, and it worked (by the launch thread's page). Four teams and Matlao now recommend to the owner that no customer pays before the Bridge reads orders on production. The staff steps for sending an order are settled on [issue 285](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285). Staging still waits for the sign-in.
 - **25 Dec, 23:57.** The rules for the people at the shop on the opening day are on main ([pull request 194](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/194)). The other teams agreed to them. Medusa, the Delivery Engine and we recommend to the owner that no customer pays before the Bridge reads orders on production ([issue 285](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285)). That reading is still off. Staging still waits for the sign-in.
 - **25 Dec, 23:43.** **Every step of a sale was tried on a practice system with the opening version, a real Medusa and a pretend Paystack:** basket, payment, Mobile Money by hand, delivery, invoice, refund, the till, returns, stock moves, quantity prices, quotation and credit. Two faults were found and are repaired in [Bridge PR 139](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/139) for after the opening; until then an order sent in parts gets one invoice. This is not staging, which still waits for the sign-in. We answered the storefront's readiness list and its questions on [the till](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/190) and [returns](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/189). Settled for Monday on [issue 285](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285): staff start in ERPNext, and nobody packs such an order in Medusa Admin.
