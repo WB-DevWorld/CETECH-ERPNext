@@ -94,11 +94,14 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 | [Load test](sites/load_test/README.md) | Twenty staff at once on 10,000 products: how, and the figures |
 | [Page check](sites/page_check/README.md) | The staff pages in a real browser, on every suite image |
 | [Journeys](sites/journeys/README.md) | Whole orders, a day at the till, buying, one product from a customer's request to the hand-over, an order the customer collects and more, with a real Medusa, into the books |
+| [WooCommerce journeys](sites/woo_journeys/README.md) | A product from the PIM to a real WooCommerce shop, a guest's order back into the books, payment references, cancel, refund, a changed order, the same order twice, a shop that is down |
 | [Walks](sites/journeys/walk/README.md) | What a member of staff meets on the way, in a real browser: found by words, presses counted, a picture after each; the owner's tests C and G |
 | [Launch readiness](docs/status/LAUNCH_READINESS.md) | What of our part is proven, how, and what is open |
 | [The product cycle](docs/status/PRODUCT_CYCLE.md) | One product from a customer's request to the hand-over: what does each step, its switch, how far it is proven, and what waits on whom |
 | [Staff test](docs/runbooks/STAFF_TEST.md) | Five people, twenty real products: what to say, watch and count |
 | [Walking the product cycle on staging](docs/runbooks/CYCLE_WALK_ON_STAGING.md) | One test product from nothing to a collected order, with a shop's team: every value, and what to see after each step |
+| [Walking the WooCommerce shop on staging](docs/runbooks/WOOCOMMERCE_SHOP_ON_STAGING.md) | An order from the staging shop into ERPNext, and a product from the PIM to the shop with price and stock: every value, and what to see after each step |
+| [The live shop's orders into ERPNext: reading only](docs/runbooks/LIVE_SHOP_ORDER_READING.md) | The connection with everything off, the owner's key, order reading, the daily check for staff, and what a restart of the shop changes |
 | [The staff path on staging](docs/runbooks/STAFF_PATH_ON_STAGING.md) | The owner's proof of guided progression: the baseline to record before and after a deploy, the hand-off from Step 2 into Step 3, tests A to G in short, what to write down, and the unaided staff trial. Recommended, not yet walked |
 | [Batches and expiry dates](docs/plans/BATCHES_AND_EXPIRY.md) | Which goods get a batch, why, and what is still to decide |
 | [Standards](docs/quality/STANDARDS.md) | How we stand against ISO, OWASP, WCAG and others |

@@ -19,6 +19,7 @@ This repository is public, so no real name is written here. Each script reads th
 | `load_test/` | Fills a test site and lets twenty logins work on it: [its page](load_test/README.md). Refuses any other site | Only a test site |
 | `page_check/` | Opens the staff pages in a browser and fails on a script error or on typed script that runs: [its page](page_check/README.md). Refuses any other site | Only a test site |
 | `journeys/` | Builds a practice system with a real Medusa and walks orders, the till and wholesale into the books: [its page](journeys/README.md). Refuses any other site | Only a test site |
+| `woo_journeys/` | Builds a practice system with a real WordPress and WooCommerce and walks a product to the shop and a guest's order back into the books: [its page](woo_journeys/README.md). Refuses any other site | Only a test site |
 | `checks/` | Read-only checks run by the two scripts above (`check_after_migrate.py`, `check_send_list.py`, `try_examples_on_copy.py`, which refuses any site not named `rehearse*`) | No |
 | `checks/read_baseline.py` | What a site is running, one fact a line, to compare before and after a deploy: versions, every tick box of the two apps, roles and their Home Pages, workers, and what a browser compares before it uses a page it kept. [The staff path on staging](../docs/runbooks/STAFF_PATH_ON_STAGING.md) uses it | No |
 | `rebuild/` | Rebuilds the PIM site from production's backup in storage; see its README | Only `swap`, with `--confirm` |

@@ -1,0 +1,237 @@
+"""The practice WooCommerce shop of start.sh, as three kinds of people meet it.
+
+- `api`: the shop's own staff in its admin, through WooCommerce's REST API with the practice key. It is used to
+  read back what the shop really holds, and for what only shop staff do (publish a product, refund an order).
+- `page`: a visitor's browser, reading a page of the storefront.
+- `Shopper`: a customer who fills a basket and pays at the checkout, through the Store API that WooCommerce's
+  own cart and checkout pages use.
+
+Nothing here reaches anything but the shop on this machine.
+"""
+
+import json
+import re
+
+import requests
+
+ADDRESS = "https://shop.woo.test"
+KEYS = "/tmp/woo-key.json"
+_key = []
+
+
+def key():
+    if not _key:
+        with open(KEYS) as f:
+            found = json.load(f)
+        _key.append((found["key"], found["secret"]))
+    return _key[0]
+
+
+def api(method, path, body=None, **params):
+    answer = requests.request(method, f"{ADDRESS}/wp-json/wc/v3/{path}", json=body, params=params, auth=key(), timeout=60)
+    if answer.status_code >= 400:
+        raise AssertionError(f"the shop answered {answer.status_code} to {method} {path}: {answer.text[:300]}")
+    return answer.json()
+
+
+def by_sku(sku):
+    """The product or the choice the shop holds under this SKU, whatever its status, or None."""
+    for status in ("any", "draft", "private"):
+        found = api("GET", "products", sku=sku, status=status)
+        if found:
+            return found[0]
+    return None
+
+
+def product(number):
+    return api("GET", f"products/{number}")
+
+
+def variations(number):
+    return api("GET", f"products/{number}/variations", per_page=50)
+
+
+def publish(number):
+    """What a person does in the shop's admin once the product looks right: published, and shown in the shop.
+
+    For a product with choices that is not the whole of it: see `enable_choices`."""
+    return api("PUT", f"products/{number}", {"status": "publish", "catalog_visibility": "visible"})
+
+
+def enable_choices(number):
+    """In the shop's admin, under Variations, a person ticks Enabled on each choice and saves.
+
+    The store app sends each choice as a draft, and WooCommerce does not put them on sale when the main product
+    is published. Until this is done the page says the product is unavailable."""
+    for row in variations(number):
+        if row["status"] != "publish":
+            api("PUT", f"products/{number}/variations/{row['id']}", {"status": "publish"})
+
+
+def order(number):
+    return api("GET", f"orders/{number}")
+
+
+def own_product(sku, name, price, pieces):
+    """A product the shop's own staff made long ago, as the live shop's are: its SKU is the ERPNext Item's code.
+
+    The PIM has never heard of it. Returns its number."""
+    found = by_sku(sku)
+    if found:
+        return found["id"]
+    body = {"name": name, "sku": sku, "regular_price": str(price), "manage_stock": True, "stock_quantity": pieces, "status": "publish"}
+    return api("POST", "products", body)["id"]
+
+
+def delivery_choices(charge=15):
+    """The shop delivers in Ghana for a flat charge, or the customer collects. Made once."""
+    zones = {row["name"]: row["id"] for row in api("GET", "shipping/zones")}
+    if "Ghana" in zones:
+        return
+    zone = api("POST", "shipping/zones", {"name": "Ghana"})["id"]
+    api("PUT", f"shipping/zones/{zone}/locations", [{"code": "GH", "type": "country"}])
+    flat = api("POST", f"shipping/zones/{zone}/methods", {"method_id": "flat_rate"})["instance_id"]
+    api("PUT", f"shipping/zones/{zone}/methods/{flat}", {"settings": {"title": "Delivery in Ghana", "cost": str(charge), "tax_status": "none"}})
+    api("POST", f"shipping/zones/{zone}/methods", {"method_id": "local_pickup"})
+
+
+def as_a_gateway_leaves_it(lines, method="paystack", title="Paystack", reference="", paid=True, status=None, delivery=15):
+    """An order as the shop holds it after its payment plugin has heard from the payment company.
+
+    No payment company is asked: the practice shop has no gateway, so shop staff write the order as it would
+    stand. ``lines``: [(product number, quantity)]. Returns the order."""
+    person = dict(Shopper.PERSON)
+    body = {
+        "payment_method": method,
+        "payment_method_title": title,
+        "set_paid": bool(paid),
+        "billing": {**person, "email": "kofi.practice@example.test"},
+        "shipping": person,
+        "line_items": [{"product_id": number, "quantity": quantity} for number, quantity in lines],
+    }
+    if reference:
+        body["transaction_id"] = reference
+    if status:
+        body["status"] = status
+    if delivery:
+        body["shipping_lines"] = [{"method_id": "flat_rate", "method_title": "Delivery in Ghana", "total": f"{delivery:.2f}"}]
+    return api("POST", "orders", body)
+
+
+def send_messages_to(address, secret):
+    """Shop staff add the webhooks under WooCommerce > Settings > Advanced, as docs/INCOMING_LIST.md says."""
+    there = {row["topic"] for row in api("GET", "webhooks", per_page=50) if row["delivery_url"] == address and row["status"] == "active"}
+    for topic in ("order.created", "order.updated", "order.restored"):
+        if topic not in there:
+            api("POST", "webhooks", {"name": f"ERPNext: {topic}", "topic": topic, "delivery_url": address, "secret": secret, "status": "active"})
+
+
+def run_queue():
+    """The shop's background queue, which a real shop's visitors keep moving (practice-only.php). Returns how many jobs ran."""
+    answer = requests.get(f"{ADDRESS}/wp-admin/admin-ajax.php", params={"action": "practice_run_queue"}, timeout=120)
+    return int(answer.text.strip() or 0) if answer.text.strip().isdigit() else answer.text[:200]
+
+
+def stop_messages():
+    for row in api("GET", "webhooks", per_page=50):
+        if row["status"] == "active":
+            api("PUT", f"webhooks/{row['id']}", {"status": "paused"})
+
+
+def set_status(number, status):
+    return api("PUT", f"orders/{number}", {"status": status})
+
+
+def refund(number, amount, why="Practice refund"):
+    """Shop staff refund part of an order by hand (no payment company is asked)."""
+    return api("POST", f"orders/{number}/refunds", {"amount": f"{amount:.2f}", "reason": why, "api_refund": False})
+
+
+def down(seconds):
+    """The practice shop answers 503 on its WooCommerce API for this many seconds (practice-only.php)."""
+    answer = requests.post(f"{ADDRESS}/wp-json/wc-practice/v1/down", json={"seconds": seconds}, auth=key(), timeout=60)
+    if answer.status_code >= 400:
+        raise AssertionError(f"the practice shop would not go down: {answer.status_code} {answer.text[:200]}")
+
+
+def page(path):
+    """A page of the storefront, as a visitor who is not signed in gets it: (status, html)."""
+    answer = requests.get(f"{ADDRESS}/{path.lstrip('/')}", timeout=60, headers={"User-Agent": "Mozilla/5.0 practice visitor"})
+    return answer.status_code, answer.text
+
+
+def shown_price(html):
+    """The first price a product page shows, as a number, or None."""
+    found = re.search(r'<p class="price">.*?<bdi>(.*?)</bdi>', html, re.S)
+    if not found:
+        return None
+    digits = re.sub(r"<[^>]+>|&[a-z0-9#]+;|[^0-9.]", "", found.group(1))
+    return float(digits) if digits else None
+
+
+class Shopper:
+    """One customer's visit: a basket of their own, then the checkout."""
+
+    PERSON = {
+        "first_name": "Ama",
+        "last_name": "Practice",
+        "address_1": "12 Practice Road",
+        "address_2": "",
+        "city": "Accra",
+        "state": "AA",
+        "postcode": "",
+        "country": "GH",
+        "phone": "0200000001",
+    }
+
+    def __init__(self, email="ama.practice@example.test"):
+        self.email = email
+        self.session = requests.Session()
+        self.headers = {}
+        self._ask("GET", "cart")
+
+    def _ask(self, method, path, body=None):
+        answer = self.session.request(
+            method, f"{ADDRESS}/wp-json/wc/store/v1/{path}", json=body, headers=self.headers, timeout=60
+        )
+        for name in ("Nonce", "Cart-Token"):
+            if answer.headers.get(name):
+                self.headers[name] = answer.headers[name]
+        self.status = answer.status_code
+        try:
+            return answer.json()
+        except ValueError:
+            return {"message": answer.text[:300]}
+
+    def add(self, number, quantity=1, variation=None):
+        """Put a product in the basket. Returns the shop's answer; `self.status` is 201 when it went in."""
+        body = {"id": number, "quantity": quantity}
+        if variation:
+            body["variation"] = variation
+        return self._ask("POST", "cart/add-item", body)
+
+    def set_quantity(self, cart, sku, quantity):
+        line = next(row for row in cart["items"] if row["sku"] == sku)
+        return self._ask("POST", "cart/update-item", {"key": line["key"], "quantity": quantity})
+
+    def cart(self):
+        return self._ask("GET", "cart")
+
+    def deliver_to_me(self):
+        return self._ask("POST", "cart/update-customer", {"shipping_address": self.PERSON, "billing_address": {**self.PERSON, "email": self.email}})
+
+    def choose_delivery(self, cart, method):
+        """Choose one of the delivery choices the shop offers, by the start of its id ("flat_rate", "local_pickup")."""
+        package = cart["shipping_rates"][0]
+        rate = next(row for row in package["shipping_rates"] if row["rate_id"].startswith(method))
+        return self._ask("POST", "cart/select-shipping-rate", {"package_id": package["package_id"], "rate_id": rate["rate_id"]})
+
+    def pay(self, method="cod", note=""):
+        """Place the order. Returns the shop's answer: `order_id` and `status` when it was taken."""
+        body = {
+            "billing_address": {**self.PERSON, "email": self.email},
+            "shipping_address": self.PERSON,
+            "payment_method": method,
+            "customer_note": note,
+        }
+        return self._ask("POST", "checkout", body)

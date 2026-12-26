@@ -1,0 +1,49 @@
+<?php
+/**
+ * Plugin Name: Practice system only
+ * Description: Lets this practice shop fetch pictures from, and send its messages to, the practice ERPNext on the
+ * same machine. WordPress refuses addresses inside a private network and certificates it does not know; a real
+ * shop reaches a real site over the public internet and needs none of this. Never put this file on a real shop.
+ */
+add_filter( 'http_request_host_is_external', function ( $external, $host ) {
+	return 'erp.woo.test' === $host ? true : $external;
+}, 10, 2 );
+add_filter( 'http_request_args', function ( $args, $url ) {
+	if ( 0 === strpos( $url, 'https://erp.woo.test/' ) ) {
+		$args['sslcertificates'] = '/tls/ca.crt';
+	}
+	return $args;
+}, 10, 2 );
+
+// The shop "is down" for some seconds when a journey asks for it: every answer of its WooCommerce API is then
+// 503, as from a shop whose server is being restarted. It comes back by itself.
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'wc-practice/v1', '/down', array(
+		'methods'             => 'POST',
+		'permission_callback' => function () {
+			return current_user_can( 'manage_woocommerce' );
+		},
+		'callback'            => function ( $request ) {
+			$seconds = min( 60, max( 1, (int) $request['seconds'] ) );
+			update_option( 'practice_down_until', time() + $seconds, false );
+			return array( 'down_for' => $seconds );
+		},
+	) );
+} );
+add_filter( 'rest_pre_dispatch', function ( $result, $server, $request ) {
+	if ( time() < (int) get_option( 'practice_down_until' ) && 0 === strpos( $request->get_route(), '/wc/v3/' ) ) {
+		return new WP_Error( 'practice_down', 'The practice shop is down for a moment.', array( 'status' => 503 ) );
+	}
+	return $result;
+}, 10, 3 );
+
+// A real shop's visitors keep its background queue moving, and WooCommerce sends its messages (webhooks) from
+// that queue. The practice shop has no visitors, so a journey asks for the queue to be run. The messages are not
+// sent "at once" instead (woocommerce_webhook_deliver_async): inside a checkout request WooCommerce loads only
+// the checkout's own API, cannot read the order for the message, and sends its own error in place of the order.
+function practice_run_queue() {
+	$ran = class_exists( 'ActionScheduler' ) ? ActionScheduler::runner()->run() : 0;
+	wp_die( (string) $ran );
+}
+add_action( 'wp_ajax_nopriv_practice_run_queue', 'practice_run_queue' );
+add_action( 'wp_ajax_practice_run_queue', 'practice_run_queue' );

@@ -1,0 +1,61 @@
+# WooCommerce journeys: a shop's whole business, from the PIM to the shopper and back to the books
+
+The [journeys beside this folder](../journeys/README.md) walk a Medusa store. These walk a WooCommerce shop: a real WordPress with WooCommerce on one machine, beside ERPNext with the PIM and the store app. Nothing in them reaches a real shop, a real payment or a real person.
+
+On 26 December 2026 the first walk found one fault that the store app's own tests had not: an order the shop's staff changed after its draft Sales Order was made told nobody ([Bridge 166](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/166)). It also showed that a product with choices stays "unavailable" at the shop until a person enables each choice, which the staff guide now says.
+
+## Run them
+
+You need Docker, about 10 GB of disk, a folder each with `cetech_pim` and `cetech_commerce_bridge` at the versions to try, and one folder with the downloads: `woocommerce.zip` and, when wanted, `acf.zip` (Advanced Custom Fields), `rankmath.zip` (Rank Math SEO) and `storefront.zip` (the Storefront theme), each from `downloads.wordpress.org`, and `wp-cli.phar` from WP-CLI's releases on GitHub. WordPress itself comes with its Docker image.
+
+```bash
+sites/woo_journeys/start.sh <cetech_pim> <cetech_commerce_bridge> <folder with the downloads>   # about 10 minutes
+docker exec -w /home/frappe/frappe-bench/sites woo-bench \
+  ../env/bin/python -W ignore /suite/sites/woo_journeys/journeys.py woo.localhost              # 4 to 6 minutes
+sites/woo_journeys/start.sh --stop                                                            # throws everything away
+```
+
+Name one or more journeys after the site to run only those. A run ends with 1 when a line is not as it should be. They may be run again on the same system: a check of how something first arrives (a hidden draft, no price yet) is then named with `--` and not counted, and goods are received when the open orders of earlier runs hold most of them.
+
+Repairs of the apps count at once, because the bench uses your folders. Only the web server, which takes the shop's messages and serves the pictures the shop fetches, keeps the code it started with:
+
+```bash
+docker exec woo-bench bash -c 'kill -HUP "$(cat /tmp/woo-web.pid)"'
+```
+
+## What is walked
+
+| Journey | From, to |
+|---|---|
+| `the_shop_is_connected_and_nothing_is_sent_until_allowed` | Test the connection with a real key; a change waits while Sending to This Store Is Allowed is unticked and says why; a PIM Manager may not tick it; a System Manager's tick lets it go |
+| `a_product_from_the_pim_reaches_the_shop` | Editor, reviewer and manager in the PIM; the store plan; Send missing categories and Send to the store; read back at the shop: a hidden draft with name, SKU, descriptions, category under its parent, attribute and the picture the shop fetched; no price, no stock; pressing again makes no second product |
+| `prices_and_stock_follow_erpnext` | The price list's price and what may be sold reach the shop; a changed price and received goods follow; a round with nothing new sends nothing; the product stays a draft |
+| `a_person_publishes_it_and_a_visitor_sees_it` | Shop staff publish it; the page a visitor gets has the price, the stock and the button to buy |
+| `a_change_in_the_pim_reaches_the_shop` | Words nobody approved are refused; approved again, they reach the same product, which stays published with its price and stock |
+| `a_product_with_colours` | One product with two colours, each its own Item, SKU, price and stock; publishing the main product is not enough until each colour is enabled; a guest buys the blue one and the draft Sales Order asks for the blue Item |
+| `a_guest_buys_and_the_order_reaches_erpnext` | A basket with a changed quantity and a product the shop made itself (its SKU is its Item code), the delivery choices, the total; the shop's Order received page; the draft Sales Order: lines, prices, delivery charge, tax inside the price, customer, address, company, shelf, sales channel, the customer's note; a second reading makes no second draft; the stock round does not give the sold pieces back to the shop |
+| `erpnext_delivers_and_the_shop_is_told` | Submit, reserve, Delivery Note, the shop's order Completed, the piece counted once, the next reading asks nothing |
+| `the_same_order_arrives_twice` | The real shop's own signed messages kept once and made into one draft; the same message three times; a forged one turned away; a reading on top: one Sales Order |
+| `a_payment_taken_online` | An order as a payment plugin leaves it: reference and day paid kept, a draft Payment Entry when a person submits the Sales Order; no reference, or a reference used twice, waits for a person; The payment is right |
+| `orders_not_paid_cancelled_refunded_or_changed` | Pending, failed and cancelled orders get no Sales Order; paid later, it is made; cancelled, refunded in part or changed by shop staff after the draft: a person is told, and nothing is changed behind their back; a product ERPNext does not know stops the whole order and names the SKU |
+| `the_shop_does_not_answer` | The shop answers 503: a price waits as Will Retry with its next time, the order reading stops and says so; when the shop is back the change goes once and the order placed before is read |
+
+## What they leave out
+
+- **The Delivery Engine.** The plugin belongs to its own project and is not installed here. Its walk is done on the staging shop ([the runbook](../../docs/runbooks/WOOCOMMERCE_SHOP_ON_STAGING.md)).
+- **A payment company.** The practice shop has cash on delivery only. An order "paid online" is written by shop staff as a payment plugin would leave it; no payment company is asked.
+- **WoodMart and the shop's other plugins.** WoodMart is a paid theme. The practice shop wears Storefront. What the real theme and plugins do to a product page or a checkout is seen on the staging shop only.
+- **A browser.** The shopper uses the Store API, which is what WooCommerce's own cart and checkout pages call. No page is clicked.
+
+## How the practice shop differs from a real one
+
+`practice-only.php` is a must-use plugin for this shop alone, and says in its first lines never to put it on a real shop. It lets the shop reach the practice ERPNext on the same machine (WordPress refuses private addresses and unknown certificates), answers 503 for some seconds when a journey asks for an outage, and runs the shop's background queue on request, because a shop without visitors never runs it.
+
+Learned while building it: WooCommerce loads only the API a request is for. A message (webhook) sent "at once" inside a checkout request cannot read the order, and carries WooCommerce's own error in place of it, signed as usual. A real shop sends from its background queue, where the order is read rightly; the practice shop does the same.
+
+## Files
+
+- `start.sh`: MariaDB, Redis, the bench, WordPress behind https with a certificate authority of this machine alone, WooCommerce set for Ghana and cedis, a Read and Write key kept on this machine.
+- `prepare.py`: the companies, people and tax of the Medusa journeys' `prepare.py`, then the Ghana market by the store app's own go-live script (`dev/go_live/ghana_setup.py`), the shop's connection, the goods.
+- `shop.py`: the shop as its staff (the REST API with the practice key), as a visitor (a page) and as a customer (the Store API) meet it.
+- `journeys.py`: the journeys. Where the app offers staff a button, the function behind it is called as the login whose work it is.
