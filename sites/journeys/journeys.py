@@ -2184,13 +2184,12 @@ def an_order_the_customer_collects():
             seen = (answer.status, collected.status, collected.last_error_code, "did not let the store app's key mark the order as collected" in plain, "Nothing changed" in plain, state)
             check(seen == (403, "Needs Attention", "http_403", True, True, "fulfilled"), "Medusa refuses the store app's key the mark, 403: the Delivery Note is not stopped, and the refusal is one plain line on the send list for a person", (answer.said, plain))
             medusa.staff(f"orders/{collects['id']}/fulfillments/{parcels[0]['id']}/mark-as-delivered", "POST", {})
-            told = refused_to("manager", lambda: outbox.confirm_arrival(collected.name, 1, "Marked as picked up in Medusa"))
-            check(not told, "that line says: mark it in Medusa by hand, then say It arrived. The shop's staff mark it there, and a PIM Manager says It arrived", told[:140])
-            if told:  # the page offers Try again now on such a line, which reads the order first
-                with as_the("manager"):
-                    outbox.try_again(collected.name, "Marked as picked up in Medusa")
-                    keep()
-                send()
+            # A refused change stands at Needs Attention, where the page offers Try again now and Cancel this change.
+            check("Try again now" in plain and plain.endswith("nothing is sent twice.") and "It arrived" not in plain, "that line names a step the page offers there: mark it in Medusa by hand, then Try again now", plain[-260:])
+            with as_the("manager"):
+                outbox.try_again(collected.name, "Marked as picked up in Medusa")
+                keep()
+            send()
             seen = (told_the_store(collects["id"], "order.pickup.collected")[0].status, medusa.parcels(collects["id"])[0])
             check(seen == ("Sent", "delivered"), "marked by hand at Medusa, the line is settled and nothing is sent twice: Medusa shows the order as delivered", seen)
         send_stock()
@@ -2247,8 +2246,8 @@ def a_paid_order_submits_itself():
     """With Submit a Paid Order by Itself ticked on the shop's connection, the round of every five minutes submits
     the draft Sales Order of an order paid through the payment service, and says so in its activity. An order
     placed before the tick, one paid by hand at the shop and one not paid are left. A draft ERPNext refuses stays a
-    draft with one plain comment, and is not tried again. Goods that are gone from the shelf do not stop a submit."""
-    from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
+    draft with one plain comment, and is not tried again. An order whose goods are gone from the shelf is left for a
+    person too: ERPNext itself would take its Sales Order and refuse only the Delivery Note."""
     from frappe.utils.background_jobs import get_job
 
     if stale := get_job(PAID_ORDERS_JOB):  # named by an earlier run that stopped half-way
@@ -2304,9 +2303,10 @@ def a_paid_order_submits_itself():
         check(seen == right, "an order that is not paid has no Sales Order and is not looked at; the order placed before the tick is never touched; the refused one is not tried again", seen)
         state, result, said = by_itself(last["id"])
         sale = frappe.get_doc("Sales Order", store_order(last["id"]).sales_order)
-        told = refused_to("sales", lambda: submitted(make_delivery_note(sale.name)))
-        seen = (counts, shelf(kettle), state, result, "needed" in told)
-        check(seen == ({BY_ITSELF: 2, LEFT_TO_A_PERSON: 1}, 0, 1, BY_ITSELF, True), "the last kettles were sold at the till after the shopper paid: ERPNext takes a Sales Order for goods that are not there, so this one is submitted too, and only its Delivery Note is refused", told[:100])
+        words = "".join(said)
+        seen = (counts, shelf(kettle), state, result, len(said), "The goods are not all there" in words, kettle in words)
+        right = ({BY_ITSELF: 1, LEFT_TO_A_PERSON: 2}, 0, 0, LEFT_TO_A_PERSON, 1, True, True)
+        check(seen == right, "the last kettles were sold at the till after the shopper paid: ERPNext would take the Sales Order all the same and refuse only the Delivery Note, so the store app looks at the shelf first and leaves this one for a person, naming the warehouse, the Item and both numbers", said)
 
         named, counts = round_of_five_minutes()
         with as_the("sales"):
@@ -2317,7 +2317,8 @@ def a_paid_order_submits_itself():
         check(seen == ({}, [1, 1], 1), "the next round looks at none of them again and writes no second comment; a sales person submits the refused one once the customer is right again", seen)
         medusa.staff(f"orders/{last['id']}/cancel", "POST")
         sale.reload()
-        sale.cancel()
+        if sale.docstatus == 1:  # a draft is left as the shop's cancelled order leaves it
+            sale.cancel()
         keep()
     seen = frappe.db.get_value("Bridge Store Connection", STORE, ["submit_paid_orders", "submit_paid_orders_from"])
     check(seen == (0, None), "the box is unticked again, and the moment is gone with it", seen)

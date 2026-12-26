@@ -1,0 +1,71 @@
+# The product cycle, from a customer's request to the hand-over
+
+What the owner asked for on 26 December 2026: one product, from the moment a customer asks for something we do not have, through buying, receiving, the product's stages in the PIM, the shops and the till, to the order that is delivered or collected. This page says what does each step, which switch it sits behind, and how far it is proven. Whoever changes a step keeps its row true ([how](../knowledge/DOCUMENTATION_MAINTENANCE.md)).
+
+## How far, in words that are never mixed
+
+- **Built**: the code is written and its own tests pass.
+- **In main**: merged into the main branch of its repository. That is not a release.
+- **Walked**: done from end to end on the practice system ([`sites/journeys`](../../sites/journeys/README.md)), as the staff who do it, with a real Medusa and ERPNext's own books.
+- **On staging** and **on production**: said only when it was put there and looked at there.
+
+**State on 26 December 2026.** Everything on this page is built and in main of its repository, unreleased, except the one piece named under "Waits for the owner's merge". It is meant for PIM 0.37.0 and Commerce Bridge 0.31.0, for staging first. **Walked:** 233 of 233 checks in 29 journeys, with both apps as in their pull requests of that day (PIM 133, Commerce Bridge 147). **On staging: nothing. On production: nothing.** Staging could not be reached that day.
+
+Every new function starts off, or acts only when a person uses it. With every new box left as it is, a shop is sent exactly what it was sent before.
+
+## Step by step
+
+| Step | Who does it, and where | What does it | Starts | Walked in |
+|---|---|---|---|---|
+| A customer asks for something we do not have | Sales, stock or buying staff write a Customer Request in the store app. An online shop sends its customers' requests to a door of its own | Commerce Bridge `customer_requests.py` (decision D75); contract page `docs/CUSTOMER_REQUESTS.md` there | The staff form: there for whoever has the role. The shops' door: off | `a_customer_asks_for_goods_we_have_none_of`, `a_customer_asks_for_a_product_new_to_us`, `the_shops_door_for_what_customers_ask`, `a_shop_adds_up_what_its_customers_asked_for` |
+| Stock that runs low asks for more | ERPNext's own daily look at re-order levels | ERPNext; [`erpnext/buying`](../../erpnext/buying/README.md), steps `reorder` and `levels` | The script is dry until `--apply` | `stock_that_runs_low_asks_for_more` |
+| Buying | A buyer asks suppliers, a head of buying approves, accounts pay. At the market: one cash bill that takes the goods in | ERPNext's own Material Request, Supplier Quotation, Purchase Order, Purchase Receipt and Purchase Invoice; the set-up script's steps `market` and `check` | As ERPNext is set up | `goods_are_bought_for_a_request`, `bought_at_the_market_for_cash` |
+| Receiving, checking and units | A storekeeper takes goods into "Goods Received, To Check", checks them, and moves them to the shelf. Bought by the carton, kept in pieces | ERPNext; the script's steps `warehouses`, `units` and `inspect`. The store app refuses that warehouse as a shop's shelf | As ERPNext is set up | `goods_are_bought_for_a_request`, `a_carton_is_twelve_packs` |
+| Stage 1: photos, papers, what the pack says | An Editor starts from photos and the barcode. AI reads the pack where it is switched on. A person corrects and checks one source text | PIM `services/check_in.py`, `check_in_measures.py`, `source_text.py`, `ai/library.py` (D37, D57, D72) | The AI: off. The rest: there | `what_the_pack_says_is_checked_by_a_person`, with the AI off |
+| Stage 2: general details, versions, units, prices, codes | An Editor completes the product. The Item code is given when a version is first saved, the company's SKU at the press **General details are done**. The same product twice is shown before it is made | PIM `company_skus.py`, `details_done.py`, `twins.py`, `unit_pictures.py` (D73, D77); prices from the landed cost (D71) | There. Prices from cost: off | `a_customer_asks_for_a_product_new_to_us`, `the_price_follows_the_landed_cost`, `a_picture_shows_the_carton` |
+| The till sells it before any online shop has it | **Can the till sell it?** says yes, or what is missing | PIM `services/till.py`; ERPNext's till | There | `the_till_sells_it_before_the_web`, `a_day_at_the_till` |
+| Stage 3: words for each market, shop and language | An Editor writes or copies words and search phrases for a place or for one shop; a Manager checks them. No earlier stage is repeated | PIM `local_text.py`, `search_phrases.py` (D37, D74); Commerce Bridge `shop_words.py` (D80) | Writing: there. Sending each shop its own words: off | `words_for_one_shop_and_not_the_other`, `each_shop_its_own_words_and_where_wholesale_begins` |
+| Delivery, set up for a shop and a market | A PIM Manager writes down a shop's delivery and pick-up choices and checks them; a product may wish otherwise for one shop | Commerce Bridge `delivery_setup.py`, `medusa/delivery_choices.py` (D76) | Holding new products until a set-up is checked: off | `a_new_product_waits_for_the_delivery_set_up` |
+| Stage 4: pictures refined by AI | An Editor picks photos, a prompt of the library, and keeps or drops each result. The photo itself is always kept | PIM `refined_pictures.py`, `ai/refining.py` (D78) | Off | **Not walked**: no AI provider on the practice system |
+| Publishing to the shops | By itself once a product is approved and made ready | Commerce Bridge sending, as before | As each shop's connection is set | `products_reach_the_right_shops` |
+| One product, several companies | Each company that sells an item has its own SKU. An order line with a company's SKU finds its Item | PIM `company_skus.py` (D73); Commerce Bridge `company_skus.py`, several sellers (ADR-0014) | Sending SKUs and several sellers: off | `a_basket_of_two_companies`, `companies_kept_apart`. The SKU beside each seller: **not walked** |
+| The order and its payment | The shop takes the order and the payment; the store app reads it into a draft Sales Order. A paid order can submit itself | Commerce Bridge orders and payments; `paid_orders.py` (D79) | Submitting by itself: off, by the owner's choice | `paystack_says_it_three_times`, `mobile_money_waits_for_staff`, `the_last_piece`, `a_paid_order_submits_itself` |
+| Packing, delivery or collection | Staff pack and make the Delivery Note. For an order the customer collects, a person presses **Ready to Collect**; the hand-over is the Delivery Note | ERPNext; Commerce Bridge `collection.py`, `medusa/collection.py` (D79) | Telling the shop: off | `an_order_sent_in_parts_adds_up`, `an_order_the_customer_collects` |
+
+The decisions (D37 to D80) are rows of `docs/DECISIONS.md` in the PIM's repository.
+
+## What walking it found
+
+Each of these was found by doing the step at a real system, not by a test of its own, and each is repaired and walked again unless it says otherwise.
+
+- A Medusa shop that is paid for several companies could not be given its Company for Orders, so its door for customers' requests answered 417 for ever. Older than this work.
+- Goods on a Material Request that were then bought at the market with a cash bill went on counting as coming.
+- A refused hand-over told staff to "say It arrived", a step the page does not offer for a refused change. It now names Try again now, which reads the order first and sends nothing twice.
+- The send list keeps 240 characters of a refusal, so a longer line was cut in the middle of a word.
+- ERPNext submits a Sales Order whatever the shelf holds and refuses only the Delivery Note. A paid order that submits itself now looks at the shelf first.
+- A quantity price left open before the last one holds again where a later one ends, so more pieces cost more each. It is sent as the rules mean it and counted for staff. Found by the storefront team's own walk.
+- A receipt line cannot be changed from cartons to pieces, and a part of a carton is refused. What works: take the whole carton in, then move broken pieces aside. Not repaired: it is ERPNext's rule, and the buying page says so.
+- A replacement piece cannot be received until the broken one is returned. ERPNext's rule as well.
+
+## Not proven
+
+- Anything on staging or production.
+- A real AI provider: reading the pack, writing words, refining pictures. All three were tried against stand-ins only.
+- A real Delivery Engine, for an order the customer collects at a WooCommerce shop.
+- Medusa letting the store app's key mark a fulfilment delivered: it answered 403 (issue 204 of this repository). Until then staff mark it in Medusa and press Try again now.
+- An order past its last day to collect; the company's SKU beside each seller at Medusa; a shop's line taken back.
+- Real staff doing each step without help.
+
+## Waits for the owner's merge
+
+The PIM writing a pack's number of pieces to the units of its ERPNext Item (D77, the second part). It widens the standing rule on what the PIM may write to an Item by one row, and touches the test that guards that rule, so it is a pull request of its own that only the owner merges.
+
+## Waits for the owner's word
+
+Who approves a purchase and from what amount. Which goods are inspected when they arrive. Whether damaged pieces are billed. How many days each shop keeps an order for collection. Whether part of the delivery fee is given back on a part return. A key for an AI service, with one that can edit pictures.
+
+## Waits for other teams
+
+- Medusa's team: the key's right to mark a fulfilment delivered (issue 204 of this repository).
+- The shops' teams: building against the door for customers' requests, and reading each shop's own words, the delivery wish and where wholesale begins.
+- The Delivery Engine's team: a staging engine that records pick-ups, to walk one order through its four steps.
