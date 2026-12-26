@@ -245,10 +245,11 @@ class TwoShops(unittest.TestCase):
         code, text = self.check()
         self.assertEqual(code, 1)
         self.assertIn("1 in forms, 1 in scripts", self.line(text, "A5"))
-        self.copy.product_page = f"<a href='http://{live}/about/'>About</a>"
+        self.copy.product_page = f"<a href='http://{live}/about/'>About</a><meta property='og:image' content='http://{live}/a.png' />"
         code, text = self.check()
         self.assertEqual(code, 0)
         self.assertIn("LOOK", self.line(text, "A5"))
+        self.assertIn("2 plain links or descriptions", self.line(text, "A5"))
 
     def test_an_address_that_only_contains_the_live_one_is_not_the_live_one(self):
         out = io.StringIO()
@@ -275,7 +276,7 @@ class TwoShops(unittest.TestCase):
         self.copy.pictures_at = self.live.address
         code, text = self.check()
         self.assertEqual(code, 1)
-        self.assertIn("served by the LIVE shop", self.line(text, "B5"))
+        self.assertIn("LIVE shop's files", self.line(text, "B5"))
 
     def test_a_copy_closed_to_visitors_is_compared_through_its_key(self):
         self.copy.closed_to_visitors = True
@@ -299,6 +300,18 @@ class TwoShops(unittest.TestCase):
         self.assertEqual(code, 0, text)
         self.assertIn("sign-in page", self.line(text, "A1"))
         self.assertIn("fine", self.line(text, "A3"))
+
+    def test_pictures_through_a_picture_service_are_told_apart(self):
+        copy_place, live_place = self.copy.address.split("://")[1], self.live.address.split("://")[1]
+        self.copy.pictures_at = "https://pictures.example/" + copy_place
+        code, text = self.check()
+        self.assertEqual(code, 0, text)
+        self.assertIn("LOOK", self.line(text, "B5"))
+        self.assertIn("the copy's own file, served through a picture service", self.line(text, "B5"))
+        self.copy.pictures_at = "https://pictures.example/" + live_place
+        code, text = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("LIVE shop's files", self.line(text, "B5"))
 
     def test_a_method_that_could_charge_real_money(self):
         self.copy.gateways[1].update(enabled=True)

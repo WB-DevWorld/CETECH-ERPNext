@@ -103,10 +103,12 @@ class Answer:
 
     @property
     def total(self):
+        """How many the shop says it has. A list that comes whole carries no count: its rows are counted."""
         try:
             return int(self.headers.get("X-WP-Total"))
         except (TypeError, ValueError):
-            return None
+            rows = self.json() if self.status == 200 else None
+            return len(rows) if isinstance(rows, list) else None
 
 
 class _StayHere(urllib.request.HTTPRedirectHandler):
@@ -332,15 +334,16 @@ def leans_on_live(copy, live, pages, report):
                 forms += 1
             elif re.match(r"<(img|source|link|video|audio)\b", tag, re.I):
                 pictures += 1
-            elif re.match(r"<a\b", tag, re.I):
+            elif re.match(r"<(a|meta)\b", tag, re.I):
                 links += 1
             else:
                 other += 1
     if forms or scripts or pictures or other:
         report.wrong("A5", f"The copy's pages still use the live shop's address: {forms} in forms, {scripts} in scripts and "
-                     f"their settings, {pictures} in pictures and styles, {other} elsewhere, {links} in plain links.")  # fmt: skip
+                     f"their settings, {pictures} in pictures and styles, {other} elsewhere, {links} in plain links and descriptions.")  # fmt: skip
     elif links:
-        report.look("A5", f"{links} plain links on the copy's pages lead to the live shop. A person clicking one leaves staging.")
+        report.look("A5", f"{links} plain links or descriptions on the copy's pages name the live shop's address. Nothing is loaded "
+                    "from there, but the address was not replaced everywhere.")  # fmt: skip
     else:
         report.fine("A5", f"The live shop's address is in none of the {len([p for p in pages if p])} pages read.")
 
@@ -365,6 +368,7 @@ def _shown(product):
         "price": _money(prices, "price"),
         "usual price": _money(prices, "regular_price"),
         "sale price": _money(prices, "sale_price"),
+        "currency": prices.get("currency_code"),
         "pictures": len(product.get("images") or []),
         "categories": sorted(c.get("id") for c in product.get("categories") or []),
         "choices": len(product.get("variations") or []),
@@ -461,7 +465,7 @@ def same_as_live(copy, live, index, sample, report):
     for number in ids:
         if number in ours_by_id:
             here, there = _shown(ours_by_id[number]), _shown(theirs_by_id[number])
-            fields = [name for name in here if here[name] != there[name]]
+            fields = [name for name in here if here[name] != there[name] and not (name == "currency" and None in (here[name], there[name]))]
             if fields:
                 differ[number] = fields
     if gone:
@@ -482,28 +486,36 @@ def pictures(copy, live, products, most, report):
     if not with_picture:
         report.not_run("B5", "No product with a picture was read, so no picture was fetched.")
         return
-    from_live, elsewhere, failed, good = [], {}, [], 0
+    from_live, elsewhere, through, failed, good = [], {}, {}, [], 0
+    live_place = (live.host + live.path).rstrip("/") + "/" if live else None
     for product in with_picture:
-        source = str(product["images"][0].get("src") or "")
-        host = urllib.parse.urlsplit(source).netloc.lower()
+        source = urllib.parse.urlsplit(str(product["images"][0].get("src") or ""))
+        host, inside_path = source.netloc.lower(), source.path.lstrip("/").lower()
         if live and host in (live.host, "www." + live.host):
             from_live.append(product["id"])
-        elif host != copy.host:
-            elsewhere.setdefault(host, []).append(product["id"])
-        else:
-            answer = copy.get(source, whole=True)
+        elif host == copy.host:
+            answer = copy.get(source.geturl(), whole=True)
             if answer.status == 200 and str(answer.headers.get("Content-Type", "")).startswith("image/") and answer.body:
                 good += 1
             else:
                 failed.append(product["id"])
+        elif live_place and inside_path.startswith((live_place, "www." + live_place)):
+            from_live.append(product["id"])  # a picture service that fetches the file from the live shop
+        elif inside_path.startswith((copy.host + copy.path).rstrip("/") + "/"):
+            through.setdefault(host, []).append(product["id"])  # a picture service that fetches the file from the copy
+        else:
+            elsewhere.setdefault(host, []).append(product["id"])
     if from_live:
-        report.wrong("B5", f"The first picture of {len(from_live)} products is served by the LIVE shop, not by the copy: products {_some(from_live)}.")
+        report.wrong("B5", f"The first picture of {len(from_live)} products comes from the LIVE shop's files, not from the copy's: products {_some(from_live)}.")
     if failed:
         report.wrong("B5", f"The first picture of {len(failed)} products does not load from the copy: products {_some(failed)}.")
+    for host, numbers in sorted(through.items()):
+        report.look("B5", f"The first picture of {len(numbers)} products is the copy's own file, served through a picture service outside "
+                    f"the shop, {host}. That is a connection of the copy to a service outside: its maker says whose account it is.")  # fmt: skip
     for host, numbers in sorted(elsewhere.items()):
         report.look("B5", f"The first picture of {len(numbers)} products is served by another host, {host}. If that is the "
                     "live shop's picture store, the copy leans on it.")  # fmt: skip
-    if not from_live and not failed and not elsewhere:
+    if good and not from_live and not failed:
         report.fine("B5", f"The first picture of {good} products loads from the copy itself.")
 
 

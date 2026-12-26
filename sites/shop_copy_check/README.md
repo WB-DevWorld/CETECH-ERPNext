@@ -48,7 +48,7 @@ It ends with **0** when no check is WRONG, **1** when one is, **2** when it was 
 | B1 | The plugins and parts that answer from outside are the same on both |
 | B2, B3 | A visitor is shown the same number of products and of categories on both |
 | B4 | Products taken evenly from the whole list are the same on both: name, code, kind, prices, number of pictures, categories, choices |
-| B5 | Pictures load from the copy itself, not from the live shop |
+| B5 | Pictures load from the copy's own files, not from the live shop's. A picture service outside the shop that serves them is named, for a person to say whose account it is |
 | C1 | WordPress's two addresses are the copy's own. A note says whether its timed jobs run |
 | C2 | No payment method that moves money by itself is switched on outside its test mode |
 | C3 | No payment method holds what looks like a live key, switched on or not |
@@ -87,5 +87,5 @@ Each of these needs the word of whoever made the copy, with how it was done, or 
 
 ## How it was tried
 
-- `test_check_copy.py`: twenty-four tests against two stand-in shops on the same machine. Among them: it only ever asks; the key never reaches the live shop; nothing secret or personal is printed; a copy that still says it is the live shop gets no key; a live key on a payment method, a webhook to a stranger, a counter in the page, a picture served by the live shop and a missing product are each found; a slow live shop is left alone after one question; a usual run asks the live shop five times; a copy closed to visitors is compared through its key; the facts folder is refused inside a git repository.
+- `test_check_copy.py`: twenty-five tests against two stand-in shops on the same machine. Among them: it only ever asks; the key never reaches the live shop; nothing secret or personal is printed; a copy that still says it is the live shop gets no key; a live key on a payment method, a webhook to a stranger, a counter in the page, a picture served by the live shop and a missing product are each found; a slow live shop is left alone after one question; a usual run asks the live shop five times; a copy closed to visitors is compared through its key; the facts folder is refused inside a git repository.
 - Not yet run against a real WooCommerce. What the API gives was read in WooCommerce's own code (the status, payment methods and settings controllers).
