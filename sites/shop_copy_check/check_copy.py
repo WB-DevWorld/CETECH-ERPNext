@@ -482,9 +482,15 @@ def same_as_live(copy, live, index, sample, report):
 
 
 def pictures(copy, live, products, most, report):
-    with_picture = [p for p in products if isinstance(p, dict) and p.get("images")][:most]
+    products = [p for p in products if isinstance(p, dict)]
+    with_picture = [p for p in products if p.get("images")][:most]
+    without = sum(1 for p in products if not p.get("images"))
+    bare = f" {without} of the {len(products)} products read have no picture at all; B4 says whether the live shop shows one for them." if without else ""
+    if not products:
+        report.not_run("B5", "No product was read, so no picture was fetched.")
+        return
     if not with_picture:
-        report.not_run("B5", "No product with a picture was read, so no picture was fetched.")
+        report.look("B5", f"None of the {len(products)} products read has a picture, so none was fetched. If the live shop shows pictures for them, they were not copied.")
         return
     from_live, elsewhere, through, failed, good = [], {}, {}, [], 0
     live_place = (live.host + live.path).rstrip("/") + "/" if live else None
@@ -516,7 +522,7 @@ def pictures(copy, live, products, most, report):
         report.look("B5", f"The first picture of {len(numbers)} products is served by another host, {host}. If that is the "
                     "live shop's picture store, the copy leans on it.")  # fmt: skip
     if good and not from_live and not failed:
-        report.fine("B5", f"The first picture of {good} products loads from the copy itself.")
+        report.fine("B5", f"The first picture of {good} products loads from the copy itself.{bare}")
 
 
 # ---------------------------------------------------------------- C. inside, with a key made on the copy

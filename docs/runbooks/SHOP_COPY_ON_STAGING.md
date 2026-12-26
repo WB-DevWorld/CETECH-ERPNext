@@ -2,7 +2,7 @@
 
 The owner asked on 26 December 2026 for a fresh, complete copy of the live WooCommerce shop on staging: the same as the live shop, standing alone, with payments, customer messages and deliveries off, and connected to staging ERPNext only. The team that looks after the shop makes the one copy and switches over once it is checked. **This page is our side: the check.** It takes the owner's request point by point and says for each who checks it, how, and what is right.
 
-**State of this page.** RECOMMENDED, not yet done. The program it uses, [`sites/shop_copy_check`](../../sites/shop_copy_check/README.md), is tried against stand-in shops only.
+**State of this page.** RECOMMENDED, not yet done. The program it uses, [`sites/shop_copy_check`](../../sites/shop_copy_check/README.md), is tried against stand-in shops, a practice shop with a real WooCommerce, and once as a visitor against real shops. It has not yet read a copy.
 
 **What is not on this page.** Where a shop runs, how it is reached, its backups, its plugins and what another team told us are not written on GitHub. Such details, the hours agreed with the other teams and every result of this check are in the project's private notes. Whoever runs a check is given what it needs with the instruction.
 

@@ -32,6 +32,7 @@ class StandIn:
         self.namespaces = ["wp/v2", "wc/v3", "wc/store/v1", "theme/v1"]
         self.count, self.changed, self.gone, self.pictures_at = 250, {}, set(), None
         self.challenge = self.closed_to_visitors = False
+        self.no_picture = set()
         self.slow_for = self.asked = 0
         self.front_goes_to = None
         self.gateways = [
@@ -50,7 +51,7 @@ class StandIn:
             "id": number, "name": f"Hammer {number}", "sku": str(number), "type": "simple",
             "permalink": f"{self.address}/product/{number}/",
             "prices": {"price": price, "regular_price": price, "sale_price": price, "currency_code": "GHS", "currency_minor_unit": 2},
-            "images": [{"src": f"{self.pictures_at or self.address}/wp-content/uploads/p{number}.png"}],
+            "images": [] if number in self.no_picture else [{"src": f"{self.pictures_at or self.address}/wp-content/uploads/p{number}.png"}],
             "categories": [{"id": 5}], "variations": [],
         }  # fmt: skip
 
@@ -300,6 +301,16 @@ class TwoShops(unittest.TestCase):
         self.assertEqual(code, 0, text)
         self.assertIn("sign-in page", self.line(text, "A1"))
         self.assertIn("fine", self.line(text, "A3"))
+
+    def test_products_without_a_picture_are_counted(self):
+        self.copy.no_picture = self.live.no_picture = {1, 2, 3}
+        code, text = self.check()
+        self.assertEqual(code, 0, text)
+        self.assertIn("3 of the 50 products read have no picture at all", self.line(text, "B5"))
+        self.live.no_picture = set()
+        code, text = self.check()
+        self.assertIn("LOOK", self.line(text, "B4"))
+        self.assertIn("Product 1: pictures", text)
 
     def test_pictures_through_a_picture_service_are_told_apart(self):
         copy_place, live_place = self.copy.address.split("://")[1], self.live.address.split("://")[1]
