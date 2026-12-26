@@ -4,6 +4,8 @@ The owner asked on 26 December 2026 for a fresh, complete copy of the live WooCo
 
 **State of this page.** RECOMMENDED, not yet done. The program it uses, [`sites/shop_copy_check`](../../sites/shop_copy_check/README.md), is tried against stand-in shops, a practice shop with a real WooCommerce, and once as a visitor against real shops. It has not yet read a copy.
 
+**The order of the work.** The copy has no address of its own before it is switched in, so nothing of this page can be run earlier. The copy's maker checks it and switches it in. Each team that puts its own work on the copy does so and says when it is ready. Then this page begins: the owner's key, the program, the walk. The copy is closed to visitors who are not signed in, so its pages are read by a person who is signed in, and the program reads what their browser called (part D).
+
 **What is not on this page.** Where a shop runs, how it is reached, its backups, its plugins and what another team told us are not written on GitHub. Such details, the hours agreed with the other teams and every result of this check are in the project's private notes. Whoever runs a check is given what it needs with the instruction.
 
 ERPNext's own steps at the switch (the connection, the owner's new key, the day orders are read from) are in [Walking the WooCommerce shop on staging](WOOCOMMERCE_SHOP_ON_STAGING.md), part "On a fresh copy of the live shop". They follow this check.
@@ -19,7 +21,7 @@ ERPNext's own steps at the switch (the connection, the owner's new key, the day 
 
 ## The owner's points, one by one
 
-"The copy's maker" is the team that makes the copy. "The program" is `check_copy.py`; its checks are named A1 to C8 as it prints them.
+"The copy's maker" is the team that makes the copy. "The program" is `check_copy.py`; its checks are named A1 to D4 as it prints them.
 
 ### 1. A complete, accurate copy of the live shop
 
@@ -38,7 +40,7 @@ ERPNext's own steps at the switch (the connection, the owner's new key, the day 
 | Asked for | How it is checked | Right when |
 |---|---|---|
 | Nothing written to the live shop, its data as it was | The copy's maker says how the copy was taken, and that nothing was installed or changed at the live shop for it. From outside we can see only that the live shop still answers and shows the number of products it showed before | The statement is there. The live shop answers as before |
-| The copy does not lean on the live shop | A2 and A5: the copy does not say it is the live shop, and none of its pages uses the live shop's address. The copy's maker confirms that no connection of the copy leads to the live shop or to an account the live shop uses | A2 and A5 fine, and the confirmation |
+| The copy does not lean on the live shop | A2 and A5: the copy does not say it is the live shop, and none of its pages uses the live shop's address. On a copy closed to visitors A5 reads only the closed page, and D2 answers instead: on the walk of point 5 the browser called the live shop not once. The copy's maker confirms that no connection of the copy leads to the live shop or to an account the live shop uses | A2 fine, A5 or D2 fine, and the confirmation |
 
 ### 3. Staging stands alone
 
@@ -48,7 +50,7 @@ ERPNext's own steps at the switch (the connection, the owner's new key, the day 
 | Its own database and login, its own security keys | The copy's maker's word, with how. It cannot be seen from outside | Stated |
 | Its own key | The owner reads the key list at the copy: it holds the one key he made | One key, made on the copy |
 | Out of search engines, and closed to strangers and robots | A3, and a sign-in or an allow-list in front of the copy | A3 fine, with a sign-in or an allow-list in front |
-| Its own integrations | As under point 1: disconnected or on test accounts. A4: its pages report visitors to nobody | A4 fine |
+| Its own integrations | As under point 1: disconnected or on test accounts. A4: its pages report visitors to nobody. On a copy closed to visitors A4 reads only the closed page, and D3 and D4 answer instead, from the walk of point 5 | A4 or D3 fine, and each host of D4 explained |
 
 ### 4. Payments, customer messages and deliveries are off
 
@@ -71,7 +73,9 @@ Done by a person who is let in, in a window of a phone's width, **after point 4 
 4. The record of stopped mail shows that order's e-mails.
 5. The shop's admin opens for an administrator: Orders, Products, WooCommerce's status page.
 
-Right when each step can be done and nothing reached a real person. The result names the test order by its number.
+Where the copy is closed to visitors, the browser keeps the list of what it called during steps 1 to 3, and the program reads it with `--called` ([how the list is made](../../sites/shop_copy_check/README.md#a-copy-that-is-closed-to-visitors)). The list stays in the private folder and is deleted after the check. The person signs out when the walk is over.
+
+Right when each step can be done, nothing reached a real person, D2 and D3 are fine and each host of D4 is explained. The result names the test order by its number.
 
 ### 6. Connected to staging ERPNext, and to no other
 
@@ -90,13 +94,16 @@ The staging address. What was copied, with the counts that agree. What was check
 ## Running the program
 
 ```bash
-# before the owner's key exists, if the copy can be reached: what a visitor can read
+# what a visitor can read. On a closed copy this shows that a stranger gets the closed page and nothing else
 python sites/shop_copy_check/check_copy.py --copy https://<the copy> --live https://<the live shop> --no-key
 
 # with the owner's key, typed by him at the prompt
 python sites/shop_copy_check/check_copy.py --copy https://<the copy> --live https://<the live shop> \
     --copied-at <when the live shop was read> --erpnext https://<staging ERPNext> --above <highest order number ERPNext holds> \
     --facts <a private folder>
+
+# after the walk of point 5 on a closed copy: what the signed-in browser called. Neither shop is asked anything
+python sites/shop_copy_check/check_copy.py --called <a private folder>/walk.har --copy https://<the copy> --live https://<the live shop>
 ```
 
 What it prints goes to the thread that checks the copy, privately. Run it again after each team has put its own work on the copy: what is installed later can change what the first run found fine.

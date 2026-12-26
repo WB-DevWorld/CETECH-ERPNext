@@ -10,6 +10,8 @@ on it.
 
     python check_copy.py --compare /a/private/folder/facts_live.json /a/private/folder/facts_copy.json
 
+    python check_copy.py --called /a/private/folder/walk.har --copy https://<the copy's address> --live https://<the live shop's address>
+
 The live shop is read as any visitor reads it: its public index and its public product list. That is five
 questions with the usual --sample, five seconds apart, none asked twice; and when one answer takes longer than
 ten seconds the live shop is asked nothing more in that run, because it is busy with its customers. No key is
@@ -18,6 +20,10 @@ ever sent to the address given as --live.
 The copy is read as a visitor too, and then with a key made ON THE COPY (WOO_KEY and WOO_SECRET, or asked for
 without showing them; --no-key leaves that part out). The key is sent only when the shop that answers at --copy
 says that this is its own address. It is never an argument and is written nowhere.
+
+A copy that is closed to visitors shows this program its closed page only. The pages behind it are walked by a
+person who is signed in, and --called reads what their browser called on that walk: a file the browser saved (HAR),
+or a list with one address on a line. With --called neither shop is asked anything.
 
 What it prints: one line for each check, as fine, WRONG, LOOK (a person decides) or NOT RUN, with counts, product
 numbers, plugin names and host names. It never prints a key, a setting's value, a customer's name, address, phone
@@ -66,6 +72,15 @@ REPORTERS = {
     "Mailchimp": "chimpstatic.com",
     "Klaviyo": "static.klaviyo.com",
 }
+# Hosts of payment providers. A page that loads one of them moves no money; the method's key decides that (C2).
+PAYS = {
+    "Paystack": "paystack.co",
+    "Flutterwave": "flutterwave.com",
+    "Stripe": "stripe.com",
+    "PayPal": "paypal.com",
+    "Hubtel": "hubtel.com",
+}
+PICTURE_FILES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".svg", ".ico")
 LIVE_KEY = re.compile(r"(?i)(?<![a-z])(?:[sp]k|rk|FLWSECK|FLWPUBK)[_-]live[_-]|(?<![a-z])live_[a-z0-9]{12,}")
 SAYS_TEST = re.compile(r"(?i)test|sandbox")
 SECRET_NAME = re.compile(r"(?i)key|secret|token|password|merchant|api")
@@ -300,21 +315,32 @@ def stands_alone(copy, live, report):
         answer = copy.get(shown[0]["permalink"], whole=True)
         pages.append(answer.text if answer.status == 200 else "")
     read = [p for p in pages if p]
+    # A shop closed to visitors gives them one page, whatever they ask for. That page is not the shop's pages.
+    only = None
+    if "wp-login.php" in front.url:
+        only = "sign-in page"
+    elif read and all("woocommerce-coming-soon" in p for p in read):
+        only = '"Coming soon" page'
     if read:
         seen = sorted(name for name, mark in REPORTERS.items() if any(mark in p for p in read))
         if seen:
             report.wrong("A4", f"The copy's pages report their visitors to: {_some(seen)}. A staging visit is counted as a real one.")
+        elif only:
+            report.look("A4", f"Only the shop's {only} came, and it reports to none of the usual counters and advertisers. "
+                        "That says nothing about the pages behind it.")  # fmt: skip
         else:
             report.fine("A4", f"The {len(read)} pages read report to none of the usual counters and advertisers.")
-        if any("woocommerce-coming-soon" in p for p in read):
-            report.note('The shop shows its "Coming soon" page to visitors: the pages behind it are looked at by a person who is signed in.')
+            if any("woocommerce-coming-soon" in p for p in read):
+                report.note('One page was the shop\'s "Coming soon" page: the page behind it is looked at by a person who is signed in.')
     else:
         report.not_run("A4", "No page came, so its counters and advertisers were not read.")
-    leans_on_live(copy, live, pages, report)
+    leans_on_live(copy, live, pages, report, only)
+    if only or gate:
+        report.note("The pages behind are walked by a person who is signed in; --called then reads what their browser called.")
     return key_may_go, index, shown if isinstance(shown, list) else []
 
 
-def leans_on_live(copy, live, pages, report):
+def leans_on_live(copy, live, pages, report, only=None):
     if not live:
         report.not_run("A5", "No --live address was given, so the pages were not searched for it.")
         return
@@ -344,6 +370,9 @@ def leans_on_live(copy, live, pages, report):
     elif links:
         report.look("A5", f"{links} plain links or descriptions on the copy's pages name the live shop's address. Nothing is loaded "
                     "from there, but the address was not replaced everywhere.")  # fmt: skip
+    elif only:
+        report.look("A5", f"The live shop's address is not in the shop's {only}, the one page that came. That says nothing about "
+                    "the pages behind it.")  # fmt: skip
     else:
         report.fine("A5", f"The live shop's address is in none of the {len([p for p in pages if p])} pages read.")
 
@@ -740,6 +769,76 @@ def compare(first, second, out):
     return len(lines)
 
 
+# ---------------------------------------------------------------- D. what a signed-in browser called
+
+
+def addresses_in(path):
+    """The addresses in a file that a walk in a browser left: a HAR file, or a list with an address on each line."""
+    text = Path(path).expanduser().read_text(encoding="utf-8-sig", errors="replace")
+    try:
+        entries = json.loads(text)["log"]["entries"]
+        words = [str(entry["request"]["url"]) for entry in entries if isinstance(entry, dict) and isinstance(entry.get("request"), dict)]
+    except (ValueError, KeyError, TypeError):
+        words = [word.strip("\"'<>,;()[]") for line in text.splitlines() for word in line.split()]
+    # Only what went over the network: a picture written into the page itself (data:) called nobody.
+    return [word for word in words if re.match(r"(?i)(https?|wss?)://", word)]
+
+
+def called(copy, live, files, report):
+    """What the browser of a signed-in person called while they walked the copy. Nobody is asked anything here."""
+    report.part("D. What a signed-in browser called while a person walked the copy")
+    addresses = [address for path in files for address in addresses_in(path)]
+    if not addresses:
+        report.not_run("D1", "No address was found in what was given with --called: a file the browser saved (HAR), or a list with one address on a line.")
+        return
+    live_place = (live.host + live.path).rstrip("/") + "/" if live else None
+    own, to_live, through_live, reporters, payers, others = 0, {}, 0, {}, set(), {}
+    for address in addresses:
+        parts = urllib.parse.urlsplit(address)
+        host, path = parts.netloc.lower().rsplit("@", 1)[-1], parts.path
+        place = host + path
+        if live and host in (live.host, "www." + live.host) and (path.rstrip("/") + "/").startswith(live.path.rstrip("/") + "/") \
+                and not copy.same_place(address):
+            kind = "pictures" if path.lower().endswith(PICTURE_FILES) else "scripts" if path.lower().endswith(".js") else \
+                "styles and fonts" if path.lower().endswith((".css", ".woff", ".woff2", ".ttf")) else "pages and requests"
+            to_live[kind] = to_live.get(kind, 0) + 1
+            continue
+        if host == copy.host:
+            own += 1
+            continue
+        name = next((name for name, mark in REPORTERS.items() if mark in place), None)
+        if name:
+            reporters[name] = reporters.get(name, 0) + 1
+            continue
+        if live_place and path.lstrip("/").lower().startswith((live_place, "www." + live_place)):
+            through_live += 1  # a picture service that fetches the file from the live shop
+            continue
+        payers.update(name for name, mark in PAYS.items() if host == mark or host.endswith("." + mark))
+        others[host] = others.get(host, 0) + 1
+
+    report.fine("D1", f"{len(addresses)} calls were read: {own} to the copy itself, {len(addresses) - own} to others.")
+    if to_live or through_live:
+        kinds = ", ".join(f"{n} {kind}" for kind, n in sorted(to_live.items()))
+        service = f"{through_live} through a picture service that fetches the live shop's files" if through_live else ""
+        report.wrong("D2", "While it showed the copy's pages the browser called the LIVE shop: " + "; ".join(x for x in (kinds, service) if x) + ".")
+    else:
+        report.fine("D2", "No call went to the live shop." if live else "No --live address was given, so calls to the live shop are among the other hosts (D4).")
+    if reporters:
+        report.wrong("D3", "The copy's pages reported this visit to: " + ", ".join(f"{name} ({n})" for name, n in sorted(reporters.items()))
+                     + ". A staging visit, and a practice order, is counted as a real one.")  # fmt: skip
+    else:
+        report.fine("D3", "No call went to the usual counters and advertisers.")
+    if others:
+        by_calls = sorted(others.items(), key=lambda item: (-item[1], item[0]))
+        report.look("D4", "Other hosts the pages called, with how often: " + _some([f"{host} ({n})" for host, n in by_calls], most=30)
+                    + ". A person says for each whose it is and whether a staging page may call it.")  # fmt: skip
+        if payers:
+            report.note(f"Among them a payment provider's own scripts or pages: {_some(sorted(payers))}. Loading them moves no money; "
+                        "whether the method could charge is what C2 says.")  # fmt: skip
+    else:
+        report.fine("D4", "The pages called nobody but the copy itself.")
+
+
 # ---------------------------------------------------------------- the run
 
 
@@ -767,6 +866,12 @@ def run(args, out=sys.stdout, key=None, secret=None):
     if live and (live.host, live.path) == (copy.host, copy.path):
         raise Refused("--copy and --live are the same address. A copy has an address of its own.")
     report = Report(out)
+    if args.called:
+        print(f"Reading what a browser called on the copy at {copy.address}. Neither shop is asked anything.", file=out)
+        called(copy, live, args.called, report)
+        c = report.counts
+        print(f"\n{sum(c.values())} checks: {c['fine']} fine, {c['WRONG']} WRONG, {c['LOOK']} for a person to look at, {c['NOT RUN']} not run.", file=out)
+        return 1 if c["WRONG"] else 0
     print(f"Checking the copy at {copy.address}" + (f" against the live shop at {live.address}" if live else ""), file=out)
 
     key_may_go, index, shown = stands_alone(copy, live, report)
@@ -810,6 +915,9 @@ def arguments(argv=None):
     parser.add_argument("--name", help="the file's name in --facts")
     parser.add_argument("--facts-of", help="keep the facts of one shop, with a Read key typed by its owner; nothing else is read")
     parser.add_argument("--compare", nargs=2, metavar="FACTS", help="hold two facts files against each other")
+    parser.add_argument("--called", nargs="+", metavar="FILE",
+                        help="what a signed-in browser called on a walk of the copy: a HAR file, or a list with one address on a line; "
+                             "with --copy and --live; neither shop is asked anything")
     parser.add_argument("--pause", type=float, default=0.3, help="seconds between two questions to the copy")
     parser.add_argument("--live-pause", type=float, default=5.0, help="seconds between two questions to the live shop (default 5)")
     parser.add_argument("--live-slow", type=float, default=10.0,
@@ -822,7 +930,7 @@ def main(argv=None):
     args = arguments(argv)
     try:
         key = secret = None
-        if not args.compare and not args.no_key and (args.copy or args.facts_of):
+        if not args.compare and not args.called and not args.no_key and (args.copy or args.facts_of):
             key = os.environ.get("WOO_KEY") or getpass.getpass("Consumer key (made on the shop that is asked; not shown): ")
             secret = os.environ.get("WOO_SECRET") or getpass.getpass("Consumer secret (not shown): ")
         return run(args, key=key, secret=secret)
