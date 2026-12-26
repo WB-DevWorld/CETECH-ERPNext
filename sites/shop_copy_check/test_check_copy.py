@@ -33,6 +33,7 @@ class StandIn:
         self.count, self.changed, self.gone, self.pictures_at = 250, {}, set(), None
         self.challenge = self.closed_to_visitors = self.index_closed = self.password_page = self.files_closed = False
         self.described = {}
+        self.let_in, self.strangers_refused = None, 0
         self.no_picture = set()
         self.slow_for = self.asked = 0
         self.front_goes_to = None
@@ -93,6 +94,12 @@ def handler_for(shop):
             if not parts.path.startswith(shop.prefix):
                 return self._send(404, "not this shop", kind="text/html")
             path = parts.path[len(shop.prefix):] or "/"
+            # A web server in front that asks a name and a password of everybody, except at the door for keys.
+            if shop.let_in and not path.startswith("/wp-json/wc/v3/"):
+                if self.headers.get("Authorization") != "Basic " + base64.b64encode(":".join(shop.let_in).encode()).decode():
+                    shop.strangers_refused += 1
+                    return self._send(401, "<html><title>401 Authorization Required</title></html>",
+                                      {"WWW-Authenticate": 'Basic realm="Private"', "X-Robots-Tag": "noindex, nofollow"}, "text/html")  # fmt: skip
             if shop.challenge:
                 return self._send(403, "<html><title>Just a moment...</title></html>", {"cf-mitigated": "challenge"}, "text/html")
             closed_here = not path.startswith(("/wp-json/", "/wp-content/")) or (shop.files_closed and path.startswith("/wp-content/"))
@@ -191,12 +198,12 @@ class TwoShops(unittest.TestCase):
             self.addCleanup(server.server_close)
             shop.address = f"http://127.0.0.1:{server.server_address[1]}{shop.prefix}"
 
-    def check(self, *more, live=True, key=KEY):
+    def check(self, *more, live=True, key=KEY, let_in=None):
         out = io.StringIO()
         argv = ["--copy", self.copy.address, "--pause", "0", "--live-pause", "0", "--sample", "5", *more]
         if live:
             argv += ["--live", self.live.address]
-        code = check_copy.run(check_copy.arguments(argv), out=out, key=key, secret=SECRET)
+        code = check_copy.run(check_copy.arguments(argv), out=out, key=key, secret=SECRET, let_in=let_in)
         return code, out.getvalue()
 
     def line(self, text, code):
@@ -475,6 +482,39 @@ class TwoShops(unittest.TestCase):
         self.assertIn("NOT RUN", self.line(text, "A2"))
         self.assertIn("With a key the shop itself is asked", self.line(text, "A2"))
         self.assertFalse(self.copy.keyed_asked[len(self.copy.keyed_asked):])
+
+    def test_a_web_server_that_asks_everybody_for_a_name_and_a_password(self):
+        self.copy.let_in = ("tester", "let-me-in-1")
+        code, text = self.check()
+        self.assertEqual(code, 0, text)
+        self.assertIn("asks for a name and a password before anything of the shop", self.line(text, "A1"))
+        self.assertIn("Asked with its key, the shop says this is its own address", self.line(text, "A2"))
+        self.assertIn("fine", self.line(text, "A3"))
+        for code_ in ("A4", "A5"):
+            self.assertIn("NOT RUN", self.line(text, code_))
+        for fine in ("B2", "B3", "B4", "B6", "C1", "C2", "C4"):
+            self.assertIn("fine", self.line(text, fine), text)
+        self.assertIn("a visitor is not given it", self.line(text, "B5"))
+
+    def test_let_in_the_program_reads_the_pages_behind_the_web_servers_password(self):
+        self.copy.let_in = ("tester", "let-me-in-1")
+        code, text = self.check(let_in=("tester", "let-me-in-1"))
+        self.assertEqual(code, 0, text)
+        self.assertIn("A stranger is refused", self.line(text, "A1"))
+        self.assertEqual(self.copy.strangers_refused, 1)
+        for fine in ("A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "B6", "C1", "C2", "C4"):
+            self.assertIn("fine", self.line(text, fine), text)
+        self.assertNotIn("let-me-in-1", text)
+        self.assertNotIn("tester", text)
+        self.assertFalse(self.live.saw_key)
+        self.copy.front = "<html><head><script src='https://www.googletagmanager.com/gtm.js'></script></head></html>"
+        code, text = self.check(let_in=("tester", "let-me-in-1"))
+        self.assertEqual(code, 1)
+        self.assertIn("Google Tag Manager", self.line(text, "A4"))
+        code, text = self.check(let_in=("tester", "not-the-password"))
+        self.assertIn("refused the ones given", self.line(text, "A1"))
+        self.assertIn("NOT RUN", self.line(text, "A4"))
+        self.assertIn("fine", self.line(text, "C1"))
 
     def test_a_closed_index_and_a_shop_that_is_not_the_copy(self):
         self.copy.index_closed, self.copy.says_it_is = True, self.live.address
