@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 19:19 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 26 Dec 2026, 19:32 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **26 Dec, 19:32.** The PIM's product page in four steps is merged (pull request 139); release 0.39.0 is open as pull request 140 and its tests are running. The store app's part (pull request 163) is still in its test run.
 - **26 Dec, 19:19.** No change since 19:02. The staff path's two pull requests are still in their test runs; the next pair is cut when both are merged.
 - **26 Dec, 19:02.** On staging, orders of the Medusa shops are read by the clock again since 18:58 UTC (only orders placed from 26 December). Other teams' repositories read at 19:02.
 - **26 Dec, 18:49.** Read on production (nothing changed): rounds meant for every minute run every four minutes there too, and no selling company has an address on file, which a courier shipment needs. Both go into the list for the production update. Waiting for the staff path's two pull requests to merge before the next pair is cut.
