@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 16:02 Ghana time (UTC).** Other teams' repositories are read every half hour. Opening: planned for Monday 28 December 2026.
+**Last update: 26 Dec 2026, 16:19 Ghana time (UTC).** Other teams' repositories are read every half hour. Opening: planned for Monday 28 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **26 Dec, 16:19.** The image of PIM 0.38.0 with store app 0.32.0 was built again with its own build mark (run 51971492488, success). Staging keeps the mark set by hand at 15:57 UTC until the next version with the guided staff path goes there.
 - **26 Dec, 16:02.** Staging's build mark was refreshed at 15:57 UTC, so browsers show the current pages after one reload; images built from now on carry their own mark (pull request 221, merged).
 - **26 Dec, 15:55.** The image of PIM 0.38.0 with store app 0.32.0 passed its full tests (run 51961744505: 3,443 tests, 0 failed). Found on staging: browsers could keep an older page after an update because every image carried the same build mark; the repair is pull request 221 and the mark is being refreshed on staging by hand.
 - **26 Dec, 15:32.** Production has a holiday list with 1 January 2027 since 15:27 UTC (the owner's word), read back; nothing else changed there. Staging runs PIM 0.38.0 with store app 0.32.0.
