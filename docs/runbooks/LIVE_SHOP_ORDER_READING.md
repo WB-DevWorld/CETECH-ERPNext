@@ -18,7 +18,7 @@ What is proven, and where: every step below is walked on a practice system with 
 2. Part B of the staging walk is done, and nothing differed that is still open.
 3. If the shop is to be restarted with its orders removed, reading begins after the restart. See "If the shop is restarted" below.
 4. A person with the role Sales Manager is there to do the daily check from the first day.
-5. It is known whether the shop has a till of its own that writes its sales as WooCommerce orders. The store app reads every order of the shop that is placed after step 4, however it was made: a sale at such a till would arrive as a web order, with a draft Sales Order for goods the customer has carried home. `SUMMARY.json` of [a copy of the shop's orders](../../sites/shop_orders_copy/README.md) counts orders by how they were made. If till sales are among them, the owner decides before step 4 whether they are read, and the store app is taught to tell them apart first.
+5. The shop's own till is known. A WooCommerce shop can sell at a till of its own, and WooCommerce writes each such sale among the shop's orders. From the store app with [pull request 167](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/167), a sale at WooCommerce's own Point of Sale (an order made by `pos-rest-api`) is left out when orders are read, and **What the Last Reading Found** says how many were. The box **Make Draft Sales Orders for Till Sales Too** on the connection stays unticked in step 0. Two things are read before step 4. First, whether the shop has such sales: at the shop, WooCommerce > Orders, the box **All sales channels**, choose **Point of Sale**; `SUMMARY.json` of [a copy of the shop's orders](../../sites/shop_orders_copy/README.md) counts the same under `by_how_it_was_made`. Second, whether the shop's till is another plugin: it marks its sales with a word of its own, and until that word is in the store app its sales are read like web orders, each with a draft Sales Order for goods the customer has carried home. Whether a shop's till sales are booked in ERPNext is the owner's decision; the box is there for it, and it is ticked before the shop's stock figures come from ERPNext. The shop's team answered on 26 December 2026 (AccessLobby issue 413): this shop's till is a WordPress plugin inside the shop, it writes each sale as a WooCommerce order, and nobody uses it at the live shop at present. It is reading on its restored copy which field marks such an order. That word goes into the store app before step 4, because the till can be used again.
 
 ## Step 0: the connection record, everything off
 
@@ -86,14 +86,14 @@ Untick the two reading boxes. Nothing at the shop has to be put back, because no
 The AccessLobby team reports that the shop is to be restarted like a new site: its administrators and products stay, its other users and its orders are removed. It answered our questions on 26 December 2026 (AccessLobby issue 413). What follows is what it wrote, not yet what we have seen, and each point is read again on the day. No hour is set for the live shop, and it needs the owner's separate yes.
 
 1. The restart comes first, then step 4. Steps 0 to 3 may be done before; they read no order.
-2. Order numbers keep rising: rows are deleted in place, in the same database, and the counters are not reset. After the restart, read the number of the first new order all the same. ERPNext knows a shop's order by its number; a number used twice would be taken for the old order.
+2. Order numbers keep rising: orders are deleted in the same database and the counters are not reset. Those the Delivery Engine has rows for are deleted through WooCommerce itself; the shop's team corrected its first line, "deleted in place", on 26 December. After the restart, read the number of the first new order all the same. ERPNext knows a shop's order by its number; a number used twice would be taken for the old order.
 3. An administrator's key stays. Make the key under an administrator who stays, and press **Test the connection** after the restart.
 4. Each product keeps its number and its SKU.
 5. **Only Orders Placed From** is the day of the restart.
 6. The hour of the live restart is told at least a day ahead. Our second copy of the orders is made right before it.
-7. The shop's till keeps its sales history and its set-up. See point 5 under "Before".
-8. The Delivery Engine's deliveries are not removed with the orders they belong to. What becomes of them is its team's answer.
-9. On the staging shop the restart is rehearsed first, and only after our line that our trials there are paused.
+7. The shop's till is a WordPress plugin inside the shop, and it writes each sale as a WooCommerce order. Nobody uses it at the live shop at present. Whether its old orders stay through the restart is with the owner. See point 5 under "Before".
+8. The Delivery Engine's team removes its rows of deleted orders with a script of its own. That is agreed for the staging shop only. For the live shop it needs its own agreement and the owner's separate yes.
+9. On the staging shop the restart is rehearsed first: agreed by the three teams for Sunday 27 December 2026, 20:00 to 22:00 UTC, and it starts only after our line that our trials there are paused. After it, people sign in to the staging shop through AccessLobby only; keys stay.
 
 ## Before any order is removed at the live shop
 

@@ -118,6 +118,23 @@ def as_a_gateway_leaves_it(lines, method="paystack", title="Paystack", reference
     return api("POST", "orders", body)
 
 
+def sold_at_the_till(lines):
+    """A sale as the shop's own till leaves it: WooCommerce's Point of Sale, the till of its phone and tablet app.
+
+    No till is opened: shop staff write the order as the till would, paid in cash, completed, with nothing to
+    deliver, and marked as made by ``pos-rest-api`` (WooCommerce's PointOfSaleOrderUtil). ``lines``: [(product
+    number, quantity)]. Returns the order."""
+    body = {
+        "created_via": "pos-rest-api",
+        "payment_method": "cod",
+        "payment_method_title": "Cash",
+        "set_paid": True,
+        "status": "completed",
+        "line_items": [{"product_id": number, "quantity": quantity} for number, quantity in lines],
+    }
+    return api("POST", "orders", body)
+
+
 def send_messages_to(address, secret):
     """Shop staff add the webhooks under WooCommerce > Settings > Advanced, as docs/INCOMING_LIST.md says."""
     there = {row["topic"] for row in api("GET", "webhooks", per_page=50) if row["delivery_url"] == address and row["status"] == "active"}

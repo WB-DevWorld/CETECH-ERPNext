@@ -11,7 +11,7 @@ Two walks on **staging**, with the staging shop: an order from the shop into ERP
 1. Before anything is ticked, read on the connection that its address is the staging shop's and that its key is the one made on 26 December 2026. An older key of the staging shop may also open the live shop: it is never used, for anything.
 2. The staging shop holds copies of real customers' orders. No screenshot and no copy of its order list or customer list. A screenshot shows the test order alone.
 3. A test order must not call a real courier or rider. Choose collection at the shop where the checkout offers it. Where it offers delivery only, ask the Delivery Engine's team first.
-4. A rehearsal of the shop's restart is reported for Sunday 27 December 2026, 20:00 to 22:00 UTC. It removes the staging shop's orders. Walk before it or after it, never during. After it, do "After a restart of the shop" at the foot of this page first.
+4. A rehearsal of the shop's restart is agreed by the three teams for Sunday 27 December 2026, 20:00 to 22:00 UTC. It removes the staging shop's orders, and it starts only after our line "paused, read back at HH:MM". Walk before it or after it, never during. After it, people sign in to the shop's admin through AccessLobby only, and "After a restart of the shop" at the foot of this page is done first.
 5. Every box ticked for the walk is unticked at its end. The last section says which.
 
 ## A. Before the walk: read, change nothing
@@ -20,7 +20,7 @@ Two walks on **staging**, with the staging shop: an order from the shop into ERP
 2. The timed jobs run on staging. Without them no order is read by itself.
 3. At the staging shop's admin, write down: the WooCommerce version; the payment methods switched on (WooCommerce, Settings, Payments); whether a guest may buy (Settings, Accounts and Privacy); the delivery choices the checkout offers.
 4. In ERPNext staging, Item **12093** has pieces in **Stores - CETECH**. The staging shop has the product with SKU 12093. The live shop's products have this shape: the SKU is the Item code, and the PIM did not send them.
-5. Whether the staging shop has a till of its own (a point of sale plugin under Plugins), and how one of its sales looks in WooCommerce's list of orders. Write the plugin's name and what the order says about how it was made. The store app reads every order placed after B1, a till's sale among them.
+5. Whether the staging shop has a till of its own. Under WooCommerce > Orders, the box **All sales channels**: choose **Point of Sale** and write how many orders it lists. Under Plugins, write the name of any point of sale plugin: the shop's team says this shop's till is a plugin inside the shop that writes each sale as a WooCommerce order. WooCommerce's own till marks a sale as made by `pos-rest-api`, and the store app with [pull request 167](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/167) leaves such a sale out; another plugin's till writes a word of its own, and its sales are read like web orders until that word is known.
 6. Which store app version staging runs. Step B5 needs a version with [pull request 166](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/166).
 
 ## B. An order from the shop into ERPNext
@@ -84,6 +84,7 @@ A product with colours needs one step more at the shop: under **Variations**, ti
 
 Where the staging shop was restarted with its orders removed:
 
+0. The steps of this page that are done in the shop's admin (publish a product, change an order, the lists under WooCommerce) now need a sign-in through AccessLobby with an account that is an administrator or a shop manager at the shop. A password sign-in for people is gone; the connection's key stays. Whoever walks has such an account before the walk; the shop's team makes an account a shop manager.
 1. Press **Test the connection**. A key belongs to a user of the shop; if that user or the key is gone, the owner makes a new one.
 2. Set **Only Orders Placed From** to the day of the restart before any reading box is ticked.
 3. Read the number of the first new order at the shop. If it is lower than the highest order number ERPNext holds for this connection, stop and write both numbers: ERPNext knows a shop's order by its number, and a number used twice would be taken for the old order.

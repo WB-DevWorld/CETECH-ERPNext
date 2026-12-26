@@ -855,6 +855,30 @@ def orders_not_paid_cancelled_refunded_or_changed():
     check(shop.product(number)["stock_quantity"] <= at_first - 3, "Through all of this the shop's stock figure never went back up above what is really free", f"{at_first} at first, {shop.product(number)['stock_quantity']} now, {open_pieces} pieces in open orders")
 
 
+@journey
+def a_sale_at_the_shops_own_till():
+    """A sale at the shop's own till is not a web order: it is left out, until the connection asks for till sales too."""
+    number = hammer_at_shop()
+    switch(read_orders_hourly=1, till_sales_too=0)
+    sale = shop.sold_at_the_till([(number, 1)])
+    check(sale.get("created_via") == "pos-rest-api" and sale.get("status") == "completed", "The shop holds a till sale among its orders, marked as made at its Point of Sale", f"{sale.get('created_via')}, {sale.get('status')}")
+    web = buy([(number, 1)])
+    counts = read_orders()
+    left_out = not frappe.db.exists(ORDER, f"{STORE}-o-{sale['id']}") and not drafts_for(sale["id"])
+    check(counts.get("till") == 1 and left_out, "The reading leaves the till sale out: no store order and no Sales Order", counts)
+    note = frappe.db.get_value(CONNECTION, STORE, "last_orders_note") or ""
+    check("1 of them is a sale at the shop's till and was left out" in note, "What the Last Reading Found says that one sale at the till was left out", note)
+    check(sales_order_of(web) is not None, "The web order placed beside it gets its draft as before", store_order(web).problem)
+    switch(till_sales_too=1)
+    second = shop.sold_at_the_till([(number, 1)])
+    read_orders()
+    made = sales_order_of(second["id"])
+    said = frappe.get_all("Comment", filters={"reference_doctype": "Sales Order", "reference_name": made.name if made else "-", "comment_type": "Comment"}, pluck="content")
+    right = made is not None and made.docstatus == 0 and any("sold at the shop's till, so the customer already has the goods" in words for words in said)
+    check(right, "With Make Draft Sales Orders for Till Sales Too ticked, the next till sale becomes a draft that says the customer already has the goods", said or store_order(second["id"]).problem)
+    switch(till_sales_too=0)
+
+
 def base_item(code, price):
     from prepare import base
 
