@@ -30,6 +30,25 @@ add_action( 'rest_api_init', function () {
 		},
 	) );
 } );
+// A payment method whose money a person confirms (Mobile Money by hand) has a page for the shop's staff,
+// and that page tells WooCommerce "the payment is complete", with the reference the shop keeps for the money.
+// WooCommerce's own API cannot say that for an order that is on hold, so a journey asks for it here.
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'wc-practice/v1', '/money-seen', array(
+		'methods'             => 'POST',
+		'permission_callback' => function () {
+			return current_user_can( 'manage_woocommerce' );
+		},
+		'callback'            => function ( $request ) {
+			$order = wc_get_order( (int) $request['order'] );
+			if ( ! $order ) {
+				return new WP_Error( 'practice_no_order', 'No such order.', array( 'status' => 404 ) );
+			}
+			$done = $order->payment_complete( sanitize_text_field( (string) $request['reference'] ) );
+			return array( 'done' => (bool) $done, 'status' => $order->get_status() );
+		},
+	) );
+} );
 add_filter( 'rest_pre_dispatch', function ( $result, $server, $request ) {
 	if ( time() < (int) get_option( 'practice_down_until' ) && 0 === strpos( $request->get_route(), '/wc/v3/' ) ) {
 		return new WP_Error( 'practice_down', 'The practice shop is down for a moment.', array( 'status' => 503 ) );

@@ -176,6 +176,22 @@ def set_status(number, status):
     return api("PUT", f"orders/{number}", {"status": status})
 
 
+def payment_method(code, title, on=True):
+    """Shop staff switch one of WooCommerce's own payment methods on or off, under the name customers see."""
+    return api("PUT", f"payment_gateways/{code}", {"enabled": bool(on), "title": title})
+
+
+def money_seen(number, reference=""):
+    """The shop's staff have seen an order's money and say so on their payment method's own page, which tells
+    WooCommerce that the payment is complete (practice-only.php). ``reference``: what the shop keeps for the money."""
+    answer = requests.post(
+        f"{ADDRESS}/wp-json/wc-practice/v1/money-seen", json={"order": number, "reference": reference}, auth=key(), timeout=60
+    )
+    if answer.status_code >= 400:
+        raise AssertionError(f"the practice shop would not complete the payment: {answer.status_code} {answer.text[:200]}")
+    return answer.json()
+
+
 def refund(number, amount, why="Practice refund"):
     """Shop staff refund part of an order by hand (no payment company is asked)."""
     return api("POST", f"orders/{number}/refunds", {"amount": f"{amount:.2f}", "reason": why, "api_refund": False})
