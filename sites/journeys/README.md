@@ -148,7 +148,7 @@ It makes only what is missing, by name, as the login whose work it is and with t
 | Record, by its exact name | What it is | Tests |
 |---|---|---|
 | Product **Journeys toothbrush Classic**; stock items `J-TB-CLA-BLUE` and `J-TB-CLA-GREEN` | The toothbrush of the proof, at "nothing done but its name": kind `j_toothbrush` with the colour choice `j_colour` (blue, green), no photo, no version chosen yet. Its two stock items are there for the walk to take up, each kept in pieces | A, B, C, G |
-| **Journeys toothbrush Compact** (`J-TB-COM-...`) | Photos only: two drawn pictures, nothing else | C, G |
+| **Journeys toothbrush Compact** (`J-TB-COM-...`) | Photos only: four drawn photos from a start with photos (the pack from the front and the back, the brush from the front and the side), nothing else | C, G |
 | **Journeys toothbrush Travel** (`J-TB-TRA-...`) | General details done: both versions, three ways of selling, a company SKU for Consolidated Businesses on each | C, G |
 | **Journeys toothbrush Sensitive** (`J-TB-SEN-...`) | As Travel, and the words for Ghana in English written, with ten search phrases, and approved for the Matlao shop | C, D, E |
 | **Journeys toothbrush Whitening** (`J-TB-WHI-...`) | Sent for checking: it waits for the Reviewer | E, G |
