@@ -50,6 +50,9 @@ GOODS = {
     "J-LAST": (SHOP, 90, 40, 3, ("medusa_cb",), ("medusa_cetech",)),
     "J-FAN": (SHOP, 240, 150, 40, ("medusa_cetech",), ("medusa_cb",)),
     "J-CEMENT": (OWNER, 60, 30, 40, ("medusa_cg",), ()),
+    # CETECH Ghana's own, approved for the other company's web shop as well and kept off it: the journey of two
+    # companies selling one product lets it in there.
+    "J-TORCH": (OWNER, 50, 20, 40, ("medusa_cg", "medusa_cetech"), ("medusa_cetech",)),
 }
 # Buying. Goods wait in the first warehouse until they are checked; what arrived broken is put in the second.
 RECEIVING, DAMAGED = "Goods Received, To Check - CB", "Damaged on Arrival - CB"
