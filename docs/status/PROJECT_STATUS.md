@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 20:24 Ghana time (UTC).** Other teams' repositories last read: 20:23.
+**Last update: 26 Dec 2026, 20:56 Ghana time (UTC).** Other teams' repositories last read: 20:56.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 26 Dec, 20:24 |
+| Work | State, 26 Dec, 20:56 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
 | The opening version: PIM 0.38.0, Bridge 0.32.0 | Released 26 Dec, after the owner decided that the shops open with our latest version. Rehearsed clean on a copy of production. On staging since 26 Dec, 15:24; not on production |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **26 Dec, 20:56.** The WooCommerce staging shop gets a fresh copy of the live shop, asked by the owner. Agreed on AccessLobby issue 413: AccessLobby makes the one copy beside today's staging shop, the Delivery Engine team sets up its plugin on it, then the switch; our team makes no copy, pauses before the switch, gets a new key from the owner afterwards and confirms that the copy reaches only staging. The export has not started. The pickup walk moves to the new shop if it is ready in time.
 - **26 Dec, 20:24.** **Sunday 27 December on the WooCommerce staging shop:** the pickup walk with the Delivery Engine at 14:00 (agreed on Bridge issue 96), then from 20:00 to 22:00 AccessLobby rehearses the shop's fresh start there, after our line that reading and sending are paused. PIM 0.39.0 is released; Bridge 0.33.0 waits for one test run, and staging is updated after its image has passed.
 - **26 Dec, 19:53.** **Read at 19:53.** Medusa confirmed and repaired the payment fault (declined first, then paid, and no order was made; its pull request 99); it has to be on production before a live payment key goes in and waits for the owner's yes. AccessLobby answered our conditions for a fresh start of the live WooCommerce shop: order numbers keep rising, SKUs and administrators' keys stay, a day's notice, and the live backup is restored as a test first; nothing is removed there without the owner's separate yes. The walk's page is on main in the CETECH shop's order (sell first). Our answers on the guided staff steps are posted on issues 157, 202, 203, 205, 206 and 220.
 - **26 Dec, 19:24.** **Read at 19:23.** Matlao and Medusa listed what still stands before a first sale: our live system on the new version reading orders, products with stock at production Medusa, one practice order in each shop followed to a refund, then the live payment key from the owner. Matlao reported a payment fault in Medusa that has to be repaired before any card sale (Medusa issue 98). On staging the CETECH shop's orders are read by the clock since 18:58. AccessLobby will rehearse a fresh start of the WooCommerce staging shop on Sunday evening; answered from the code that the Bridge cancels and deletes nothing in ERPNext.
