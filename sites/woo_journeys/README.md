@@ -23,6 +23,15 @@ Repairs of the apps count at once, because the bench uses your folders. Only the
 docker exec woo-bench bash -c 'kill -HUP "$(cat /tmp/woo-web.pid)"'
 ```
 
+After the machine itself restarts, the four containers are stopped and the web server with them. Start them, then the web server; without it the journey of the shop's signed messages fails with 503, which is the set-up and not the apps:
+
+```bash
+docker start woo-db woo-redis woo-bench woo-shop
+docker exec woo-bench rm -f /tmp/woo-web.pid
+docker exec -d -w /home/frappe/frappe-bench/sites woo-bench \
+  ../env/bin/gunicorn -b 0.0.0.0:8000 -w 3 -t 120 -p /tmp/woo-web.pid "frappe.app:application_with_statics()"
+```
+
 ## What is walked
 
 | Journey | From, to |
