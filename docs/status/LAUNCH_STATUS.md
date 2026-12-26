@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**The live page is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md).** It is renewed about every 15 minutes until the opening, planned for Monday 28 December 2026. This page on `main` is only a pointer, so that nobody reads an old copy.
+**The live page is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md).** It is renewed about every 15 minutes until the launch. The launch has moved from Monday 28 December 2026 and has no new date yet. This page on `main` is only a pointer, so that nobody reads an old copy.
 
 Two things that are easy to misread:
 
