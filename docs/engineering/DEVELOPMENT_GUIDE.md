@@ -78,6 +78,7 @@ python3 scripts/check_public_safe.py
 | Talking to a shop | A stand-in that answers like the shop | Every pull request |
 | Browser scripts | Node's own test runner | Every pull request |
 | Both apps in the real image | `integration.yml` | Each new image |
+| Whole business, with a real Medusa | [`sites/journeys/`](../../sites/journeys/README.md), by hand | Before a release that touches orders, stock, the till or money |
 | An update of real data | `sites/rehearse_on_copy.sh` | Before each production update |
 | A person doing the job | Not done yet (K-01) | |
 

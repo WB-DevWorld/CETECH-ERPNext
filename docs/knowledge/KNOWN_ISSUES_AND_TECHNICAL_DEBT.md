@@ -45,6 +45,10 @@ State on 24 December 2026. Each line says how we know. The open findings about s
 | K-26 | The shared staging server runs a Docker version that a listing command can crash, and apps then stay down | L-58; seen on 24 Dec | Do not run it. The teams plan the update together in January |
 | K-27 | `sites/upgrade_site.sh` says "the same before and after" when the counting gave nothing both times, and goes on when the checks print nothing | Read on 25 Dec, L-78 | Read the counts and the line `ALL CHECKS PASSED` yourself. Repair it after the opening, because the present script is the one that was rehearsed |
 | K-28 | Our compose files set no limit for container logs. Whether the servers set one themselves was not looked at | The files under `deploy/`, 25 Dec | Set one on staging in January as agreed with the other teams, then on production |
+| K-29 | An online order invoiced in parts takes the whole tax and delivery fee each time, up to and including Bridge 0.29.0. A credit note for a part does the same | Walked on 25 Dec; [Bridge 139](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/139) | One invoice for each order until a release has it |
+| K-30 | A shop's own messages are all refused, up to and including Bridge 0.29.0. Orders are read on a timer | Walked with a real Medusa, 25 Dec; [Bridge 139](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/139) | Leave the messages' secret empty until a release has it |
+| K-31 | Till sales carry no Sales Channel, up to and including Bridge 0.29.0. Making the channel compulsory would stop the till | The till's screen, 25 Dec; [Bridge 139](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/139) | Do not run `sales_channels.py --mandatory` before a release has it. Earlier sales stay without |
+| K-32 | Each reading of a Medusa shop's orders asks two questions for every order, up to and including Bridge 0.29.0 | 109 questions for 53 orders, 11 with the repair; [Bridge 139](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/139) | Release it within weeks of the opening |
 
 ## Closed since the last review
 

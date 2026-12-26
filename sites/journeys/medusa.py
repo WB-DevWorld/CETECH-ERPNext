@@ -1,0 +1,184 @@
+"""What a shopper, the shop's staff and Paystack do at Medusa, for the journeys. Runs inside the bench container."""
+
+import base64
+import json
+import re
+import time
+
+import requests
+
+ADDRESS = "http://localhost:9000"
+SHOPPER = "shopper@example.test"
+STAFF = {"email": "ci@example.test", "password": "ci-only-password-0001"}
+PLANS_SECRET = "test-only-matlao-plans-secret-0000000001"
+PICTURE = base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"\7" * 64).decode()
+
+with open("/tmp/journeys.json") as f:
+    KEYS = json.load(f)
+CONTROL = f"http://{KEYS['gateway']}:9933"
+
+
+def call(path, method="GET", body=None, headers=None, params=None):
+    answer = requests.request(method, ADDRESS + path, json=body, headers=headers, params=params, timeout=60)
+    if not answer.ok:
+        raise RuntimeError(f"{method} {path} was answered {answer.status_code}: {answer.text[:300]}")
+    return answer.json() if answer.text else {}
+
+
+def shop(path, method="GET", body=None, params=None, at="matlao"):
+    return call("/store/" + path, method, body, {"x-publishable-api-key": KEYS[at]}, params)
+
+
+_signed_in = {}
+
+
+def staff(path, method="GET", body=None, **params):
+    if not _signed_in:
+        token = call("/auth/user/emailpass", "POST", STAFF)["token"]
+        _signed_in["authorization"] = "Bearer " + token
+    return call("/admin/" + path, method, body, _signed_in, params)
+
+
+# Goods
+# -----
+
+
+def variant(sku):
+    found = staff("product-variants", sku=sku, fields="id,sku,product_id")["variants"]
+    return found[0] if found else None
+
+
+def channels(sku):
+    product = staff("products", id=variant(sku)["product_id"], fields="id,*sales_channels")["products"][0]
+    return {channel["name"] for channel in product["sales_channels"]}
+
+
+def on_offer(sku):
+    """How many a shopper can still buy, all places of storage together."""
+    items = staff("inventory-items", sku=sku, fields="id,sku,*location_levels")["inventory_items"]
+    return sum(level["available_quantity"] for level in items[0]["location_levels"]) if items else 0
+
+
+# Buying
+# ------
+
+
+def basket(lines, delivery="Pick up", at="matlao"):
+    region = shop("regions", at=at)["regions"][0]["id"]
+    cart = shop("carts", "POST", {"region_id": region}, at=at)["cart"]
+    for sku, quantity in lines:
+        shop(f"carts/{cart['id']}/line-items", "POST", {"variant_id": variant(sku)["id"], "quantity": quantity}, at=at)
+    address = {
+        "first_name": "Ama",
+        "last_name": "Test",
+        "address_1": "1 Test Road",
+        "city": "Accra",
+        "country_code": "gh",
+        "phone": "0200000000",
+    }
+    shop(f"carts/{cart['id']}", "POST", {"email": SHOPPER, "shipping_address": address}, at=at)
+    options = shop("shipping-options", params={"cart_id": cart["id"]}, at=at)["shipping_options"]
+    option = next(o for o in options if re.search(delivery, o["name"]) and "Consolidated" in o["name"])
+    return shop(f"carts/{cart['id']}/shipping-methods", "POST", {"option_id": option["id"]}, at=at)["cart"]
+
+
+def start_payment(cart, provider, data=None):
+    collection = shop("payment-collections", "POST", {"cart_id": cart["id"]})["payment_collection"]
+    shop(f"payment-collections/{collection['id']}/payment-sessions", "POST", {"provider_id": provider, **({"data": data} if data else {})})
+
+
+def order(lines, provider="pp_system_default", **how):
+    """A shopper's order. With the first provider staff have already taken the money."""
+    cart = basket(lines, **how)
+    start_payment(cart, provider)
+    done = shop(f"carts/{cart['id']}/complete", "POST")
+    if done["type"] != "order":
+        raise RuntimeError(f"no order: {done}")
+    if provider == "pp_system_default":
+        staff(f"payments/{payment(done['order']['id'])}/capture", "POST", {})
+    return done["order"]
+
+
+def payment(order_id):
+    found = staff(f"orders/{order_id}", fields="id,*payment_collections.payments")["order"]
+    return found["payment_collections"][0]["payments"][0]["id"]
+
+
+def refund(order_id, amount):
+    staff(f"payments/{payment(order_id)}/refund", "POST", {"amount": amount})
+
+
+# Mobile Money, sent by hand
+# --------------------------
+
+
+def send_mobile_money_proof(order_id):
+    """The shopper types the transaction's number. The proof, as staff see it, comes back."""
+    shop(f"momo/{order_id}", params={"email": SHOPPER})
+    proof = {"email": SHOPPER, "transaction_id": f"T{time.time_ns() % 10**12}", "screenshot": PICTURE}
+    shop(f"momo/{order_id}/proof", "POST", proof)
+    return next(row for row in staff("momo", status="submitted")["momo_payments"] if row["order_id"] == order_id)
+
+
+# Paystack and plans
+# ------------------
+
+
+def outside():
+    """What the pretend Paystack was asked, and the messages Medusa sent."""
+    return requests.get(CONTROL, timeout=30).json()
+
+
+def paystack_says_paid(reference, times=1):
+    return requests.post(CONTROL, json={"reference": reference, "times": times}, timeout=60).json()
+
+
+def paid_by_paystack(lines, times=1, **how):
+    """A shopper pays with Paystack, which tells Medusa so `times` times at one moment."""
+    cart = basket(lines, **how)
+    start_payment(cart, "pp_matlao-paystack_paystack", {"email": SHOPPER})
+    asked = outside()["payments"][-1]
+    paystack_says_paid(asked["reference"], times)
+
+    def orders():
+        found = staff("orders", limit=10, order="-created_at", fields="id,total,payment_status,cart.id")["orders"]
+        return [o for o in found if (o.get("cart") or {}).get("id") == cart["id"]]
+
+    wait_for(lambda: any(o["payment_status"] == "captured" for o in orders()))
+    return cart, asked, orders()
+
+
+def messages_about(order_id):
+    kept = [m for m in outside()["messages"] if m["path"] == "/hook"]
+    return [m for m in kept if json.loads(m["body"]).get("order", {}).get("id") == order_id]
+
+
+def pay_for_plan(invoice_id):
+    """Matlao asks for a month of a plan and the member pays. The Medusa order's id comes back."""
+    signed = {"authorization": "Bearer " + PLANS_SECRET}
+    asked = {
+        "invoice_id": invoice_id,
+        "plan": "Plus",
+        "interval": "monthly",
+        "kind": "new",
+        "amount_minor": 8000,
+        "currency": "GHS",
+        "email": "member@example.test",
+        "name": "Test Member",
+    }
+    started = call("/matlao/plan-payments", "POST", asked, signed)["plan_payment"]
+    paystack_says_paid(started["reference"], 2)
+
+    def now():
+        return call(f"/matlao/plan-payments/{invoice_id}", headers=signed)["plan_payment"]
+
+    wait_for(lambda: now()["status"] == "paid" and now()["order"])
+    return now()["order"]["id"]
+
+
+def wait_for(done, seconds=30):
+    end = time.monotonic() + seconds
+    while not done():
+        if time.monotonic() > end:
+            raise TimeoutError("Medusa did not get there in time")
+        time.sleep(0.5)
