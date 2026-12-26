@@ -907,6 +907,8 @@ def a_carton_is_twelve_packs():
     line = order.items[0]
     seen = (line.uom, flt(line.stock_qty), flt(line.stock_uom_rate))
     check(seen == ("Carton", 144, 5), "an order for 2 is in cartons by itself: 144 pieces at 5.00 a piece", seen)
+    told = refused_to("storekeeper", lambda: arrived_in_pieces(order, 139, damaged=5))
+    check("UOM must be equal to" in told, "part of a carton comes broken: a receipt in pieces is refused for an order in cartons, which counts whole cartons only", told[:70])
     receipt = received(order, 2)
     seen = (shelf(code, RECEIVING), flt(receipt.items[0].valuation_rate), books(receipt).get("Stock In Hand"))
     check(seen == (144, 5, 720), "two cartons received: 144 pieces in stock, worth 5.00 each, 720 in the books", seen)
@@ -925,6 +927,18 @@ def a_carton_is_twelve_packs():
     check(seen == (576, 65), "a carton has no price of its own: the till asks 72 piece prices, 576.00. Give each unit sold its own price", seen)
     told = refused_to("cashier", lambda: till_sale({code: (1, "Pallet")}, {"Cash": 1}))
     check("conversion factor" in told, "a unit the Item's table of units does not name cannot be sold", told[:70])
+
+
+def arrived_in_pieces(order, quantity, damaged):
+    """The storekeeper tries to write down what came for an order piece by piece, in the unit the stock is kept in."""
+    from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
+
+    receipt = make_purchase_receipt(order.name)
+    receipt.update({"set_warehouse": RECEIVING, "rejected_warehouse": DAMAGED})
+    line = receipt.items[0]
+    pieces = {"uom": line.stock_uom, "conversion_factor": 1, "received_qty": quantity + damaged, "qty": quantity, "rejected_qty": damaged}
+    line.update({**pieces, "warehouse": RECEIVING, "rejected_warehouse": DAMAGED})
+    receipt.insert()
 
 
 def barcodes(code):
@@ -1164,6 +1178,7 @@ def a_customer_asks_for_goods_we_have_none_of():
 
 
 WALK = {}  # the one product that is walked: what each of its journeys leaves for the next, in this run
+TRIED = set()
 
 
 def walk(*before):
@@ -1174,9 +1189,12 @@ def walk(*before):
         @wraps(function)
         def walked():
             for earlier in before:
+                if earlier.__name__ in TRIED and earlier.__name__ not in WALK:
+                    raise RuntimeError(f"this journey takes up the product of {earlier.__name__}, which did not get through")
                 if earlier.__name__ not in WALK:
                     print(f"  first: {earlier.__name__.replace('_', ' ')}", flush=True)
                     earlier()
+            TRIED.add(function.__name__)
             function()
             WALK[function.__name__] = True
 

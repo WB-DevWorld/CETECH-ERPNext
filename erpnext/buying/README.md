@@ -63,6 +63,10 @@ Walked by the journeys on the practice system unless a line says otherwise.
 13. An order for an Item with a purchase unit is in that unit by itself: 2 means two cartons, and stock and cost are kept in pieces.
 14. At the till a barcode with a unit on its row finds that unit and its price. A unit without a price of its own is sold at the piece price times its pieces (a carton of 72 at 8.00: 576.00), so each unit sold needs its own price. A unit the Item's table does not name is refused. The tile shows the stock unit unless the Item has a Default Sales Unit (read in code).
 15. Freight and duty on a Landed Cost Voucher raise what each piece is worth, and with the two switches of ItemProduct Pricing on (PIM D71) the selling price follows: 40.00 a piece gives 62.40; with 100.00 of freight and duty on ten pieces, 78.00. Both switches are off after the journey, as everywhere. The accounts used for freight and duty must be of the type "Expenses Included In Valuation".
+16. A piece to replace a broken one cannot be received against the order while the broken one is still counted: the order says "To Bill", all received, and a new receipt from it has no rows. The storekeeper returns the broken piece first; the order then says "To Receive and Bill" and takes the new piece.
+17. A cash bill from the market cannot name a Material Request: that box on the bill's row is read-only. So a request whose goods were bought at the market stays "Pending", and ERPNext goes on counting its pieces as asked for, the re-order job and the Bridge's customer requests with it. The buyer stops the Material Request once the goods are in.
+18. An order in cartons is received in cartons. A receipt row changed to pieces is refused ("UOM must be equal to 'Carton'"), and so is part of a carton ("Quantity (1.931) cannot be a fraction"). The order counts whole cartons: one of two is 50%. When part of a carton comes broken, the whole carton is received, and the broken pieces are then moved aside in pieces with a Material Transfer. A return of five pieces against the receipt is refused too, so only whole cartons go back on a purchase return. The journey walks the first refusal; the rest was tried once.
+19. An Item without a price: the till's screen refuses it ("Price is not set for the item", read in ERPNext's code), and the till's search shows it at 0. ERPNext itself takes a till sale booked at 0.00 without the screen (tried once), so the screen is the only guard.
 
 ## Tried
 
@@ -71,6 +75,7 @@ Practice system (`sites/journeys`), 26 Dec 2026, ERPNext 16:
 - Dry run for two companies, before anything was set: 11 changes would be made, 1 already right, 0 differ. `--apply`, then `--apply` again: 0 changes made, 12 already right, 0 differ. With a list of one re-order level and one item group to inspect: made once, then 0 changes.
 - A company the site does not have: "FAILED: no company ... on this site; nothing done", exit 1. The sample list: refused, each made-up code named, exit 1. An unknown item group: exit 1.
 - The five journeys: `goods_are_bought_for_a_request`, `bought_at_the_market_for_cash`, `stock_that_runs_low_asks_for_more`, `a_carton_is_twelve_packs`, `the_price_follows_the_landed_cost` (`../../sites/journeys/README.md`).
+- Lines 16 to 19 come from the journeys of what customers ask for: `a_customer_asks_for_goods_we_have_none_of`, `a_customer_asks_for_a_product_new_to_us`, `the_till_sells_it_before_the_web`, and one more line of `a_carton_is_twelve_packs`.
 
 Not tried: staging and production; the screens in a browser; the nightly job by the clock (the journey calls the job itself); the email leaving the queue; a WooCommerce shop.
 

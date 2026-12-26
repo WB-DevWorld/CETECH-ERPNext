@@ -117,7 +117,7 @@ curl -sf http://localhost:9000/health > /dev/null || { tail -30 "$WORK/medusa.lo
 say "Companies, tax, till and goods"
 in_bench "cd sites && ../env/bin/python -W ignore /suite/sites/journeys/prepare.py $SITE --this-is-a-test-site"
 docker exec -d -w /home/frappe/frappe-bench/sites journeys-bench \
-  ../env/bin/gunicorn -b 0.0.0.0:8000 -w 3 -t 60 "frappe.app:application_with_statics()"
+  ../env/bin/gunicorn -b 0.0.0.0:8000 -w 3 -t 60 -p /tmp/journeys-web.pid "frappe.app:application_with_statics()"
 
 say "Ready. Run the journeys with:"
 echo "docker exec -w /home/frappe/frappe-bench/sites journeys-bench ../env/bin/python -W ignore /suite/sites/journeys/journeys.py $SITE"
