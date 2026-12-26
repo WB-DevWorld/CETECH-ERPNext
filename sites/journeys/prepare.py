@@ -77,9 +77,10 @@ BOUGHT = {
 }
 REORDER = ("J-TAPE", "Stores - CB", 10, 24)  # asked for again at 10 or under, 24 at a time
 # The shops' door for what customers asked for. Each shop's team has a login of its own with one role, which
-# may send requests and read nothing. The third login has no role at all: somebody who found a key.
+# may send requests and read nothing. The third login has no role at all: somebody who found a key. The
+# fourth is the team of the web shop, which stands in the same Medusa store as the first.
 DOOR_ROLE = "Customer Request Sender"
-DOOR = {"shop_matlao": [DOOR_ROLE], "shop_second": [DOOR_ROLE], "shop_without_role": []}
+DOOR = {"shop_matlao": [DOOR_ROLE], "shop_second": [DOOR_ROLE], "shop_without_role": [], "shop_web": [DOOR_ROLE]}
 SECOND_STORE = "second_journeys"  # a second shop, which only sends requests: nothing is sent to it
 # What a person at the till may do. As on production, a cashier may not read Sales Channel, Pricing Rule,
 # Selling Settings, Tax Category or Item Tax Template, and the till has to work without them.
