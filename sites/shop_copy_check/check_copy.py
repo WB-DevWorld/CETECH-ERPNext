@@ -22,7 +22,11 @@ without showing them; --no-key leaves that part out). The key is sent only when 
 says that this is its own address. Where the shop's index is closed to visitors, that is the first and only thing
 asked with the key until the answer is yes. The key is never an argument and is written nowhere.
 
-A copy that is closed to visitors shows this program its closed page only. The pages behind it are walked by a
+Where the web server in front of the copy asks for a name and a password, --let-in asks for them without showing
+them (or reads COPY_NAME and COPY_PASSWORD) and the program reads the pages as a person who was let in. They go
+to the copy's address only, never together with the key, and are written nowhere.
+
+A copy that is closed to visitors in another way shows this program its closed page only. The pages behind it are walked by a
 person who is signed in, and --called reads what their browser called on that walk: a file the browser saved (HAR),
 or a list with one address on a line. With --called neither shop is asked anything.
 
@@ -153,13 +157,19 @@ class Door:
         if parts.scheme == "https":
             handlers.append(urllib.request.HTTPSHandler(context=ssl.create_default_context(cafile=ca)))
         self.opener = urllib.request.build_opener(*handlers)
-        self.pause, self.waits, self.asked, self.auth = pause, waits, 0, None
+        self.pause, self.waits, self.asked, self.auth, self.pass_ = pause, waits, 0, None, None
         self.slow, self.patience, self.left_alone = slow, patience, False
 
     def give_key(self, key, secret):
         if not key or not secret:
             raise Refused("No key: set WOO_KEY and WOO_SECRET, type them when asked, or pass --no-key.")
         self.auth = "Basic " + base64.b64encode(f"{key}:{secret}".encode()).decode()
+
+    def let_in(self, name, password):
+        """The name and password a web server in front of the shop asks of everybody, before anything of the shop."""
+        if not name or not password:
+            raise Refused("No name and password: set COPY_NAME and COPY_PASSWORD, type them when asked, or leave --let-in out.")
+        self.pass_ = "Basic " + base64.b64encode(f"{name}:{password}".encode()).decode()
 
     def same_place(self, url):
         """Does this address belong to this shop? `https://shop.example/gh/x` does, `https://shop.example/x` does not."""
@@ -175,6 +185,8 @@ class Door:
             if not self.auth:
                 raise Refused("No key was given for this shop.")
             headers["Authorization"] = self.auth
+        elif self.pass_:
+            headers["Authorization"] = self.pass_
         if self.left_alone:
             return Answer(0, {}, b"", left_alone=True)
         request = urllib.request.Request(url, method="GET", headers=headers)
@@ -258,20 +270,36 @@ ASKS_PASSWORD = re.compile(r"""<input[^>]+type=["']?password""", re.I)
 OWN_ADDRESSES = "environment.home_url,environment.site_url"
 
 
-def stands_alone(copy, live, report, key=None):
+def stands_alone(copy, live, report, key=None, let_in=None):
     """Returns (may the key be sent, the copy's index, the first products the copy shows a visitor).
 
     `key` is (key, secret) or None. It is used here only where the shop's index is closed to visitors: the shop is
-    then asked with its key which address it calls its own, and nothing else.
+    then asked with its key which address it calls its own, and nothing else. `let_in` is (name, password) or None,
+    for a web server that asks them of everybody; a stranger's answer is read first, without them.
     """
     report.part("A. It is the copy that answers, and it stands alone")
     front = copy.get("/")
+    asks_name = front.status == 401 and "basic" in str(front.headers.get("WWW-Authenticate", "")).lower()
+    stranger = None
+    if asks_name and let_in:
+        copy.let_in(*let_in)
+        stranger, front = front, copy.get("/")
+        if front.status == 401:
+            copy.pass_ = None
     # An open shop says "not found" to a page that cannot exist. A shop closed to visitors gives them its one page.
     nowhere = copy.get(NO_SUCH_PAGE)
     password_page = front.status == 200 and nowhere.status == 200 and bool(ASKS_PASSWORD.search(front.text)) \
         and "wp-login.php" not in front.url
-    gate = (front.status in (401, 403) and not front.challenge) or "wp-login.php" in front.url or password_page
-    if "wp-login.php" in front.url:
+    gate = (front.status in (401, 403) and not front.challenge) or "wp-login.php" in front.url or password_page or stranger is not None
+    if stranger is not None and front.status == 401:
+        report.not_run("A1", "The web server in front of the shop asks for a name and a password, and refused the ones given. The pages were not read.")
+    elif stranger is not None and front.status == 200 and not password_page and "wp-login.php" not in front.url:
+        report.fine("A1", "A stranger is refused: the web server asks for a name and a password (HTTP 401). With them the front page "
+                    f"answers ({len(front.body) // 1000} kB).")  # fmt: skip
+    elif asks_name:
+        report.look("A1", "The web server asks for a name and a password before anything of the shop (HTTP 401). With --let-in the program "
+                    "is given them and reads the pages; otherwise a person who is let in looks at them.")  # fmt: skip
+    elif "wp-login.php" in front.url:
         report.look("A1", "A visitor is sent to the shop's sign-in page. The pages are then looked at by a person who is let in.")
     elif password_page:
         report.look("A1", "A visitor gets a page that asks for a password, whatever is asked for. The pages are then looked at by a "
@@ -375,7 +403,7 @@ def stands_alone(copy, live, report, key=None):
     else:
         report.not_run("A4", "No page came, so its counters and advertisers were not read.")
     leans_on_live(copy, live, pages, report, only)
-    if only or gate:
+    if only or (gate and not read):
         report.note("The pages behind are walked by a person who is signed in; --called then reads what their browser called.")
     return key_may_go, index, shown if isinstance(shown, list) else []
 
@@ -945,7 +973,7 @@ def called(copy, live, files, report):
 # ---------------------------------------------------------------- the run
 
 
-def run(args, out=sys.stdout, key=None, secret=None):
+def run(args, out=sys.stdout, key=None, secret=None, let_in=None):
     if args.compare:
         compare(*args.compare, out)
         return 0
@@ -977,7 +1005,7 @@ def run(args, out=sys.stdout, key=None, secret=None):
         return 1 if c["WRONG"] else 0
     print(f"Checking the copy at {copy.address}" + (f" against the live shop at {live.address}" if live else ""), file=out)
 
-    key_may_go, index, shown = stands_alone(copy, live, report, key=None if args.no_key else (key, secret))
+    key_may_go, index, shown = stands_alone(copy, live, report, key=None if args.no_key else (key, secret), let_in=let_in)
     if key_may_go and not args.no_key:
         copy.give_key(key, secret)
     compared = same_as_live(copy, live, index, args.sample, report)
@@ -1015,6 +1043,9 @@ def arguments(argv=None):
     parser.add_argument("--above", type=int, help="the highest order number ERPNext already holds for this connection: a new order must get a higher one")
     parser.add_argument("--sample", type=int, default=3, help="pages of ten products compared one by one (default 3)")
     parser.add_argument("--no-key", action="store_true", help="only what a visitor can read")
+    parser.add_argument("--let-in", action="store_true",
+                        help="the web server in front of the copy asks for a name and a password: they are asked for without showing "
+                             "them, or read from COPY_NAME and COPY_PASSWORD")
     parser.add_argument("--facts", help="a private folder for the list of what runs on the shop")
     parser.add_argument("--name", help="the file's name in --facts")
     parser.add_argument("--facts-of", help="keep the facts of one shop, with a Read key typed by its owner; nothing else is read")
@@ -1033,11 +1064,14 @@ def arguments(argv=None):
 def main(argv=None):
     args = arguments(argv)
     try:
-        key = secret = None
+        key = secret = let_in = None
+        if args.let_in and args.copy and not args.compare and not args.called:
+            let_in = (os.environ.get("COPY_NAME") or getpass.getpass("Name that lets a person in to the copy (not shown): "),
+                      os.environ.get("COPY_PASSWORD") or getpass.getpass("Its password (not shown): "))  # fmt: skip
         if not args.compare and not args.called and not args.no_key and (args.copy or args.facts_of):
             key = os.environ.get("WOO_KEY") or getpass.getpass("Consumer key (made on the shop that is asked; not shown): ")
             secret = os.environ.get("WOO_SECRET") or getpass.getpass("Consumer secret (not shown): ")
-        return run(args, key=key, secret=secret)
+        return run(args, key=key, secret=secret, let_in=let_in)
     except Refused as refused:
         print(f"Refused: {refused}", file=sys.stderr)
         return 2
