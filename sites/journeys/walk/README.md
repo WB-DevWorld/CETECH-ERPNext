@@ -18,7 +18,16 @@ export WALK_OUT=<a private folder outside this repository>
 
 node sites/journeys/walk/g_real_navigation.js    # changes no record
 node sites/journeys/walk/c_safe_movement.js      # adds one made-up product, see below
+
+# E, A and D press real buttons on made-up toothbrushes, so each needs a set that no walk has used:
+docker exec -w /home/frappe/frappe-bench/sites journeys-bench \
+  ../env/bin/python -W ignore /suite/sites/journeys/toothbrush.py journeys.localhost --this-is-a-test-site --again 8
+WALK_SET=8 node sites/journeys/walk/e_review_and_release.js
+WALK_SET=8 node sites/journeys/walk/a_demand.js
+WALK_SET=8 node sites/journeys/walk/d_two_shops.js
 ```
+
+One set serves E, A and D once each: they take different toothbrushes of it. For a second run make the next set. Sets 4 to 7 of the shared practice system were used up on 26 December 2026.
 
 A run prints one line for each thing looked at, `ok` or `FAIL`, with what the page said and the picture that shows it, and ends with 1 when a line is not as it should be. Read the picture before you believe a line: a walk that looks for words can be right for the wrong reason.
 
@@ -31,23 +40,47 @@ A run prints one line for each thing looked at, `ok` or `FAIL`, with what the pa
 | `WALK_HOST`, `WALK_PASSWORD` | Another site name or password than the practice system's. |
 | `WALK_KIND` | For C: the kind of product to choose when a product is added. Without it, the first kind offered. |
 | `WALK_READY` | For C: the name of a draft whose general details are complete. See below. |
-| `WALK_SHOP` | For C: words of the shop to choose at Step 3. Without it, the first shop offered. |
+| `WALK_SHOP` | For C: words of the shop to choose at Step 3. Without it, the first shop offered. For D: the first shop, "Matlao shop" without it. |
+| `WALK_SET` | For E, A and D: the number of the toothbrush set (`toothbrush.py --again <n>`). Needed. |
+| `WALK_ITEM`, `WALK_STORE` | For A: another stock item to ask for than `J-TB<n>-SEN-BLUE`, and another shop or store than "Stores - CETECH". The item must have no stock, no order and no earlier request, or the walk meets another page than it expects. |
+| `WALK_PRODUCT`, `WALK_SHOP_TWO`, `WALK_MARKET_TWO`, `WALK_MARKET_SAME` | For D: another product than "Journeys toothbrush Travel <n>", the second shop ("CETECH web shop"), its market and language ("Togo, French"), and the market for the copy that is sent unchanged ("Ghana, English"). |
 
 ## The scripts
 
 | File | What it walks | What it changes |
 |---|---|---|
 | `staff.js` | The helper: one member of staff in one browser. Sign in, find by words, press, type, choose, the browser's Back, Forward and refresh, a picture and a record after each step. | Nothing by itself |
-| `checks.js` | The lines a walk prints, and the words the walks look for: the place as the page says it above the step's title ("Prepare product · Step 2 of 4", and "After the four steps" for Review and publish; "Stage 2 of 5" on a site with the older page), a step's button, the way on, the way back a step, the way back to the queue, Step 3's question "Which shop are you preparing?", and the address of a step (`.../product/<name>/step-3`, `.../review`). | Nothing |
+| `checks.js` | The lines a walk prints, and the words the walks look for: the place as the page says it above the step's title ("Prepare product · Step 2 of 4", and "After the four steps" for Review and publish; "Stage 2 of 5" on a site with the older page), a step's button, the way on, the way back a step, the way back to the queue, Step 3's question "Which shop are you preparing?", and the address of a step (`.../product/<name>/step-3`, `.../review`). Also: the words that would say somebody was told, the page's words from one mark to the next as a screen reader meets them, the state beside a product's name, and a product opened from My Work by typing its name. | Nothing |
 | `go.js` | One walk from the command line, step by step. For looking at a page before a script is written for it. | Whatever you press |
 | `c_safe_movement.js` | The owner's test C, "Safe movement": an Editor adds a product by its name, saves part of Step 1 without finishing it, leaves, finds it again, moves 2 > 3 > 2 > 3 and reads the address each time, answers Step 3's question with one shop, goes back and on again, refreshes, uses the browser's Back and Forward, and looks whether looking alone finished anything. | Adds one product named `QA walk C <month day time>` at every run and leaves it as a draft, with one shop chosen at Step 3 where the page takes the choice. |
+| `a_demand.js` | The owner's test A, "Demand", as far as today's pages lead: sales staff write down a customer's request for goods we do not have from their first page, and a second customer's for the same goods; the request's own page, what happens next and who has it; back to the list and to My Work by the pages' own buttons; the buyer's first page, one press to the Material Request, Pass it to buying, the customer's line to the request, the row that opens a new Purchase Order, Back to the Material Request and Return to the list. | Two Customer Requests named `QA walk A <month day time>` and one submitted Material Request with their goods, at every run. No Purchase Order is saved. |
+| `d_two_shops.js` | The owner's test D, "Two companies and markets", as far as the practice system has the set-up: Step 3's question, the first shop with 9 and then 10 search phrases, the window that copies words and what it says before words are shared, the second shop of another company in Togo and French with its own words and count, the first shop's words unchanged, Step 4 for each shop, and a word-for-word copy sent for checking. | "Journeys toothbrush Travel <n>" is put on the first shop's list, gets three texts for a shop (titles that begin `QA walk D <n>`), and one of them waits for a PIM Manager. A set serves it once. |
+| `e_review_and_release.js` | The owner's test E, "Review and release": an Editor takes a prepared product to Review and publish and sends it for review; a Reviewer finds it and a second product in My Work, passes the first on and sends the second back with a reason; the Editor finds that one under "Sent back to you" with the reason; a Manager approves the first; Review and publish says how far it is at each shop; the Editor reads Approved. After each of the four presses the receipt is read: what happened, who has it next, and never that somebody was told. | "Journeys toothbrush Sensitive <n>" is put on the Matlao shop's list and ends approved; "Journeys toothbrush Whitening <n>" ends sent back with a reason that begins `QA walk E`. A set serves it once. |
 | `g_real_navigation.js` | The owner's test G, "Real navigation": from a row of My Work to the step that row names, a row that leads to Review and publish, from filtered results and back to them, to the full form and back, by a direct link with no history to the step in its address and to another step, after the session is gone, as a login that may not see the product, the bell of the person who checks, and at 390 wide. | Nothing |
 
 With `WALK_READY=<name of a draft>` test C also presses the button that finishes the general details twice in a row on that draft, and looks for the receipt ("General details saved. Company SKU assigned."), Step 3 without a press in between, what the page says about the till, the question which shop to prepare, and one visible way back to the general details. That press is real: the draft gets its company SKU and cannot be used for this a second time. Give it a product made for the purpose.
 
 Not walked by C yet: two people at one box, a save the server refuses, and a late answer of the AI after the shop was changed. They need a second browser at the same record, a server that can be made to refuse, and the AI switched on.
 
-The owner's tests A, B, D, E and F have no script yet. They follow the product page once its four steps stand.
+## What the runs of 26 December 2026 showed
+
+On the shared practice system, with the PIM's and the store app's final branches of that day, at 1280 by 900 (G also at 390 wide). A line that is not as it should be is a finding about the page. None of these lines was weakened to pass.
+
+| Walk | As they should be | Not | The lines that are not, and what the page showed |
+|---|---|---|---|
+| C, safe movement | 27 | 0 | Run before this page was written, on the final product page. |
+| G, real navigation | 22 | 4 | A login without a PIM role that opens a product's link reads ERPNext's own refusal ("does not have doctype access via role permission for document Page") and is offered only Close. The Reviewer's My Work says three products wait, the bell says "No New Notifications". At 390 wide only the current step shows its name; the others are marks without words. |
+| E, review and release | 33 | 2 | Before Pass on for approval the Reviewer reads "It then goes to" followed by the people who check, not the people who approve; after the press the page names the right ones. The Editor of a product sent back reads the reason and who gave it, and under it all four steps: the page does not say which step the reason is about, and whoever sends it back has no way to say. |
+| A, demand | 24 | 3 | Saving a request shows sales staff ERPNext's message "Item rates have been updated based on the selected Buying Price List". Pass it to buying is followed by ERPNext's own question "Permanently Submit MAT-MR-...?" with No and Yes. On the request's page reached from the form, the browser's tab still carries the Material Request's title. |
+| D, two shops and markets | 15 | 3 | Preparing the second shop for Togo, the delivery part lists the set-up for Ghana and says nothing about Togo, which has none. Back at the first shop, the list "Also prepared for this product" gave the second shop 10 of 10 search phrases when it had 3; Step 3's question, opened afterwards, said 3. A word-for-word copy of one shop's words was sent for checking for a second shop without a word about it: the PIM's advice for shared words (PIM Settings, Advise When Shops Share the Same Words) is not ticked on the practice system. |
+
+Seen on the way and not made a line: the box for the reason of Request changes, and every box of ERPNext's own forms, has a label that is not tied to it. On a product sent back, the dark button is still the next open thing of Step 1, not what the reason asks for. After the buyer passes a Material Request on, "What happened" on the request still ends with the line of the sales person. From Step 4 of one shop to Step 4 of the other takes three presses, through Step 3's question.
+
+Not walked by E: correcting what was asked for and sending it again, a reason about one shop's words in one language, a send to the shop that fails, and what the shop shows after the store app's round. Not walked by A: a product that is new to us, a reorder signal beside the two requests, the Purchase Order saved, the goods coming in, the note under the bell that the request's page promises, and telling the customer. Not walked by D: a second seller on the same shop, a place left empty, a delivery wish of the product's own, and a picture done again for one shop.
+
+## Tests B and F
+
+Neither has a script. Test B, receiving, waits for the store app's next slice: on 26 December 2026 goods to receive that no customer's request stands behind were on nobody's first page, so a walk could only reach the Purchase Order by ERPNext's own lists. When the storekeeper's first page lists them, B starts there, from the order every toothbrush set already holds: one carton of the Classic in blue (12 packs of 6, 72 pieces), submitted by the buyer, into that set's own empty arrivals warehouse of the type Receiving, with the shelf "Stores - CB" and the till's prices behind it ([the records](../README.md#the-toothbrush-of-the-staff-path-records-not-a-journey)). Test F, the trade buyer, needs a customer made at the real Medusa by the walk and has not been begun.
 
 ## One walk by hand
 
@@ -65,3 +98,6 @@ The first three words are the login (the part before the @), the size of the scr
 - Some boxes answer only to keys pressed one by one, so the helper types as a person does.
 - After a press, wait for words, not for time. Where a walk does wait for time, it says why beside the line.
 - A walk that makes a record names it so that anybody can tell it is not real, and says so in the table above.
+- Look at the page by hand with `go.js` before writing a line about it, and read the picture of a line that fails before calling it a finding. Three lines of 26 December were wrong before the page was: the search of My Work was held to hide the groups below it, which stay; the form of a Material Request for two customers has "Return to" the list where the form for one has "Return to the request"; and a row of "Goods to order for customers" opens a new Purchase Order, not the Material Request.
+- A press that hands work to somebody else cannot be pressed twice. A walk with such presses takes a set of records of its own and says in the table that a set serves it once.
+- A product's page scrolls inside its own box, so a picture of "the whole page" shows only the window. What was read for a line is in the line's "seen", taken from the page's words.
