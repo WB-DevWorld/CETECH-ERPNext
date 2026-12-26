@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 21:49 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 26 Dec 2026, 22:02 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **26 Dec, 22:02.** 22:02 UTC: other teams' repositories read. Medusa merged its repair for a payment that is declined first and then paid on the same page (its pull request 99). Our new image still waits for its turn in the test queue; staging unchanged.
 - **26 Dec, 21:49.** 21:51 UTC: the full test run of the new image waits behind another test run of the repository. Staging unchanged. The staging WooCommerce connection stays paused (read back 18:24 UTC) while that shop is replaced by a fresh copy.
 - **26 Dec, 21:32.** 21:34 UTC: image of PIM 0.39.1 with store app 0.33.0 built (Suite image run 52010936695, success); full test run started (Integration run 52011756413). Staging unchanged.
 - **26 Dec, 21:26.** 21:22 UTC: PIM v0.39.1 and store app v0.33.0 tagged (the guided staff pages in both apps). Image being built on a branch (Suite image run 52010936695); the full test run follows, then staging after notice to the other teams. Staging is still on PIM 0.38.0 and store app 0.32.0.
