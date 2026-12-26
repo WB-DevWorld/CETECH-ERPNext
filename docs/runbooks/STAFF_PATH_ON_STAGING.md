@@ -156,10 +156,13 @@ RUN="cd /home/frappe/frappe-bench/sites && ../env/bin/python /tmp/suite/staff/re
 docker exec $B bash -c "$RUN"                       # 1. dry run: reads only
 docker exec $B bash -c "$RUN --apply"               # 2. after a backup. The owner's yes of 26 Dec 2026 covers staging, and production with its update
 docker exec $B bash -c "$RUN"                       # 3. once more: nothing is left to change
+# 4. read the rule back: Role Permission Manager, Address, level 0, Stock User and Stock Manager: Read ticked and nothing else
 
 docker exec $B bash -c "$RUN --take-back --apply"   # the way back: removes the rule where it gives reading only
 docker exec -u root $B rm -rf /tmp/suite            # when done
 ```
+
+**If the first version of the script was applied on the site** (26 December 2026, before its correction): the two roles hold Read and Export on Address, because Frappe ticks Export on a new rule by itself and the first version left it. Copy the script from `main` again and run the same three lines: the dry run names Export on each rule, `--apply` unticks it, and the second dry run finds nothing. Then read the rules back as in line 4.
 
 **How to check.** As the test login that holds only Stock User: Orders and Shops, an order under Orders to pack, **Make its Delivery Note**. Before the rule: ERPNext's refusal, which names the Address. After it: a new Delivery Note with **Save the draft Delivery Note**, then **Send it out**, which asks "Send it out? After this, Delivery Note ... cannot be changed, only cancelled." and ends at "Nothing more needs doing". Write down which of the two the login met.
 

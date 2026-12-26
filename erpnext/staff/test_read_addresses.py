@@ -86,6 +86,54 @@ class Giving(unittest.TestCase):
 		self.assertIn("a person", words)
 
 
+class WhatFrappeTicksByItself(unittest.TestCase):
+	"""Frappe ticks Export on every new rule. The first version of this script left it ticked, on the
+	practice system and wherever it was applied: found 26 Dec 2026 by reading the rule back."""
+
+	BY_ITSELF = ("export",)
+
+	def test_a_rule_as_frappe_makes_it_is_narrowed_to_reading(self):
+		as_made = [*ADDRESS, rule("Stock User", custom=1, read=1, export=1)]
+		kind, words = ra.decide("Stock User", ROLE, as_made, RIGHTS, self.BY_ITSELF)
+		self.assertEqual(kind, "narrow")
+		self.assertIn("export", words)
+
+	def test_a_rule_that_gives_reading_only_is_right(self):
+		ours = [*ADDRESS, rule("Stock User", custom=1, read=1)]
+		self.assertEqual(ra.decide("Stock User", ROLE, ours, RIGHTS, self.BY_ITSELF)[0], "right")
+
+	def test_a_rule_a_person_gave_more_to_is_never_narrowed(self):
+		theirs = [*ADDRESS, rule("Stock User", custom=1, read=1, export=1, write=1)]
+		self.assertEqual(ra.decide("Stock User", ROLE, theirs, RIGHTS, self.BY_ITSELF)[0], "right")
+		printing = [*ADDRESS, rule("Stock User", custom=1, read=1, print=1)]
+		self.assertEqual(ra.decide("Stock User", ROLE, printing, RIGHTS, self.BY_ITSELF)[0], "right")
+
+	def test_a_rule_of_erpnext_itself_is_never_narrowed(self):
+		# Not the site's own rule: ERPNext's, whatever it ticks.
+		standard = [*ADDRESS, rule("Stock User", custom=0, read=1, export=1)]
+		self.assertEqual(ra.decide("Stock User", ROLE, standard, RIGHTS, self.BY_ITSELF)[0], "right")
+
+	def test_what_counts_as_ticked_by_itself_is_all_or_nothing(self):
+		as_made = rule("Stock User", custom=1, read=1, export=1)
+		self.assertEqual(ra.by_itself_only(as_made, RIGHTS, self.BY_ITSELF), {"export"})
+		self.assertEqual(ra.by_itself_only(rule("Stock User", read=1), RIGHTS, self.BY_ITSELF), set())
+		more = rule("Stock User", custom=1, read=1, export=1, share=1)
+		self.assertEqual(ra.by_itself_only(more, RIGHTS, self.BY_ITSELF), set())
+		# Where this Frappe ticks nothing by itself, nothing counts.
+		self.assertEqual(ra.by_itself_only(as_made, RIGHTS, ()), set())
+
+	def test_the_way_back_removes_the_rule_as_the_first_version_left_it(self):
+		as_made = rule("Stock User", custom=1, read=1, export=1)
+		kind, words = ra.take_back("Stock User", as_made, RIGHTS, self.BY_ITSELF)
+		self.assertEqual(kind, "remove")
+		self.assertIn("export", words)
+		# Without knowing what Frappe ticks by itself it is left, as before.
+		self.assertEqual(ra.take_back("Stock User", as_made, RIGHTS)[0], "differs")
+		# Export without reading is nobody's default: a person made it so.
+		odd = rule("Stock User", custom=1, export=1)
+		self.assertEqual(ra.take_back("Stock User", odd, RIGHTS, self.BY_ITSELF)[0], "differs")
+
+
 class TheWayBack(unittest.TestCase):
 	def test_the_rule_that_gives_reading_only_is_removed(self):
 		ours = rule("Stock User", custom=1, read=1)
