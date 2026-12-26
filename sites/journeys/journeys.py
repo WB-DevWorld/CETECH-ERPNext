@@ -776,6 +776,8 @@ def goods_are_bought_for_a_request():
     taken_in(first)
     places = (shelf(code, RECEIVING), shelf(code, DAMAGED), shelf(code))
     check(places == (8, 2, 0), "checked and taken in: eight wait, two are put aside as damaged, none on the shelf yet", places)
+    signs = tuple(frappe.db.get_value("Warehouse", place, ["warehouse_type", "is_rejected_warehouse"]) for place in (RECEIVING, DAMAGED))
+    check(signs == (("Receiving", 0), (None, 1)), "ERPNext can tell both places from a shelf without reading a name: where goods wait is of the Warehouse Type Receiving, and where the damaged ones lie is a rejected warehouse", signs)
     told_to = frappe.get_all("Email Queue Recipient", filters={"parent": ("in", emails_about(request))}, pluck="recipient")
     check(told_to == [login("sales")], "ERPNext writes to the person who asked that goods have come", told_to)
     send_stock()

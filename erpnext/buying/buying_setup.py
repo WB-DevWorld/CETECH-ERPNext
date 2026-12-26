@@ -26,11 +26,18 @@ Seven steps. Each can be run alone with --only, and each leaves what a person se
   warehouses  Two warehouses for each company named, beside its "Stores":
                 "Goods Received, To Check"  goods wait here from the delivery until a person has
                                             counted and checked them, then a Stock Entry (Material
-                                            Transfer) moves them to the shelf;
+                                            Transfer) moves them to the shelf. Its Warehouse Type is
+                                            "Receiving";
                 "Damaged on Arrival"        a rejected warehouse, for what arrived broken or wrong.
               Neither is sold from: a till sells from the warehouse on its own profile, a WooCommerce
               shop counts only the warehouses chosen on its Store Connection, and a Medusa shop only the
               warehouse its stock location names.
+              The Warehouse Type "Receiving" is made when the site has none of that name. ERPNext
+              gives a type no rule of its own (it knows only Transit): the type is the sign by which
+              another program can tell this warehouse from a shelf without reading its name, as the
+              tick Is Rejected Warehouse tells it of the other. The store app refuses a warehouse of
+              this type as a shop's shelf. A "Goods Received, To Check" that is there without a type
+              gets it; one a person gave another type is listed and left.
   market      The Supplier Group "Market purchases" and the Supplier "Market purchase (cash)", with both
               ticks that allow a Purchase Invoice without a Purchase Order and without a Purchase
               Receipt. Where Buying Settings demand an order and a receipt first (step E3 of
@@ -81,6 +88,11 @@ TO_CHECK = "Goods Received, To Check"
 DAMAGED = "Damaged on Arrival"
 # name -> whether it is a rejected warehouse
 WAREHOUSES = {TO_CHECK: 0, DAMAGED: 1}
+# The Warehouse Type of the place where goods wait to be checked. ERPNext knows no such type by itself.
+RECEIVING = "Receiving"
+RECEIVING_IS = "Goods that have arrived and wait to be counted and checked. Nothing is sold from a warehouse of this type."
+# name -> the Warehouse Type it carries; a warehouse not named here is given none
+TYPES = {TO_CHECK: RECEIVING}
 
 MARKET_GROUP = "Market purchases"
 MARKET_SUPPLIER = "Market purchase (cash)"
@@ -180,6 +192,17 @@ def warehouse_problem(have, rejected, company):
 	if not rejected and have.get("is_rejected_warehouse"):
 		return "is marked as a rejected warehouse, and goods that wait for the check are not rejected"
 	return None
+
+
+def type_plan(have, wanted):
+	"""have: the Warehouse Type an existing warehouse carries, or nothing; wanted: the one this script gives it, or
+	None. Returns (the type to set or None, why it is left or None). A type a person chose is never replaced."""
+	have = (have or "").strip()
+	if not wanted or have == wanted:
+		return None, None
+	if have:
+		return None, f"has the Warehouse Type {have}, not {wanted}"
+	return wanted, None
 
 
 def unit_problem(have):
@@ -381,21 +404,40 @@ def shelf_parent(frappe, company, abbr):
 	return parent
 
 
+def ensure_receiving_type(frappe, run):
+	"""The Warehouse Type that tells the place where goods wait to be checked from a shelf."""
+	if frappe.db.exists("Warehouse Type", RECEIVING):
+		run.ok(f"warehouse type {RECEIVING}")
+		return
+	run.change(f"warehouse type {RECEIVING}, for goods that wait to be counted and checked")
+	if run.apply:
+		frappe.get_doc({"doctype": "Warehouse Type", "name": RECEIVING, "description": RECEIVING_IS}).insert()
+
+
 def ensure_warehouses(frappe, run, company):
 	abbr = frappe.get_cached_value("Company", company, "abbr")
 	parent = None
 	for name, rejected in WAREHOUSES.items():
 		warehouse = f"{name} - {abbr}"
-		have = frappe.db.get_value("Warehouse", warehouse, ["company", "is_group", "disabled", "is_rejected_warehouse"], as_dict=True)
+		fields = ["company", "is_group", "disabled", "is_rejected_warehouse", "warehouse_type"]
+		have = frappe.db.get_value("Warehouse", warehouse, fields, as_dict=True)
 		if have:
 			problem = warehouse_problem(have, rejected, company)
-			if problem:
-				run.differ(f"warehouse {warehouse}", f"{problem}; left")
+			give, left = type_plan(have.get("warehouse_type"), TYPES.get(name))
+			if problem or left:
+				run.differ(f"warehouse {warehouse}", f"{problem or left}; left")
+			elif give:
+				run.change(f"warehouse {warehouse}: Warehouse Type {give}")
+				if run.apply:
+					doc = frappe.get_doc("Warehouse", warehouse)
+					doc.warehouse_type = give
+					doc.save()
 			else:
 				run.ok(f"warehouse {warehouse}")
 			continue
 		parent = parent or shelf_parent(frappe, company, abbr)
-		run.change(f"warehouse {warehouse} under {parent}" + (", rejected warehouse" if rejected else ""))
+		kind = (", rejected warehouse" if rejected else "") + (f", Warehouse Type {TYPES[name]}" if name in TYPES else "")
+		run.change(f"warehouse {warehouse} under {parent}{kind}")
 		if run.apply:
 			frappe.get_doc(
 				{
@@ -404,6 +446,7 @@ def ensure_warehouses(frappe, run, company):
 					"company": company,
 					"parent_warehouse": parent,
 					"is_rejected_warehouse": rejected,
+					"warehouse_type": TYPES.get(name),
 					"is_group": 0,
 				}
 			).insert()
@@ -532,6 +575,7 @@ def run_all(frappe, run, companies, steps, wanted, groups):
 	if "levels" in steps:
 		ensure_levels(frappe, run, companies, wanted)
 	if "warehouses" in steps:
+		ensure_receiving_type(frappe, run)
 		for company in companies:
 			ensure_warehouses(frappe, run, company)
 	if "market" in steps:
