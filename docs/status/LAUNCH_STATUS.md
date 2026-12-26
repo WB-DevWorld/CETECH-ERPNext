@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 18:49 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 26 Dec 2026, 19:02 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **26 Dec, 19:02.** On staging, orders of the Medusa shops are read by the clock again since 18:58 UTC (only orders placed from 26 December). Other teams' repositories read at 19:02.
 - **26 Dec, 18:49.** Read on production (nothing changed): rounds meant for every minute run every four minutes there too, and no selling company has an address on file, which a courier shipment needs. Both go into the list for the production update. Waiting for the staff path's two pull requests to merge before the next pair is cut.
 - **26 Dec, 18:32.** Matlao's customer request door is open on staging since 18:31 UTC (own login with one role; checked with its key). Other teams' repositories read at 18:32.
 - **26 Dec, 18:25.** Delivery trial with the Delivery Engine's staging shop finished 18:24 UTC: delivery order went processing, dispatched with tracking, delivered, each sent at the first attempt; the pickup order was left alone as intended; sending to that shop is off again. Found: rounds meant for every minute run every four minutes on staging (scheduler default); a courier Shipment is refused when the company has no address. Not tried: Ready to Collect, riders' trips.
