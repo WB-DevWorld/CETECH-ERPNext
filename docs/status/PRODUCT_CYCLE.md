@@ -9,7 +9,7 @@ What the owner asked for on 26 December 2026: one product, from the moment a cus
 - **Walked**: done from end to end on the practice system ([`sites/journeys`](../../sites/journeys/README.md)), as the staff who do it, with a real Medusa and ERPNext's own books.
 - **On staging** and **on production**: said only when it was put there and looked at there.
 
-**State on 26 December 2026.** Everything on this page is built and in main of its repository, unreleased, except the one piece named under "Waits for the owner's merge". It is meant for PIM 0.37.0 and Commerce Bridge 0.31.0, for staging first. **Walked:** 233 of 233 checks in 29 journeys, with both apps as in their pull requests of that day (PIM 133, Commerce Bridge 147). **On staging: nothing. On production: nothing.** Staging could not be reached that day.
+**State on 26 December 2026.** Everything on this page is built and in main of its repository, unreleased, except the one piece named under "Waits for the owner's merge". It is meant for PIM 0.37.0 and Commerce Bridge 0.31.0, for staging first. **Walked:** 233 of 233 checks in 29 journeys, with both apps exactly as they stand on their main branches since that day's merges (PIM `58accb4`, Commerce Bridge `d75b1a7`). **On staging: nothing. On production: nothing.** Staging could not be reached that day.
 
 Every new function starts off, or acts only when a person uses it. With every new box left as it is, a shop is sent exactly what it was sent before.
 
