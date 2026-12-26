@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 13:41 Ghana time (UTC).** Other teams' repositories last read: 13:23.
+**Last update: 26 Dec 2026, 13:51 Ghana time (UTC).** Other teams' repositories last read: 13:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -9,13 +9,13 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Place | PIM | Bridge | State |
 |---|---|---|---|
 | Production | 0.30.0 | 0.23.0 | Since 24 Dec, 10:44. All checks passed, every new function off. The first hourly round to Medusa ran at 11:00 without an error. Not proved there yet: sending a product to Medusa, an order, a till sale |
-| Staging | 0.37.0 | 0.31.1 | Since 26 Dec, 13:07, after the opening version (0.34.0 with 0.28.1) ran there from 12:58. Checked by the launch thread: no new errors, no skipped patch, record counts the same, staff sign-in with AccessLobby on. Timed jobs are still off there, so nothing goes to staging Medusa by itself yet |
+| Staging | 0.37.0 | 0.31.1 | Since 26 Dec, 13:07, after the opening version (0.34.0 with 0.28.1) ran there from 12:58. Checked by the launch thread: no new errors, no skipped patch, record counts the same, staff sign-in with AccessLobby on. Timed jobs run there since 13:44 |
 
 ## In progress
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 26 Dec, 13:41 |
+| Work | State, 26 Dec, 13:51 |
 |---|---|
 | Opening of the shops | See the launch status |
 | The opening version | **Changed on 26 Dec:** the owner decided that the shops open with our latest version. The final pair is cut at 17:00 UTC on 26 Dec; its numbers follow here. PIM 0.34.0 with Bridge 0.28.1 (rehearsed, 2,604 tests) ran on staging from 12:58 to 13:07 and is no longer the plan |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **26 Dec, 13:51.** Timed jobs run on our staging since 13:44. The first round sent 16 changes to staging Medusa, none refused (by the launch thread); other teams may walk against our staging. Regular order reading is not on there yet, and the door for customers' requests is still off. PIM 0.37.0 with Bridge 0.31.1 was rehearsed on a copy of production: 60 checks passed, the upgrade itself sent nothing to a shop.
 - **26 Dec, 13:41.** Timed jobs on our staging are being started (the owner said yes, by the launch thread): 16 changes go to staging Medusa at the first rounds, among them 8 stock figures of which 6 are 0. **The owner decided that the shops open with our latest version, not with PIM 0.34.0 and Bridge 0.28.1; the final pair is cut at 17:00 UTC today.** Both are announced on [AccessLobby issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367). Proposed to the storefront team on issue 206: a walk of the product cycle on staging on Tuesday 29 December.
 - **26 Dec, 13:19.** **Staging runs PIM 0.37.0 with Bridge 0.31.1 since 13:07**, checked clean; "done" is on AccessLobby issue 367 and the server is free (23 GB free on the main disk). On for the staging Medusa connection: Ready to Collect, a paid order submitted by itself, new products held until a delivery set-up is checked; the door for customers' requests is being switched on, its logins are not made yet. Timed jobs on staging are still off. The teams were told on issues 202, 205, 206 and 121; Bridge issue 143 is closed. Asked Matlao whether more product details may be sent on staging.
 - **26 Dec, 13:04.** **Staging runs the opening version, PIM 0.34.0 with Bridge 0.28.1, since 12:58** (by the launch thread, checked 13:01: no new errors, record counts the same, new functions off). 24 GB free on the shared server's main disk afterwards. The second image, PIM 0.37.0 with Bridge 0.31.1, follows after a fresh backup. Production is not touched.
