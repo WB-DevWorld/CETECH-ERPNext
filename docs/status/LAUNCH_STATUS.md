@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 16:49 Ghana time (UTC).** Other teams' repositories are read every half hour. Opening: planned for Monday 28 December 2026.
+**Last update: 26 Dec 2026, 16:54 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **26 Dec, 16:54.** Top line corrected: the launch has moved from 28 December and has no date yet; no production update on Sunday 27 December.
 - **26 Dec, 16:49.** No change since 16:42: staging on PIM 0.38.0 with store app 0.32.0, waiting for the first slice of the guided staff path to be merged and green.
 - **26 Dec, 16:42.** Seven test logins, one per kind of staff, exist on staging and sign in. Found with them: storekeeper, buyer, sales and accounts land in the Helpdesk instead of at their work; given to the work on the guided staff path.
 - **26 Dec, 16:32.** On staging the customer request door is open for the CETECH web store's shop since 16:32 UTC (own login with one role; checked with its key: 404 for an unknown request, 403 without a key). The first hourly round after the update sent 0 changes and was refused 0.
