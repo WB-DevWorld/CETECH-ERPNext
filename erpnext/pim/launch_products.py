@@ -26,6 +26,11 @@ Run from the bench's `sites` folder, as plain Python (never with bench console),
 
 Without --apply it does all the work, says what it would make, and takes everything back.
 
+--refresh changes products that are there already so that their words, key features and details follow
+the file again, and makes nothing new. It leaves out, with the reason, a product that is approved, one
+in sizes or kinds, and one a person has changed since it was loaded. Pictures, prices and the stage
+stay as they are.
+
 Options: --only all (every product of the file marked "ready"); --surface <PIM Sales Surface code>;
 --prices "<price list>" (default Standard Selling), where each Item must have a price in its own unit.
 
@@ -52,6 +57,7 @@ VALUE_FIELD = {
 }
 KINDS = (*VALUE_FIELD, "Select", "Measurement")
 MAIN, OTHER = "primary_image", "alternate_image"
+OPEN_STATES = ("Draft", "Enrichment", "Ready for Review")
 
 
 # ---------------------------------------------------------------- decisions (no database)
@@ -207,7 +213,7 @@ def brands(products):
 
 def parse(argv):
 	opts = {"--content": "", "--only": "", "--surface": "", "--prices": PRICES}
-	site, flags = None, {"--apply": False, "--send": False}
+	site, flags = None, {"--apply": False, "--send": False, "--refresh": False}
 	it = iter(argv)
 	for a in it:
 		if a in flags:
@@ -220,7 +226,9 @@ def parse(argv):
 			site = a
 	if not site or not opts["--content"] or not opts["--only"] or not opts["--prices"]:
 		raise SystemExit(__doc__)
-	return site, flags["--apply"], flags["--send"], opts
+	if flags["--refresh"] and (flags["--send"] or opts["--surface"]):
+		raise SystemExit("--refresh changes words only: leave out --send and --surface")
+	return site, flags["--apply"], flags["--send"], opts | {"--refresh": flags["--refresh"]}
 
 
 # ---------------------------------------------------------------- on the site
@@ -416,6 +424,94 @@ def make_product(frappe, content, product, surface, send):
 	return doc.name, left
 
 
+def same_details(rows, wanted):
+	"""Whether a product's details say what the file says, in any order."""
+	fields = ("attribute", "value_option", "measurement_value", "measurement_uom", *VALUE_FIELD.values())
+
+	def plain(row):
+		# An empty number box reads 0 on the site and is not in the file's row at all.
+		values = (row.get(field) or "" for field in fields)
+		return tuple(f"{value:g}" if isinstance(value, int | float) else str(value) for value in values)
+
+	return sorted(plain(row) for row in rows) == sorted(plain(row) for row in wanted)
+
+
+def refresh_product(frappe, content, product):
+	"""Makes one loaded product follow the file again. Returns its PIM code and what was changed."""
+	from cetech_pim.services import simple
+	from cetech_pim.services.description_html import clean_long
+	from cetech_pim.services.locales import primary_locale
+
+	name = frappe.db.get_value("PIM SKU", {"erp_item": product["item"], "enabled": 1}, "product_model")
+	if not name:
+		raise ValueError("it is not in the PIM yet: load it first")
+	if product.get("versions"):
+		raise ValueError("it comes in sizes or kinds: change it in the PIM")
+	doc = frappe.get_doc("PIM Product Model", name)
+	text = frappe.get_doc("PIM Localized Content", {"product_model": name, "locale": primary_locale()})
+	attributes = {a["code"]: a for a in content["attributes"]}
+	rows = [value_row(a, v, attributes) for a, v in product["details"].items()]
+	words = {box: product[box].strip() for box in ("title", "short_description", "long_description")}
+	features = [line.strip() for line in product.get("key_features", [])]
+	held = [row.benefit_text for row in sorted(text.benefits, key=lambda row: (row.sort_order or 0, row.idx))]
+
+	off = [box for box, value in words.items() if (clean_long(text.get(box)) != clean_long(value) if box == "long_description" else (text.get(box) or "") != value)]
+	if features and features != held:
+		off.append("key_features")
+	if not same_details(doc.attribute_values, rows):
+		off.append("details")
+	if doc.product_name != product["name"]:
+		off.append("name")
+	if not off:
+		return name, []
+	if doc.editorial_state not in OPEN_STATES:
+		raise ValueError(f"its {', '.join(off)} differ, but it is {doc.editorial_state}: change it in the PIM")
+	if {doc.modified_by, text.modified_by} != {"Administrator"}:
+		raise ValueError(f"its {', '.join(off)} differ, but a person has changed it since it was loaded: change it in the PIM")
+
+	waiting = doc.editorial_state == "Ready for Review"
+	if waiting:
+		# The PIM locks the words of a product that waits for its check, so it steps back and returns.
+		simple.send_back(name, f"Brought in line with the content file: {', '.join(off)}.")
+		doc.reload()
+		text.reload()
+	text.update(words)
+	if "key_features" in off:
+		text.set("benefits", [{"benefit_text": line, "sort_order": n * 10} for n, line in enumerate(features, 1)])
+	text.save()
+	doc.reload()
+	doc.product_name = product["name"]
+	if "details" in off:
+		doc.set("attribute_values", rows)
+	doc.save()
+	if waiting:
+		problems = simple.send_for_check(name)["problems"]
+		if problems:
+			raise ValueError("; ".join(problems))
+	return name, off
+
+
+def refresh(frappe, run, content, products):
+	from frappe.utils import strip_html
+
+	for number, product in enumerate(products):
+		label = f"{product['item']} {product['title']}"
+		point = f"refresh_product_{number}"
+		frappe.db.savepoint(point)
+		try:
+			if product.get("verdict") != "ready":
+				raise ValueError("the content file does not mark it ready")
+			name, off = refresh_product(frappe, content, product)
+		except (frappe.ValidationError, frappe.PermissionError, ValueError) as error:
+			frappe.db.rollback(save_point=point)
+			run.differ(label, f"left as it is: {' '.join(strip_html(str(error)).split())}")
+			continue
+		if off:
+			run.change(f"{label}: product {name}, {', '.join(off)}")
+		else:
+			run.ok(f"{label}: product {name}")
+
+
 def main(argv):
 	site, apply, send, opts = parse(argv)
 	with open(opts["--content"], encoding="utf-8") as handle:
@@ -433,6 +529,9 @@ def main(argv):
 	run = Run(apply)
 	try:
 		frappe.set_user("Administrator")
+		if opts["--refresh"]:
+			refresh(frappe, run, content, products)
+			products = []
 		surface = opts["--surface"]
 		if surface and not frappe.db.get_value("PIM Sales Surface", surface, "enabled"):
 			raise SystemExit(f"REFUSED: no sales surface {surface} in use here. Nothing done")
