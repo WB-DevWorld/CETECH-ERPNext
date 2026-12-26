@@ -63,6 +63,22 @@ On 26 December 2026 the launch work put PIM 0.37.0 with Commerce Bridge 0.31.1 o
 - **The door for customers' requests knew one login and one company for a whole store.** The staging Medusa store holds two shops, built by two teams, and is paid for three companies. Giving it the one Company for Orders that the door asked for was refused, because the connection's sales surfaces all sell for one company while accounts of two more are listed; the advice in the refusal could not be followed, since those two sell from their stock locations alone. And had it been saved, both teams would have held the same key and every request would have gone into one company's books.
 - **The repair.** Each shop's line under Sales Channel for Each Medusa Sales Channel names its own login and the shop or store its requests are for; the company is the one that shop or store belongs to, and the store itself needs none. A shop reads, changes, finishes and takes back its own lines only. On a Medusa store an account of another company is no longer refused. Nothing changes in what a shop sends. **Built and walked** on the practice system (`two_shops_of_one_store_each_have_their_own_door`); not on staging.
 
+## What the owner's walk of staging found, and the guided staff path
+
+On 26 December 2026 the owner walked staging himself and found that every function above was there and that staff still had to guess: what to do next, which of many buttons and links to press, and how to go back. The checks on this page had called functions; nobody had walked the screens as the staff who use them. The launch moved for it, and has no date until he has walked the repaired pages on staging.
+
+What was built for it that day, and how far each part is. Nothing of it is released or on staging when this is written.
+
+| Part | Where | How far |
+| --- | --- | --- |
+| A product's page as Step 1 to 4 and Review and publish: one step at a time, one main button named by what it does, "Back to Step n" and a separate "Return to My Work", the step in the address, Step 3 one shop and market at a time | cetech_pim pull request 139 (decision D81) | Built. Walked in a browser on the practice system as an Editor, a Reviewer and a Manager, with made-up toothbrush products |
+| From a customer's request to the goods: each person's lists on the first page, a request's own page, a box on Material Request, Purchase Order and Purchase Receipt | cetech_commerce_bridge pull request 163 | Built. The first page walked as storekeeper, buyer, head of buying, sales and accounts |
+| Each person's part of an order from paid to handed over, and two answers for the PIM's page (how a shop delivers, how far a product is at each shop) | the same pull request | Built. Looked at in a browser with made-up orders |
+| The first page each staff role meets after sign-in, and the made-up toothbrush for the walks | [`erpnext/staff/first_pages.py`](../../erpnext/staff/README.md), [the page for staging](../runbooks/STAFF_PATH_ON_STAGING.md), [`sites/journeys/toothbrush.py`](../../sites/journeys/README.md) | Applied on the practice system. Not run on staging |
+| The owner's tests of the path: C (safe movement) and G (real navigation) as scripts that press only what a person sees | [`sites/journeys/walk`](../../sites/journeys/walk/README.md) | C: 27 of 27 on the final page. G: last run before the final repairs, 21 of 26. Tests A, B, D, E and F have no script yet |
+
+Still wrong and known: goods to receive and buying requests that no customer's request stands behind are on nobody's first page; a till cashier has no way to the till from sign-in; an order the shop cancelled after its Sales Order offers the wrong main button; a reviewer gets no notification, My Work shows the product; a login without a PIM role that opens a product's link gets Frappe's own refusal. An unaided trial by real staff has not been run.
+
 ## Not proven
 
 - Anything on production. On staging: the versions are there and most functions are switched on (the launch work's report of 26 December), but none was tried on screen there, the timed jobs were off, and the door for customers' requests is off until the release after 0.31.1. The first walk on screen there is planned with the CETECH web shop's team, from 29 December 2026: [Walking the product cycle on staging](../runbooks/CYCLE_WALK_ON_STAGING.md).

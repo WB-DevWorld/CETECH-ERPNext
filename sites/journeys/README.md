@@ -134,6 +134,44 @@ The lesson is about the practice system as much as the code: its store named two
 - The store app refusing a warehouse of the type Receiving as a shop's shelf. On 26 December it still took one; the type is set by [`erpnext/buying`](../../erpnext/buying/README.md), and the store app's part was being added that day.
 - Four things that were being repaired or added in the apps while this walk was done, and were not in their folders yet: a delivery wish for one sales channel, and wishes told without the hold box; a shop taking its line back with `quantity: 0` (walked since the third walk); the Delivery Engine's own last day to collect; goods bought at the market no longer counted as coming.
 
+## The toothbrush of the staff path: records, not a journey
+
+26 December 2026. The owner's proof of the guided staff path ([the walk on staging](../../docs/runbooks/STAFF_PATH_ON_STAGING.md) has his tests A to G in short) uses one made-up toothbrush that comes in two colours, among enough look-alikes that the first row of a list is never the right one by luck. `toothbrush.py` puts those records on a practice system that `start.sh` built. It walks nothing and checks nothing: the tests are a person's work, or a browser's, through the pages.
+
+```bash
+docker exec -w /home/frappe/frappe-bench/sites journeys-bench \
+  ../env/bin/python -W ignore /suite/sites/journeys/toothbrush.py journeys.localhost --this-is-a-test-site
+```
+
+It makes only what is missing, by name, as the login whose work it is and with the functions behind the pages. A second run makes nothing, and a record a person has walked on with is left as that person left it. A walk uses things up: general details are finished once and a carton is received once. `--again 2` makes the five toothbrushes, their stock items, the arrivals warehouse, the order, the quantity steps and the second seller's prices a second time, with "2" in every name (`Journeys toothbrush Classic 2`, `J-TB2-CLA-BLUE`, `Journeys Toothbrush Arrivals 2 - CB`). On a system whose bench reads the suite from another folder than yours, copy `sites` into the container first (`docker cp sites journeys-bench:/tmp/mine/`) and run the copy.
+
+| Record, by its exact name | What it is | Tests |
+|---|---|---|
+| Product **Journeys toothbrush Classic**; stock items `J-TB-CLA-BLUE` and `J-TB-CLA-GREEN` | The toothbrush of the proof, at "nothing done but its name": kind `j_toothbrush` with the colour choice `j_colour` (blue, green), no photo, no version chosen yet. Its two stock items are there for the walk to take up, each kept in pieces | A, B, C, G |
+| **Journeys toothbrush Compact** (`J-TB-COM-...`) | Photos only: four drawn photos from a start with photos (the pack from the front and the back, the brush from the front and the side), nothing else | C, G |
+| **Journeys toothbrush Travel** (`J-TB-TRA-...`) | General details done: both versions, three ways of selling, a company SKU for Consolidated Businesses on each | C, G |
+| **Journeys toothbrush Sensitive** (`J-TB-SEN-...`) | As Travel, and the words for Ghana in English written, with ten search phrases, and approved for the Matlao shop | C, D, E |
+| **Journeys toothbrush Whitening** (`J-TB-WHI-...`) | Sent for checking: it waits for the Reviewer | E, G |
+| Eight look-alikes: **Journeys toothbrush Kids**, **Charcoal** and **Journeys toothpaste Classic** (drafts) and **Journeys electric toothbrush** (sent for checking), all by `editor`; **Journeys toothbrush Bamboo**, **Classic Soft** (drafts), **Journeys tooth floss** (its words for Ghana wait for a Manager) and **Journeys toothbrush holder** (sent for checking), all by `editor_two`. Stock items `J-TC-TOOTHPASTE-CLASSIC`, `J-TC-ELECTRIC-TOOTHBRUSH`, `J-TC-TOOTH-FLOSS`, `J-TC-TOOTHBRUSH-HOLDER` | So that every list holds several rows that look right: an Editor's unfinished work, a Reviewer's and a Manager's queue, and a search for "toothbrush" | A, C, E, G |
+| Photos without a name, by `editor_two` (file `journeys-photos-without-a-name.png`) | A start from photos that nobody finished, in another person's name | C, G |
+| On every toothbrush stock item: units **Piece**, **Pack** (6) and **Carton** (72), bought by the carton; barcodes `<code>-P` for the piece and `<code>-6` for the pack | A carton of 12 packs of 6 pieces. In the PIM the ways of selling are 1 piece, **Pack of 6** and **Carton of 72** | B, F |
+| Warehouse **Journeys Toothbrush Arrivals - CB** | Empty, of the type Receiving, for this carton alone: what arrives there can be counted without any other goods in the way. The shelf **Stores - CB** holds none of the toothbrushes either | B |
+| Purchase Order of `buyer` for 1 Carton of `J-TB-CLA-BLUE` at 216.00 from the practice supplier, into the arrivals warehouse, submitted | The receipt path for one good carton: receive 72 pieces, move them to the shelf. A part or damaged delivery is the walk's own doing | A, B |
+| Till **Consolidated Businesses Till** (it was there; sells from Stores - CB) with prices on the shop's list: piece 6.00, pack 33.00 for every toothbrush but `J-TB-CLA-GREEN`, which has none | The till can sell a pack by its barcode once the goods are on the shelf. Until then: no stock. The green one: no price | B |
+| Pricing Rules **Journeys toothbrush, J-TB-CLA-BLUE from 11 to 20** (5% off) and **from 21 to 30** (10% off) | The last quantity step ends at 30 pieces, so 30 and 31 can be compared | F |
+| Price List **Journeys second seller (incl. VAT)** with piece 6.50 and pack 36.00 for `J-TB-CLA-BLUE` | What CETECH Ghana, the second company, asks in the same shop. Nothing reads it until a System Manager adds the lines of Who Sells in Each Shop | D |
+| PIM Places **ghana** (English) and **togo** (English and French), switched on; the sales surface `medusa_cb` (the Matlao shop) starts its words in Ghana, in English | Words for Ghana in English, and a copy for Togo in French with no location | D, E |
+| Delivery set-up for **Ghana** on the practice store, checked (the one an earlier journey left; made only where none counts). **None for Togo** | A destination with a delivery set-up and one without | D |
+| Login `editor_two` (PIM Editor) | A second Editor: two people at one field, and drafts that are somebody else's | C, G |
+
+The password of every login is the practice one in `prepare.py`. The people: `editor`, `editor_two`, `reviewer`, `manager` (PIM); `sales`, `owner_staff`, `cashier`; `buyer`, `buying_manager`; `storekeeper`, who is the warehouse receiver (Stock User and Quality Manager: receipts, inspections, moves to the shelf); `accounts`; `prices`, who may set a selling price; `system`.
+
+**Left as it was, on purpose.** No box on the shop's connection and none in PIM Settings is ticked: holding a new product for want of a delivery set-up, several companies selling one product, saying where wholesale begins and each shop's own words are as the system had them, so a walk sees the real switch and ticks it as the person who may. No second till: the journeys take the newest till of the shop company, and a new one would become theirs. No re-order level on a toothbrush: ERPNext's daily look, which a journey calls, would raise a request for it on a system others share; the walk gives `J-TB-CLA-BLUE` its level when it gets there. No customer's request, no receipt, no sale, no order and no payment: those are the tests themselves. And nothing on the Classic says that it is meant for an online shop: the PIM holds no such answer before a shop is chosen for a product, which is the walk's third step.
+
+**Not there at all.** Anything an AI provider does (a delayed answer after changing market in C, one picture done again in D): the practice system has no key and no stand-in. A failed till check (B) and a send that fails (E) are faults to bring about, not records; `store_line.py` cuts the line to Medusa. A trade buyer (F) is made at Medusa by the walk.
+
+**How far this is proven.** Run on the shared practice system on 26 December 2026 with the PIM's and the store app's working folders of that hour (PIM after 0.38.0 with the staged product page unfinished, store app 0.32.0). A second run made nothing. Read back as the people: the Editor's unfinished work held the look-alikes before the Classic, the Reviewer's queue three products, the Manager's the floss; the till's own search found the piece at 6.00 and the pack at 33.00 by their barcodes, with no stock, and the green one without a price. `--again` was tried with everything rolled back, not kept. No test of A to G was walked with these records by this file's author.
+
 ## The files
 
 | File | What it does |
@@ -143,9 +181,10 @@ The lesson is about the practice system as much as the code: its store named two
 | `medusa.py` | What a shopper, the shop's staff and Paystack do at Medusa |
 | `pretend.py` | The pretend Paystack, and the place where Medusa's messages arrive |
 | `store_line.py` | The line between the Bridge and Medusa, which a journey can cut |
+| `toothbrush.py` | The records of the staff path's proof: one toothbrush in five states, its look-alikes, its carton on order. Not a journey |
 | `journeys.py`, `till_screen.js` | The journeys |
 
-Both scripts that write refuse a site without `allow_tests`. The keys in these files are the made-up ones of Medusa's own test workflow.
+The scripts that write refuse a site without `allow_tests`. The keys in these files are the made-up ones of Medusa's own test workflow.
 
 ## Things that cost time
 
