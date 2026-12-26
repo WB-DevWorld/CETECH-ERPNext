@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 17:26 Ghana time (UTC).** Other teams' repositories last read: 17:23.
+**Last update: 26 Dec 2026, 17:45 Ghana time (UTC).** Other teams' repositories last read: 17:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 26 Dec, 17:26 |
+| Work | State, 26 Dec, 17:45 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
 | The opening version: PIM 0.38.0, Bridge 0.32.0 | Released 26 Dec, after the owner decided that the shops open with our latest version. Rehearsed clean on a copy of production. On staging since 26 Dec, 15:24; not on production |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **26 Dec, 17:45.** **The owner decided who has the say over delivery hours and closed days (17:40):** a shop not connected to ERPNext is changed by its own admins; for a connected shop the ERPNext admins have the final say. Told to all teams on the Delivery Engine's issue 285, with what it changes in today's agreements. Ordering and paying stay open at every hour.
 - **26 Dec, 17:26.** **The first customer's request went through the door on staging at 17:08** (the CETECH shop's dashboard to our ERPNext, a test line in words only), so the door and the shop's login work. Bridge pull request 158 (company settings with exceptions; changes nothing until a value is written) is merged, not released. The Delivery Engine accepts our form for a company's closed days and asks four questions about the address and key; answer being written.
 - **26 Dec, 16:58.** **Read at 16:53.** All four shop-side teams answered the owner's rule on the Delivery Engine's issue 285: nothing stops an order or a payment by hour, weekday or holiday (the Delivery Engine found and repaired two such faults in its plugin). Medusa and Matlao built the real delivery day before paying (drafts, not on any server). The CETECH shop's team has its login for the request door on staging. The Delivery Engine's dev.32 is on its staging shop and it is ready for the trials; the connection from our staging needs a key through the owner. Tool Tracker was told that our production update is not on Sunday.
 - **26 Dec, 16:40.** **The door for customers' requests is open on staging for the CETECH shop since 16:32** (the owner's yes), with a login of its own that the owner passes on privately. The first hourly round on the final pair, at 16:00, sent nothing to the staging Medusa: 12 products, 21 stock levels and the tax lines all unchanged, no errors.
