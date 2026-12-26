@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 23:31 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 26 Dec 2026, 23:35 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **26 Dec, 23:35.** Other teams read. The fresh staging shop belongs to the Delivery Engine team until its line says finished; our connection to it stays switched off. On our own staging, pictures, trial prices and trial stock for the first 50 products are being loaded after a backup.
 - **26 Dec, 23:31.** A trial product was walked on staging from Step 1 to Approved, with two rounds of review; nothing went to a shop. A third repair came from it: a product that was sent back opens where it is wrong (PIM pull request 145, tests running).
 - **26 Dec, 23:28.** The storefront's first 50 products were read in ERPNext: all 50 exist, one has no sellable version yet and some versions have no price. A trial load on staging is being prepared; nothing changed on production.
 - **26 Dec, 23:22.** Two repairs from the walk are written and in their tests: a wrong shop can no longer slip through in Step 2 (PIM pull request 144), and our page files are under the limit again (store app pull request 172). Not released yet.
