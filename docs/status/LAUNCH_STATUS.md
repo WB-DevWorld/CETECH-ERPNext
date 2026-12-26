@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 20:19 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 26 Dec 2026, 20:32 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **26 Dec, 20:32.** Other teams' repositories read at 20:32. No change on staging or production since 20:19; the store app's guided pages are still in their test run.
 - **26 Dec, 20:19.** Production: a check that restores the scheduled jobs' way out by itself runs every five minutes since 20:14 UTC. Waiting for the store app's guided pages (pull request 163) to finish their test run.
 - **26 Dec, 20:13.** Staging: rounds meant for every minute now start about every minute (gaps of 59, 62 and 58 seconds measured after the scheduler value was set at 20:09 UTC). Production: the scheduled jobs' way out to outside services is back since 20:07 UTC, tested, after a backup; no ERPNext container restarted. PIM 0.39.0 is tagged; the store app's guided pages are in their test run again.
 - **26 Dec, 20:02.** Other teams' repositories read at 20:02, nothing new. The store app's guided pages (pull request 163) are in their last test; the pair PIM 0.39.0 with store app 0.33.0 is cut when it merges.
