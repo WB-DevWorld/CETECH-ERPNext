@@ -115,11 +115,25 @@ def in_parts(codes, size=AT_ONCE):
     return [codes[start : start + size] for start in range(0, len(codes), size)]
 
 
+def rule_of(policy, price_list):
+    """What this script sets on a policy, to say truthfully whether a run changed it."""
+    line = next((row for row in policy.price_lists if row.price_list == price_list), None)
+    return (
+        policy.company,
+        int(policy.enabled or 0),
+        policy.margin_basis,
+        float(policy.retail_margin or 0),
+        policy.get("apply_floor"),
+        (line.kind, int(line.prices_include_vat or 0)) if line else None,
+    )
+
+
 def set_policy(frappe, engine, company, price_list, markup, follow):
     names = frappe.get_all(
         "Pricing Policy", filters={"company": company, "item_group": ["is", "not set"], "enabled": 1}, pluck="name"
     )
     policy = frappe.get_doc("Pricing Policy", names[0]) if names else frappe.new_doc("Pricing Policy")
+    before = rule_of(policy, price_list)
     policy.update({"company": company, "enabled": 1, "margin_basis": engine.ON_TOP, "retail_margin": markup})
     line = next((row for row in policy.price_lists if row.price_list == price_list), None)
     if not line:
@@ -128,7 +142,9 @@ def set_policy(frappe, engine, company, price_list, markup, follow):
     if follow:
         policy.apply_floor = engine.APPLY_AND_FOLLOW
     policy.save(ignore_permissions=True)
-    return policy, bool(names)
+    if not names:
+        return policy, "made"
+    return policy, "as it was" if rule_of(policy, price_list) == before else "changed"
 
 
 def main(argv):
@@ -172,8 +188,8 @@ def main(argv):
         rate = engine.vat_rate(frappe._dict(company=company))
         if abs(rate - chosen["--tax"]) > 0.001:
             raise ValueError(f"the sales tax template of {company} adds {rate:g}%, not {chosen['--tax']:g}%: see ../tax/README.md")
-        policy, had = set_policy(frappe, engine, company, price_list, chosen["--markup"], "--follow" in on)
-        say(f"pricing policy: {'changed' if had else 'made'}; markup {chosen['--markup']:g}% on the cost, tax {rate:g}%")
+        policy, state = set_policy(frappe, engine, company, price_list, chosen["--markup"], "--follow" in on)
+        say(f"pricing policy: {state}; markup {chosen['--markup']:g}% on the cost, tax {rate:g}%")
         if policy.extra_percent or policy.extra_amount:
             say("NOTE: this policy also adds an extra cost before the markup; empty those two boxes for the plain rule")
         failed = engine.refresh_many(engine.items_of_policy(policy))

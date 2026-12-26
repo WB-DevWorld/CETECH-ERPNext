@@ -41,5 +41,63 @@ class Lists(unittest.TestCase):
         self.assertEqual(c.in_parts([]), [])
 
 
+class Row:
+    def __init__(self, **values):
+        self.__dict__.update(values)
+
+    def update(self, values):
+        self.__dict__.update(values)
+
+
+class Policy(Row):
+    def __init__(self):
+        super().__init__(company=None, enabled=0, margin_basis=None, retail_margin=0, price_lists=[])
+        self.extra_percent = self.extra_amount = 0
+
+    def get(self, key):
+        return getattr(self, key, None)
+
+    def append(self, _table, values):
+        self.price_lists.append(Row(kind=None, prices_include_vat=0, **values))
+        return self.price_lists[-1]
+
+    def save(self, ignore_permissions=False):
+        pass
+
+
+class Site:
+    def __init__(self):
+        self.policy = None
+
+    def get_all(self, *_a, **_k):
+        return ["P1"] if self.policy else []
+
+    def get_doc(self, *_a):
+        return self.policy
+
+    def new_doc(self, _doctype):
+        self.policy = Policy()
+        return self.policy
+
+
+class TheRule(unittest.TestCase):
+    engine = Row(ON_TOP="on top", APPLY_AND_FOLLOW="follow")
+
+    def run_it(self, site, markup=30.0, follow=False):
+        return c.set_policy(site, self.engine, "CETECH Ghana", "Retail", markup, follow)[1]
+
+    def test_a_second_run_says_the_rule_is_as_it_was(self):
+        site = Site()
+        self.assertEqual(self.run_it(site), "made")
+        self.assertEqual(self.run_it(site), "as it was")
+
+    def test_another_markup_or_following_the_cost_is_a_change(self):
+        site = Site()
+        self.run_it(site)
+        self.assertEqual(self.run_it(site, markup=35.0), "changed")
+        self.assertEqual(self.run_it(site, markup=35.0, follow=True), "changed")
+        self.assertEqual(self.run_it(site, markup=35.0, follow=True), "as it was")
+
+
 if __name__ == "__main__":
     unittest.main()
