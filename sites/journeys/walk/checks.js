@@ -45,7 +45,8 @@ class Lines {
 const REVIEW = 5;
 const WORDS = {
   place: /Prepare product · (?:Step (\d) of (\d)|After the four steps)|\bStage (\d) of (\d)\b/i,
-  onward: /(go on|continue) to /i,
+  // "Continue to general details"; at Step 1, while its text is not checked, "Continue without a checked text".
+  onward: /(go on|continue) (to|without) /i,
   backAStep: /^Back to (Stage|Step|general|photos|pictures|a shop)/i,
   toQueue: /^(Back to|Return to) (My Work|Products|All Products)|^My Work$/i,
   // A step's button says its name first and its number after it: "Prepare a shop and market Step 3 · Not started".
@@ -53,7 +54,8 @@ const WORDS = {
   reviewButton: /^Review and publish\b/i,
   // Step 3 asks for the shop before anything else, then for the market and language.
   shopQuestion: /Which shop are you preparing\?/i,
-  shopChoice: /^Prepare \S/i,
+  // "Prepare Matlao shop". Step 3's own button in the row of steps begins with the same word and is not one.
+  shopChoice: /^Prepare (?!.*\b(Step|Stage) \d)\S/i,
   marketQuestion: /Which market and language is this for\?/i,
   shopChosen: /Choose another shop/i,
   marketChosen: /Change the market or language/i,

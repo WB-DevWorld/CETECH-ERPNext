@@ -38,7 +38,8 @@ const SYSTEM_WORDS = /doctype|DocType|role permission|Traceback|frappe\.|resourc
     const arrived = await editor.look('arrived');
     lines.check(placeAtFirst === promised, `The row said Step ${promised} of 4, and the page opens at that step`, await editor.read(WORDS.place), arrived);
     lines.check(WORDS.address(promised).test(addressOf(arrived)), "The browser's address names that step", addressOf(arrived), arrived);
-    lines.check(await editor.sees(WORDS.onward, { kind: 'button' }), 'The page offers one way on, named by where it leads', arrived.buttons_in_view.slice(-4).join(' | '), arrived);
+    const wayOn = await editor.find(WORDS.onward, { kind: 'button' });
+    lines.check(Boolean(wayOn), 'The page offers one way on, named by where it leads or by what pressing it does', wayOn ? (await wayOn.locator.innerText()).replace(/\s+/g, ' ').trim() : arrived.buttons_in_view.slice(-4).join(' | '), arrived);
     if (promised === 3) lines.check((await editor.sees(WORDS.shopQuestion, { kind: 'text' })) || (await editor.sees(WORDS.shopChosen, { kind: 'button' })), 'Step 3 asks which shop is being prepared, or names the one chosen before', arrived.headings.join(' | '), arrived);
     const address = arrived.address;
 
@@ -144,8 +145,33 @@ const SYSTEM_WORDS = /doctype|DocType|role permission|Traceback|frappe\.|resourc
     await phone.waitFor(WORDS.place, { kind: 'text' });
     lines.check(!small.wide_overflow, 'At 390 wide nothing is wider than the screen', '', small);
     lines.check(await phone.sees(first, { kind: 'text' }), 'At 390 wide the product is named on the first screen', small.headings.slice(0, 2).join(' | '), small);
-    const others = await phone.page.getByRole('button', { name: WORDS.stepButton('\\d') }).allInnerTexts().catch(() => []);
-    lines.check(others.filter((one) => /[a-z]{4}/i.test(one)).length > 1, 'At 390 wide every step can be read by its name, not only the current one', others.map((one) => one.replace(/\s+/g, ' ').trim()).join(' | '), small);
+    // A name that is there for a screen reader and squeezed to a dot for the eye is not a name a person
+    // can read: each word has to stand in a box of its own size, and so has everything around it up to
+    // the button. (The first version of this line read the words alone and was right for the wrong reason.)
+    const stepsAt390 = await phone.page
+      .getByRole('button', { name: WORDS.stepButton('\\d') })
+      .or(phone.page.getByRole('button', { name: WORDS.reviewButton }))
+      .evaluateAll((buttons) =>
+        buttons
+          .filter((button) => !/^(Back|Return|Continue|Go on) /i.test((button.innerText || '').trim()))
+          .map((button) => {
+            const inSight = (el) => {
+              for (let at = el; at && at !== button.parentElement; at = at.parentElement) {
+                const box = at.getBoundingClientRect();
+                const style = getComputedStyle(at);
+                if (box.width <= 2 || box.height <= 2 || style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) < 0.05) return false;
+              }
+              return true;
+            };
+            const read = [...button.querySelectorAll('*')]
+              .filter((el) => [...el.childNodes].some((node) => node.nodeType === 3 && /[a-z]{4}/i.test(node.textContent)) && inSight(el))
+              .map((el) => [...el.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent).join(' ').replace(/\s+/g, ' ').trim());
+            return read.join(' ');
+          })
+      )
+      .catch(() => []);
+    const namedAt390 = stepsAt390.filter((one) => /[a-z]{4}/i.test(one)).length;
+    lines.check(stepsAt390.length > 1 && namedAt390 === stepsAt390.length, 'At 390 wide every step can be read by its name, not only the current one', `${namedAt390} of ${stepsAt390.length} show a name: ${stepsAt390.map((one) => one || '(a mark without a name)').join(' | ')}`, small);
     const bottom = lines.step(await phone.scroll('bottom'));
     lines.check(await phone.sees(WORDS.onward, { kind: 'button' }), 'At 390 wide the way on is reached by scrolling down, without scrolling sideways', bottom.buttons_in_view.slice(-4).join(' | '), bottom);
   } catch (error) {
