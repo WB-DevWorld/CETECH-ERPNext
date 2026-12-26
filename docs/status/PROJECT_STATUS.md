@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 16:28 Ghana time (UTC).** Other teams' repositories last read: 16:23.
+**Last update: 26 Dec 2026, 16:40 Ghana time (UTC).** Other teams' repositories last read: 16:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 26 Dec, 16:28 |
+| Work | State, 26 Dec, 16:40 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
 | The opening version: PIM 0.38.0, Bridge 0.32.0 | Released 26 Dec, after the owner decided that the shops open with our latest version. Rehearsed clean on a copy of production. On staging since 26 Dec, 15:24; not on production |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **26 Dec, 16:40.** **The door for customers' requests is open on staging for the CETECH shop since 16:32** (the owner's yes), with a login of its own that the owner passes on privately. The first hourly round on the final pair, at 16:00, sent nothing to the staging Medusa: 12 products, 21 stock levels and the tax lines all unchanged, no errors.
 - **26 Dec, 16:28.** **Read at 16:23.** Medusa's production runs its newest version since 16:13, with the promotions repair, so the rule 'no promotions on production' ends; CETECH Ghana is a second seller in the CETECH shop's channel there since 16:18 (a setting only). The CETECH shop's team asks for the door for customers' requests on staging and its login through the owner; being arranged. The owner's rule that a shop takes orders and payments at every hour went to all teams on the Delivery Engine's issue 285: Medusa and the CETECH shop's team answered that nothing on their side stops an order by time. Every team sent its side of the guided staff steps (our issues 202, 203, 205, 220); answers are being written.
 - **26 Dec, 15:56.** **All teams confirmed that no customer can pay before the new opening date:** Matlao's shop is closed with payments off, production Medusa has only a test payment key and no products, and the CETECH shop has no live site yet. A later opening hurts none of them, and the load test of Sunday 27 December is off. The CETECH shop's team repeated its walks against PIM 0.38.0 with Bridge 0.32.0 on its own machine: 12 of 12 and 3 of 3. New from Medusa (our issue 220): an address that tells our staff pages what each shop really shows of a product; our answer is being written.
 - **26 Dec, 15:40.** **Production has a holiday list since 15:27** with 1 January 2027 on it (the owner's yes), so no delivery is promised for that day. Nothing else on production changed. Told on the Delivery Engine's issue 285.
