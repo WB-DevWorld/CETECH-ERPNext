@@ -423,6 +423,13 @@ def product_cycle():
             customer_requests_from=login("shop_second"),
         )
     frappe.db.commit()
+    # Goods that one company owns and the other sells pass between them with a Sales Invoice and the Purchase
+    # Invoice made from it (ADR-0011): each company as the other's internal customer or supplier, the taxes for
+    # that, and what the owner charges the shop company. All three leave alone what is already right.
+    suite("companies/business_companies.py", "--businesses", "none", "--also", OWNER, "--apply")
+    for company in (OWNER, SHOP):
+        suite("tax/company_tax.py", "--company", company, "--apply")
+    suite("companies/transfer_prices.py", "--apply", allowed=(0, 2))
 
 
 def main():
