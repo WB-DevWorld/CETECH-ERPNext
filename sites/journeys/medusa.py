@@ -68,6 +68,20 @@ def on_offer(sku):
     return sum(level["available_quantity"] for level in items[0]["location_levels"]) if items else 0
 
 
+def levels(sku):
+    """What Medusa keeps of these goods, all places of storage together: in stock, held for its own orders, and
+    what a shopper can still buy."""
+    items = staff("inventory-items", sku=sku, fields="id,sku,*location_levels")["inventory_items"]
+    rows = items[0]["location_levels"] if items else []
+    return tuple(sum(level[key] for level in rows) for key in ("stocked_quantity", "reserved_quantity", "available_quantity"))
+
+
+def parcels(order_id):
+    """How far Medusa says an order has got, and its fulfilments as Medusa keeps them."""
+    found = staff(f"orders/{order_id}", fields="id,fulfillment_status,*fulfillments")["order"]
+    return found["fulfillment_status"], found["fulfillments"]
+
+
 # Buying
 # ------
 

@@ -1782,6 +1782,213 @@ def the_shops_door_for_what_customers_ask():
     check(shut[0] == 403, "the door is shut again, as on every shop that has not asked for it", shut)
 
 
+# Orders the customer collects, and paid orders that submit themselves
+# ---------------------------------------------------------------------
+
+
+@contextmanager
+def a_system_manager_sets(store=STORE, **asked):
+    """Boxes on a shop's connection as a System Manager sets them for what follows. Afterwards they are as they
+    were, as on every shop that has not asked for them."""
+    was = frappe.db.get_value("Bridge Store Connection", store, list(asked), as_dict=True)
+    with as_the("system"):
+        connection_set(store, **asked)
+    try:
+        yield
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        connection_set(store, **was)
+
+
+@contextmanager
+def listening():
+    """What the real Medusa answers the store app while this lasts: everything the store app's key asks that
+    changes an order, with the status and the words of the answer. Nothing is changed on the way."""
+    heard, ask = [], requests.request
+
+    def overheard(method, url, **how):
+        answer = ask(method, url, **how)
+        if method == "POST" and how.get("auth") and "/admin/orders/" in url:
+            heard.append(frappe._dict(asked=url.rsplit("/", 1)[-1], sent=how.get("json"), status=answer.status_code, said=answer.text))
+        return answer
+
+    requests.request = overheard
+    try:
+        yield heard
+    finally:
+        requests.request = ask
+
+
+def a_checked_delivery_set_up():
+    """The shop's delivery set-up that counts and holds a pick-up choice of Medusa's own: the one an earlier journey
+    left, or else a new one, read from the shop by a PIM Manager and checked by that person."""
+    from cetech_commerce_bridge import delivery_setup
+    from cetech_commerce_bridge.medusa import delivery_choices
+
+    for name in delivery_setup.counting_setups(STORE):
+        if frappe.db.exists(delivery_setup.CHOICE, {"parent": name, "kind": "Pick-up", "shop_reference": ("is", "set")}):
+            return name
+    for name in frappe.get_all(SETUP, filters={"external_instance": STORE}, pluck="name"):  # half done by an earlier run
+        frappe.delete_doc(SETUP, name)
+    with as_the("manager"):
+        setup = frappe.get_doc({"doctype": SETUP, "external_instance": STORE, "country": "Ghana"})
+        setup.append("choices", {"title": "Brought to your door in Accra", "kind": "Delivery", "promise": "Next working day"})
+        setup.insert()
+        delivery_choices.read_choices(setup.name)
+        setup.reload()
+        for row in setup.choices:
+            row.promise = row.promise or "As the shop says at the checkout"
+        setup.save()
+        delivery_setup.confirm(setup.name)
+        keep()
+    return setup.name
+
+
+def store_order(order_id):
+    """The one store order of a Medusa order, as it stands now."""
+    (row,) = store_orders(order_id)
+    return frappe.get_doc("Bridge Store Order", row.name)
+
+
+def told_the_store(order_id, about="order.pickup.%"):
+    """What the send list holds for an order: for each change its kind, where it stands, and the line for a person."""
+    about = {"external_instance": STORE, "operation": ("like", about), "business_key": ("like", f"%{order_id}%")}
+    rows = frappe.get_all("Bridge Outgoing Change", filters=about, fields=["name", "operation", "status", "last_error_code", "last_error"], order_by="creation")
+    return [frappe._dict(row) for row in rows]
+
+
+def offered_on_its_page(name):
+    """The buttons the page of a store order offers this login."""
+    from cetech_commerce_bridge import simple
+
+    return [button["action"] for button in simple.order(name)["next"]["buttons"]]
+
+
+def waiting_to_be_collected():
+    """Orders and Shops, Waiting to be collected, as a sales person sees it: {store order: what its row says}."""
+    from cetech_commerce_bridge import simple
+
+    with as_the("sales"):
+        group = next((group for group in simple.home()["groups"] if group["key"] == "collect"), None)
+    if not group:  # the line is not shown for none
+        return {}, 0
+    return {row["name"]: row["state"]["label"] for row in group["rows"]}, group["count"]
+
+
+@journey
+def an_order_the_customer_collects():
+    """One shopper orders gloves to collect at the shop, another has gloves brought. Ready to Collect is offered for
+    the first alone, and only once its Sales Order is submitted. The press writes the last day and makes the
+    fulfilment at the real Medusa; the Delivery Note at the counter makes no second one. What Medusa answers is
+    written down word for word, and after each step the goods a shopper can still buy are counted."""
+    from cetech_commerce_bridge import collection
+    from cetech_commerce_bridge.medusa.client import COLLECT_BY, READY_TO_COLLECT
+    from cetech_commerce_bridge.sending import outbox
+    from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
+
+    a_checked_delivery_set_up()
+    code = sku("J-GLOVE")
+    send_stock()
+    stocked, held, offered = medusa.levels(code)
+    on_shelf = shelf("J-GLOVE")
+    collects = medusa.order([(code, 2)], delivery="Pick up")
+    brought = medusa.order([(code, 1)], delivery="Next-day")
+    read_orders()
+    send_stock()
+    hers, his = store_order(collects["id"]), store_order(brought["id"])
+    seen = (collection.is_pick_up(hers), collection.is_pick_up(his), medusa.levels(code))
+    check(seen == (True, False, (stocked, held + 3, offered - 3)), "two gloves are ordered to collect and one to be brought: the shop's record says which, Medusa holds three, and three fewer can be bought", seen)
+
+    with as_the("sales"):
+        stands, buttons = collection.standing(hers), offered_on_its_page(hers.name)
+    told = refused_to("sales", lambda: collection.ready_to_collect(hers.name))
+    seen = (stands["open"], "ready_to_collect" in buttons, "still a draft" in told)
+    check(seen == (False, False, True), "while its Sales Order is a draft, Ready to Collect is not offered, and the page says when it will be", stands["words"])
+    with as_the("sales"):
+        for order in (hers, his):
+            frappe.get_doc("Sales Order", order.sales_order).submit()
+        keep()
+        offer = ("ready_to_collect" in offered_on_its_page(hers.name), "ready_to_collect" in offered_on_its_page(his.name), collection.standing(his))
+    told = refused_to("sales", lambda: collection.ready_to_collect(his.name))
+    seen = (*offer, "does not say that the customer collects" in told)
+    check(seen == (True, False, None, True), "the sales person submits both Sales Orders: Ready to Collect is offered for the order that is collected, and not for the one that is brought", told[:110])
+    with as_the("manager"):
+        stands, buttons = collection.standing(hers), offered_on_its_page(hers.name)
+    told = refused_to("manager", lambda: collection.ready_to_collect(hers.name))
+    seen = (stands["offer"], "ready_to_collect" in buttons, "may not change Sales Orders" in told)
+    check(seen == (False, False, True), "a PIM Manager reads the order and may not change Sales Orders: the page says who presses, and the press is refused", stands["words"])
+    send_stock()
+    check(medusa.levels(code) == (stocked, held + 3, offered - 3), "the submitted orders hold the goods in ERPNext instead: the same can be bought", medusa.levels(code))
+
+    last_day, waited = str(add_days(today(), 3)), waiting_to_be_collected()[1]
+    with a_system_manager_sets(days_kept_for_collection=3, tell_store_ready_to_collect=1):
+        with as_the("sales"):
+            pressed = collection.ready_to_collect(hers.name)
+            keep()
+        again = refused_to("sales", lambda: collection.ready_to_collect(hers.name))
+        hers.reload()
+        seen = (pressed["collect_by"], str(hers.collect_by), hers.ready_to_collect_by, "already marked ready" in again)
+        check(seen == (last_day, last_day, login("sales"), True), "the shop keeps goods three days: the sales person presses Ready to Collect, the order keeps who and when and its last day, and a second press is refused", pressed["message"])
+        rows, count = waiting_to_be_collected()
+        seen = (count - waited, rows.get(hers.name))
+        check(seen == (1, f"Collect by {frappe.utils.format_date(last_day, 'd MMM yyyy')}"), "Orders and Shops shows it under Waiting to be collected, with its last day", seen)
+
+        key = f"pickup-ready:{collects['id']}:{hers.name}"
+        with listening() as heard:
+            send()
+        answer = heard[0] if heard else frappe._dict(status=None, sent={}, said="{}")
+        made = (json.loads(answer.said).get("order") or {}).get("fulfillments") or [{}]
+        (change,) = told_the_store(collects["id"]) or [frappe._dict()]
+        seen = (len(heard), answer.asked, answer.status, answer.sent.get("metadata"), change.status)
+        right = (1, "fulfillments", 200, {READY_TO_COLLECT: key, COLLECT_BY: last_day}, "Sent")
+        check(seen == right, "the shop is told when an order is ready: at the press the store app makes one fulfilment at the real Medusa, with its mark and the last day, and Medusa answers 200", (answer.status, answer.sent))
+        kept = {field: made[-1].get(field) for field in ("id", "packed_at", "shipped_at", "delivered_at", "requires_shipping", "shipping_option_id", "metadata")}
+        state, parcels = medusa.parcels(collects["id"])
+        seen = (state, len(parcels), parcels[0]["metadata"] if parcels else None, bool(kept["packed_at"]), kept["delivered_at"])
+        check(seen == ("fulfilled", 1, {READY_TO_COLLECT: key, COLLECT_BY: last_day}, True, None), f"Medusa's answer and the order read again both hold the fulfilment with metadata.{COLLECT_BY}: packed, not delivered", kept)
+        send_stock()
+        seen = (medusa.levels(code), shelf("J-GLOVE") - on_shelf)
+        check(seen == ((stocked - 2, held + 1, offered - 3), 0), "the fulfilment took two off Medusa's stock and off its hold at once, the goods still stand on our shelf, and the store app's next figure is lower by those two: the same can be bought", seen)
+
+        with listening() as heard:
+            with as_the("sales"):
+                notes = [submitted(make_delivery_note(order.sales_order)) for order in (hers, his)]
+            send()
+        about = {line.asked: line for line in heard}
+        state, parcels = medusa.parcels(collects["id"])
+        other = medusa.parcels(brought["id"])[1]
+        seen = ([note.docstatus for note in notes], len(parcels), [list(parcel["metadata"]) for parcel in other], sorted(about))
+        right = ([1, 1], 1, [["erpnext_delivery_note"]], ["fulfillments", "mark-as-delivered"])
+        check(seen == right, "both are handed over with a Delivery Note: the order that was made ready gets no second fulfilment and is marked delivered instead, the other gets its fulfilment as before", seen)
+        answer = about.get("mark-as-delivered") or frappe._dict(status=None, said="")
+        collected = next((row for row in told_the_store(collects["id"]) if row.operation == "order.pickup.collected"), frappe._dict())
+        if answer.status == 200:
+            seen = (collected.status, state)
+            check(seen == ("Sent", "delivered"), "Medusa lets the store app's key mark the order delivered: it shows as collected there", answer.said[:300])
+        else:
+            plain = collected.last_error or ""
+            seen = (answer.status, collected.status, collected.last_error_code, "did not let the store app's key mark the order as collected" in plain, "Nothing changed" in plain, state)
+            check(seen == (403, "Needs Attention", "http_403", True, True, "fulfilled"), "Medusa refuses the store app's key the mark, 403: the Delivery Note is not stopped, and the refusal is one plain line on the send list for a person", (answer.said, plain))
+            medusa.staff(f"orders/{collects['id']}/fulfillments/{parcels[0]['id']}/mark-as-delivered", "POST", {})
+            told = refused_to("manager", lambda: outbox.confirm_arrival(collected.name, 1, "Marked as picked up in Medusa"))
+            check(not told, "that line says: mark it in Medusa by hand, then say It arrived. The shop's staff mark it there, and a PIM Manager says It arrived", told[:140])
+            if told:  # the page offers Try again now on such a line, which reads the order first
+                with as_the("manager"):
+                    outbox.try_again(collected.name, "Marked as picked up in Medusa")
+                    keep()
+                send()
+            seen = (told_the_store(collects["id"], "order.pickup.collected")[0].status, medusa.parcels(collects["id"])[0])
+            check(seen == ("Sent", "delivered"), "marked by hand at Medusa, the line is settled and nothing is sent twice: Medusa shows the order as delivered", seen)
+        send_stock()
+        with as_the("sales"):
+            stands = collection.standing(store_order(collects["id"]))
+        seen = (medusa.levels(code), shelf("J-GLOVE") - on_shelf, hers.name in waiting_to_be_collected()[0], "handed over" in stands["words"])
+        check(seen == ((stocked - 3, held, offered - 3), -3, False, True), "the goods have left the shelf and the Sales Orders let go of them: the same can be bought, and the order no longer waits to be collected", seen)
+    seen = frappe.db.get_value("Bridge Store Connection", STORE, ["days_kept_for_collection", "tell_store_ready_to_collect"])
+    check(seen == (0, 0), "the two boxes on the connection are as they were", seen)
+
+
 @journey
 def companies_kept_apart():
     """A person who works for one company sees nothing of another's. Run after the others: it needs their records."""
