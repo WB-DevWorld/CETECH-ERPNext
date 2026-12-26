@@ -73,6 +73,18 @@ After a backup, from the bench's `sites` folder, as plain Python:
 3. Sign in as one person of each role in a private window and see the page.
 4. The way back, at any time: `first_pages.py <site> --take-back --apply`.
 
+## Stock staff and an address: `read_addresses.py`
+
+Found by walking an order as the storekeeper on the practice system (26 Dec 2026, in the evening). Orders and Shops listed "Order 1: pack it", the Sales Order offered **Make its Delivery Note**, and the press ended in ERPNext's "Not permitted: ... does not have access to this document: Address". The storekeeper could pack the goods and not book them out.
+
+Why, read in ERPNext 16.60 and Frappe 16.60: ERPNext lets Stock User and Stock Manager make and submit a Delivery Note and a Purchase Receipt. Making either, and every later save of it, fills in the customer's or the supplier's address (`erpnext/accounts/party.py`), and that asks whether the person may read the Address. Frappe lets Sales User, Purchase User, Maintenance User, Accounts User and System Manager read an Address, and anybody the Address they made themselves. So a person who holds a stock role and none of those can make a Delivery Note only for a customer without an address, and receive goods only from a supplier without one. A shop's order always carries the customer's address.
+
+What the script sets: for Stock User and Stock Manager, one rule on Address that gives **reading and nothing else**, as the Role Permission Manager would. `--also "Delivery User,Delivery Manager"` adds roles (those two may make Delivery Notes in ERPNext and meet the same refusal), `--only` narrows, `--take-back` removes the rule from each role where it gives reading only. A role that reads an Address already is right as it is. The run then counts, without a login, the people at the desk who hold a role that makes a Delivery Note or a Purchase Receipt: how many could read an address before, and how many can after.
+
+**This is the owner's decision for each site, not a default of an update.** An address is personal data of a customer. With the rule a storekeeper can open any address of the site, as sales staff can today; they cannot change, make, delete or export one by it. Without the rule, sales staff make every Delivery Note, or each storekeeper is given the Sales User role, which gives far more. To know before applying: the first rule a site makes for a kind of record copies ERPNext's own rules for it into the site's own, and the site's own count from then on (how the Role Permission Manager works); the run says when that is the case.
+
+How far it is proven: 19 unit tests of the decisions (`python -m unittest erpnext/staff/test_read_addresses.py`). On the practice system: the dry run named both roles and "7 people, 6 could read an address, 1 refused"; `--apply` made two changes; a second dry run found nothing to change; a role everybody holds was refused. After it the same storekeeper, through the buttons a person sees, made the Delivery Note of order 1, saved it and sent it out, and accounts booked its payment. Not run on staging or production. The way back was tried in the unit tests only. The practice system holds the rule since that trial; one that is built anew does not (`sites/journeys/prepare.py` is unchanged until the owner has decided), so its storekeeper meets the refusal again.
+
 ## How far this is proven
 
 - The decisions: 40 unit tests (`python -m unittest erpnext/staff/test_first_pages.py`), five of them for the two accounts roles and seven for the cashier's role and for a person whose roles lead to two pages.
