@@ -18,6 +18,7 @@ What is proven, and where: every step below is walked on a practice system with 
 2. Part B of the staging walk is done, and nothing differed that is still open.
 3. If the shop is to be restarted with its orders removed, reading begins after the restart. See "If the shop is restarted" below.
 4. A person with the role Sales Manager is there to do the daily check from the first day.
+5. It is known whether the shop has a till of its own that writes its sales as WooCommerce orders. The store app reads every order of the shop that is placed after step 4, however it was made: a sale at such a till would arrive as a web order, with a draft Sales Order for goods the customer has carried home. `SUMMARY.json` of [a copy of the shop's orders](../../sites/shop_orders_copy/README.md) counts orders by how they were made. If till sales are among them, the owner decides before step 4 whether they are read, and the store app is taught to tell them apart first.
 
 ## Step 0: the connection record, everything off
 
@@ -82,14 +83,17 @@ Untick the two reading boxes. Nothing at the shop has to be put back, because no
 
 ## If the shop is restarted
 
-Reported on 26 December 2026 and not confirmed here: the shop may be restarted like a new site, with its administrators and products kept and its other users and all orders removed.
+The AccessLobby team reports that the shop is to be restarted like a new site: its administrators and products stay, its other users and its orders are removed. It answered our questions on 26 December 2026 (AccessLobby issue 413). What follows is what it wrote, not yet what we have seen, and each point is read again on the day. No hour is set for the live shop, and it needs the owner's separate yes.
 
 1. The restart comes first, then step 4. Steps 0 to 3 may be done before; they read no order.
-2. The first new order's number must be higher than the highest old one. ERPNext knows a shop's order by its number; a number used twice would be taken for the old order.
-3. After the restart, press **Test the connection**. A key belongs to a user of the shop, so the key is made under an administrator who stays.
-4. Each product keeps its SKU.
+2. Order numbers keep rising: rows are deleted in place, in the same database, and the counters are not reset. After the restart, read the number of the first new order all the same. ERPNext knows a shop's order by its number; a number used twice would be taken for the old order.
+3. An administrator's key stays. Make the key under an administrator who stays, and press **Test the connection** after the restart.
+4. Each product keeps its number and its SKU.
 5. **Only Orders Placed From** is the day of the restart.
-6. What is kept of the shop's old orders first is the next part.
+6. The hour of the live restart is told at least a day ahead. Our second copy of the orders is made right before it.
+7. The shop's till keeps its sales history and its set-up. See point 5 under "Before".
+8. The Delivery Engine's deliveries are not removed with the orders they belong to. What becomes of them is its team's answer.
+9. On the staging shop the restart is rehearsed first, and only after our line that our trials there are paused.
 
 ## Before any order is removed at the live shop
 
@@ -97,9 +101,9 @@ The owner, 26 December 2026: a full backup of the shop's orders comes first, and
 
 | # | What is kept | Who | How it is checked |
 | --- | --- | --- | --- |
-| 1 | The shop whole: its database and its files | Whoever restarts the shop, with the host's own tools | Brought back once into an empty WordPress that is not on the internet. Its number of orders is the live shop's |
+| 1 | The shop whole: its database and its files | Whoever restarts the shop, with the host's own tools | Brought back once into an empty WordPress that is not on the internet. Its number of orders is the live shop's. The team has agreed to do this for the live shop before anything is removed |
 | 2 | A second copy of orders, refunds, customers and coupons, by [`sites/shop_orders_copy`](../../sites/shop_orders_copy/README.md) | The owner, or whoever he names, with a Read key he types himself | It ends with "Every count agrees". `--check` says the copy is whole. Two months of its sums equal the shop's own report |
-| 3 | No order is left unfinished: processing, on hold or waiting for payment | Shop staff: each is delivered, or cancelled with the customer told | A second copy made right before the restart shows none in those states, or each one left is known by name |
+| 3 | No order is left unfinished: processing, on hold or waiting for payment | Shop staff: each is delivered, or cancelled with the customer told. Cancelling at the shop puts its stock back there, so nobody cancels in bulk. The team that restarts the shop counts them and puts the numbers to the owner with its request | A second copy made right before the restart shows none in those states, or each one left is known by name |
 | 4 | Payments that may still be refunded or returned, with their payment references | The accountant, from `orders.csv` of the copy | The owner names the days a customer may still return goods. Every paid order of those days has its reference |
 | 5 | The orders of the years the accounts and the tax law ask for | The accountant, who names the years | `orders.csv` and `order_lines.csv` lie with the books of those years |
 | 6 | Wholesale customers and their groups; the wholesale plugin's own price lists | The copy keeps the accounts with their groups. The price lists are the plugin's own export, by the shop's team | A wholesale customer picked at random is found in `customers.jsonl` with the group |

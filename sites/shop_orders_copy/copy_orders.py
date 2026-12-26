@@ -20,7 +20,8 @@ What it keeps, in a new folder `orders_copy_<day>_<time>` under --out:
     customers.jsonl   every customer account, with what other plugins keep on it (a wholesale group, say)
     coupons.jsonl     every coupon
     orders.csv, order_lines.csv, refunds.csv    the same for a spreadsheet
-    SUMMARY.json      counts, sums by month and by state, the first and last order, each file's sha256
+    SUMMARY.json      counts, sums by month and by state, how the orders were made (the checkout, the shop's
+                      admin, a till, another program), the first and last order, each file's sha256
 
 The files hold customers' names, addresses and phone numbers. So --out is refused inside a git repository, the
 folder is made for its owner alone, and nothing but counts is printed.
@@ -237,6 +238,7 @@ class Sums:
     def __init__(self):
         self.states = defaultdict(int)
         self.methods = defaultdict(int)
+        self.made = defaultdict(int)
         self.months = defaultdict(lambda: {"orders": 0, "total": Decimal("0"), "tax": Decimal("0")})
         self.refunded = defaultdict(lambda: Decimal("0"))
         self.first = self.last = None
@@ -244,6 +246,7 @@ class Sums:
     def add(self, order):
         self.states[order.get("status") or ""] += 1
         self.methods[order.get("payment_method") or "(none)"] += 1
+        self.made[order.get("created_via") or "(not said)"] += 1
         key = f"{(order.get('date_created') or '')[:7]} {order.get('currency') or ''}".strip()
         month = self.months[key]
         month["orders"] += 1
@@ -259,6 +262,7 @@ class Sums:
         return {
             "by_state": dict(sorted(self.states.items())),
             "by_payment_method": dict(sorted(self.methods.items())),
+            "by_how_it_was_made": dict(sorted(self.made.items())),
             "by_month_and_currency": {
                 k: {"orders": v["orders"], "total": str(v["total"]), "tax": str(v["tax"])}
                 for k, v in sorted(self.months.items())
