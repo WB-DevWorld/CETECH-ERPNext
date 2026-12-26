@@ -32,8 +32,15 @@ connection has Make Payment Entries ticked: without that tick the page tells an 
 may not open the store app. So the two accounts roles are set only on a site whose page is open to
 them and where such a tick exists; anywhere else they are listed and left.
 
-  --also "Role=/desk/page,Role=/desk/page"   more roles, or another page for one of the six. A till role
-                                             of the site's own to the till: "Till Staff=/desk/point-of-sale"
+Till staff: the role CETECH POS Cashier (the store app's `tills.py` names it; the CETECH sites have it)
+gets the till itself, `/desk/point-of-sale`. A cashier's work is the till, and "Orders and Shops" does
+not let that role in. It is set only where the site has the role and the till's page is open to it; a
+site without the role is told so in one plain line, which is not a difference. Read the dry run before
+applying: on a site where a manager or a tester also holds the cashier's role, that person is listed
+below with the page they would meet.
+
+  --also "Role=/desk/page,Role=/desk/page"   more roles, or another page for one of the defaults. A till
+                                             role under another name: "Till Staff=/desk/point-of-sale"
   --only "Role A,Role B"                     these roles only
   --replace                                  a Home Page that a person set differently is replaced. Without
                                              it, such a role is listed and left
@@ -53,9 +60,11 @@ page there would be everybody's.
 
 After the roles, the run says where the people of the site would land once it is applied: how many on
 each page, how many are sent by their own Default Workspace or by the PIM, and which sets of roles still
-lead to the Desktop. A person whose roles lead to two different pages is listed for a person to sort
-out: which of the two ERPNext takes is the order in which the database happens to return the roles, and
-is not to be relied on. Give such a person a Default Workspace of their own, or one of the roles only.
+lead to the Desktop. A person whose roles lead to two different pages is listed by login for a person to
+sort out, with the page they would meet as the site reads their roles today and the role that leads
+there. ERPNext takes the first of a person's roles that has a Home Page, in the order in which the
+database happens to return the roles: that order is nobody's decision and is not to be relied on. Give
+such a person a Default Workspace of their own, or one of the roles only.
 
 What this does not reach: a sign-in with AccessLobby. The store app sends that person to the Desktop
 whatever a role or the PIM says (`cetech_commerce_bridge/signin/pages.py`); that is the store app's to
@@ -81,6 +90,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from business_companies import Run, say  # noqa: E402
 
 QUEUE = "/desk/store-home"
+TILL = "/desk/point-of-sale"
+# The role of till staff on the CETECH sites (the store app's `tills.CASHIER_ROLE`).
+CASHIER = "CETECH POS Cashier"
 # role -> the first page of its holders
 PAGES = {
 	"Sales User": QUEUE,
@@ -91,7 +103,11 @@ PAGES = {
 	"Stock Manager": QUEUE,
 	"Accounts User": QUEUE,
 	"Accounts Manager": QUEUE,
+	CASHIER: TILL,
 }
+# Defaults that only the CETECH sites have. A site without such a role is told so in a plain line: it is
+# not a difference for a person to look at, and it does not change how the run ends.
+OWN_ROLES = (CASHIER,)
 # Roles the page lets in only where it has something for them (the store app's `books_shop_payments`):
 # role -> why its holders would be turned away on a site that lacks it.
 ONLY_WITH_PAYMENTS = ("Accounts User", "Accounts Manager")
@@ -221,6 +237,23 @@ def lands(roles, pages, workspace="", default_app=""):
 	return ("pages", found) if found else ("nowhere", None)
 
 
+def meets(ordered, pages):
+	"""The page a person with several pages meets: that of the first of their roles that has a Home Page.
+
+	ordered: the person's roles in the order the site reads them (`frappe.get_roles`, which is the order
+	the database returns them in). Returns (role, address), or None when no role of theirs has a page.
+	"""
+	for role in ordered or []:
+		if (pages.get(role) or "").strip():
+			return role, "/" + pages[role].strip().strip("/")
+	return None
+
+
+def said_plainly(role, row):
+	"""Whether a role the site lacks is said in a plain line: a default that only the CETECH sites have."""
+	return row is None and role in OWN_ROLES
+
+
 def in_short(roles, most=5):
 	"""The roles of one person in a line: all of up to five, else the first five and how many more."""
 	roles = sorted(roles)
@@ -232,7 +265,10 @@ def in_short(roles, most=5):
 
 
 def count_up(people, pages, elsewhere=DESKTOP):
-	"""people: [{"name", "roles", "workspace", "default_app"}]. Returns (lines to say, [(login, why)] for a person)."""
+	"""people: [{"name", "roles", "workspace", "default_app", "ordered"}]. Returns (lines to say, [(login, why)] for a person).
+
+	"ordered", where given, is the person's roles in the order the site reads them: a person whose roles
+	lead to two pages is then told which of them they would meet today."""
 	on_page, by_app, own_workspace, nowhere, two = {}, {}, 0, {}, []
 	for person in people:
 		kind, value = lands(person["roles"], pages, person.get("workspace"), person.get("default_app"))
@@ -244,7 +280,12 @@ def count_up(people, pages, elsewhere=DESKTOP):
 			held = in_short(person["roles"])
 			nowhere[held] = nowhere.get(held, 0) + 1
 		elif len(value) > 1:
-			two.append((person["name"], f"holds roles that lead to {' and '.join(value)}: which of them ERPNext takes is not settled"))
+			first = meets(person.get("ordered"), pages)
+			if first:
+				met = f"as the site reads this person's roles today they meet {first[1]}, through the role {first[0]}; that order is the database's own and may change"
+			else:
+				met = "which of them ERPNext takes is not settled"
+			two.append((person["name"], f"holds roles that lead to {' and '.join(value)}: {met}"))
 		else:
 			on_page[value[0]] = on_page.get(value[0], 0) + 1
 	lines = [f"{count} land on {page}" for page, count in sorted(on_page.items())]
@@ -319,6 +360,9 @@ def write(frappe, role, path):
 def set_pages(frappe, run, pairs, replace):
 	found = roles_of_the_site(frappe, pairs)
 	for role, path in pairs.items():
+		if said_plainly(role, found.get(role)):
+			say(f"role {role}: this site has no such role; nothing to do")
+			continue
 		what, note = decide(path, found.get(role), open_to(frappe, page_of(path)), replace, lacking(frappe, role, path))
 		if what == "right":
 			run.ok(f"role {role}: Home Page {path}")
@@ -333,6 +377,9 @@ def set_pages(frappe, run, pairs, replace):
 def empty_pages(frappe, run, pairs):
 	found = roles_of_the_site(frappe, pairs)
 	for role, path in pairs.items():
+		if said_plainly(role, found.get(role)):
+			say(f"role {role}: this site has no such role; nothing to do")
+			continue
 		what, note = take_back(path, found.get(role))
 		if what == "right":
 			run.ok(f"role {role}: no Home Page")
@@ -356,7 +403,14 @@ def people_of_the_site(frappe):
 	for row in rows:
 		held.setdefault(row.parent, set()).add(row.role)
 	return [
-		{"name": user.name, "roles": held.get(user.name, set()), "workspace": user.default_workspace or "", "default_app": user.default_app or ""}
+		{
+			"name": user.name,
+			"roles": held.get(user.name, set()),
+			"workspace": user.default_workspace or "",
+			"default_app": user.default_app or "",
+			# asked only for a person who holds more than one role: the order the site reads them in
+			"ordered": frappe.get_roles(user.name) if len(held.get(user.name, ())) > 1 else list(held.get(user.name, ())),
+		}
 		for user in users
 	]
 

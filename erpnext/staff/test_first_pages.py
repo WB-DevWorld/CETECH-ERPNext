@@ -39,6 +39,38 @@ class TheDefaults(unittest.TestCase):
 			self.assertFalse(fp.needs_payments(name, QUEUE))
 
 
+class TillStaff(unittest.TestCase):
+	# the till's page as ERPNext ships it, and with the cashier's role let in by a Custom Role
+	TILL_OPEN_TO = {"Sales User", "Sales Manager", "Accounts User", "Accounts Manager"}
+	WITH_CASHIER = TILL_OPEN_TO | {fp.CASHIER}
+
+	def test_the_cashiers_role_goes_to_the_till_by_default(self):
+		self.assertEqual(fp.CASHIER, "CETECH POS Cashier")
+		self.assertEqual(fp.PAGES[fp.CASHIER], TILL)
+		self.assertFalse(fp.needs_payments(fp.CASHIER, TILL))
+		self.assertEqual(fp.parse(["a.site"])[4][fp.CASHIER], TILL)
+
+	def test_it_is_set_where_the_site_has_the_role_and_the_till_is_open_to_it(self):
+		self.assertEqual(fp.decide(TILL, role(fp.CASHIER), self.WITH_CASHIER), ("set", ""))
+		self.assertEqual(fp.decide(TILL, role(fp.CASHIER, home_page=TILL), self.WITH_CASHIER), ("right", ""))
+
+	def test_where_the_till_is_not_open_to_it_the_role_is_left(self):
+		what, why = fp.decide(TILL, role(fp.CASHIER), self.TILL_OPEN_TO)
+		self.assertEqual(what, "left")
+		self.assertIn("point-of-sale is not open to this role", why)
+
+	def test_a_site_without_the_role_is_told_plainly_and_only_for_this_default(self):
+		self.assertTrue(fp.said_plainly(fp.CASHIER, None))
+		self.assertFalse(fp.said_plainly(fp.CASHIER, role(fp.CASHIER)))
+		# a role of ERPNext that is missing stays a thing for a person to look at
+		self.assertFalse(fp.said_plainly("Stock User", None))
+		self.assertFalse(fp.said_plainly("Till Staff", None))
+
+	def test_the_way_back_empties_the_till_only_where_it_is_the_till(self):
+		self.assertEqual(fp.take_back(TILL, role(fp.CASHIER, home_page=TILL)), ("empty", ""))
+		self.assertEqual(fp.take_back(TILL, role(fp.CASHIER, home_page=QUEUE))[0], "left")
+
+
 class Accounts(unittest.TestCase):
 	OPEN_FROM_0_33 = OPEN_TO | {"Accounts User", "Accounts Manager"}
 
@@ -234,6 +266,30 @@ class TheCount(unittest.TestCase):
 		self.assertEqual(len(two), 1)
 		self.assertEqual(two[0][0], "clerk")
 		self.assertIn("/desk/point-of-sale and /desk/store-home", two[0][1])
+
+	def test_the_page_such_a_person_meets_is_the_first_of_their_roles_that_has_one(self):
+		pages = {"Stock User": QUEUE, "Till Staff": TILL}
+		self.assertEqual(fp.meets(["Quality Manager", "Till Staff", "Stock User", "All"], pages), ("Till Staff", TILL))
+		self.assertEqual(fp.meets(["Stock User", "Till Staff"], pages), ("Stock User", QUEUE))
+		# however the address was typed on the role
+		self.assertEqual(fp.meets(["Stock User"], {"Stock User": "desk/store-home/"}), ("Stock User", QUEUE))
+		self.assertIsNone(fp.meets(["Quality Manager"], pages))
+		self.assertIsNone(fp.meets(None, pages))
+
+	def test_a_manager_who_also_holds_the_cashiers_role_is_listed_with_the_page_they_would_meet(self):
+		manager = person("manager", ["Stock User", "Till Staff", "Quality Manager"])
+		manager["ordered"] = ["Quality Manager", "Till Staff", "Stock User", "All", "Guest", "Desk User"]
+		lines, two = fp.count_up([manager], self.PAGES)
+		self.assertEqual(lines, [])
+		self.assertEqual(two[0][0], "manager")
+		self.assertIn("/desk/point-of-sale and /desk/store-home", two[0][1])
+		self.assertIn("they meet /desk/point-of-sale, through the role Till Staff", two[0][1])
+		self.assertIn("may change", two[0][1])
+		# the other order: the same person meets the other page
+		manager["ordered"] = ["Stock User", "Till Staff"]
+		self.assertIn("they meet /desk/store-home, through the role Stock User", fp.count_up([manager], self.PAGES)[1][0][1])
+		# without the order nothing is claimed
+		self.assertIn("not settled", fp.count_up([person("clerk", ["Stock User", "Till Staff"])], self.PAGES)[1][0][1])
 
 	def test_many_roles_are_said_in_short(self):
 		self.assertEqual(fp.in_short([]), "no role")
