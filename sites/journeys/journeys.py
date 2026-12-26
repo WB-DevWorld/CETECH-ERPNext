@@ -2463,8 +2463,24 @@ def an_order_the_customer_collects():
     with as_the("manager"):
         stands, buttons = collection.standing(hers), offered_on_its_page(hers.name)
     told = refused_to("manager", lambda: collection.ready_to_collect(hers.name))
-    seen = (stands["offer"], "ready_to_collect" in buttons, "may not change Sales Orders" in told)
-    check(seen == (False, False, True), "a PIM Manager reads the order and may not change Sales Orders: the page says who presses, and the press is refused", stands["words"])
+    seen = (stands["offer"], "ready_to_collect" in buttons, "change Sales Orders" in told)
+    check(seen == (False, False, True), "a PIM Manager reads the order and neither changes Sales Orders nor makes Delivery Notes: the page says who presses, and the press is refused", stands["words"])
+    # The owner, 26 Dec 2026: whoever packs the order may say it is ready too. A storekeeper may not read the store
+    # order, so the press names the order's Sales Order.
+    on_shelf_then = shelf("J-GLOVE")
+    with as_the("storekeeper"):
+        reads = frappe.has_permission("Bridge Store Order", "read", doc=hers.name)
+        pressed = collection.ready_to_collect(sales_order=hers.sales_order)
+        keep()
+    hers.reload()
+    seen = (bool(reads), hers.ready_to_collect_by, bool(pressed.get("message")), shelf("J-GLOVE") - on_shelf_then)
+    check(seen == (False, login("storekeeper"), True, 0), "the storekeeper, who may not read the store order, presses Ready to Collect by its Sales Order: the order keeps who pressed, and nothing moves on the shelf", seen)
+    with as_the("storekeeper"):
+        back = collection.not_ready_after_all(sales_order=hers.sales_order)
+        keep()
+    hers.reload()
+    seen = (hers.ready_to_collect_by, hers.ready_to_collect_on, hers.collect_by, bool(back.get("message")))
+    check(seen == (None, None, None, True), "the storekeeper takes it back with Not Ready After All, while no shop was told: the order waits to be made ready again", seen)
     send_stock()
     check(medusa.levels(code) == (stocked, held + 3, offered - 3), "the submitted orders hold the goods in ERPNext instead: the same can be bought", medusa.levels(code))
 
