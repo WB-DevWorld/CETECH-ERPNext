@@ -2,7 +2,7 @@
 
 Two walks on **staging**, with the staging shop: an order from the shop into ERPNext (part B), and a product from the PIM to the shop with its price and stock (part C). This page gives every value, so that whoever does it needs nothing else. What to press is in the store app's [staff guide](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/STAFF_GUIDE.md).
 
-**State of this page.** RECOMMENDED, not yet done on staging. Every step is walked on a practice system with a real WooCommerce ([sites/woo_journeys](../../sites/woo_journeys/README.md): 100 checks on 26 December 2026). The staging shop has what the practice shop lacks: the real shop's theme and its plugins. So read each "You should see" and stop where it differs. Write what differed, with the record's number, to the thread "Launch sales on the WooCommerce shop".
+**State of this page.** RECOMMENDED, not yet done on staging. Every step is walked on a practice system with a real WooCommerce ([sites/woo_journeys](../../sites/woo_journeys/README.md): 117 checks on 26 December 2026). The staging shop has what the practice shop lacks: the real shop's theme and its plugins. So read each "You should see" and stop where it differs. Write what differed, with the record's number, to the thread "Launch sales on the WooCommerce shop".
 
 **The staging shop becomes a fresh copy of the live shop.** The owner asked for it on 26 December 2026. This walk is done **after the switch** to the copy, and "On a fresh copy of the live shop" below is done first. **Only orders placed after the switch count** in this walk: every order in a result is one of the test orders of part B, by its number. An order placed before the switch is never read, changed or cancelled.
 
@@ -49,6 +49,28 @@ This is what the live shop needs first.
 - After B5, with pull request 166: the store order waits under **Payments to check** and says "The store changed this order after its Sales Order ... was made", with the old total and the new one. The draft Sales Order is unchanged. Change it to match, then press **The payment is right**. Without pull request 166 nothing is said: write that staging does not have it yet, and go on.
 - After B6: the store order waits for a person and names the Sales Order to cancel. Nothing was deleted. Cancel the draft, then press **Dealt With by Hand**.
 - After B7: each of the three orders has one Sales Order, however often it was read.
+
+### Mobile Money that a person confirms
+
+Walked once the staging shop has its payment method for Mobile Money confirmed by hand, with the store app that holds [pull request 167](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/167), and with the reading boxes of B1 ticked again for it.
+
+| # | Who | Where | What |
+| --- | --- | --- | --- |
+| M1 | Anybody, as a guest | The staging shop | An order as in B2, paid by Mobile Money. No money is sent: it is a practice order |
+| M2 | Sales Manager | ERPNext, **Orders and Shops** | After the next reading, search for the order's number and open it |
+| M3 | Whoever confirms payments at the shop | The staging shop's admin | Confirm the order's money, with a made-up reference |
+| M4 | Sales Manager | ERPNext | After the next reading, open the order and its Sales Order |
+| M5 | Guest, then shop admin | The staging shop | A second order as in M1. When ERPNext has read it, cancel it at the shop |
+
+**You should see**
+
+- After M1, at the shop: the order is On hold.
+- After M2: the order is in none of the lists. Its page says **Not paid yet** and "The shop is waiting for this order's money ... Pack nothing for it yet", and has no button. No Sales Order exists for it.
+- After M3, at the shop: the order is Processing.
+- After M4: State **Made**, one draft Sales Order, and its comment "From the store: ..." ends with the payment method and the reference typed in M3. The draft is not submitted by itself.
+- After M5: the order says Cancelled at the shop, and there is no Sales Order to cancel.
+
+Tried so far on the practice system only, with WooCommerce's own bank transfer under the name Mobile Money (journey `mobile_money_that_the_shops_staff_confirm_by_hand`).
 
 ## C. A product from the PIM to the shop
 
