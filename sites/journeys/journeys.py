@@ -1989,6 +1989,127 @@ def an_order_the_customer_collects():
     check(seen == (0, 0), "the two boxes on the connection are as they were", seen)
 
 
+BY_ITSELF, LEFT_TO_A_PERSON = "Submitted by the Store App", "Left for a Person"
+PAID_ORDERS_JOB = f"bridge-paid-orders-{STORE}"
+
+
+def round_of_five_minutes():
+    """What the scheduler does every five minutes for paid orders: it names a job for each shop that is ticked and
+    has a draft to look at, and a worker does the job. No worker runs on the practice system, so the job is taken
+    off the queue and done here. Whether a job was named, and what it counted."""
+    from cetech_commerce_bridge import paid_orders
+    from frappe.utils.background_jobs import get_job
+
+    paid_orders.submit_due_stores()
+    job = get_job(PAID_ORDERS_JOB)
+    if not job:
+        return False, {}
+    job.delete()
+    counts = paid_orders.submit_for_store(STORE)
+    keep()
+    return True, {what: count for what, count in counts.items() if count}
+
+
+def paid_with_paystack(goods, **how):
+    """A shopper's order, paid through the pretend Paystack. Read by the store app, it has a draft Sales Order."""
+    order = medusa.paid_by_paystack(goods, **how)[2][0]
+    read_orders()
+    return order
+
+
+def by_itself(order_id):
+    """Where a paid order stands: whether its Sales Order is a draft (0) or submitted (1), what the store order says
+    became of submitting it by itself, and what the store app wrote about that in the Sales Order's activity."""
+    order = store_order(order_id)
+    if not order.sales_order:
+        return None, order.self_submit_result or "", []
+    about = {"reference_doctype": "Sales Order", "reference_name": order.sales_order, "comment_type": "Comment"}
+    said = [frappe.utils.strip_html(text) for text in frappe.get_all("Comment", filters=about, pluck="content", order_by="creation")]
+    said = [text for text in said if "by itself" in text or "Submitted by the store app" in text]
+    return frappe.db.get_value("Sales Order", order.sales_order, "docstatus"), order.self_submit_result or "", said
+
+
+@journey
+def a_paid_order_submits_itself():
+    """With Submit a Paid Order by Itself ticked on the shop's connection, the round of every five minutes submits
+    the draft Sales Order of an order paid through the payment service, and says so in its activity. An order
+    placed before the tick, one paid by hand at the shop and one not paid are left. A draft ERPNext refuses stays a
+    draft with one plain comment, and is not tried again. Goods that are gone from the shelf do not stop a submit."""
+    from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
+    from frappe.utils.background_jobs import get_job
+
+    if stale := get_job(PAID_ORDERS_JOB):  # named by an earlier run that stopped half-way
+        stale.delete()
+    kettle = "J-KETTLE"
+    nothing_is_coming(kettle)
+    receive(kettle, 3, cost=50)
+    send_stock()
+    before = paid_with_paystack(lines(BULB=1), delivery="Next-day")
+    named, counts = round_of_five_minutes()
+    seen = (named, counts, by_itself(before["id"]))
+    check(seen == (False, {}, (0, "", [])), "the box is unticked, as on every shop: a paid order's Sales Order stays a draft, and the round names no job", seen)
+
+    told = refused_to("manager", lambda: connection_set(submit_paid_orders=1))
+    with a_system_manager_sets(submit_paid_orders=1):
+        since = frappe.db.get_value("Bridge Store Connection", STORE, "submit_paid_orders_from")
+        check(bool(told) and bool(since), "a PIM Manager may not tick Submit a Paid Order by Itself, a System Manager does: the connection keeps the moment, Only Orders Placed From", since)
+
+        refused_one = paid_with_paystack(lines(BULB=1), delivery="Next-day")
+        draft_ = store_order(refused_one["id"]).sales_order
+        customer = frappe.db.get_value("Sales Order", draft_, "customer")
+        try:
+            with as_the("sales"):
+                frappe.get_doc("Customer", customer).update({"disabled": 1}).save()
+                keep()
+            named, counts = round_of_five_minutes()
+        finally:
+            frappe.db.rollback()
+            frappe.set_user("Administrator")
+            frappe.get_doc("Customer", customer).update({"disabled": 0}).save()
+            keep()
+        state, result, said = by_itself(refused_one["id"])
+        seen = (named, counts, state, result, len(said), "ERPNext did not take the submit" in "".join(said))
+        check(seen == (True, {LEFT_TO_A_PERSON: 1}, 0, LEFT_TO_A_PERSON, 1, True), "the customer was switched off in ERPNext meanwhile, so ERPNext refuses the submit: the draft stays a draft, with one plain comment that gives ERPNext's reason", said)
+
+        paid = paid_with_paystack(lines(BULB=1), delivery="Next-day")
+        last = paid_with_paystack([(sku(kettle), 1)], delivery="Next-day")
+        by_hand = bought(BULB=1)
+        unpaid = medusa.order(lines(BULB=1), "pp_momo_momo")
+        read_orders()
+        open_shift()
+        till_sale({kettle: 3}, {"Cash": 450})
+        named, counts = round_of_five_minutes()
+        state, result, said = by_itself(paid["id"])
+        entry = frappe.db.get_value("Payment Entry", store_order(paid["id"]).payment_entry, "docstatus")
+        seen = (named, state, result, len(said), "paid in full" in "".join(said), entry)
+        check(seen == (True, 1, BY_ITSELF, 1, True, 0), "an order paid through the payment service: within five minutes its Sales Order is submitted by the store app, the activity says so, and the payment is a draft for a person", said)
+        state, result, said = by_itself(by_hand["id"])
+        seen = (state, result, len(said), "taken by hand" in "".join(said))
+        check(seen == (0, LEFT_TO_A_PERSON, 1, True), "an order whose money the shop's staff took by hand is left for a person, and the draft says why", said)
+        seen = (by_itself(unpaid["id"]), by_itself(before["id"]), by_itself(refused_one["id"])[:2])
+        right = ((None, "", []), (0, "", []), (0, LEFT_TO_A_PERSON))
+        check(seen == right, "an order that is not paid has no Sales Order and is not looked at; the order placed before the tick is never touched; the refused one is not tried again", seen)
+        state, result, said = by_itself(last["id"])
+        sale = frappe.get_doc("Sales Order", store_order(last["id"]).sales_order)
+        told = refused_to("sales", lambda: submitted(make_delivery_note(sale.name)))
+        seen = (counts, shelf(kettle), state, result, "needed" in told)
+        check(seen == ({BY_ITSELF: 2, LEFT_TO_A_PERSON: 1}, 0, 1, BY_ITSELF, True), "the last kettles were sold at the till after the shopper paid: ERPNext takes a Sales Order for goods that are not there, so this one is submitted too, and only its Delivery Note is refused", told[:100])
+
+        named, counts = round_of_five_minutes()
+        with as_the("sales"):
+            person = frappe.get_doc("Sales Order", draft_)
+            person.submit()
+            keep()
+        seen = (counts, [len(by_itself(order["id"])[2]) for order in (refused_one, by_hand)], person.docstatus)
+        check(seen == ({}, [1, 1], 1), "the next round looks at none of them again and writes no second comment; a sales person submits the refused one once the customer is right again", seen)
+        medusa.staff(f"orders/{last['id']}/cancel", "POST")
+        sale.reload()
+        sale.cancel()
+        keep()
+    seen = frappe.db.get_value("Bridge Store Connection", STORE, ["submit_paid_orders", "submit_paid_orders_from"])
+    check(seen == (0, None), "the box is unticked again, and the moment is gone with it", seen)
+
+
 @journey
 def companies_kept_apart():
     """A person who works for one company sees nothing of another's. Run after the others: it needs their records."""
