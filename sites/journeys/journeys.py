@@ -2321,6 +2321,72 @@ def a_paid_order_submits_itself():
     check(seen == (0, None), "the box is unticked again, and the moment is gone with it", seen)
 
 
+# Selling units in the PIM
+# ------------------------
+
+
+@journey
+def a_picture_shows_the_carton():
+    """Selling units in the PIM (D77). A brush is sold by the piece and by the carton of twelve, and both are offered
+    in an online shop. The page advises a picture of the carton, and that stops nothing. An Editor says which picture
+    shows the carton: other apps are then given that picture for the carton, and none for the piece."""
+    from cetech_pim import api
+    from cetech_pim.services import simple, unit_pictures
+    from cetech_pim.tests import factories as pim
+
+    title, carton = f"Journeys brush {frappe.generate_hash(length=5)}", "Carton of 12"
+    words = {"short_description": "A brush for the floor.", "long_description": "Stiff bristles.\nA wooden back."}
+    with a_pim_manager_sets(**PIM_MAKES_ITEMS):
+        with as_the("editor"):
+            product = simple.add_product(title, "j_tool")["name"]
+            simple.save(product, {"product": {"primary_category": "j_tools", "no_manufacturer_model": 1, "owning_business": SHOP}, "text": words, "details": {"j_material": "Wood"}})
+            failed = simple.add_versions(product, [{"values": {}, "erp_item": "", "label": ""}], "1 piece")["failed"]
+            keep()
+    with as_the("editor"):
+        packed = simple.add_pack(product, carton, 12, pack_unit="Carton")
+        page = simple.set_place(product, "medusa_cb", 1)
+        keep()
+    version = frappe.db.get_value("PIM SKU", {"product_model": product}, ["name", "erp_item"], as_dict=True) or frappe._dict()
+    offers = dict(frappe.get_all("PIM Sellable Offer", filters={"sku": version.name}, fields=["display_label", "name"], as_list=True))
+    ways = {row["label"]: row["key"] for row in page["picture_units"]}
+    seen = (failed, packed["added"], packed["failed"], ways, sorted(offers))
+    right = ([], 1, [], {"1 piece": "1", carton: "12 carton"}, ["1 piece", carton])
+    check(seen == right, "an Editor adds a brush that is sold by the piece, and also by the carton of twelve, and offers it in the Matlao shop: the page knows the two ways it is sold, for the pictures", seen)
+
+    # The pictures come as prepare.py gives the other goods theirs: the practice system has no picture store.
+    pictures, files = {}, {}
+    for shows, role in (("piece", "primary_image"), ("carton", "packaging_image")):
+        files[shows] = pim.make_media_asset(f"{version.erp_item}_{shows}".lower().replace("-", "_"), f"{title}, the {shows}", source_type="External URL", external_url=f"https://example.com/{version.erp_item}-{shows}.jpg").name
+        pictures[shows] = pim.make_product_media(product, files[shows], role).name
+    keep()
+
+    def stands():
+        """The advice on the product's page about pictures, the marks on its two pictures, and what other apps are given."""
+        with as_the("editor"):
+            page = simple.product(product)
+        marks = {row["product_media"]: [unit["label"] for unit in row["units"]] for row in page["pictures"]}
+        given = api.selling_unit_pictures()
+        advice = [row["text"] for row in page["worth"] if row["part"] == "pictures"]
+        return advice, [marks.get(pictures[shows]) for shows in ("piece", "carton")], [given.get(offers.get(label)) for label in ("1 piece", carton)]
+
+    seen = stands()
+    right = ([f"Add a picture of {carton}, and press Pack on it to say so"], [[], []], [None, None])
+    check(seen == right, "the product has two pictures, and neither says which way of selling it shows: the page advises a picture of the carton, which is sold online, and other apps are given no picture of a selling unit", seen[0])
+    told = [refused_to("sales", lambda: unit_pictures.mark(pictures["carton"], [ways.get(carton)]))]
+    told.append(refused_to("editor", lambda: unit_pictures.mark(pictures["carton"], ["144 pallet"])))
+    check(bool(told[0]) and "not sold that way" in told[1], "a sales person may not mark a picture, and a way the product is not sold is refused", told)
+    with as_the("editor"):
+        unit_pictures.mark(pictures["carton"], [ways.get(carton)])
+        keep()
+    seen = stands()
+    check(seen == ([], [[], [carton]], [None, [files["carton"]]]), "the Editor presses Pack on the picture of the carton: the advice is gone, and other apps are given that picture for the carton and none for the piece, which shows the product's pictures", seen)
+    with as_the("editor"):
+        unit_pictures.mark(pictures["carton"], [])
+        keep()
+    seen = stands()
+    check(seen == right, "the mark is taken off again: the picture stands for every way the product is sold, and the advice is back", seen[0])
+
+
 @journey
 def companies_kept_apart():
     """A person who works for one company sees nothing of another's. Run after the others: it needs their records."""
