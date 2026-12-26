@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 13:04 Ghana time (UTC).** Other teams' repositories last read: 10:53.
+**Last update: 26 Dec 2026, 13:19 Ghana time (UTC).** Other teams' repositories last read: 12:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -9,13 +9,13 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Place | PIM | Bridge | State |
 |---|---|---|---|
 | Production | 0.30.0 | 0.23.0 | Since 24 Dec, 10:44. All checks passed, every new function off. The first hourly round to Medusa ran at 11:00 without an error. Not proved there yet: sending a product to Medusa, an order, a till sale |
-| Staging | 0.34.0 | 0.28.1 | The opening version, since 26 Dec, 12:58. Checked 13:01 by the launch thread: no new errors, record counts the same before and after, everything new is off, staff sign-in with AccessLobby still on. PIM 0.37.0 with Bridge 0.31.1 follows |
+| Staging | 0.37.0 | 0.31.1 | Since 26 Dec, 13:07, after the opening version (0.34.0 with 0.28.1) ran there from 12:58. Checked by the launch thread: no new errors, no skipped patch, record counts the same, staff sign-in with AccessLobby on. Timed jobs are still off there, so nothing goes to staging Medusa by itself yet |
 
 ## In progress
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 26 Dec, 13:04 |
+| Work | State, 26 Dec, 13:19 |
 |---|---|
 | Opening of the shops | See the launch status |
 | The opening version: PIM 0.34.0, Bridge 0.28.1 | Released; full tests (2,604, none failed) and a rehearsal on a copy of production passed. **On staging since 26 Dec, 12:58** ([PR 185](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/185)). Not on production |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **26 Dec, 13:19.** **Staging runs PIM 0.37.0 with Bridge 0.31.1 since 13:07**, checked clean; "done" is on AccessLobby issue 367 and the server is free (23 GB free on the main disk). On for the staging Medusa connection: Ready to Collect, a paid order submitted by itself, new products held until a delivery set-up is checked; the door for customers' requests is being switched on, its logins are not made yet. Timed jobs on staging are still off. The teams were told on issues 202, 205, 206 and 121; Bridge issue 143 is closed. Asked Matlao whether more product details may be sent on staging.
 - **26 Dec, 13:04.** **Staging runs the opening version, PIM 0.34.0 with Bridge 0.28.1, since 12:58** (by the launch thread, checked 13:01: no new errors, record counts the same, new functions off). 24 GB free on the shared server's main disk afterwards. The second image, PIM 0.37.0 with Bridge 0.31.1, follows after a fresh backup. Production is not touched.
 - **26 Dec, 12:57.** **Our staging update has started.** The sign-in to the shared staging server works again since 12:54. First image: the opening version, PIM 0.34.0 with Bridge 0.28.1; before the pull 24 GB were free on the main disk, after a backup. "Started" is on [AccessLobby issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367). Not done yet; production is not touched.
 - **26 Dec, 12:58.** Our staging update may start from about 13:30 UTC, if the sign-in to the shared server works: the opening version first (PIM 0.34.0 with Bridge 0.28.1), then PIM 0.37.0 with Bridge 0.31.1. Announced on [AccessLobby issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367). Nothing has started; production is not touched.
