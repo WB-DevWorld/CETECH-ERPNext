@@ -1,0 +1,4 @@
+item_code,warehouse,reorder_level,reorder_qty
+EXAMPLE-0001,Stores - CB,10,24
+EXAMPLE-0002,Stores - CB,5,12
+EXAMPLE-0002,Stores - CETECH,0,6

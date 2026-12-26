@@ -1,4 +1,4 @@
-"""Set the practice site up as production is: companies, tax, the till, people, goods and the store connection.
+"""Set the practice site up as production is: companies, tax, the till, people, goods, the store connection and buying.
 
 Run by start.sh, from the bench's `sites` folder, on a site made a moment before:
 
@@ -9,6 +9,7 @@ one of them shows here first. Everything typed below is made up. Refused: a site
 """
 
 import argparse
+import csv
 import json
 import subprocess
 import sys
@@ -29,6 +30,13 @@ PEOPLE = {
     "sales": ["Sales User", "Sales Manager", "Accounts User", "Stock User", "Stock Manager"],
     "cashier": ["Journeys Cashier"],
     "owner_staff": ["Sales User", "Accounts User", "Stock User"],
+    # Buying, by the roles ERPNext itself asks for. A buyer may write a Request for Quotation, and only a
+    # Purchase Manager may send it. Only a Quality Manager may record an inspection, only an Accounts User a
+    # supplier's bill, and only a Stock Manager a Landed Cost Voucher.
+    "buyer": ["Purchase User"],
+    "buying_manager": ["Purchase User", "Purchase Manager"],
+    "storekeeper": ["Stock User", "Quality Manager"],
+    "accounts": ["Accounts User", "Stock Manager"],
 }
 # code: company, price with tax, cost, pieces, where the PIM shows it, where it is not sold
 GOODS = {
@@ -39,6 +47,28 @@ GOODS = {
     "J-FAN": (SHOP, 240, 150, 40, ("medusa_cetech",), ("medusa_cb",)),
     "J-CEMENT": (OWNER, 60, 30, 40, ("medusa_cg",), ()),
 }
+# Buying. Goods wait in the first warehouse until they are checked; what arrived broken is put in the second.
+RECEIVING, DAMAGED = "Goods Received, To Check - CB", "Damaged on Arrival - CB"
+SUPPLIERS = ("Journeys Supplier One", "Journeys Supplier Two")
+MARKET = "Market purchase (cash)"
+CHECKED = "Journeys checked on arrival"  # an item group whose goods are inspected when they arrive
+KETTLE = (SHOP, 150, 50, 0, ("medusa_cb",), ("medusa_cetech",))  # as a line of GOODS: at one shop, none in stock
+# Goods that are bought in the journeys and are in no shop. code: its prices with tax by unit, then what the Item needs.
+BOUGHT = {
+    "J-SOAP": ({"": 6}, {}),
+    "J-TAPE": ({"": 9}, {}),
+    "J-BRUSH": (
+        {"Piece": 8, "Pack": 45},
+        {
+            "stock_uom": "Piece",
+            "purchase_uom": "Carton",
+            "uoms": [{"uom": "Pack", "conversion_factor": 6}, {"uom": "Carton", "conversion_factor": 72}],
+            "barcodes": [{"barcode": "J00000000021", "uom": "Piece"}, {"barcode": "J00000000022", "uom": "Pack"}],
+        },
+    ),
+    "J-RICE": ({}, {}),
+}
+REORDER = ("J-TAPE", "Stores - CB", 10, 24)  # asked for again at 10 or under, 24 at a time
 # What a person at the till may do. As on production, a cashier may not read Sales Channel, Pricing Rule,
 # Selling Settings, Tax Category or Item Tax Template, and the till has to work without them.
 CASHIER_MAY = {
@@ -162,7 +192,6 @@ def companies():
 
 def people():
     from frappe.permissions import add_permission, update_permission_property
-    from frappe.utils.password import update_password
 
     make("Role", role_name="Journeys Cashier", desk_access=1)
     make("Custom Role", page="point-of-sale", roles=[{"role": "Journeys Cashier"}, {"role": "Sales User"}])
@@ -170,7 +199,17 @@ def people():
         add_permission(doctype, "Journeys Cashier", 0)
         for right in CASHIER_MAY.get(doctype, "").split():
             update_permission_property(doctype, "Journeys Cashier", 0, right, 1)
+    logins()
+    make("User Permission", user=login("owner_staff"), allow="Company", for_value=OWNER, apply_to_all_doctypes=1)
+
+
+def logins():
+    """A login for each of PEOPLE that has none yet."""
+    from frappe.utils.password import update_password
+
     for name, roles in PEOPLE.items():
+        if frappe.db.exists("User", login(name)):
+            continue
         make(
             "User",
             email=login(name),
@@ -180,7 +219,6 @@ def people():
             roles=[{"role": role} for role in roles],
         )
         update_password(login(name), PASSWORD)
-    make("User Permission", user=login("owner_staff"), allow="Company", for_value=OWNER, apply_to_all_doctypes=1)
 
 
 def till():
@@ -255,22 +293,29 @@ def store(keys):
 
 
 def goods():
+    for number, (code, line) in enumerate(GOODS.items(), 1):
+        stocked_product(number, code, *line)
+
+
+def stocked_product(number, code, company, price, cost, pieces, places, not_sold_on, **more):
+    """An ERPNext Item with a price and stock, and its product in the PIM."""
+    item(code, company, {"": price}, barcodes=[{"barcode": f"J{number:011d}"}], **more)
+    if pieces:
+        line = {"item_code": code, "qty": pieces, "t_warehouse": WAREHOUSES[company][0], "basic_rate": cost}
+        make("Stock Entry", stock_entry_type="Material Receipt", company=company, items=[line]).submit()
+    frappe.db.commit()
+    product(code, places, not_sold_on)
+
+
+def item(code, company, prices, **more):
+    """An ERPNext Item of one company. prices: what one of each unit costs the customer; "" is the Item's own unit."""
     from cetech_pim.tests import factories as pim
 
-    for number, (code, (company, price, cost, pieces, places, not_sold_on)) in enumerate(GOODS.items(), 1):
-        warehouse, cost_center = WAREHOUSES[company]
-        pim.make_item(
-            code,
-            item_name=code,
-            owning_company=company,
-            item_defaults=[{"company": company, "default_warehouse": warehouse, "selling_cost_center": cost_center}],
-            barcodes=[{"barcode": f"J{number:011d}"}],
-        )
-        make("Item Price", item_code=code, price_list=PRICES, price_list_rate=price)
-        line = {"item_code": code, "qty": pieces, "t_warehouse": warehouse, "basic_rate": cost}
-        make("Stock Entry", stock_entry_type="Material Receipt", company=company, items=[line]).submit()
-        frappe.db.commit()
-        product(code, places, not_sold_on)
+    warehouse, cost_center = WAREHOUSES[company]
+    defaults = {"company": company, "default_warehouse": warehouse, "selling_cost_center": cost_center}
+    pim.make_item(code, item_name=code, owning_company=company, item_defaults=[defaults], **more)
+    for unit, price in prices.items():
+        make("Item Price", item_code=code, price_list=PRICES, price_list_rate=price, **({"uom": unit} if unit else {}))
 
 
 def product(code, places, not_sold_on):
@@ -313,11 +358,40 @@ def product(code, places, not_sold_on):
     print("product:", code, flush=True)
 
 
+def buying():
+    """What the buying journeys need: the suite's own buying set-up, the logins, two suppliers and goods to buy.
+
+    It makes only what is missing, so a practice system built before 26 December 2026 gets it with `--only-buying`.
+    """
+    logins()
+    suite("buying/buying_setup.py", "--companies", f"{SHOP},{OWNER}", "--apply")
+    for name in SUPPLIERS:
+        if not frappe.db.exists("Supplier", name):
+            make("Supplier", supplier_name=name, supplier_group="Local", supplier_type="Company")
+    if not frappe.db.exists("Item Group", CHECKED):
+        make("Item Group", item_group_name=CHECKED, parent_item_group="All Item Groups")
+    if not frappe.db.exists("Item", "J-KETTLE"):
+        stocked_product(len(GOODS) + 1, "J-KETTLE", *KETTLE, item_group=CHECKED)
+    for code, (prices, more) in BOUGHT.items():
+        if not frappe.db.exists("Item", code):
+            item(code, SHOP, prices, item_group="Products", **more)  # named, or it lands in the inspected group
+    frappe.db.commit()
+    levels = "/tmp/journeys_reorder_levels.csv"
+    with open(levels, "w", encoding="utf-8", newline="") as f:
+        csv.writer(f).writerows([("item_code", "warehouse", "reorder_level", "reorder_qty"), REORDER])
+    asked = ("--only", "levels,inspect", "--reorder-levels", levels, "--inspect-item-groups", CHECKED)
+    suite("buying/buying_setup.py", "--companies", SHOP, *asked, "--apply")
+    # The shop's rule for prices from the landed cost (PIM D71). No price changes: nothing follows the cost yet,
+    # and the goods of the other journeys have no cost on record. It ends with 2 for that reason.
+    suite("companies/cost_prices.py", "--company", SHOP, "--out", "/tmp/journeys_cost_prices.csv", "--apply", allowed=(0, 2))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("site")
     parser.add_argument("--this-is-a-test-site", action="store_true", required=True)
     parser.add_argument("--keys", default="/tmp/journeys.json")
+    parser.add_argument("--only-buying", action="store_true", help="add the buying set-up to a system that is already built")
     args = parser.parse_args()
     frappe.init(site=args.site)
     frappe.connect()
@@ -325,6 +399,10 @@ def main():
         sys.exit("Refused: this site does not have allow_tests, so it may be somebody's.")
     frappe.set_user("Administrator")
     frappe.flags.mute_emails = True
+    if args.only_buying:
+        buying()
+        frappe.db.commit()
+        return
     with open(args.keys) as f:
         keys = json.load(f)
     first_company()
@@ -334,6 +412,7 @@ def main():
     pim_words()
     store(keys)
     goods()
+    buying()
     frappe.db.commit()
 
 
