@@ -214,6 +214,9 @@ def people():
             update_permission_property(doctype, "Journeys Cashier", 0, right, 1)
     logins()
     make("User Permission", user=login("owner_staff"), allow="Company", for_value=OWNER, apply_to_all_doctypes=1)
+    # The owner's yes of 26 Dec 2026: stock staff read an address, so that the storekeeper, who holds
+    # Stock User and no selling role, can make the Delivery Note of an order (erpnext/staff/README.md).
+    suite("staff/read_addresses.py", "--apply")
 
 
 def logins(people=PEOPLE, user_type="System User"):

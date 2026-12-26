@@ -144,7 +144,7 @@ One row that is not as the table says is a finding: write down the role, the pag
 
 Found on the practice system on 26 December 2026: a login that holds Stock User and no selling, buying or accounts role is refused by ERPNext when it makes a Delivery Note for a customer who has an address ("Not permitted ... Address"), and so at **Make its Delivery Note** on an order's Sales Order. The staging test login for the storekeeper holds Stock User alone, so test F stops there for it. [`erpnext/staff/read_addresses.py`](../../erpnext/staff/README.md#stock-staff-and-an-address-read_addressespy) gives Stock User and Stock Manager a rule that reads an Address and nothing else.
 
-**The dry run may be run at any time: it reads only.** It says which roles would get the rule and how many people at the desk are refused today. **`--apply` is the owner's decision** (an address is a customer's personal data): run it only when the owner said yes for that site, after a backup.
+**The dry run may be run at any time: it reads only.** It says which roles would get the rule and how many people at the desk are refused today. **`--apply` is the owner's decision** (an address is a customer's personal data). On 26 December 2026 the owner said yes, reading only: on staging now, on production as a step of its update. Run it after a backup, with the defaults only.
 
 ```bash
 B=<backend container>; SITE=<site>
@@ -154,7 +154,7 @@ docker cp erpnext/companies/business_companies.py $B:/tmp/suite/companies/busine
 RUN="cd /home/frappe/frappe-bench/sites && ../env/bin/python /tmp/suite/staff/read_addresses.py $SITE"
 
 docker exec $B bash -c "$RUN"                       # 1. dry run: reads only
-docker exec $B bash -c "$RUN --apply"               # 2. only on the owner's yes, after a backup
+docker exec $B bash -c "$RUN --apply"               # 2. after a backup. The owner's yes of 26 Dec 2026 covers staging, and production with its update
 docker exec $B bash -c "$RUN"                       # 3. once more: nothing is left to change
 
 docker exec $B bash -c "$RUN --take-back --apply"   # the way back: removes the rule where it gives reading only
