@@ -62,6 +62,16 @@ def product(sku):
     return {"shops": {channel["name"] for channel in row["sales_channels"]}, "status": row["status"], "beside": row.get("metadata") or {}}
 
 
+def prices(sku):
+    """One version of a product as Medusa keeps it: what the store app wrote beside it, and its prices as
+    (amount, from how many, up to how many), the price of one first."""
+    found = variant(sku)
+    row = staff(f"products/{found['product_id']}", fields="id,*variants,*variants.prices")["product"]
+    version = next(one for one in row["variants"] if one["sku"] == sku)
+    steps = sorted((price.get("min_quantity") or 0, price["amount"], price.get("max_quantity")) for price in version.get("prices") or [])
+    return version.get("metadata") or {}, [(amount, start or None, end) for start, amount, end in steps]
+
+
 def on_offer(sku):
     """How many a shopper can still buy, all places of storage together."""
     items = staff("inventory-items", sku=sku, fields="id,sku,*location_levels")["inventory_items"]

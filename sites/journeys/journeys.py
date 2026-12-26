@@ -1683,6 +1683,101 @@ def a_new_product_waits_for_the_delivery_set_up():
     check(seen == (1, 3, True), "the sales person submits the order and hands the lantern over with a Delivery Note: three are left, and Medusa knows", (seen, told))
 
 
+# Each shop's own words, and where wholesale begins
+# -------------------------------------------------
+
+
+@contextmanager
+def quantity_prices_in_every_shop():
+    """Quantity Prices ticked by a System Manager on the line of each Medusa sales channel that is a shop. Medusa
+    keeps the steps on the variant for every channel, so a product gets them only when every shop it stands in is
+    ticked. Afterwards the lines are as they were."""
+
+    def lines(ticks):
+        connection = frappe.get_doc("Bridge Store Connection", STORE)
+        was = {line.name: line.quantity_prices for line in connection.medusa_channels}
+        for line in connection.medusa_channels:
+            line.quantity_prices = ticks.get(line.name, 1 if line.sales_surface else 0)
+        connection.save()
+        keep()
+        return was
+
+    with as_the("system"):
+        was = lines({})
+    try:
+        yield
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        lines(was)
+
+
+def quantity_price(code, start, end, off):
+    """A selling Pricing Rule on one Item, for everyone: so many percent off from `start` pieces up to `end`."""
+    rule = {"apply_on": "Item Code", "items": [{"item_code": code}], "selling": 1, "company": SHOP, "currency": "GHS", "min_qty": start, "max_qty": end}
+    price = {"price_or_product_discount": "Price", "rate_or_discount": "Discount Percentage", "discount_percentage": off}
+    return frappe.get_doc({"doctype": "Pricing Rule", "title": f"Journeys, {code} from {start} to {end}", **rule, **price}).insert()
+
+
+def words_at_medusa(on_sale):
+    """What Medusa holds of a product's words for places and shops: each shop's own by sales channel, and of each
+    row whether it is for one shop alone, which channels may show it, and its search phrases."""
+    beside = medusa.product(on_sale)["beside"]
+    rows = [(row.get("only_here"), row.get("channels"), row.get("search_words")) for row in beside.get("cetech_local_texts") or []]
+    return beside.get("cetech_words_by_channel"), rows
+
+
+@journey
+@walk(a_new_product_waits_for_the_delivery_set_up)
+def each_shop_its_own_words_and_where_wholesale_begins():
+    """The lantern stands in two shops at Medusa, and only the Matlao shop has words of its own. With the boxes on
+    the connection ticked, Medusa is told whose words they are, with the phrases its customers search by, and where
+    wholesale begins: above the last quantity price a customer may still buy. Unticked, the shop is sent what it
+    was sent before. Read back from the real Medusa each time."""
+    from cetech_pim import api
+
+    code = WALK["code"]
+    on_sale, phrases = sku(code), list(SEARCHED_FOR)
+    shops = {line.sales_surface: line.medusa_sales_channel for line in frappe.get_doc("Bridge Store Connection", STORE).medusa_channels}
+    matlao = shops["medusa_cb"]
+    seen = words_at_medusa(on_sale)
+    check(seen == (None, [(True, None, None)]), "the lantern stands in both shops at Medusa with one row of words for one shop alone, and nothing says which shop, nor which phrases its customers search by", seen)
+
+    with a_system_manager_sets(send_shop_words=1):
+        send_products()
+        own, rows = words_at_medusa(on_sale)
+        hers = ((own or {}).get(matlao) or {}).get("en-GH") or {}
+        seen = (sorted(own or {}) == [matlao], hers.get("title"), hers.get("search_words") == phrases, rows == [(True, [matlao], phrases)])
+        right = (True, "Solar lantern that charges your phone", True, True)
+        check(seen == right, "a System Manager ticks Send Each Shop's Own Words: at the next round Medusa holds the Matlao shop's title, words and ten search phrases under that shop's sales channel, and the row names the channel that may show it", hers)
+        check(shops["medusa_cetech"] not in (own or {}), "the CETECH web shop, whose copy of the words nobody has checked, has none there", sorted(own or {}))
+
+        with as_the("sales"):
+            rules = [quantity_price(code, *step).name for step in ((5, 9, 5), (10, 30, 10))]
+            keep()
+        with quantity_prices_in_every_shop():
+            send_products()
+            facts, steps = medusa.prices(on_sale)
+            seen = (steps, facts.get("cetech_wholesale_from"))
+            check(seen == ([(60, None, None), (57, 5, 9), (54, 10, 30)], None), "a sales manager takes 5% off from five lanterns and 10% off from ten to thirty, and Quantity Prices is ticked on both shops' lines: Medusa has the steps, the last one ending at thirty, so 31 would cost the price of one again", seen)
+            with a_system_manager_sets(say_wholesale_from=1, send_company_skus=1):
+                send_products()
+                facts, steps = medusa.prices(on_sale)
+                seen = (steps, facts.get("cetech_wholesale_from"))
+                check(seen == ([(60, None, None), (57, 5, 9), (54, 10, None)], 31), "Say Where Wholesale Begins is ticked: the last step is sent without its end, so 31 and more keep its price, and the variant says that wholesale begins at 31", seen)
+                codes = api.company_skus(item_code=code)
+                seen = (frappe.db.get_value("Bridge Store Connection", STORE, "several_sellers"), "cetech_sellers" in facts, list(codes), medusa.variant(codes.get(SHOP) or "none"))
+                check(seen == (0, False, [SHOP], None), "Send Each Company's SKU is ticked too. On this practice shop one company sells each product, so Medusa is given no list of sellers, and the company's own SKU for the lantern goes nowhere", codes)
+        with as_the("sales"):
+            for rule in rules:
+                frappe.get_doc("Pricing Rule", rule).update({"disable": 1}).save()
+            keep()
+    send_products()
+    seen = (*words_at_medusa(on_sale), *reversed(medusa.prices(on_sale)))
+    seen = (*seen[:3], seen[3].get("cetech_wholesale_from"))
+    check(seen == ({}, [(True, None, None)], [(60, None, None)], None), "every box is unticked again: at the next round the row is as it was, the list of each shop's own words goes once more, empty, and the lantern has its one price", seen)
+
+
 DOOR_KEYS = {}
 
 
