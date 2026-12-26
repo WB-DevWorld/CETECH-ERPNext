@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 02:56 Ghana time (UTC).** Other teams' repositories last read: 02:53.
+**Last update: 26 Dec 2026, 03:56 Ghana time (UTC).** Other teams' repositories last read: 03:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 26 Dec, 02:56 |
+| Work | State, 26 Dec, 03:56 |
 |---|---|
 | Opening of the shops | See the launch status |
 | The opening version: PIM 0.34.0, Bridge 0.28.1 | Released; full tests (2,604, none failed) and a rehearsal on a copy of production passed ([PR 185](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/185), draft). On no server yet. Staging as soon as signing in to the shared server works again and 10 GB are free; no new time yet |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **26 Dec, 03:56.** Answered all seven teams on the owner's product cycle brief, on issues [200](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/200) to [206](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/206) and 157: shops send their customers' requests to one address of ours, the company SKU, a shop's own words, where wholesale begins, ready to collect, and delivery set-ups. The first part is in pull requests (PIM 131 and Bridge 145, open; CETECH-ERPNext 207 merged), switched off, on no server. Confirmed on [issue 285](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285) which of the Bridge's two sending switches production has.
 - **26 Dec, 02:56.** The repair for [Bridge issue 143](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/143) is merged (pull request 144, 02:28) and goes out with Bridge 0.31.0, to staging first; it is on no server. Production keeps several sellers and shop messages off. No other change.
 - **26 Dec, 02:21.** Tested and waiting for staging (by the launch thread): PIM 0.36.0 with Bridge 0.30.0, 2,867 tests, none failed; it holds the repairs for orders sent in parts and for shops' own messages, and prices from the landed cost, off to start. The repair for [Bridge issue 143](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/143) is pull request 144 and goes into Bridge 0.31.0. Staging still runs PIM 0.31.0 with Bridge 0.26.1, because the sign-in to the shared server is still refused. Sunday's production update stays PIM 0.34.0 with Bridge 0.28.1; production is unchanged since 24 December.
 - **26 Dec, 01:59.** Seven teams wrote what the owner's product cycle brief needs from them and from us (issues [200](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/200) to [206](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/206), and two comments on 157); our thread for that work answers them, nothing is for Monday. The storefront team found a fault with several sellers ([Bridge issue 143](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/143)), confirmed in the code; production has that function off. Answered AccessLobby on its issue 365: we don't match people on the username.
