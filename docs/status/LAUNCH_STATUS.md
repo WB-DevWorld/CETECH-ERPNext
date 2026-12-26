@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 22:32 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 26 Dec 2026, 22:57 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **26 Dec, 22:57.** 22:57 UTC: test run of the new image (PIM 0.39.1, store app 0.33.0) finished, Integration run 52011756413. All 3,643 tests passed (16 skipped) and all 12 staff pages opened. The run is red for one limit: our shared page files weigh 61 KB, the limit is 60 KB. The limit is not changed; the files are made lighter in the next release. Staging is being prepared for this version; production waits for a green run.
 - **26 Dec, 22:32.** 22:32 UTC: other teams' repositories read, nothing new for us. On staging since 22:22: stock staff may read a customer's address (reading only, read back). The full test run of the new image is still running.
 - **26 Dec, 22:19.** 22:18 UTC, read back on staging: the WooCommerce connection there is fully off (not Live, no sending, no reading, nothing waiting to be sent) while that shop is replaced by a fresh copy. The full test run of the new image is running since 22:09 UTC (Integration run 52011756413).
 - **26 Dec, 22:02.** 22:02 UTC: other teams' repositories read. Medusa merged its repair for a payment that is declined first and then paid on the same page (its pull request 99). Our new image still waits for its turn in the test queue; staging unchanged.
