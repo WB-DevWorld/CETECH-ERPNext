@@ -77,4 +77,56 @@ function addressOf(entry) {
   return String((entry && entry.address) || '').split('?')[0].replace(/\/$/, '');
 }
 
-module.exports = { Lines, WORDS, REVIEW, placeNow, addressOf };
+// Words that say somebody was told. A receipt may say what happened and who has it next; it may not say
+// that a person was told unless the page did tell them, and on 26 Dec 2026 nothing does (walk G: the bell
+// of the person who checks is empty while products wait).
+const TOLD = /\b(notified|was told|were told|has been told|have been told|we told|emailed|e-?mail (was|has been) sent|message (was|has been) sent|informed|let (him|her|them|\S+ \S+|\S+) know)\b/i;
+
+// The page's words from one mark to the next, as a screen reader meets them, in one line. '' when the
+// first mark is not on the page.
+async function between(staff, from, to) {
+  const all = await staff.words(90000);
+  const start = all.search(from);
+  if (start < 0) return '';
+  const rest = all.slice(start);
+  const end = to ? rest.slice(1).search(to) : -1;
+  return plain(end < 0 ? rest.slice(0, 2500) : rest.slice(0, end + 1));
+}
+
+function plain(snapshot) {
+  return snapshot
+    .split('\n')
+    .map((line) =>
+      line
+        .replace(/^\s*-\s*/, '')
+        .replace(/^'|':?$/g, '')
+        .replace(/^(paragraph|strong|text|status|term|definition|listitem|list|navigation|region|banner|group)\b:?\s*/, '')
+        .replace(/^(heading|button|link) /, '')
+        .replace(/\s*\[level=\d\]/, '')
+        .replace(/^"|":?$|:$/g, '')
+        .trim()
+    )
+    .filter(Boolean)
+    .join(' · ');
+}
+
+// The state beside a product's name at the top of its page: Draft, Being checked, Sent back, Approved.
+async function stateOf(staff, name) {
+  const all = await staff.words(4000);
+  const at = all.indexOf(`heading "${name}" [level=1]`);
+  if (at < 0) return '';
+  const found = all.slice(at).match(/\n\s*- text: (.+)/);
+  return found ? found[1].trim() : '';
+}
+
+// A product found from My Work by typing its name into the search there, and opened with one press.
+const SEARCH = 'Find a product by name, brand or code';
+async function openByName(staff, lines, name) {
+  lines.step(await staff.type(SEARCH, name));
+  await staff.waitFor(/Products that match/i, { kind: 'text', ms: 6000 });
+  const opened = lines.step(await staff.press(name, { kind: 'link' }));
+  await staff.waitFor(WORDS.place, { kind: 'text', ms: 8000 });
+  return opened;
+}
+
+module.exports = { Lines, WORDS, REVIEW, TOLD, SEARCH, placeNow, addressOf, between, plain, stateOf, openByName };

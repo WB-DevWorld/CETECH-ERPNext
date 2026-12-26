@@ -71,8 +71,13 @@ const SYSTEM_WORDS = /doctype|DocType|role permission|Traceback|frappe\.|resourc
     lines.step(await editor.press(WORDS.toQueue, { kind: 'button' }));
     const words = first.split(' ').slice(0, 2).join(' ');
     const typed = lines.step(await editor.type('Find a product by name, brand or code', words));
-    lines.check(/pim_search|products/.test(typed.address) || !(await editor.sees(/Finish what you started/i, { kind: 'text' })), 'Typing in the search of My Work filters without a further key', 'the page did not change until Enter was pressed', typed);
-    lines.step(await editor.key('Enter'));
+    // The page answers while a person types: a heading that repeats the words, and the product among the
+    // rows under it. (The first version of this line looked whether My Work's own groups were gone. They
+    // stay further down the page, so it failed on a page that had found the product: wrong for the wrong reason.)
+    const found = await editor.waitFor(new RegExp(`Products that match .${words}.`, 'i'), { kind: 'text', ms: 5000 });
+    const results = await editor.look('results-while-typing');
+    lines.check(found && (await editor.sees(first, { kind: 'link' })), 'Typing in the search of My Work finds the product without a further key', found ? results.headings.slice(0, 3).join(' | ') : 'no results under the search until Enter was pressed', results);
+    if (!found) lines.step(await editor.key('Enter'));
     const fromList = lines.step(await editor.press(first, { kind: 'link' }));
     await editor.waitFor(WORDS.place, { kind: 'text' });
     const label = await editor.find(WORDS.toQueue, { kind: 'button' });

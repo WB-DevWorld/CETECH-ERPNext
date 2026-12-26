@@ -37,26 +37,32 @@ A desk user's Default App is not looked at by this kind of sign-in. A new site s
 
 ## What `first_pages.py` sets
 
-Point 4, and nothing else: the Home Page `/desk/store-home` (Orders and Shops) on Sales User, Sales Manager, Purchase User, Purchase Manager, Stock User and Stock Manager, the roles of ERPNext that the page is open to. Dry run unless `--apply`. A second run changes nothing. It makes no record and removes none.
+Point 4, and nothing else: the Home Page `/desk/store-home` (Orders and Shops) on Sales User, Sales Manager, Purchase User, Purchase Manager, Stock User and Stock Manager, the roles of ERPNext that the page is open to, and the Home Page `/desk/point-of-sale` (the till) on CETECH POS Cashier, where the site has that role (see The cashier, below). Dry run unless `--apply`. A second run changes nothing. It makes no record and removes none.
 
 From the store app's release after 0.32.0 the page is also open to Accounts User and Accounts Manager, and shows them the payments to book, but only where a shop's connection has **Make Payment Entries** ticked. Without that tick the page tells an accounts login that it may not open the store app. So the script sets the two accounts roles only on a site whose page is open to them and where such a tick exists. Anywhere else it lists them and leaves them, and says which of the two is missing. An accounts login on such a site still has no first page of its own: that is a decision about the tick, which is the owner's, not about this script.
 
 | Option | What it does |
 |---|---|
-| `--also "Role=/desk/page,Role=/desk/page"` | More roles, or another page for one of the defaults. For the cashier: a till role of the site's own and `/desk/point-of-sale` |
+| `--also "Role=/desk/page,Role=/desk/page"` | More roles, or another page for one of the defaults. A till role under another name than the default: that role and `/desk/point-of-sale` |
 | `--only "Role A,Role B"` | These roles only |
 | `--replace` | A Home Page that a person set differently is replaced. Without it, such a role is listed and left |
 | `--take-back` | The way back: empties the Home Page of each role where it is the page this script sets |
 
 A role is listed and left when the site has no such role or page, when the role is switched off, when a person gave it another Home Page, when the page is not open to the role (its holders would land on a page that refuses them: Accounts User and Accounts Manager up to store app 0.32.0), and when the page has nothing for the role on this site (the two accounts roles where no shop's connection has Make Payment Entries ticked).
 
-After the roles, the run counts where the people of the site would land: how many on each page, how many are sent by the PIM or by their own Default Workspace, and which sets of roles still lead to the Desktop. It names no one, with one exception: a person whose roles lead to two different pages is listed by login, because which of the two ERPNext takes is not settled. Give such a person a Default Workspace or one of the roles only.
+After the roles, the run counts where the people of the site would land: how many on each page, how many are sent by the PIM or by their own Default Workspace, and which sets of roles still lead to the Desktop. It names no one, with one exception: a person whose roles lead to two different pages is listed by login, with the page they would meet as the site reads their roles today and the role that leads there. ERPNext takes the first of a person's roles that has a Home Page, in the order the database returns the roles: nobody chose that order and it may change. Give such a person a Default Workspace or one of the roles only.
 
 People who are signed in are not moved. The page is where they arrive the next time they sign in. Whoever would rather start elsewhere chooses a Default Workspace on their own User form, which comes first.
 
 ## The cashier
 
-ERPNext's till page is open to Sales User, Sales Manager, Accounts User and Accounts Manager. A cashier who holds Sales User and nothing more would be sent to Orders and Shops by the defaults, not to the till. To send cashiers to the till they need a role of their own that only they hold, which the till page is open to (Role Permission for Page and Report), and `--also "<that role>=/desk/point-of-sale"`. Whether there is such a role on production is the owner's decision; this script makes none.
+ERPNext's till page is open to Sales User, Sales Manager, Accounts User and Accounts Manager. A cashier who holds Sales User and nothing more would be sent to Orders and Shops by the defaults, not to the till. To be sent to the till, cashiers need a role of their own, which the till page is open to (Role Permission for Page and Report).
+
+The CETECH sites have that role: **CETECH POS Cashier** (the store app's `tills.py` names it, and the launch work read on 26 Dec 2026 that staging and production both have it, with no Home Page, and that it may open the till's page). So it is a default of the script: Home Page `/desk/point-of-sale`. It is set only where the site has the role and the till's page is open to it. A site without the role is told so in one plain line, which is not counted as a difference. The script makes no role and gives nobody one.
+
+**Read the dry run for the people who hold the cashier's role and are not cashiers.** On staging seven logins hold it, and some of them are managers with nearly every role. Such a person holds roles that lead to the till and to Orders and Shops; the dry run lists each by login and says which page they would meet as the site reads their roles today. If a manager would land at the till, give that person a Default Workspace of their own (User form), which comes before any role, or take the cashier's role from them. A cashier who holds only the cashier's role lands at the till.
+
+A site whose till role has another name: `--also "<that role>=/desk/point-of-sale"`. The practice system is such a site (its role is Journeys Cashier).
 
 ## Order on a site
 
@@ -69,11 +75,12 @@ After a backup, from the bench's `sites` folder, as plain Python:
 
 ## How far this is proven
 
-- The decisions: 33 unit tests (`python -m unittest erpnext/staff/test_first_pages.py`), five of them for the two accounts roles.
+- The decisions: 40 unit tests (`python -m unittest erpnext/staff/test_first_pages.py`), five of them for the two accounts roles and seven for the cashier's role and for a person whose roles lead to two pages.
 - On the practice system, with a role and a login made for the trial and removed after it: before, the login landed on the Desktop; after `--apply` it landed on the page named; a second run changed nothing; a page not open to the role was refused; `--take-back --apply` emptied it and the login landed on the Desktop again.
 - `/desk/store-home`, loaded as a whole page by a person the page is open to, draws Orders and Shops.
 - On the practice system with the store app that has the guided pages (26 Dec 2026, later the same day), the real roles: the dry run named all eight, `--apply` made eight changes, a second dry run found nothing to change, and the buyer, the head of buying, the storekeeper, sales and accounts, typing name and password, each landed on Orders and Shops with their work on it. The cashier still landed on the Desktop, a PIM Editor on My Work. `--take-back --apply` emptied the eight and the buyer and accounts landed on the Desktop again. It was then applied once more and left so.
-- **Not done:** a site where the two accounts roles are left (no shop with Make Payment Entries ticked) was tried in the unit tests only. Nothing was tried on staging. A sign-in with AccessLobby was not tried.
+- The cashier, on the practice system (26 Dec 2026, in the evening), whose till role is named Journeys Cashier: `--only "Journeys Cashier" --also "Journeys Cashier=/desk/point-of-sale" --apply` made one change, and the cashier, typing name and password at the ordinary sign-in page, landed at the till with the shop's till open, where the same login had landed on the Desktop before. The dry run with the defaults said of CETECH POS Cashier that the site has no such role, and ended with 0. The till showed a red line of ERPNext's own while it opened ("Account for Change Amount: Cash - CETECH did not match any results"): the practice till's set-up, not looked into here.
+- **Not done:** the default role itself, CETECH POS Cashier, was tried in the unit tests only, because the practice system does not have a role of that name. A person who holds the cashier's role beside a manager's was tried in the unit tests only: nobody on the practice system holds two roles with different pages. A site where the two accounts roles are left (no shop with Make Payment Entries ticked) was tried in the unit tests only. Nothing was tried on staging. A sign-in with AccessLobby was not tried.
 
 ## What is not the suite's to mend
 
