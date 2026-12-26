@@ -234,6 +234,15 @@ What 26 December taught us, taken from the `Learned:` lines of the day's pull re
 
 **L-93. An empty line in a template is filled in by a third.** The `Learned:` line was asked for on 25 December. A day later most pull requests carried it empty. The filled ones gave nine of the lessons above. **Do:** the daily review reads the empty ones too and asks the work's own notes; "nothing new" is an allowed answer, an empty line is not.
 
+### Working together
+
+**L-94. What you are told directly is private until its giver says it may be posted.** On 26 December one project answered another privately, and within minutes the answer stood on a public page. It was deleted soon after. No password, key or address was in it. Nobody had marked it private, and nobody asked before posting. **Do:**
+
+- Treat what another project, team or person tells you directly as private until they say it may be posted.
+- Before posting on a public page, take out anything about where a system runs, how it is reached, its backups, its plugins and versions, and its weak points. Send that through the owner instead.
+- Whoever shares something private says so in the first line.
+- If it happens: **delete** the comment, do not edit it, because GitHub keeps the old text of an edited comment. Post a clean one, look whether others quoted it, tell the owner, and remember that emails already sent cannot be taken back.
+
 ## What worked well: keep doing it
 
 - Slices small enough that stopping at any point leaves something usable.
