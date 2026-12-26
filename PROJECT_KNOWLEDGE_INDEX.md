@@ -64,7 +64,7 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 | [Development guide](docs/engineering/DEVELOPMENT_GUIDE.md) | Set-up, coding standards, tests, CI and CD, release, troubleshooting |
 | [Contributing](CONTRIBUTING.md) | The five steps |
 | [Base image](base/full/README.md) | How Frappe and the other apps are pinned and built |
-| [ERPNext set-up scripts](erpnext/README.md) | [Bridge](erpnext/bridge/README.md), [buying](erpnext/buying/README.md), [companies](erpnext/companies/README.md), [consolidated businesses](erpnext/consolidated/README.md), [PIM](erpnext/pim/README.md), [receipts](erpnext/receipts/README.md), [tax](erpnext/tax/README.md) |
+| [ERPNext set-up scripts](erpnext/README.md) | [Bridge](erpnext/bridge/README.md), [buying](erpnext/buying/README.md), [companies](erpnext/companies/README.md), [consolidated businesses](erpnext/consolidated/README.md), [PIM](erpnext/pim/README.md), [receipts](erpnext/receipts/README.md), [staff's first page](erpnext/staff/README.md), [tax](erpnext/tax/README.md) |
 
 ## Operations and security
 
