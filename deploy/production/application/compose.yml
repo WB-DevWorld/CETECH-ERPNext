@@ -48,6 +48,10 @@ services:
         bench set-config -g redis_queue "$(printenv REDIS_QUEUE_URL)"
         bench set-config -g redis_socketio "$(printenv REDIS_QUEUE_URL)"
         bench set-config -gp socketio_port 9000
+        # Frappe's scheduler looks for due jobs every 240 seconds unless told otherwise, so a job
+        # "of every minute" (the store app's send list, stock and incoming rounds) ran every four.
+        # Read when the scheduler starts: start the workers' scheduler again after this.
+        bench set-config -gp scheduler_tick_interval 60
     environment:
       DB_HOST: ${DB_HOST:?Private MariaDB host}
       DB_PORT: "3306"
