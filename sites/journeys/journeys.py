@@ -26,7 +26,7 @@ import frappe
 import medusa
 import requests
 from frappe.utils import add_days, flt, today
-from prepare import DAMAGED, GOODS, MARKET, OWNER, PLANS, PRICES, RECEIVING, REORDER, SHOP, STORE, SUPPLIERS, login
+from prepare import DAMAGED, GOODS, MARKET, OWNER, PLANS, PRICES, RECEIVING, REORDER, SHOP, STORE, SUPPLIERS, WAREHOUSES, login
 
 PERSON = "Needs a Person"
 SITE = []  # its name, for other threads and processes, which have no frappe.local
@@ -118,9 +118,25 @@ def shelf(code, warehouse="Stores - CB"):
     return flt(frappe.db.get_value("Bin", {"item_code": code, "warehouse": warehouse}, "actual_qty"))
 
 
-def receive(code, quantity, cost):
-    line = {"item_code": code, "qty": quantity, "t_warehouse": "Stores - CB", "basic_rate": cost}
-    submitted(frappe.get_doc({"doctype": "Stock Entry", "stock_entry_type": "Material Receipt", "company": SHOP, "items": [line]}))
+def receive(code, quantity, cost, company=SHOP):
+    line = {"item_code": code, "qty": quantity, "t_warehouse": WAREHOUSES[company][0], "basic_rate": cost}
+    submitted(frappe.get_doc({"doctype": "Stock Entry", "stock_entry_type": "Material Receipt", "company": company, "items": [line]}))
+
+
+def shelves_are_filled():
+    """The journeys sell more of the goods of prepare.py than they take in, and leave orders that hold some. A
+    practice system that was walked a few times has none left to sell, and Medusa refuses the first basket. So where
+    a shopper can buy fewer than half of what the goods began with, the shelf is filled up to that figure again."""
+    send_stock()
+    filled = []
+    for code, (company, _price, cost, pieces, *_shops) in GOODS.items():
+        short = pieces - medusa.on_offer(sku(code))
+        if pieces >= 40 and short > pieces / 2:  # the last piece looks after its own three
+            receive(code, short, cost, company)
+            filled.append(f"{short} of {code}")
+    if filled:
+        send_stock()
+        print("Earlier runs sold the goods; put on the shelf again: " + ", ".join(filled), flush=True)
 
 
 def submitted(doc):
@@ -1843,6 +1859,9 @@ def main(site, names):
         sys.exit("Refused: this site does not have allow_tests, so it may be somebody's.")
     frappe.flags.mute_emails = True
     cssutils.log.setLevel(logging.CRITICAL)  # or every email ERPNext writes fills the page with remarks on its styles
+    frappe.set_user("Administrator")
+    store_line("ok")
+    shelves_are_filled()
     for name in names or JOURNEYS:
         print(f"\n{name.replace('_', ' ').capitalize()}", flush=True)
         store_line("ok")
