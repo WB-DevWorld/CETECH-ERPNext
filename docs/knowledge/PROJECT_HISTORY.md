@@ -283,3 +283,27 @@ HISTORICAL: from the project's private notes.
 - **Why:** the owner asked that no team solves alone what another has already solved.
 - **How:** the lessons pages of all eight other teams read; [what we took from each](FROM_OTHER_TEAMS.md) written down; lessons collected every day and important ones announced on [one shared page](https://github.com/WB-DevWorld/POII/issues/446), which POII opened and keeps.
 - **Left:** whether the habit lasts can only be seen in the dates of the pages.
+
+### H-38. Whole pieces of business on a practice system (25 to 26 Dec)
+
+- **Why:** each part had its own green tests, and nobody had seen an order go from a real shop to an invoice.
+- **How:** [`sites/journeys/`](../../sites/journeys/README.md) starts ERPNext, both apps and a real Medusa, and walks orders, stock, the till and money ([suite 196](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/196)). The first walk found six faults, repaired in [Bridge 139](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/139).
+- **Left:** the proof table is [LAUNCH_READINESS.md](../status/LAUNCH_READINESS.md). L-85, L-86.
+
+### H-39. The newest version on staging, and the launch moves (26 Dec)
+
+- **Why:** the owner decided to launch with the newest version, not the one fixed two days earlier, and to have everything he had described switched on at staging.
+- **How:** staging went from PIM 0.34.0 with Bridge 0.28.1 to PIM 0.38.0 with Bridge 0.32.0 in one day, each step with a backup and a rehearsal on a copy of production. The scheduler runs on staging for the first time. The owner then walked staging and found the staff's way not guided; the launch moved and has no date yet ([suite 222](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/222)).
+- **Left:** production stays on the earlier pair. L-79, L-80, L-84.
+
+### H-40. One guided path for staff (26 Dec)
+
+- **Why:** staff had to guess the next press (H-39).
+- **How:** the product page in the PIM in four numbered steps and a review (PIM D81), each person's own first page, and walks of the path by role on the practice system ([suite 224](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/224), [suite 225](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/225)).
+- **Left:** what is still wrong is listed in [PRODUCT_CYCLE.md](../status/PRODUCT_CYCLE.md); the owner's own walk and a trial by real staff decide. L-79, L-81.
+
+### H-41. First trial with the Delivery Engine on staging (26 Dec)
+
+- **Why:** the Bridge tells the WooCommerce shop's Delivery Engine how a delivery goes; it had only been tried against that team's own copy.
+- **How:** one delivery order walked on staging from Delivery Note to delivered, every message accepted at the first try; a collection order was left alone, as agreed.
+- **Left:** a rider's trip, a part delivery and the hand-over of a collection are not tried. Found on the way: L-82, K-33, K-35.

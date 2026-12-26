@@ -188,6 +188,52 @@ What 24 and 25 December taught us. New lessons go here as the work finishes, not
 
 **L-77. Two newcomers found in one day what the walks had not.** (H-34) Two members of staff who had never seen the PIM added products on staging and met 23 points, though we had walked every screen as each role. **Do:** watch new people early, change nothing while they work, and let them try again after the repairs (R-03). The second try has not happened yet.
 
+## Added on 26 December 2026
+
+What 26 December taught us, taken from the `Learned:` lines of the day's pull requests and from the work on staging. Of 30 pull requests read that day, 10 carried a filled line and 20 an empty one: the line helps only when its writer stops to fill it (L-93).
+
+### Screens and staff
+
+**L-79. Green checks called functions; nobody had walked the screens.** (H-39, H-40) The newest version was on staging with thousands of passing tests. The owner walked it as a member of staff would, and found that staff must guess what to press next and how to go back. The launch moved. **Do:** before a screen is called done, walk each step in a browser as the role that will use it, read the picture, and show the owner real pictures early. An unaided trial by real staff stays "not run" until staff ran it ([staff path on staging](../runbooks/STAFF_PATH_ON_STAGING.md)). This is L-77 again, one day later, which is why it is written twice.
+
+**L-80. An update that changes nothing on the screen.** (H-39) Every image from PIM 0.21.0 to 0.38.0 carried the same build mark, so browsers kept the old page scripts after each update. Reloading, clearing the cache and signing out did not help. A person may have judged an old page. **Do:** each image gets its own mark ([suite 221](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/221)); after each deploy, read that the mark changed and look with a fresh browser (R-26).
+
+**L-81. Write the steps for a real site from a reading of that site.** (H-40) A page of steps for a walk on staging named the wrong business for the test product, because it was written from memory of how the site was set up. It was caught before the walk. **Do:** read the site first, and write "read on" with the time beside what the steps rely on.
+
+### Running it
+
+**L-82. "Every minute" was every four minutes.** (H-41) A job registered for every minute runs only as often as the scheduler wakes, and Frappe's wakes every 240 seconds unless `scheduler_tick_interval` says otherwise. Driving the rounds by hand on a bench had proved the round, not the rhythm. The first trial with another team's system on staging showed it. **Do:** prove a rhythm with the real scheduler and a clock ([suite 223](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/223), [Bridge 162](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/162)). Production is K-33.
+
+**L-83. A setting made by hand on a server lasts until the next restart.** A rule set by hand on one server was gone after an automatic system update restarted its network. A night job that needed it failed, and no person was told, because nothing sends a failure to anybody. **Do:** whatever a server needs after a restart is set by something that runs at every start, and is written in the repository; a night job that fails tells a person (R-25); after any automatic update, read that yesterday's night jobs ran.
+
+**L-84. The first switch-on at staging found in minutes what the tests had not.** (H-39) Saving one setting on the staging site was refused, because the setting belonged to "the store" while one store there holds several shops. Orders already took their company from the sales channel; requests and a guard on payment accounts still assumed one company for each connection ([Bridge 156](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/156)). **Do:** switch each new function on once at staging before its release is called ready, and ask of every setting on a connection: is this true for each shop behind it?
+
+### Integrations
+
+**L-85. Follow the money to the last document.** (H-38) Every test ended at the draft Sales Order, whose total was right. The fault showed only when the goods were sent in two parts and invoiced: each part took the whole tax and fee. **Do:** a journey test ends where the accountant would look, at the invoice, the payment and a part return ([Bridge 139](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/139), [journeys](../../sites/journeys/README.md)).
+
+**L-86. A test that calls a web method as a Python function does not test the address.** (H-38) Both suites passed for a week while no real message from a shop could come in: each was refused before it reached our code. **Do:** at least once, send each kind of message through Frappe's own reading of the request, from a real shop or a real client ([Bridge 139](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/139)).
+
+**L-87. When one thing can arrive in two ways, run the same test through both.** An order reaches the Bridge by the shop's message and by a reading on a timer. The rule for several sellers was added to one way only, and its tests used that way. The storefront team found it while walking one product through all the systems ([Bridge issue 143](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/143)). **Do:** list the ways in for orders, payments and changes of stock, and give a new rule a test for each.
+
+**L-88. A date that another system owns, and that we read once, may have moved.** The other team named the risk before any goods were put back ([Bridge 149](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/149)). **Do:** beside such a date, say on the screen that it was read once and when, until we follow its changes.
+
+**L-89. "All or nothing" is right for one customer and wrong for a line that adds up several.** Marking goods as arrived was all or nothing. That fits goods for one named customer; for a line that sums several customers' requests it left no way out when a part came. The team that calls the door saw it by walking it; our tests only ever sent goods that came whole ([Bridge 150](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/150)). **Do:** test each receiving step with a part delivery.
+
+### Product data and rules
+
+**L-90. Two rules built at different times were each right alone.** A rule that counts "listed on" has to say what it does with a place the product is listed on and kept off ([Bridge 154](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/154)). A report that works out its state from "what is missing" needs a state for "nothing is missing, it only has not been done yet", and a setting that changes which records count should start the recount itself ([PIM 138](https://github.com/WB-DevWorld/cetech_pim/pull/138)). **Do:** walk one product through both rules before the second one is merged.
+
+### Tests
+
+**L-91. A test helper that makes shared records should make them as the real system would.** On one image the next app's tests inherit whatever a helper leaves: a unit, a company, a setting. Repairing only the test that tripped over it leaves the trap for the next one ([PIM 136](https://github.com/WB-DevWorld/cetech_pim/pull/136)). **Do:** repair the helper, and run both apps' suites on one image before a release (which the image tests do).
+
+### Repositories and documents
+
+**L-92. A feature that only its own page mentions is easy to build twice.** One of ours had been tried once, on a throwaway site, and no page about its subject pointed to it ([Bridge 155](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/155)). **Do:** the page a person reads first on a subject points to every part that exists for it, also the untried ones, with "not tried" beside them.
+
+**L-93. An empty line in a template is filled in by a third.** The `Learned:` line was asked for on 25 December. A day later most pull requests carried it empty. The filled ones gave nine of the lessons above. **Do:** the daily review reads the empty ones too and asks the work's own notes; "nothing new" is an allowed answer, an empty line is not.
+
 ## What worked well: keep doing it
 
 - Slices small enough that stopping at any point leaves something usable.

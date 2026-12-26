@@ -39,7 +39,10 @@ In order of value for the effort. "Who" says who can take the step. Nothing here
 | R-21 | A test that compares the settings our code and servers read with the ones each compose file passes on | Three other teams were caught by one that never arrived ([FROM_OTHER_TEAMS](FROM_OTHER_TEAMS.md)) | An agent | Open |
 | R-22 | Read our scripts and checks with three questions: does it look at the address it is given; does it fail on what it cannot read; has "everything off, then on" been rehearsed | The same page | An agent | Open |
 | R-23 | A second, written way into each server we depend on, tried once | L-59 | The owner decides, the release owner tries it | Open |
-| R-24 | Rehearse a restore with a stand-in shop that is a day ahead: stop a product, deliver an order and change a price after the copy, restore it, switch sending on | [What the shops would be told](../operations/BACKUP_AND_RECOVERY.md#what-the-shops-would-be-told) was read, not tried | An agent, after the opening | Open |
+| R-24 | Rehearse a restore with a stand-in shop that is a day ahead: stop a product, deliver an order and change a price after the copy, restore it, switch sending on. Then start the next release on the restored copy too (the storefront team's restore passed and would have stopped their next release) | [What the shops would be told](../operations/BACKUP_AND_RECOVERY.md#what-the-shops-would-be-told) was read, not tried | An agent, after the opening | Open |
+| R-25 | See that a failing night job tells a person: the backup, its copy elsewhere, the rounds to the shops. Try it once by making one fail on staging | L-83: a night job failed and nobody was told | An agent, with the owner for where the note goes | Open |
+| R-26 | After each deploy, let the update script read that the image's build mark differs from the one before, and say so | L-80, K-34 | An agent, after the launch | Open |
+| R-27 | List the ways in for orders, payments and stock (message, timed reading, by hand) and give each rule that depends on the seller, the company or the price a test through every one | L-87, [Bridge issue 143](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/143) | An agent | Open |
 
 ## If you build something similar
 
