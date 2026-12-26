@@ -2733,6 +2733,76 @@ def products_note():
     return frappe.db.get_value("Bridge Store Connection", STORE, "last_products_note") or ""
 
 
+TRANSFER = "Shop transfer (before VAT)"  # the price list of what a business charges the shop company (ADR-0011)
+
+
+def sold_to_the_shop(code, quantity):
+    """The Sales Invoice of the company that owns goods to the shop company that sold them: the goods leave the
+    owner's warehouse, at the transfer price, as erpnext/companies/launch_stock.py writes it."""
+    from erpnext.accounts.party import set_taxes
+    from erpnext.controllers.accounts_controller import get_taxes_and_charges
+
+    shop = frappe.db.get_value("Customer", {"is_internal_customer": 1, "represents_company": SHOP, "disabled": 0})
+    template = set_taxes(shop, "Customer", today(), OWNER, frappe.db.get_value("Customer", shop, "customer_group"))
+    price = frappe.db.get_value("Item Price", {"item_code": code, "price_list": TRANSFER}, "price_list_rate")
+    warehouse = WAREHOUSES[OWNER][0]
+    invoice = {
+        "doctype": "Sales Invoice",
+        "company": OWNER,
+        "customer": shop,
+        "selling_price_list": TRANSFER,
+        "update_stock": 1,
+        "set_warehouse": warehouse,
+        "ignore_pricing_rule": 1,
+        "taxes_and_charges": template,
+        "taxes": get_taxes_and_charges("Sales Taxes and Charges Template", template) if template else [],
+        "items": [{"item_code": code, "qty": quantity, "rate": price, "price_list_rate": price, "warehouse": warehouse}],
+    }
+    return submitted(frappe.get_doc(invoice))
+
+
+def taken_in_by_the_shop(invoice):
+    """The shop company's Purchase Invoice for that Sales Invoice (Create, Inter Company Purchase Invoice), which puts
+    the goods in the shop company's own warehouse."""
+    from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_inter_company_purchase_invoice
+
+    bill = make_inter_company_purchase_invoice(invoice.name)
+    bill.update({"update_stock": 1, "set_warehouse": WAREHOUSES[SHOP][0], "bill_no": invoice.name})
+    for row in bill.items:
+        row.warehouse = WAREHOUSES[SHOP][0]
+    return submitted(bill)
+
+
+def invoiced_to_the_shop(order):
+    """The owning company submits its draft Sales Order and invoices it, and the goods leave its warehouse."""
+    from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
+
+    own = frappe.get_doc("Sales Order", order)
+    own.submit()
+    invoice = make_sales_invoice(own.name)
+    invoice.update({"update_stock": 1, "set_warehouse": WAREHOUSES[OWNER][0]})
+    for row in invoice.items:
+        row.warehouse = WAREHOUSES[OWNER][0]
+    return submitted(invoice)
+
+
+@contextmanager
+def supplying_the_shop_per_order(company):
+    """The box Supplies the shop per online order on a company's form, ticked for what follows and unticked after."""
+    with as_the("system"):
+        form = frappe.get_doc("Company", company)
+        form.supplies_online_orders = 1
+        form.save()
+        keep()
+    try:
+        yield
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        frappe.db.set_value("Company", company, "supplies_online_orders", 0)
+        keep()
+
+
 def torch_sellers(codes=None):
     """The torch's seller in each of the two shops, as Medusa should hold them; with each company's own SKU when given."""
     codes = codes or {}
@@ -2744,7 +2814,9 @@ def two_companies_sell_one_product_each_under_its_own_sku():
     """CETECH Ghana's torch stands in the Matlao shop, where CETECH Ghana sells it itself. Consolidated Businesses is
     to sell the same torch in the CETECH web shop. A shop takes that only with Who Sells in Each Shop filled in; then
     Medusa is told who sells in which shop, each company under its own SKU, an order from each shop lands in its
-    seller's books, and the goods are counted once. Taken back, everything is as it was."""
+    seller's books, and the goods are counted once. The second company's torch passes from the first company to it
+    before it is handed over, by hand and then by the store app's own order to the first company. Taken back,
+    everything is as it was."""
     from cetech_pim import api
     from cetech_pim.services import company_skus, details_done
     from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
@@ -2835,6 +2907,60 @@ def two_companies_sell_one_product_each_under_its_own_sku():
                 seen = (note.company, shelf(TORCH, WAREHOUSES[OWNER][0]) - had, status in ("fulfilled", "shipped", "delivered"), [parcel["location_id"] == holds["Consolidated Businesses store"] for parcel in parcels])
                 check(seen == (OWNER, -1, True, [True]), "CETECH Ghana's staff hand their torch over with a Delivery Note from their own warehouse. Medusa is told, at the stock location that shows the torch's stock", (status, seen))
 
+                with as_the("sales"):
+                    sales[WEB].submit()
+                    keep()
+                told = refused_to("sales", lambda: submitted(make_delivery_note(sales[WEB].name)))
+                send_stock()
+                said = [words for words in said_on("Sales Order", sales[WEB].name) if "own shelf" in words]
+                seen = (WAREHOUSES[SHOP][0] in told, shelf(TORCH), medusa.on_offer(on_sale), [OWNER in words for words in said])
+                check(seen == (True, 0, on_offer - 2, [True]), "Consolidated Businesses' staff submit their order, and the store app writes on it that CETECH Ghana's goods are to come from the shop company's own shelf. That shelf has none, so ERPNext refuses the hand-over and names the warehouse. No torch more or fewer is on offer", (told[:170], said))
+                had = shelf(TORCH, WAREHOUSES[OWNER][0])
+                told = refused_to("owner_staff", lambda: sold_to_the_shop(TORCH, 1))
+                check(not told, "CETECH Ghana's staff sell that one torch to the shop company, with a Sales Invoice that takes it out of their stock", told[:170])
+                invoice = frappe.get_last_doc("Sales Invoice", {"company": OWNER, "docstatus": 1})
+                told = refused_to("accounts", lambda: taken_in_by_the_shop(invoice))
+                bill = frappe.db.get_value("Purchase Invoice", {"inter_company_invoice_reference": invoice.name, "docstatus": 1}, ["company", "grand_total"])
+                send_stock()
+                seen = (told, flt(invoice.net_total, 2), bill and (bill[0], flt(bill[1], 2) == flt(invoice.grand_total, 2)), shelf(TORCH, WAREHOUSES[OWNER][0]) - had, shelf(TORCH), medusa.on_offer(on_sale))
+                check(seen == ("", 40.42, (SHOP, True), -1, 1, on_offer - 2), "the shop company's accounts make the Purchase Invoice from it. The torch is in the shop company's warehouse, at the retail price before VAT less 3%, for the same total in both books, and the figure on offer has not moved", seen)
+                with as_the("sales"):
+                    note = submitted(make_delivery_note(sales[WEB].name))
+                send()
+                send_stock()
+                status, parcels = medusa.parcels(orders[WEB]["id"])
+                seen = (note.company, shelf(TORCH), status in ("fulfilled", "shipped", "delivered"), len(parcels), medusa.on_offer(on_sale))
+                check(seen == (SHOP, 0, True, 1, on_offer - 2), "now Consolidated Businesses hands its torch over with its own Delivery Note, and Medusa is told. Two torches were sold, and two fewer are on offer", (status, seen))
+
+                with supplying_the_shop_per_order(OWNER):
+                    again = medusa.order([(on_sale, 1)], delivery="Pick up", at="cetech")
+                    read_orders()
+                    kept = store_orders(again["id"])
+                    sale = frappe.get_doc("Sales Order", kept[0].sales_order)
+                    with as_the("sales"):
+                        sale.submit()
+                        keep()
+                    asked = sorted(set(frappe.get_all("Purchase Order Item", filters={"sales_order": sale.name}, pluck="parent")))
+                    order = frappe.get_doc("Purchase Order", asked[0]) if len(asked) == 1 else frappe._dict()
+                    theirs = frappe.db.get_value("Sales Order", {"inter_company_order_reference": order.name or "none"}, ["name", "company", "docstatus", "grand_total"], as_dict=True) or frappe._dict()
+                    said = [words for words in said_on("Sales Order", sale.name) if "supplies this order" in words]
+                    seen = ((order.company, order.docstatus, flt(order.net_total, 2)), (theirs.company, theirs.docstatus, theirs.grand_total == order.grand_total), [order.name in words and theirs.name in words for words in said])
+                    check(seen == ((SHOP, 1, 40.42), (OWNER, 0, True), [True]), "the other way: Supplies the shop per online order is ticked on CETECH Ghana, and a shopper buys a third torch in the web shop. When Consolidated Businesses' staff submit that order, the store app orders the torch from CETECH Ghana: the shop company's Purchase Order at the same 40.42, and a draft Sales Order in CETECH Ghana's books for the same total. The order names both", (seen, said))
+                    told = [refused_to("owner_staff", lambda: invoiced_to_the_shop(theirs.name))]
+                    invoice = frappe.get_last_doc("Sales Invoice", {"company": OWNER, "docstatus": 1})
+                    told.append(refused_to("accounts", lambda: taken_in_by_the_shop(invoice)))
+                    bill = frappe.get_last_doc("Purchase Invoice", {"company": SHOP, "docstatus": 1})
+                    order.reload()
+                    seen = (told, [row.sales_order for row in invoice.items] == [theirs.name], bill.inter_company_invoice_reference == invoice.name, [row.purchase_order for row in bill.items] == [order.name], (order.status, order.per_received, order.per_billed), shelf(TORCH))
+                    check(seen == (["", ""], True, True, True, ("Completed", 100, 100), 1), "CETECH Ghana's staff submit their Sales Order and invoice it, which takes the torch out of their stock, and the shop company's accounts make the Purchase Invoice from that invoice. It finds the Purchase Order by itself, which is complete with it, and the torch is in the shop company's warehouse", seen)
+                    told = refused_to("sales", lambda: submitted(make_delivery_note(sale.name)))
+                    send()
+                    send_stock()
+                    seen = (told, shelf(TORCH), medusa.parcels(again["id"])[0] in ("fulfilled", "shipped", "delivered"), medusa.on_offer(on_sale))
+                    check(seen == ("", 0, True, on_offer - 3), "Consolidated Businesses hands this torch over as well, and Medusa is told. Three torches were sold, and three fewer are on offer", seen)
+                seen = frappe.db.get_value("Company", OWNER, "supplies_online_orders")
+                check(seen == 0, "the box on CETECH Ghana is unticked again, as on every company today", seen)
+
             problems = sold_on(product, "medusa_cetech", False)
             back_on_the_list.append(True)
             send_products()
@@ -2854,7 +2980,7 @@ def two_companies_sell_one_product_each_under_its_own_sku():
     check(seen == (0, 0, {MATLAO}, OWNER, {}, {}, {MATLAO, WEB}, False), "the box is unticked and the lines are gone: the next round takes every list of sellers back, and each product is in the shops it was in before, sold by its one company", seen)
     still = store_orders(orders[WEB]["id"])
     seen = ([row.order_company for row in still], [row.sales_order for row in still] == [sales[WEB].name], frappe.db.get_value("Sales Order", sales[WEB].name, ["docstatus", "company"]))
-    check(seen == ([SHOP], True, (0, SHOP)), "the order that Consolidated Businesses took in the web shop stays in its books, as a draft, whatever is changed afterwards", seen)
+    check(seen == ([SHOP], True, (1, SHOP)), "the order that Consolidated Businesses took in the web shop stays in its books, whatever is changed afterwards", seen)
 
 
 @journey
