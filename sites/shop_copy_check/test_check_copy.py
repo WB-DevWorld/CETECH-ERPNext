@@ -349,11 +349,11 @@ class TwoShops(unittest.TestCase):
         self.assertIn("asked nothing more", self.line(text, "B4"))
         self.assertIn("the live shop 1 times", text)
 
-    def test_a_usual_run_asks_the_live_shop_eight_times(self):
+    def test_a_usual_run_asks_the_live_shop_five_times(self):
         out = io.StringIO()
         check_copy.run(check_copy.arguments(["--copy", self.copy.address, "--live", self.live.address, "--pause", "0", "--live-pause", "0"]),
                        out=out, key=KEY, secret=SECRET)
-        self.assertEqual(self.live.asked, 8, out.getvalue())
+        self.assertEqual(self.live.asked, 5, out.getvalue())
 
     def test_a_new_order_must_get_a_number_erpnext_does_not_hold(self):
         code, text = self.check("--above", "54499")

@@ -10,7 +10,7 @@ take real money, does it call anybody, and what runs on it.
 
     python check_copy.py --compare /a/private/folder/facts_live.json /a/private/folder/facts_copy.json
 
-The live shop is read as any visitor reads it: its public index and its public product list. That is eight
+The live shop is read as any visitor reads it: its public index and its public product list. That is five
 questions with the usual --sample, five seconds apart, none asked twice; and when one answer takes longer than
 ten seconds the live shop is asked nothing more in that run, because it is busy with its customers. No key is
 ever sent to the address given as --live.
@@ -789,7 +789,7 @@ def arguments(argv=None):
     parser.add_argument("--erpnext", help="the one ERPNext address a webhook of the copy may tell")
     parser.add_argument("--copied-at", help="the moment the live shop was read, like 2026-12-27T15:00:00, to count orders placed since")
     parser.add_argument("--above", type=int, help="the highest order number ERPNext already holds for this connection: a new order must get a higher one")
-    parser.add_argument("--sample", type=int, default=6, help="pages of ten products compared one by one (default 6)")
+    parser.add_argument("--sample", type=int, default=3, help="pages of ten products compared one by one (default 3)")
     parser.add_argument("--no-key", action="store_true", help="only what a visitor can read")
     parser.add_argument("--facts", help="a private folder for the list of what runs on the shop")
     parser.add_argument("--name", help="the file's name in --facts")

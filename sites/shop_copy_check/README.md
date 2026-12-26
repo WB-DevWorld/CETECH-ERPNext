@@ -25,7 +25,7 @@ It ends with **0** when no check is WRONG, **1** when one is, **2** when it was 
 
 ## How it treats the two shops
 
-**The live shop** is read as any visitor reads it: its public index and its public list of products. With the usual `--sample` that is eight questions, five seconds apart, none asked twice. When one answer takes longer than ten seconds, the live shop is asked nothing more in that run, and the checks that needed it say NOT RUN: a shop that is busy with its customers is not leaned on. `--live-pause`, `--live-slow` and `--sample` change the three numbers. **No key is ever sent to the address given as `--live`.** Leave `--live` out and only the copy is read.
+**The live shop** is read as any visitor reads it: its public index and its public list of products. With the usual `--sample` that is five questions, five seconds apart, none asked twice. When one answer takes longer than ten seconds, the live shop is asked nothing more in that run, and the checks that needed it say NOT RUN: a shop that is busy with its customers is not leaned on. `--live-pause`, `--live-slow` and `--sample` change the three numbers. **No key is ever sent to the address given as `--live`.** Leave `--live` out and only the copy is read.
 
 **The copy** is read as a visitor first. The key is sent only when the shop that answers at `--copy` names that address as its own. A copy whose address was not replaced still says it is the live shop, and gets no key.
 
@@ -87,5 +87,5 @@ Each of these needs the word of whoever made the copy, with how it was done, or 
 
 ## How it was tried
 
-- `test_check_copy.py`: twenty-four tests against two stand-in shops on the same machine. Among them: it only ever asks; the key never reaches the live shop; nothing secret or personal is printed; a copy that still says it is the live shop gets no key; a live key on a payment method, a webhook to a stranger, a counter in the page, a picture served by the live shop and a missing product are each found; a slow live shop is left alone after one question; a usual run asks the live shop eight times; a copy closed to visitors is compared through its key; the facts folder is refused inside a git repository.
+- `test_check_copy.py`: twenty-four tests against two stand-in shops on the same machine. Among them: it only ever asks; the key never reaches the live shop; nothing secret or personal is printed; a copy that still says it is the live shop gets no key; a live key on a payment method, a webhook to a stranger, a counter in the page, a picture served by the live shop and a missing product are each found; a slow live shop is left alone after one question; a usual run asks the live shop five times; a copy closed to visitors is compared through its key; the facts folder is refused inside a git repository.
 - Not yet run against a real WooCommerce. What the API gives was read in WooCommerce's own code (the status, payment methods and settings controllers).
