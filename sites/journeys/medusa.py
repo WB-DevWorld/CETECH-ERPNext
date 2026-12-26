@@ -53,6 +53,15 @@ def channels(sku):
     return {channel["name"] for channel in product["sales_channels"]}
 
 
+def product(sku):
+    """The product that has this code: its shops, and what the store app wrote beside it. None when there is none."""
+    found = variant(sku)
+    if not found:
+        return None
+    row = staff("products", id=found["product_id"], fields="id,status,metadata,*sales_channels")["products"][0]
+    return {"shops": {channel["name"] for channel in row["sales_channels"]}, "status": row["status"], "beside": row.get("metadata") or {}}
+
+
 def on_offer(sku):
     """How many a shopper can still buy, all places of storage together."""
     items = staff("inventory-items", sku=sku, fields="id,sku,*location_levels")["inventory_items"]
