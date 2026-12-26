@@ -61,7 +61,7 @@ REPORTERS = {
     "Hotjar": "hotjar.com",
     "TikTok pixel": "analytics.tiktok.com",
     "Pinterest tag": "pinimg.com/ct/",
-    "Jetpack statistics": "stats.wp.com",
+    "WordPress.com statistics": "stats.wp.com",
     "WordPress.com pixel": "pixel.wp.com",
     "Mailchimp": "chimpstatic.com",
     "Klaviyo": "static.klaviyo.com",
@@ -241,16 +241,15 @@ def stands_alone(copy, live, report):
     front = copy.get("/")
     gate = (front.status in (401, 403) and not front.challenge) or "wp-login.php" in front.url
     if "wp-login.php" in front.url:
-        report.look("A1", "A visitor is sent to the shop's sign-in page. Good for the customers' details; the pages are "
-                    "then looked at by a person who is let in.")  # fmt: skip
+        report.look("A1", "A visitor is sent to the shop's sign-in page. The pages are then looked at by a person who is let in.")
     elif front.status == 200:
         report.fine("A1", f"The front page answers ({len(front.body) // 1000} kB).")
     elif front.sent_on:
         whose = " That is the live shop: its address was not replaced." if live and front.sent_on.startswith(live.host) else ""
         report.wrong("A1", f"The front page sends a visitor on to {front.sent_on}.{whose}")
     elif gate:
-        report.look("A1", f"A sign-in or an allow-list stands in front of the shop (HTTP {front.status}). Good for the "
-                    "customers' details; the pages are then looked at by a person who is let in.")  # fmt: skip
+        report.look("A1", f"A sign-in or an allow-list stands in front of the shop (HTTP {front.status}). The pages are then "
+                    "looked at by a person who is let in.")  # fmt: skip
     else:
         report.not_run("A1", f"The front page did not come: {_why_not(front)}.")
 
@@ -646,7 +645,7 @@ def inside(copy, args, report):
         else:
             report.fine("C6", f"The checkout offers only WooCommerce's own delivery choices ({_some(sorted(ways)) or 'none'}), which call nobody.")
 
-    # Real people's orders.
+    # Orders: how many, and which of them are tests.
     newest = copy.get(API + "orders", keyed=True, per_page=1, orderby="id", order="desc")
     orders, highest = newest.total, None
     if isinstance(newest.json(), list) and newest.json():
@@ -656,11 +655,11 @@ def inside(copy, args, report):
         report.not_run("C7", "The orders were not counted.")
     else:
         report.look("C7", f"The copy holds {orders} orders and {customers if customers is not None else 'an unknown number of'} "
-                    f"accounts of real people, with names, addresses, phones and e-mail. Highest order number: {highest}.")  # fmt: skip
+                    f"accounts. Highest order number: {highest}.")  # fmt: skip
         if args.copied_at:
             since = copy.get(API + "orders", keyed=True, per_page=1, after=args.copied_at).total
             report.note(f"Orders placed on the copy since {args.copied_at}: {since if since is not None else 'not read'}. "
-                        "Every older order is a real customer's: nobody completes, refunds or re-sends it.")  # fmt: skip
+                        "Only those are test orders: no older order is completed, refunded, cancelled or re-sent.")  # fmt: skip
     if args.above is not None:
         newest_product = copy.get(API + "products", keyed=True, per_page=1, orderby="id", order="desc", status="any").json()
         product_id = newest_product[0].get("id") if isinstance(newest_product, list) and newest_product else None
@@ -680,7 +679,7 @@ def inside(copy, args, report):
     if isinstance(totals, list):
         waiting = {str(row.get("slug")): row.get("total") for row in totals if row.get("slug") in ("pending", "processing", "on-hold") and row.get("total")}
         if waiting:
-            report.note("Copied orders still open: " + ", ".join(f"{n} {state}" for state, n in sorted(waiting.items())))
+            report.note("Orders still open: " + ", ".join(f"{n} {state}" for state, n in sorted(waiting.items())))
     return _facts(status, orders, customers)
 
 

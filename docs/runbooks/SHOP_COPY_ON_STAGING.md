@@ -85,7 +85,7 @@ Right when each step can be done and nothing reached a real person. The result n
 
 ### 7. The report to the owner
 
-The staging address. What was copied, with the counts that agree. What was checked and how, with each NOT RUN named. What differs from the live shop on purpose. What needs his attention. And, in plain words, what personal data the copy holds and who can reach it.
+The staging address. What was copied, with the counts that agree. What was checked and how, with each NOT RUN named. What differs from the live shop on purpose. What needs his attention. And, in plain words, what the copy holds and who can reach it.
 
 ## Running the program
 

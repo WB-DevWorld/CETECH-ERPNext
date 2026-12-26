@@ -55,7 +55,7 @@ It ends with **0** when no check is WRONG, **1** when one is, **2** when it was 
 | C4 | No webhook tells anybody but the ERPNext given as `--erpnext` |
 | C5 | How many of WooCommerce's e-mails are switched on, and the names of the must-use plugins. Always LOOK: see below |
 | C6 | Delivery choices at the checkout that are not WooCommerce's own, for their makers to answer for |
-| C7 | How many orders and accounts of real people the copy holds, how many orders were placed since `--copied-at`, and how many copied orders are still open. Always LOOK: it is what the report tells the owner |
+| C7 | How many orders and accounts the copy holds, how many orders were placed since `--copied-at`, and how many orders are still open. Always LOOK: the report to the owner carries it |
 | C8 | With `--above`: a new order gets a number above the ones ERPNext already holds |
 
 ## What it prints, and what it never prints
