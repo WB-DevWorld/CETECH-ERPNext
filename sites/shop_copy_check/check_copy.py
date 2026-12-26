@@ -1,9 +1,9 @@
 """Check a fresh copy of a live WooCommerce shop from outside. It only asks; nothing is changed at either shop.
 
-Why. A copy of a live shop holds everything the live shop holds: real customers, the payment plugins' live keys,
-webhooks, waiting e-mails. Whoever makes the copy switches these off. This program is the second pair of eyes,
-from outside: is it the copy that answers and not the live shop, does it hold what the live shop shows, can it
-take real money, does it call anybody, and what runs on it.
+Why. Whoever makes a copy of a live shop for testing sets it up to stand alone: no real payment, no message to a
+customer, nobody told. This program is the second pair of eyes, from outside: is it the copy that answers and not
+the live shop, does it hold what the live shop shows, can it take real money, does it tell anybody, and what runs
+on it.
 
     python check_copy.py --copy https://<the copy's address> --live https://<the live shop's address> \
         --copied-at 2026-12-27T15:00:00 --erpnext https://<staging ERPNext's address> --facts /a/private/folder
@@ -285,8 +285,7 @@ def stands_alone(copy, live, report):
         report.fine("A3", f"Search engines are told to stay away ({_some(told)}), and a sign-in stands in front for the robots that do not listen.")
     elif told:
         report.fine("A3", f"Search engines are told to stay away ({_some(told)}).")
-        report.note("A robot that does not listen can still read every page, and each basket link it follows is work for the server: "
-                    "only a sign-in or an allow-list in front keeps those out.")  # fmt: skip
+        report.note("A robot that does not listen is kept out only by a sign-in or an allow-list in front.")
     elif gate:
         report.fine("A3", "Search engines cannot get in: the sign-in stands in front.")
     elif front.status == 200:
@@ -628,10 +627,9 @@ def inside(copy, args, report):
             options = copy.get(API + f"settings/{group}", keyed=True).json()
             on += any(o.get("id") == "enabled" and o.get("value") == "yes" for o in options if isinstance(o, dict)) if isinstance(options, list) else 0
         blocks = sorted(str(row.get("plugin")) for row in (status.get("dropins_mu_plugins") or {}).get("mu_plugins") or [])
-        report.look("C5", f"{on} of WooCommerce's {len(mails)} e-mails are switched on, so customers are kept safe only by a block "
-                    "below them, which cannot be seen from outside. Proof: one test order with an address ending in .test, "
-                    "and the block's own record of the mail it stopped.")  # fmt: skip
-        report.note(f"Must-use plugins on the copy (a mail block is often one): {_some(blocks) or 'none'}")
+        report.look("C5", f"{on} of WooCommerce's {len(mails)} e-mails are switched on. Whether mail is stopped below them cannot be "
+                    "seen from outside. Proof: one test order with an address ending in .test, and the record of the mail that was stopped.")  # fmt: skip
+        report.note(f"Must-use plugins on the copy: {_some(blocks) or 'none'}")
 
     zones = copy.get(API + "shipping/zones", keyed=True).json()
     if not isinstance(zones, list):

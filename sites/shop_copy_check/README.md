@@ -2,7 +2,7 @@
 
 `check_copy.py` reads a fresh copy of a live shop and says, check by check, whether it is safe and whether it holds what the live shop shows. It only asks. Nothing is changed at the copy or at the live shop.
 
-**Why.** A copy of a live shop holds everything the live shop holds: real customers and their orders, the payment plugins' live keys, webhooks, e-mails that wait to be sent. Whoever makes the copy switches these off before it first runs. This is the second pair of eyes, from outside, by somebody else: is it the copy that answers and not the live shop, can it take real money, whom does it tell, does it show the same products at the same prices, and what runs on it.
+**Why.** Whoever makes a copy of a live shop for testing sets it up to stand alone: no real payment, no message to a customer, nobody told. This is the second pair of eyes, from outside, by somebody else: is it the copy that answers and not the live shop, can it take real money, whom does it tell, does it show the same products at the same prices, and what runs on it.
 
 **It is not proof by itself.** It reads what a visitor and WooCommerce's own API can read. What it cannot see is listed below, and each of those needs the word of whoever made the copy, or a person's look. The page [Checking a fresh copy of the live shop on staging](../../docs/runbooks/SHOP_COPY_ON_STAGING.md) puts both together.
 
@@ -53,7 +53,7 @@ It ends with **0** when no check is WRONG, **1** when one is, **2** when it was 
 | C2 | No payment method that moves money by itself is switched on outside its test mode |
 | C3 | No payment method holds what looks like a live key, switched on or not |
 | C4 | No webhook tells anybody but the ERPNext given as `--erpnext` |
-| C5 | How many of WooCommerce's e-mails are switched on, and the must-use plugins. Always LOOK: see below |
+| C5 | How many of WooCommerce's e-mails are switched on, and the names of the must-use plugins. Always LOOK: see below |
 | C6 | Delivery choices at the checkout that are not WooCommerce's own, for their makers to answer for |
 | C7 | How many orders and accounts of real people the copy holds, how many orders were placed since `--copied-at`, and how many copied orders are still open. Always LOOK: it is what the report tells the owner |
 | C8 | With `--above`: a new order gets a number above the ones ERPNext already holds |
@@ -77,10 +77,10 @@ python sites/shop_copy_check/check_copy.py --compare <a private folder>/facts_li
 
 Each of these needs the word of whoever made the copy, with how it was done, or a person's look:
 
-- **Whether mail is stopped.** A block below WooCommerce (at the server, or a must-use plugin) does not show in the API. Proof is one test order with an address ending in `.test` and the block's own record of the mail it stopped.
-- **The waiting queue.** Jobs that waited at the live shop when it was read, and a newsletter plugin's waiting sends.
-- **Keys that came with the copy.** WooCommerce's API does not list its own keys. Every key older than the copy is the live shop's and should be gone, as should application passwords and signed-in sessions.
-- **Connections that plugins keep for themselves**: statistics, backups, a hub that manages the site, a newsletter service, a product feed, pings to search engines, a cache or picture store.
+- **Whether mail is stopped.** How mail is stopped below WooCommerce does not show in the API. Proof is one test order with an address ending in `.test` and the record of the mail that was stopped.
+- **What waited to be sent or done** when the live shop was read.
+- **The shop's own key list.** WooCommerce's API does not list its keys. The owner reads the list in the shop's admin: it holds the key made on the copy and no other.
+- **Connections that plugins keep for themselves**, to services outside the shop.
 - **The database login, the security keys in the configuration file, and files outside the web folder.**
 - **Pages behind a sign-in or behind "Coming soon".** A person who is let in looks at them.
 - **That the live shop was only read.** From outside one sees only that it still answers and shows what it showed.
