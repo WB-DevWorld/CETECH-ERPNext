@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 17:49 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 26 Dec 2026, 18:02 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **26 Dec, 18:02.** The connection from staging to the WooCommerce staging shop works (the store accepted the key; orders and the Delivery Engine's shipments are read). It is set up for the delivery trial this evening and waits for the engine team's two test orders.
 - **26 Dec, 17:49.** On staging a connection to the WooCommerce staging shop exists for the delivery trial, with every switch off; its key was typed by the owner and is being tested.
 - **26 Dec, 17:32.** Other teams' repositories read at 17:32. Store app pull request 159 (closed days of the warehouse; the whole minute at 5 pm) is merged for 0.33.0. Staging unchanged.
 - **26 Dec, 17:19.** No change: staging on PIM 0.38.0 with store app 0.32.0. Store app pull request 158 (company settings with exceptions; changes nothing until a value is written) is merged for 0.33.0. Waiting for the first slice of the guided staff path.
