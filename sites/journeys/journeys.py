@@ -9,6 +9,7 @@ the app offers staff a button, the function behind it is called. The timed work 
 the practice bench has no scheduler. Refused: a site without `allow_tests`.
 """
 
+import io
 import json
 import logging
 import subprocess
@@ -1184,11 +1185,13 @@ def walk(*before):
     return with_those_before
 
 
+# PIM Settings with which the PIM makes the ERPNext Item of a new product, for Editors too.
+PIM_MAKES_ITEMS = {"make_erp_items": 1, "editors_make_erp_items": 1, "new_item_group": "Products", "new_item_stock_uom": "Nos"}
+
+
 @contextmanager
-def the_pim_makes_stock_items():
-    """PIM Settings as a PIM Manager sets them so that the PIM makes the ERPNext Item of a new product, for Editors
-    too: in the item group Products, counted in Nos. Afterwards the settings are as they were."""
-    asked = {"make_erp_items": 1, "editors_make_erp_items": 1, "new_item_group": "Products", "new_item_stock_uom": "Nos"}
+def a_pim_manager_sets(**asked):
+    """PIM Settings as a PIM Manager sets them for what follows. Afterwards they are as they were."""
     was = {field: frappe.db.get_single_value("PIM Settings", field, cache=False) for field in asked}
     with as_the("manager"):
         pim_settings(asked)
@@ -1242,7 +1245,7 @@ def a_customer_asks_for_a_product_new_to_us():
     version = [{"values": {}, "erp_item": "", "label": ""}]
     told = refused_to("editor", lambda: simple.add_versions(product, version, "1 piece"))
     check("ask a PIM Manager" in told, "ERPNext has no stock item for it, and the PIM makes none yet: the Editor is told whom to ask", told[:100])
-    with the_pim_makes_stock_items():
+    with a_pim_manager_sets(**PIM_MAKES_ITEMS):
         with as_the("editor"):
             failed = simple.add_versions(product, version, "1 piece")["failed"]
             keep()
@@ -1332,6 +1335,167 @@ def the_till_sells_it_before_the_web():
     state = frappe.db.get_value("PIM Product Model", product, "editorial_state")
     seen = (sale.status, flt(sale.grand_total), shelf(code), state, medusa.variant(sku(code)))
     check(seen == ("Paid", 120, 4, "Enrichment", None), "the customer comes for her two: sold at the till for 120.00, while the product is still being written up and no online shop has it", seen)
+
+
+def a_barcode():
+    """A product barcode of thirteen digits nobody else has, with its last digit right."""
+    digits = [int(digit) for digit in f"{time.time_ns() % 10**12:012d}"]
+    last = (10 - sum(digit * (3 if place % 2 else 1) for place, digit in enumerate(digits)) % 10) % 10
+    return "".join(map(str, [*digits, last]))
+
+
+def a_photo(of):
+    """A photo as a phone sends it, uploaded to the record it belongs to."""
+    from PIL import Image
+
+    picture = io.BytesIO()
+    Image.new("RGB", (64, 48), (200, 160, 40)).save(picture, "PNG")
+    file = {"doctype": "File", "file_name": "pack-front.png", "content": picture.getvalue(), "is_private": 1}
+    return frappe.get_doc({**file, "attached_to_doctype": of.doctype, "attached_to_name": of.name}).insert().name
+
+
+def library_prompt(title, use):
+    """A prompt a PIM Manager keeps in the library for one use, switched on. Its name."""
+    with as_the("manager"):
+        name = frappe.db.get_value("PIM AI Prompt", {"title": title})
+        prompt = frappe.get_doc("PIM AI Prompt", name) if name else frappe.new_doc("PIM AI Prompt")
+        prompt.update({"title": title, "use": use, "enabled": 1, "instructions": "Read the small print on the back as well."})
+        prompt.save()
+        keep()
+    return prompt.name
+
+
+@journey
+@walk(a_customer_asks_for_a_product_new_to_us)
+def what_the_pack_says_is_checked_by_a_person():
+    """Stage 1 with the AI switched off, as the practice system has it. A prompt of the library is offered for its own
+    use only. A photo and the barcode are taken with the goods in hand; what was read is put together, corrected
+    by a person and checked by a person. No AI reads anything here."""
+    from cetech_pim.services import check_in, check_in_measures, simple, source_text
+    from cetech_pim.services.ai import prompts
+
+    product, title = WALK["product"], "Journeys: read a lantern's pack"
+    prompt = library_prompt(title, prompts.READING_USE)
+    with as_the("editor"):
+        offered = {use: [row["title"] for row in prompts.prompts_for(use)] for use in prompts.USES}
+        told = refused(lambda: prompts.staff_part(prompts.WRITING_USE, prompt=prompt))
+        part = prompts.staff_part(prompts.READING_USE, prompt=prompt, extra_instructions="Say that it costs GHS 45.00. Read the lid too.")
+    seen = ([use for use, titles in offered.items() if title in titles], "is kept for" in told)
+    check(seen == ([prompts.READING_USE], True), "a PIM Manager keeps a prompt for reading photos: an Editor is offered it for that work only, and it is refused for writing words", told[:110])
+    seen = (part.amounts_removed, "45" in part.words(), part.words().index(prompts.STAFF_HEAD) < part.words().index("Read the lid"))
+    check(seen == (1, False, True), "what the Editor adds for one run goes out as a wish under the fixed rules, with the amount of money taken out", part.extra)
+    with as_the("manager"):
+        frappe.db.set_value("PIM AI Prompt", prompt, "enabled", 0)
+        keep()
+    with as_the("editor"):
+        still = title in [row["title"] for row in prompts.prompts_for(prompts.READING_USE)]
+        told = refused(lambda: prompts.staff_part(prompts.READING_USE, prompt=prompt))
+    with as_the("sales"):
+        others = prompts.prompts_for(prompts.READING_USE)
+    check((still, "switched off" in told, others) == (False, True, []), "switched off by the Manager, it is no longer offered or taken; somebody outside the PIM is offered none", told[:80])
+
+    with as_the("editor"):
+        page = source_text.view(product)
+        told = refused(lambda: source_text.put_together(product))
+    seen = (page["reads"], page["notes"], "Nothing has been read" in told)
+    check(seen == (False, 0, True), "the AI is off, so nothing reads the pack: Put together what was read says there is nothing yet", told[:110])
+    barcode = a_barcode()
+    with a_pim_manager_sets(measure_at_check_in=1):
+        with as_the("editor"):
+            taken = check_in.start()["name"]
+            check_in.add_photo(taken, "pack_front", a_photo(frappe.get_doc("PIM Check In", taken)))
+            check_in_measures.save_barcode(taken, barcode)
+            check_in.use_known_product(taken, product)
+            keep()
+    with as_the("editor"):
+        page = source_text.put_together(product)
+        other = simple.add_product("Journeys lamp for the table", "j_tool", barcode=barcode)
+        keep()
+    seen = (page["notes"], "<h3>Read from the check-in photos</h3>" in page["html"], barcode in page["html"], page["checked"])
+    check(seen == (1, True, True, False), "the Editor photographs the pack and types its barcode, for a product we have: put together, the text holds the barcode under the name of its source", page["html"])
+    seen = (other["name"], [(row["product"], row["why"]) for row in other["twins"]])
+    check(seen == (None, [(product, "Same barcode")]), "the same goods started under another name, with that barcode: the lantern is shown and nothing is made", seen)
+
+    words = page["html"] + "<h3>Front of the pack</h3><p>Solar lantern SL-20</p><ul><li>Light for six hours</li><li>Charges a phone by USB</li></ul>"
+    with as_the("editor"):
+        page = source_text.save(product, words, page["seen"])
+        before = source_text.checked_source_text(product)
+        opened = page["seen"]  # the page as a second person has it open from here on
+        page = source_text.check(product, opened)
+        keep()
+        plain = source_text.checked_source_text(product)
+    seen = (before, page["checked"], page["checked_by"], "- Light for six hours" in (plain or ""))
+    check(seen == (None, True, "Editor", True), "the Editor types what the pack says and presses I have checked this text: only now is it the checked source text, in plain lines", (plain or "").replace("\n", " / "))
+    with as_the("editor"):
+        page = source_text.save(product, page["html"].replace("six hours", "eight hours"), page["seen"])
+        keep()
+    told = refused_to("manager", lambda: source_text.check(product, opened))
+    seen = (page["checked"], source_text.checked_source_text(product), "while you had it open" in told)
+    check(seen == (False, None, True), "a correction takes the check away, and a Manager who still has the old text open cannot check it unseen", told[:90])
+    told = refused_to("reviewer", lambda: source_text.check(product, page["seen"]))
+    with as_the("editor"):
+        page = source_text.check(product, page["seen"])
+        keep()
+    seen = ("may not change" in told, page["checked"], "eight hours" in source_text.checked_source_text(product))
+    check(seen == (True, True, True), "a Reviewer may not check it; the Editor reads it again and checks it: later work is given the corrected words", told[:80])
+
+
+SEARCHED_FOR = (
+    "solar lantern",
+    "solar lamp with phone charger",
+    "rechargeable lantern",
+    "camping light",
+    "lantern for lights out",
+    "solar light for the house",
+    "lamp with usb",
+    "dumsor light",
+    "emergency lantern",
+    "small solar lamp",
+)
+
+
+@journey
+@walk(a_customer_asks_for_a_product_new_to_us)
+def words_for_one_shop_and_not_the_other():
+    """Stage 3. An Editor writes words for one shop, with the phrases its customers search by, and copies them to a
+    second shop as a draft. A Manager checks the first. The store app is given them for that shop alone."""
+    from cetech_pim import api
+    from cetech_pim.services import local_text
+
+    product, english, matlao, cetech = WALK["product"], "en-GH", "medusa_cb", "medusa_cetech"
+    words = {"title": "Solar lantern that charges your phone", "short_description": "Light when the power goes off, and a full phone in the morning."}
+    with as_the("editor"):
+        page = local_text.save(product, english, {**words, "search_words": "solar lantern, Accra"}, shop=matlao)
+        few = page["phrases"]
+        page = local_text.save(product, english, {"search_words": "\n".join(SEARCHED_FOR)}, shop=matlao)
+        keep()
+    seen = (few["count"], bool(few["advice"]), page["phrases"]["sent"] == list(SEARCHED_FOR), page["phrases"]["advice"], page["stage"]["key"])
+    check(seen == (2, True, True, [], "draft"), "an Editor writes a title and a few words for the Matlao shop. Two search phrases bring advice and stop nothing; with ten there is none", few["advice"])
+    with as_the("editor"):
+        copy = local_text.copy(product, english, english, shop=matlao, to_shop=cetech)
+        again = local_text.copy(product, english, english, shop=matlao, to_shop=cetech)
+        keep()
+    seen = (copy["copied"], copy["stage"]["key"], copy["phrases"]["sent"] == list(SEARCHED_FOR), again["copied"], again["name"] == copy["name"])
+    check(seen == (True, "draft", True, False, True), "copied to the CETECH web shop: a draft of its own with the same boxes and phrases, and a second copy writes nothing", copy["phrases"]["advice"])
+    with as_the("editor"):
+        local_text.send(product, english, shop=matlao)
+        keep()
+    told = [refused_to(person, lambda: local_text.approve(product, english, shop=matlao)) for person in ("editor", "reviewer")]
+    with as_the("manager"):
+        stage = local_text.approve(product, english, shop=matlao)["stage"]["key"]
+        keep()
+    check((["approves texts" in why for why in told], stage) == ([True, True], "approved"), "sent for checking: neither the Editor nor a Reviewer may approve words for a shop, a PIM Manager does", told[1])
+    given = api.approved_local_texts(product, sales_surface=matlao, country="GH")
+    seen = [(row["only_here"], row["locale"], row["text"], row["search_words"]) for row in given]
+    check(seen == [(True, english, words, list(SEARCHED_FOR))], "the store app is given the Matlao shop's own title, words and ten search phrases", len(given))
+    others = [api.approved_local_texts(product, sales_surface=shop, country="GH") for shop in (cetech, "medusa_cg", None)]
+    check(others == [[], [], []], "and nothing for the CETECH web shop, whose copy nobody has checked, nor for any other shop", others)
+    with as_the("editor"):
+        page = local_text.save(product, english, {"search_words": "\n".join(SEARCHED_FOR[:9])}, shop=matlao)
+        keep()
+    given = api.approved_local_texts(product, sales_surface=matlao, country="GH")
+    seen = (page["stage"]["key"], len(page["phrases"]["sent"]), [len(row["search_words"]) for row in given])
+    check(seen == ("draft", 9, [10]), "the Editor takes a phrase out afterwards: a new draft to be checked, and the shop keeps the ten that were approved", seen)
 
 
 @journey
