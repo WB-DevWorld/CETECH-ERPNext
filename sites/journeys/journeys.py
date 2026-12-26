@@ -1968,6 +1968,103 @@ def the_shops_door_for_what_customers_ask():
     check(shut[0] == 403, "the door is shut again, as on every shop that has not asked for it", shut)
 
 
+def shops_doors(ticked=1, **shops):
+    """A System Manager's save of the Medusa store's connection: on the line of each shop named (by the Sales
+    Channel its orders get), that shop's own login for customers' requests and the shop or store they are for;
+    on every other line neither. `ticked`: Receive Customer Requests from This Store."""
+    connection = frappe.get_doc("Bridge Store Connection", STORE)
+    for row in connection.medusa_channels:
+        row.requests_login, row.requests_warehouse = shops.get(row.sales_channel.replace(" ", "_"), (None, None))
+    connection.receive_customer_requests = ticked
+    connection.save()
+    keep()
+
+
+@journey
+def two_shops_of_one_store_each_have_their_own_door():
+    """One Medusa store holds two shops, built by two teams and selling for two companies, and is paid for three.
+    That is the staging store of 26 December 2026, where the door for customers' requests could not be opened:
+    it knew one login and one company for a whole store, and the store could not even be given that company.
+    Each shop's line now names its own login and the shop or store its requests are for."""
+    from cetech_commerce_bridge import customer_requests
+
+    for name in frappe.get_all(ASK, filters={"external_instance": ("is", "set"), "status": ("not in", (TOLD, CLOSED))}, pluck="name"):
+        customer_requests.close_without_goods(name, "Left by an earlier run of the journeys")
+    keep()
+    connection = frappe.get_doc("Bridge Store Connection", STORE)
+    channel = {row.sales_channel: row.medusa_sales_channel for row in connection.medusa_channels}
+    surfaces = [{"sales_surface": row.sales_surface, "company": row.company} for row in connection.medusa_surfaces]
+    paid = sorted({frappe.db.get_value("Account", row.account, "company") for row in connection.payment_accounts})
+    one = [row for row in surfaces if row["company"] == SHOP]
+    part = frappe.generate_hash(length=8)
+    mine, theirs = f"matlao_{part}", f"web_{part}"
+    gloves = {"request_id": mine, "customers": 3, "sku": sku("J-GLOVE"), "quantity": 4}
+    fans = {"request_id": theirs, "customers": 2, "sku": sku("J-FAN"), "quantity": 5}
+    matlao, web = (login("shop_matlao"), "Stores - CB"), (login("shop_web"), "Stores - CETECH")
+    try:
+        # The store as staging has it: every sales surface sells for the one company, and three are paid there.
+        with as_the("system"):
+            connection_set(medusa_surfaces=one)
+        told = refused_to("system", lambda: connection_set(order_company=SHOP, order_warehouse="Stores - CB"))
+        check((len(paid), told) == (3, ""), "a store whose sales surfaces all sell for one company, and that is paid for three, can be given its Company for Orders (staging refused it on 26 December)", (paid, told[:160]))
+        with as_the("system"):
+            connection_set(order_company=None, order_warehouse=None, medusa_surfaces=surfaces)
+
+        shut = at_the_door("shop_web", **fans)
+        check(shut[0] == 403, "the web shop's own login is turned away while no line names it: 403", shut)
+        told = [
+            refused_to("manager", lambda: shops_doors(Matlao_app=matlao, CETECH_web_store=web)),
+            refused_to("system", lambda: shops_doors(Matlao_app=matlao, CETECH_web_store=(web[0], None))),
+            refused_to("system", lambda: shops_doors(Matlao_app=matlao, CETECH_web_store=(matlao[0], web[1]))),
+            refused_to("system", lambda: shops_doors(Matlao_app=matlao, CETECH_web_store=(web[0], RECEIVING))),
+            refused_to("system", lambda: shops_doors(Matlao_app=matlao, CETECH_web_store=(login("shop_second"), web[1]))),
+        ]
+        seen = [bool(told[0]), "needs both" in told[1], "named twice" in told[2], "still wait to be counted and checked" in told[3], "already sends the customer requests" in told[4]]
+        check(seen == [True] * 5, "a PIM Manager may not set it up; the save refuses a login without its shop or store, one login for two shops, a warehouse for goods still to be checked, and a login another store's shop uses", [words[:90] for words in told])
+        told = refused_to("system", lambda: shops_doors(Matlao_app=matlao, CETECH_web_store=web))
+        has = frappe.db.get_value("Bridge Store Connection", STORE, ["order_company", "order_warehouse", "customer_requests_from"])
+        check((told, has) == ("", (None, None, None)), "a System Manager names each shop's login and shop or store on its line and ticks the box; the store itself has no login, no Company for Orders and no warehouse", (told[:140], has))
+
+        first, second = at_the_door("shop_matlao", **gloves), at_the_door("shop_web", **fans)
+        frappe.db.rollback()  # to see what the web server wrote
+        asked = [frappe.get_doc(ASK, answer[1]["reference"]) if answer[0] == 200 else frappe._dict() for answer in (first, second)]
+        seen = [(request.company, request.warehouse, request.shop_channel, request.item, request.quantity) for request in asked]
+        right = [(SHOP, "Stores - CB", channel["Matlao app"], "J-GLOVE", 4), (OWNER, "Stores - CETECH", channel["CETECH web store"], "J-FAN", 5)]
+        check(seen == right, "each shop sends a line of its own: Matlao's stands in Consolidated Businesses' books at its shop, the web shop's in CETECH Ghana's at its store, each with its sales channel", seen)
+        seen = (asked[1].status, frappe.db.get_value("Material Request", asked[1].material_request, ["company", "docstatus"]) if asked[1].material_request else None)
+        check(seen == (ON_A_REQUEST, (OWNER, 0)), "the web shop's five fans are not in its store, so they go on CETECH Ghana's own draft Material Request", seen)
+
+        other = at_the_door("shop_web", **gloves)
+        more = at_the_door("shop_web", **{**gloves, "customers": 9, "quantity": 12})
+        back = at_the_door("shop_web", request_id=mine, quantity=0)
+        stands_ = at_the_door("shop_web", "status", request_id=mine)
+        finished = at_the_door("shop_web", "told", request_id=mine)
+        both = at_the_door("shop_web", "statuses", request_ids=json.dumps([mine, theirs]))
+        frappe.db.rollback()
+        still = frappe.db.get_value(ASK, asked[0].name, ["quantity", "customers", "status"])
+        seen = ([answer[0] for answer in (other, more, back)], all("another shop" in str(answer[1]) for answer in (other, more, back)), stands_[0], finished[0], sorted(both[1]) if both[0] == 200 else both, still == (4, 3, asked[0].status))
+        check(seen == ([417, 417, 417], True, 404, 404, [theirs], True), "the web shop cannot send, change or take back Matlao's line, is not told where it stands and cannot finish it; asked about both numbers, it is told of its own only", seen)
+        own = at_the_door("shop_matlao", "status", request_id=mine)
+        reverse = at_the_door("shop_matlao", "status", request_id=theirs)
+        check((own[0], reverse[0]) == (200, 404), "Matlao is told where its own line stands, and nothing of the web shop's", (own, reverse))
+
+        joined = at_the_door("shop_web", **{**fans, "customers": 4, "quantity": 9})
+        gone = at_the_door("shop_web", request_id=theirs, quantity=0)
+        frappe.db.rollback()
+        seen = (joined[1].get("changed") if joined[0] == 200 else joined, gone[1].get("changed") if gone[0] == 200 else gone, frappe.db.get_value(ASK, asked[1].name, "status"))
+        check(seen == (True, True, CLOSED), "the web shop itself adds two customers to its own line, then takes the line back: closed, and its pieces come off the draft", seen)
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        connection_set(order_company=None, order_warehouse=None, medusa_surfaces=surfaces)
+        shops_doors(ticked=0)
+        for name in frappe.get_all(ASK, filters={"request_id": ("in", (mine, theirs)), "status": ("not in", (TOLD, CLOSED))}, pluck="name"):
+            customer_requests.close_without_goods(name, "The journey of two shops of one store is over")
+        keep()
+    shut = [at_the_door(name, "status", request_id=number)[0] for name, number in (("shop_matlao", mine), ("shop_web", theirs))]
+    check(shut == [403, 403], "the box unticked and the lines emptied again: both shops' logins are turned away", shut)
+
+
 @contextmanager
 def a_shops_door():
     """The door a shop's line comes in by: the Medusa shop's own, opened by a System Manager for what follows,
