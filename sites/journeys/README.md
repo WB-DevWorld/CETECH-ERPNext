@@ -39,17 +39,24 @@ Repairs of the apps count at once, because the bench uses your folders. Only the
 | `a_day_at_the_till` | Shift, scan, cash, Mobile Money, a return, closing, the Sales Channel in the books |
 | `the_last_piece` | Sold online and at the till at once |
 | `wholesale` | Quotation, order, 30 days to pay, credit limit, the price for ten in two parts |
+| `goods_are_bought_for_a_request` | Shop staff ask for goods we have none of; two suppliers are asked, the cheaper gets the order; the goods come in two parts, two of them damaged, are checked, wait, and reach the shelf, the till and Medusa; the bill, the return and the books |
+| `bought_at_the_market_for_cash` | With the rule that a bill needs an order and a receipt: what is refused, and the one bill that takes the goods in and is paid from the cash box |
+| `stock_that_runs_low_asks_for_more` | A sale at the till takes an Item under its re-order level; ERPNext's daily look asks for more, once |
+| `a_carton_is_twelve_packs` | Bought by the carton, kept in pieces, sold at the till by the piece and by the pack, each with its barcode and price |
+| `the_price_follows_the_landed_cost` | Freight and duty raise the cost, and the selling price follows (PIM D71): cost, 30% and tax |
 | `companies_kept_apart` | Staff of one company, against another's records and reports. Needs the records of the others |
 | `the_store_does_not_answer` | A store that is down, and an answer that is lost |
 
-**Not walked:** WooCommerce shops, the storefronts themselves, real Paystack, printing, email, and rights as they stand on production.
+The buying journeys act as a buyer, a head of buying, a storekeeper and an accounts person, each with the fewest roles the work takes (`PEOPLE` in `prepare.py`). Three of them run with Buying Settings as production gets them (an order before a receipt or bill, a receipt before a bill) and put them back afterwards. What they taught about ERPNext is in [`erpnext/buying/README.md`](../../erpnext/buying/README.md).
+
+**Not walked:** WooCommerce shops, the storefronts themselves, real Paystack, printing, email leaving the system (one journey sees ERPNext's email to the person who asked for goods waiting in the queue), a Request for Quotation sent to a supplier, goods bought in another currency, the daily jobs by the clock (the journey calls the re-order job itself), and rights as they stand on production.
 
 ## The files
 
 | File | What it does |
 |---|---|
 | `start.sh` | Builds the whole system, and throws it away |
-| `prepare.py` | Companies, tax, till, people, goods and the store connection. It runs the same scripts as production, so a fault in one shows here first |
+| `prepare.py` | Companies, tax, till, people, goods, the store connection and buying. It runs the same scripts as production, so a fault in one shows here first. `--only-buying` adds the buying part to a system built before 26 December 2026 |
 | `medusa.py` | What a shopper, the shop's staff and Paystack do at Medusa |
 | `pretend.py` | The pretend Paystack, and the place where Medusa's messages arrive |
 | `store_line.py` | The line between the Bridge and Medusa, which a journey can cut |

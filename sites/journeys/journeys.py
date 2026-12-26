@@ -10,18 +10,21 @@ the practice bench has no scheduler. Refused: a site without `allow_tests`.
 """
 
 import json
+import logging
 import subprocess
 import sys
 import time
 import traceback
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 
+import cssutils
 import frappe
 import medusa
 import requests
 from frappe.utils import add_days, flt, today
-from prepare import GOODS, OWNER, PLANS, PRICES, SHOP, STORE, login
+from prepare import DAMAGED, GOODS, MARKET, OWNER, PLANS, PRICES, RECEIVING, REORDER, SHOP, STORE, SUPPLIERS, login
 
 PERSON = "Needs a Person"
 SITE = []  # its name, for other threads and processes, which have no frappe.local
@@ -138,6 +141,22 @@ def refused(action):
         frappe.db.rollback()
         return frappe.utils.strip_html(str(e)) or repr(e)
     return ""
+
+
+@contextmanager
+def as_the(name):
+    """What follows is done by this person's login, with that person's rights."""
+    frappe.set_user(login(name))
+    try:
+        yield
+    finally:
+        frappe.set_user("Administrator")
+
+
+def refused_to(name, action):
+    """What this person is told when they try; empty when it went through."""
+    with as_the(name):
+        return refused(action)
 
 
 def store_line(mode):
@@ -392,13 +411,15 @@ def close_shift():
 
 
 def till_sale(goods, paid):
+    """{"J-BULB": 2} is two bulbs; {"J-BRUSH": (1, "Pack")} is one pack, in a unit the cashier chose or scanned."""
     frappe.set_user(login("cashier"))
     profile = frappe.get_cached_doc("POS Profile", till())
     sale = frappe.new_doc("Sales Invoice")
     sale.update({"is_pos": 1, "is_created_using_pos": 1, "pos_profile": profile.name, "company": SHOP})
     sale.update({"customer": "Walk in", "set_warehouse": profile.warehouse, "update_stock": 1})
     for code, quantity in goods.items():
-        sale.append("items", {"item_code": code, "qty": quantity, "warehouse": profile.warehouse})
+        quantity, unit = quantity if isinstance(quantity, tuple) else (quantity, None)
+        sale.append("items", {"item_code": code, "qty": quantity, "warehouse": profile.warehouse, **({"uom": unit} if unit else {})})
     sale.set_missing_values()
     sale.set("payments", [{"mode_of_payment": way, "amount": amount} for way, amount in paid.items()])
     submitted(sale)
@@ -504,6 +525,476 @@ def quotation(customer, quantity):
     return submitted(offer)
 
 
+# Buying
+# ------
+
+
+RULE = ("po_required", "pr_required")
+
+
+def buying_rule():
+    return tuple(frappe.db.get_single_value("Buying Settings", field, cache=False) for field in RULE)
+
+
+@contextmanager
+def orders_and_receipts_first():
+    """Buying Settings as step E3 of the set-up leaves them on production: no receipt and no bill without a Purchase
+    Order, and no bill without a receipt. Afterwards they are as they were. In front of a journey, the whole of it."""
+    was = buying_rule()
+    frappe.db.set_single_value("Buying Settings", dict.fromkeys(RULE, "Yes"))
+    keep()
+    try:
+        yield
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        frappe.db.set_single_value("Buying Settings", dict(zip(RULE, was, strict=True)))
+        keep()
+
+
+def books(*docs):
+    """What these documents put in each account of the shop, together: debit less credit, accounts at nought left out."""
+    names = [doc.name for doc in docs]
+    sums = {}
+    for row in frappe.get_all("GL Entry", filters={"voucher_no": ("in", names), "is_cancelled": 0}, fields=["account", "debit", "credit"]):
+        sums[row.account] = flt(sums.get(row.account, 0) + row.debit - row.credit, 2)
+    return {account.removesuffix(" - CB"): amount for account, amount in sums.items() if amount}
+
+
+def emails_about(doc):
+    return frappe.get_all("Email Queue", filters={"reference_doctype": doc.doctype, "reference_name": doc.name}, pluck="name")
+
+
+def empty(code):
+    """An earlier run left some of these goods: they are written off, so that we have none."""
+    for warehouse in ("Stores - CB", RECEIVING, DAMAGED):
+        if left := shelf(code, warehouse):
+            line = {"item_code": code, "qty": left, "s_warehouse": warehouse}
+            submitted(frappe.get_doc({"doctype": "Stock Entry", "stock_entry_type": "Material Issue", "company": SHOP, "items": [line]}))
+
+
+def asked_for(code, quantity, by="sales"):
+    """A Material Request to buy goods, as shop staff make it when a customer asks for what we do not have."""
+    day = add_days(today(), 7)
+    line = {"item_code": code, "qty": quantity, "warehouse": "Stores - CB", "schedule_date": day}
+    request = {"doctype": "Material Request", "material_request_type": "Purchase", "company": SHOP, "schedule_date": day, "items": [line]}
+    with as_the(by):
+        return submitted(frappe.get_doc(request))
+
+
+def quotation_request(request, suppliers=SUPPLIERS):
+    """The buyer writes a Request for Quotation to these suppliers from a Material Request. It is a draft, not sent."""
+    from erpnext.stock.doctype.material_request.material_request import make_request_for_quotation
+
+    with as_the("buyer"):
+        asked = make_request_for_quotation(request.name)
+        asked.message_for_supplier = "Please send us your price."
+        for supplier in suppliers:
+            asked.append("suppliers", {"supplier": supplier, "send_email": 0})
+        asked.insert()
+        keep()
+    return asked
+
+
+def quoted(asked, supplier, price):
+    """The buyer records the price one supplier answered with: a Supplier Quotation."""
+    from erpnext.buying.doctype.request_for_quotation.request_for_quotation import make_supplier_quotation_from_rfq
+
+    with as_the("buyer"):
+        answer = make_supplier_quotation_from_rfq(asked.name, for_supplier=supplier)
+        answer.items[0].rate = price
+        return submitted(answer)
+
+
+def order_sent(order):
+    """The buyer sends a Purchase Order, wanted in a week, with the purchase tax the screen puts on a new order."""
+    with as_the("buyer"):
+        order.schedule_date = add_days(today(), 7)
+        for line in order.items:
+            line.schedule_date = order.schedule_date
+        order.taxes_and_charges = frappe.db.get_value("Purchase Taxes and Charges Template", {"company": SHOP, "is_default": 1})
+        order.set_missing_values()
+        return submitted(order)
+
+
+def ordered_from(supplier, code, quantity, price):
+    """A Purchase Order straight to one supplier, without asking others first. The unit is the Item's purchase unit."""
+    order = frappe.get_doc({"doctype": "Purchase Order", "company": SHOP, "supplier": supplier})
+    order.append("items", {"item_code": code, "qty": quantity, "rate": price, "warehouse": "Stores - CB"})
+    return order_sent(order)
+
+
+def arrived(order, quantity, damaged=0):
+    """The storekeeper writes down what came for an order: into the place where goods wait, the damaged ones aside. A draft."""
+    from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
+
+    with as_the("storekeeper"):
+        receipt = make_purchase_receipt(order.name)
+        receipt.update({"set_warehouse": RECEIVING, "rejected_warehouse": DAMAGED})
+        places = {"warehouse": RECEIVING, "rejected_warehouse": DAMAGED if damaged else None}
+        receipt.items[0].update({"received_qty": quantity, "qty": quantity - damaged, "rejected_qty": damaged, **places})
+        receipt.insert()
+        keep()
+    return receipt
+
+
+def inspected(receipt):
+    """The storekeeper checks the goods of a receipt, for each Item that demands it, and answers every reading with yes."""
+    from erpnext.controllers.stock_controller import make_quality_inspections
+
+    with as_the("storekeeper"):
+        lines = [
+            {"item_code": line.item_code, "qty": line.qty, "sample_size": line.qty, "child_row_reference": line.name}
+            for line in receipt.items
+            if frappe.db.get_value("Item", line.item_code, "inspection_required_before_purchase")
+        ]
+        for name in make_quality_inspections(SHOP, receipt.doctype, receipt.name, lines, "Incoming"):
+            inspection = frappe.get_doc("Quality Inspection", name)
+            for reading in inspection.readings:
+                reading.reading_value = "yes"
+            inspection.save()
+            inspection.submit()
+        keep()
+    return lines
+
+
+def taken_in(receipt):
+    """The storekeeper submits the receipt: the goods are ours and in stock, where they wait."""
+    with as_the("storekeeper"):
+        receipt.reload()
+        receipt.submit()
+        keep()
+    return receipt
+
+
+def received(order, quantity, damaged=0):
+    """What came for an order, checked where the Item demands it, and taken into stock where goods wait."""
+    receipt = arrived(order, quantity, damaged)
+    inspected(receipt)
+    return taken_in(receipt)
+
+
+def to_the_shelf(code, quantity):
+    """The storekeeper moves checked goods from where they wait to the shelf the till and the shops sell from."""
+    line = {"item_code": code, "qty": quantity, "s_warehouse": RECEIVING, "t_warehouse": "Stores - CB"}
+    with as_the("storekeeper"):
+        return submitted(frappe.get_doc({"doctype": "Stock Entry", "stock_entry_type": "Material Transfer", "company": SHOP, "items": [line]}))
+
+
+def billed(*receipts):
+    """The accounts person books the supplier's bill from the receipts."""
+    from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_invoice
+
+    with as_the("accounts"):
+        bill = None
+        for receipt in receipts:
+            bill = make_purchase_invoice(receipt.name, bill)
+        bill.update({"bill_no": f"J-{frappe.generate_hash(length=8)}", "bill_date": today()})
+        return submitted(bill)
+
+
+def sent_back(receipt, bill, pieces):
+    """Damaged pieces go back to the supplier: the storekeeper's return, and the accounts person's debit note for them."""
+    from erpnext.controllers.sales_and_purchase_return import make_return_doc
+
+    with as_the("storekeeper"):
+        back = make_return_doc("Purchase Receipt", receipt.name)
+        back.items[0].update({"qty": 0, "received_qty": -pieces, "rejected_qty": -pieces})
+        submitted(back)
+    with as_the("accounts"):
+        note = make_return_doc("Purchase Invoice", bill.name)
+        note.set("items", [line for line in note.items if line.purchase_receipt == receipt.name])
+        note.items[0].qty = -pieces
+        note.update({"bill_no": f"J-{frappe.generate_hash(length=8)}", "bill_date": today()})
+        submitted(note)
+    return back, note
+
+
+@journey
+@orders_and_receipts_first()
+def goods_are_bought_for_a_request():
+    """Shop staff ask for goods we have none of. Two suppliers are asked, the cheaper gets the order, and the goods
+    come in two parts, two of them damaged. What waits to be checked is not sold. The bill, the books and the request."""
+    from erpnext.buying.doctype.supplier_quotation.supplier_quotation import make_purchase_order
+
+    code, on_sale = "J-KETTLE", sku("J-KETTLE")
+    send_products()
+    empty(code)
+    send_stock()
+    open_shift()
+    check((shelf(code), medusa.on_offer(on_sale)) == (0, 0), "we have none: none on the shelf, none on offer")
+
+    request = asked_for(code, 20)
+    check(request.status == "Pending", "shop staff ask for 20: a Material Request that waits for the buyer", request.status)
+    asked = quotation_request(request)
+    told = refused_to("buyer", asked.submit)
+    check("Permission" in told, "the buyer writes the Request for Quotation, and may not send it: that takes the role Purchase Manager", told[:90])
+    with as_the("buying_manager"):
+        asked.reload()
+        asked.submit()
+        keep()
+    offers = [quoted(asked, supplier, price) for supplier, price in zip(SUPPLIERS, (52, 50), strict=True)]
+    cheaper = min(offers, key=lambda offer: flt(offer.grand_total))
+    check([flt(offer.grand_total) for offer in offers] == [1040, 1000], "two suppliers answer: 20 at 52 and 20 at 50")
+    with as_the("buyer"):
+        order = make_purchase_order(cheaper.name)
+    order = order_sent(order)
+    sums = (order.supplier, flt(order.total), flt(order.grand_total))
+    check(sums == (SUPPLIERS[1], 1000, 1200), "the order goes to the cheaper one: 1,000 and 200 of tax we claim back", sums)
+    request.reload()
+    check((request.status, flt(request.per_ordered)) == ("Ordered", 100), "the request says Ordered", request.status)
+
+    first = arrived(order, 10, damaged=2)
+    told = refused_to("storekeeper", first.submit)
+    check("Quality Inspection" in told, "ten arrive, two of them broken: without the check of the goods the receipt is refused", told[:90])
+    inspected(first)
+    taken_in(first)
+    places = (shelf(code, RECEIVING), shelf(code, DAMAGED), shelf(code))
+    check(places == (8, 2, 0), "checked and taken in: eight wait, two are put aside as damaged, none on the shelf yet", places)
+    told_to = frappe.get_all("Email Queue Recipient", filters={"parent": ("in", emails_about(request))}, pluck="recipient")
+    check(told_to == [login("sales")], "ERPNext writes to the person who asked that goods have come", told_to)
+    send_stock()
+    check(medusa.on_offer(on_sale) == 0, "goods that wait are not on offer online", medusa.on_offer(on_sale))
+    told = refused_to("cashier", lambda: till_sale({code: 1}, {"Cash": 150}))
+    check("needed" in told or "stock" in told.lower(), "and the till cannot sell them", told[:120])
+    to_the_shelf(code, 8)
+    send_stock()
+    places = (shelf(code, RECEIVING), shelf(code), medusa.on_offer(on_sale))
+    check(places == (0, 8, 6), "moved to the shelf: eight to sell at the till, six on offer online with two kept back", places)
+    order.reload()
+    check((order.status, flt(order.per_received)) == ("To Receive and Bill", 50), "the order shows that half is still to come", order.per_received)
+
+    second = received(order, 10)
+    to_the_shelf(code, 10)
+    send_stock()
+    order.reload()
+    seen = (flt(order.per_received), shelf(code), medusa.on_offer(on_sale))
+    check(seen == (100, 18, 16), "the second ten arrive whole: the order is received, 18 on the shelf, 16 on offer", seen)
+    bill = billed(first, second)
+    check(flt(bill.grand_total) == flt(order.grand_total), "the bill made from the two receipts is the order's amount, 1,200", bill.grand_total)
+    order.reload()
+    request.reload()
+    seen = (order.status, request.status, flt(request.per_received))
+    check(seen == ("Completed", "Partially Received", 90), "the order is Completed; the request stays Partially Received, 18 of 20", seen)
+    owed = books(first, second, bill)
+    check(owed.get("Stock Received But Not Billed") == 100, "the bill asks for the two broken ones too: 100 is left between receipt and bill", owed)
+
+    back, note = sent_back(first, bill, 2)
+    owed = books(first, second, bill, back, note)
+    right = {"Stock In Hand": 900, "Creditors": -1080, "Input VAT Recoverable": 135, "Input NHIL Recoverable": 22.5, "Input GETFund Recoverable": 22.5}
+    check(owed == right, "the two go back with a debit note: 18 in stock at 50, the supplier is owed 1,080, nothing is left over", owed)
+    order.reload()
+    seen = (shelf(code, DAMAGED), order.status, flt(order.per_received))
+    check(seen == (0, "To Receive", 90), "nothing damaged is left with us, and the order waits again for two", seen)
+    with as_the("buyer"):
+        order.update_status("Closed")
+        keep()
+    waits = flt(frappe.db.get_value("Bin", {"item_code": code, "warehouse": "Stores - CB"}, "ordered_qty"))
+    check((order.status, waits) == ("Closed", 0), "the buyer closes the order: nothing more is expected", (order.status, waits))
+
+
+@journey
+def bought_at_the_market_for_cash():
+    """With the rule that a bill needs an order and a receipt, a cash purchase is still booked: one bill for the
+    market supplier that takes the goods in and is paid from the cash box."""
+    code, before = "J-SOAP", buying_rule()
+    with orders_and_receipts_first():
+        told = refused_to("accounts", lambda: submitted(cash_bill(SUPPLIERS[0], code, 12, 4)))
+        check("Purchase Order Required" in told, "an ordinary supplier's bill without an order is refused", told[:60])
+        told = refused_to("storekeeper", lambda: submitted(receipt_without_order(MARKET, code, 12, 4)))
+        check("Purchase Order" in told, "a receipt without an order is refused for every supplier, the market too", told[:60])
+        told = refused_to("buyer", lambda: submitted(cash_bill(MARKET, code, 12, 4)))
+        check("Permission" in told, "the buyer may not book a bill: the accounts person does", told[:90])
+        on_shelf, in_cash = shelf(code), cash()
+        with as_the("accounts"):
+            bill = submitted(cash_bill(MARKET, code, 12, 4))
+        seen = (shelf(code) - on_shelf, cash() - in_cash, bill.status, flt(bill.outstanding_amount))
+        check(seen == (12, -48, "Paid", 0), "the market supplier's bill: twelve more on the shelf, 48 less in cash, nothing owed", seen)
+        check(books(bill) == {"Stock In Hand": 48, cash_account().removesuffix(" - CB"): -48}, "in the books: stock for cash", books(bill))
+    check(buying_rule() == before, "the rule is as it was before", before)
+
+
+def cash_account():
+    from erpnext.accounts.doctype.sales_invoice.sales_invoice import get_bank_cash_account
+
+    return get_bank_cash_account("Cash", SHOP)["account"]
+
+
+def cash():
+    return flt(frappe.db.sql("select sum(debit - credit) from `tabGL Entry` where account = %s and is_cancelled = 0", cash_account())[0][0])
+
+
+def cash_bill(supplier, code, quantity, price):
+    """A supplier's bill that takes the goods onto the shelf and is paid from the cash box at once. Not saved yet."""
+    bill = frappe.new_doc("Purchase Invoice")
+    bill.update({"company": SHOP, "supplier": supplier, "update_stock": 1, "set_warehouse": "Stores - CB"})
+    bill.update({"bill_no": f"J-{frappe.generate_hash(length=8)}", "bill_date": today()})
+    bill.append("items", {"item_code": code, "qty": quantity, "rate": price, "warehouse": "Stores - CB"})
+    bill.update({"is_paid": 1, "mode_of_payment": "Cash", "cash_bank_account": cash_account(), "paid_amount": quantity * price})
+    bill.set_missing_values()
+    return bill
+
+
+def receipt_without_order(supplier, code, quantity, price):
+    receipt = frappe.new_doc("Purchase Receipt")
+    receipt.update({"company": SHOP, "supplier": supplier, "set_warehouse": "Stores - CB"})
+    receipt.append("items", {"item_code": code, "qty": quantity, "rate": price, "warehouse": "Stores - CB"})
+    receipt.set_missing_values()
+    return receipt
+
+
+@journey
+def stock_that_runs_low_asks_for_more():
+    """An Item with a re-order level. A sale takes it under the level, and ERPNext's daily look asks for more, once."""
+    from erpnext.stock.reorder_item import reorder_item
+
+    code, warehouse, level, more = REORDER
+    for name in requests_for(code):  # of an earlier run: while one waits, nothing is asked for again
+        frappe.get_doc("Material Request", name).cancel()
+    if (missing := level + 2 - shelf(code)) > 0:
+        receive(code, missing, cost=3)
+    elif missing < 0:
+        line = {"item_code": code, "qty": -missing, "s_warehouse": warehouse}
+        submitted(frappe.get_doc({"doctype": "Stock Entry", "stock_entry_type": "Material Issue", "company": SHOP, "items": [line]}))
+    keep()
+    reorder_item()
+    keep()
+    check(not requests_for(code), f"{level + 2:g} on the shelf, the level is {level:g}: nothing is asked for")
+    open_shift()
+    till_sale({code: 3}, {"Cash": 27})
+    check(shelf(code) == level - 1 and not requests_for(code), "three sold at the till, one under the level: nothing happens at once")
+    reorder_item()
+    keep()
+    found = requests_for(code)
+    if not check(len(found) == 1, "ERPNext's daily look: one Material Request", found):
+        return
+    request = frappe.get_doc("Material Request", found[0])
+    seen = (request.material_request_type, request.company, request.docstatus, [(line.item_code, line.qty, line.warehouse) for line in request.items])
+    check(seen == ("Purchase", SHOP, 1, [(code, more, warehouse)]), f"to buy {more:g} for the shelf, already submitted", seen)
+    with as_the("buyer"):
+        listed = frappe.get_list("Material Request", filters={"status": "Pending", "material_request_type": "Purchase"}, pluck="name", limit=0)
+    check(request.name in listed, "the buyer finds it among the requests that wait")
+    reorder_item()
+    keep()
+    check(requests_for(code) == found, "the next day's look asks for nothing more: what is asked for counts as coming")
+
+
+def requests_for(code):
+    """The submitted Material Requests for these goods that still wait."""
+    waiting = {"docstatus": 1, "status": ("not in", ("Stopped", "Cancelled", "Received"))}
+    names = frappe.get_all("Material Request Item", filters={"item_code": code, "docstatus": 1}, pluck="parent")
+    return sorted(frappe.get_all("Material Request", filters={"name": ("in", names), **waiting}, pluck="name"))
+
+
+@journey
+@orders_and_receipts_first()
+def a_carton_is_twelve_packs():
+    """Toothbrushes: bought by the carton of 72, sold by the piece and by the pack of 6. Stock is kept in pieces."""
+    from erpnext.selling.page.point_of_sale import point_of_sale
+
+    code = "J-BRUSH"
+    before = shelf(code)
+    order = ordered_from(SUPPLIERS[0], code, 2, 360)
+    line = order.items[0]
+    seen = (line.uom, flt(line.stock_qty), flt(line.stock_uom_rate))
+    check(seen == ("Carton", 144, 5), "an order for 2 is in cartons by itself: 144 pieces at 5.00 a piece", seen)
+    receipt = received(order, 2)
+    seen = (shelf(code, RECEIVING), flt(receipt.items[0].valuation_rate), books(receipt).get("Stock In Hand"))
+    check(seen == (144, 5, 720), "two cartons received: 144 pieces in stock, worth 5.00 each, 720 in the books", seen)
+    to_the_shelf(code, 144)
+    open_shift()
+    with as_the("cashier"):
+        scans = {unit: point_of_sale.get_items(0, 20, PRICES, "All Item Groups", till(), barcode)["items"] for unit, barcode in barcodes(code).items()}
+    seen = {unit: [(row["uom"], flt(row["price_list_rate"])) for row in rows] for unit, rows in scans.items()}
+    check(seen == {"Piece": [("Piece", 8)], "Pack": [("Pack", 45)]}, "the piece's barcode finds a piece at 8.00, the pack's own barcode a pack at 45.00", seen)
+    pack = till_sale({code: (1, "Pack")}, {"Cash": 45})
+    piece = till_sale({code: 1}, {"Cash": 8})
+    seen = (flt(pack.grand_total), flt(pack.items[0].stock_qty), flt(piece.grand_total), shelf(code) - before)
+    check(seen == (45, 6, 8, 144 - 6 - 1), "a pack sold for 45.00 takes six pieces, a piece for 8.00 takes one: 137 more than before", seen)
+    carton = till_sale({code: (1, "Carton")}, {"Cash": 576})
+    seen = (flt(carton.grand_total), shelf(code) - before)
+    check(seen == (576, 65), "a carton has no price of its own: the till asks 72 piece prices, 576.00. Give each unit sold its own price", seen)
+    told = refused_to("cashier", lambda: till_sale({code: (1, "Pallet")}, {"Cash": 1}))
+    check("conversion factor" in told, "a unit the Item's table of units does not name cannot be sold", told[:70])
+
+
+def barcodes(code):
+    return {row.uom: row.barcode for row in frappe.get_all("Item Barcode", filters={"parent": code}, fields=["uom", "barcode"])}
+
+
+@journey
+@orders_and_receipts_first()
+def the_price_follows_the_landed_cost():
+    """Cost, plus 30%, plus 20% tax (PIM D71). The cost is what the goods cost on our shelf: freight and duty count."""
+    from cetech_pim.itemproduct_pricing import engine
+
+    code = "J-RICE"
+    prices_follow_purchases(True)
+    try:
+        receipt = received(ordered_from(SUPPLIERS[0], code, 10, 40), 10)
+        check(price(code) == 62.4, "ten bought at 40.00: the price is 62.40, cost and 30% and 20% tax", price(code))
+        told = refused_to("storekeeper", lambda: landed_cost(receipt, Freight=60))
+        check("Permission" in told, "the storekeeper may not add freight and duty: that takes the role Stock Manager", told[:90])
+        with as_the("accounts"):
+            landed_cost(receipt, **{"Freight": 60, "Import duty": 40})
+        check(price(code) == 78, "freight 60 and duty 40 on ten pieces make each cost 50.00: the price is 78.00", price(code))
+        with as_the("buying_manager"):
+            floor = next(row for row in engine.item_floors(code)["floors"] if row.price_list == PRICES)
+        parts = (flt(floor.landed_cost), flt(floor.margin_amount), flt(floor.vat_amount), flt(floor.floor_price), floor.cost_basis)
+        check(parts == (50, 15, 13, 78, "Latest purchase"), "the head of buying sees the parts: cost 50.00, markup 15.00, tax 13.00", floor.working)
+        with as_the("accounts"):
+            landed_cost(receipt, Clearing=50)
+        check(price(code) == 85.8, "a second voucher, 50 for clearing: each costs 55.00 and the price is 85.80", price(code))
+        kept = frappe.get_all("Price History", filters={"item_code": code, "kind": "Price"}, fields=["old_value", "new_value"], order_by="creation desc", limit=3)
+        seen = [flt(row.new_value) for row in reversed(kept)]
+        check(seen == [62.4, 78, 85.8], "Price History keeps every one of the three prices", seen)
+        worth = flt(frappe.db.get_value("Bin", {"item_code": code, "warehouse": RECEIVING}, "valuation_rate"))
+        check(worth == 55, "and the stock is worth 55.00 a piece in the books", worth)
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        prices_follow_purchases(False)
+    to_the_shelf(code, 10)
+    switches = (engine.settings().cost_source, frappe.db.get_value(engine.POLICY, {"company": SHOP, "enabled": 1}, "apply_floor") or "")
+    check(switches == (engine.TYPED_COST, ""), "both switches are off again: no price moves by itself", switches)
+
+
+def prices_follow_purchases(on):
+    """The two switches of ItemProduct Pricing: the cost is what the goods were bought for, and the shop's policy keeps
+    each price at the worked-out one. The policy itself is made by cost_prices.py when the site is prepared."""
+    from cetech_pim.itemproduct_pricing import engine
+
+    def switch(doc, field, value):
+        doc.set(field, value)
+        doc.save()
+        frappe.clear_document_cache(doc.doctype, doc.name)
+
+    settings = frappe.get_doc(engine.SETTINGS)
+    policy = frappe.get_doc(engine.POLICY, {"company": SHOP, "enabled": 1})
+    if on:
+        switch(settings, "cost_source", engine.PURCHASE_COST)
+        switch(policy, "apply_floor", engine.APPLY_AND_FOLLOW)
+    else:
+        switch(policy, "apply_floor", "")
+        switch(settings, "cost_source", engine.TYPED_COST)
+    keep()
+
+
+def price(code):
+    return flt(frappe.db.get_value("Item Price", {"item_code": code, "price_list": PRICES, "selling": 1}, "price_list_rate"))
+
+
+def landed_cost(receipt, **costs):
+    """A Landed Cost Voucher on one receipt: each cost is spread over its pieces by their number."""
+    voucher = frappe.new_doc("Landed Cost Voucher")
+    voucher.update({"company": SHOP, "posting_date": today(), "distribute_charges_based_on": "Qty"})
+    voucher.append("purchase_receipts", {"receipt_document_type": receipt.doctype, "receipt_document": receipt.name, "supplier": receipt.supplier, "grand_total": receipt.grand_total})
+    for what, amount in costs.items():
+        voucher.append("taxes", {"description": what, "expense_account": "Expenses Included In Valuation - CB", "amount": amount})
+    voucher.get_items_from_purchase_receipts()
+    return submitted(voucher)
+
+
 @journey
 def companies_kept_apart():
     """A person who works for one company sees nothing of another's. Run after the others: it needs their records."""
@@ -580,6 +1071,7 @@ def main(site, names):
     if not frappe.conf.allow_tests:
         sys.exit("Refused: this site does not have allow_tests, so it may be somebody's.")
     frappe.flags.mute_emails = True
+    cssutils.log.setLevel(logging.CRITICAL)  # or every email ERPNext writes fills the page with remarks on its styles
     for name in names or JOURNEYS:
         print(f"\n{name.replace('_', ' ').capitalize()}", flush=True)
         store_line("ok")

@@ -7,3 +7,5 @@ Moved here on 16 Dec 2026 from `cetech_pim/dev/erpnext_setup` (now `pim/`) and `
 `companies/` (20 Dec 2026, ADR-0011): the seven businesses that supply the shop company Consolidated Businesses, as companies of their own, with the inter-company customer and suppliers (`business_companies.py`, dry run unless `--apply`). `consolidated/`: the two businesses that stay cost centres of the shop, and the monthly split.
 
 `receipts/` (20 Dec 2026): the till receipts the shop can choose, "Shop receipt" and "Shop receipt, by business", and the Item field Owning business (`receipt_templates.py`, dry run unless `--apply`).
+
+`buying/` (26 Dec 2026): what buying needs before the first purchase: automatic re-order and re-order levels from a list, a warehouse for goods that wait to be checked and one for goods damaged on arrival, the supplier for cash purchases at the market, the units Piece, Pack, Carton and Pallet, and the check of goods received (`buying_setup.py`, dry run unless `--apply`). Its README says what ERPNext then does and refuses, as the journeys walked it.
