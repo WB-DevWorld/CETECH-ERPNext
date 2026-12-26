@@ -20,7 +20,7 @@ Two walks on **staging**, with the staging shop: an order from the shop into ERP
 2. The timed jobs run on staging. Without them no order is read by itself.
 3. At the staging shop's admin, write down: the WooCommerce version; the payment methods switched on (WooCommerce, Settings, Payments); whether a guest may buy (Settings, Accounts and Privacy); the delivery choices the checkout offers.
 4. In ERPNext staging, Item **12093** has pieces in **Stores - CETECH**. The staging shop has the product with SKU 12093. The live shop's products have this shape: the SKU is the Item code, and the PIM did not send them.
-5. Whether the staging shop has a till of its own (a point of sale plugin under Plugins), and how one of its sales looks in WooCommerce's list of orders. Write the plugin's name and what the order says about how it was made. The store app reads every order placed after B1, a till's sale among them.
+5. Whether the staging shop has a till of its own. Under WooCommerce > Orders, the box **All sales channels**: choose **Point of Sale** and write how many orders it lists. Under Plugins, write the name of any point of sale plugin. WooCommerce's own till marks a sale as made by `pos-rest-api`, and the store app with [pull request 167](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/167) leaves such a sale out; another plugin's till writes a word of its own, and its sales are read like web orders until that word is known.
 6. Which store app version staging runs. Step B5 needs a version with [pull request 166](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/166).
 
 ## B. An order from the shop into ERPNext

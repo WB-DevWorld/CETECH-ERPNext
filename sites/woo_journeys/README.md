@@ -38,6 +38,7 @@ docker exec woo-bench bash -c 'kill -HUP "$(cat /tmp/woo-web.pid)"'
 | `the_same_order_arrives_twice` | The real shop's own signed messages kept once and made into one draft; the same message three times; a forged one turned away; a reading on top: one Sales Order |
 | `a_payment_taken_online` | An order as a payment plugin leaves it: reference and day paid kept, a draft Payment Entry when a person submits the Sales Order; no reference, or a reference used twice, waits for a person; The payment is right |
 | `orders_not_paid_cancelled_refunded_or_changed` | Pending, failed and cancelled orders get no Sales Order; paid later, it is made; cancelled, refunded in part or changed by shop staff after the draft: a person is told, and nothing is changed behind their back; a product ERPNext does not know stops the whole order and names the SKU |
+| `a_sale_at_the_shops_own_till` | An order as WooCommerce's own Point of Sale leaves it (made by `pos-rest-api`, paid, completed): the reading leaves it out and says so, a web order beside it gets its draft; with Make Draft Sales Orders for Till Sales Too ticked, the next till sale becomes a draft that says the customer already has the goods. Needs the store app with its pull request 167 |
 | `the_shop_does_not_answer` | The shop answers 503: a price waits as Will Retry with its next time, the order reading stops and says so; when the shop is back the change goes once and the order placed before is read |
 
 ## What they leave out
@@ -45,6 +46,7 @@ docker exec woo-bench bash -c 'kill -HUP "$(cat /tmp/woo-web.pid)"'
 - **The Delivery Engine.** The plugin belongs to its own project and is not installed here. Its walk is done on the staging shop ([the runbook](../../docs/runbooks/WOOCOMMERCE_SHOP_ON_STAGING.md)).
 - **A payment company.** The practice shop has cash on delivery only. An order "paid online" is written by shop staff as a payment plugin would leave it; no payment company is asked.
 - **WoodMart and the shop's other plugins.** WoodMart is a paid theme. The practice shop wears Storefront. What the real theme and plugins do to a product page or a checkout is seen on the staging shop only.
+- **A till.** No Point of Sale is opened. A till sale is written by shop staff as WooCommerce's own till would leave it.
 - **A browser.** The shopper uses the Store API, which is what WooCommerce's own cart and checkout pages call. No page is clicked.
 
 ## How the practice shop differs from a real one
