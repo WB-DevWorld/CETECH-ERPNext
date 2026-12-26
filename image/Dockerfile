@@ -45,6 +45,11 @@ RUN env/bin/python -m pip install --no-cache-dir --no-deps -e apps/cetech_pim -e
  && env/bin/python -c "import cetech_pim as p, cetech_commerce_bridge as b, importlib.metadata as m; assert p.__version__ == '${PIM_VERSION}' == m.version('cetech_pim'), p.__version__; assert b.__version__ == '${BRIDGE_VERSION}' == m.version('cetech_commerce_bridge'), b.__version__" \
  && test -f assets/cetech_pim/js/pim_form_guidance.js \
  && test -d assets/cetech_commerce_bridge/js
+# A browser keeps each page's script until the site's build mark changes, and Frappe takes that mark
+# from the time of assets/assets.json. The base wrote that file once, so every suite image carried
+# the same mark and staff went on seeing an older page after an update (found on staging, 26 Dec
+# 2026). Each image now gets its own mark.
+RUN touch assets/assets.json
 # Browsers may keep the built screen files, which carry a code of their content in the name, for a year.
 USER root
 COPY ctx/cache_headers.py /tmp/cache_headers.py
