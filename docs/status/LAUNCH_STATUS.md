@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 13:13 Ghana time (UTC).** Other teams' repositories are read every half hour. Opening: planned for Monday 28 December 2026.
+**Last update: 26 Dec 2026, 13:16 Ghana time (UTC).** Other teams' repositories are read every half hour. Opening: planned for Monday 28 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **26 Dec, 13:16.** On staging: the price rule for one company is set up (no price changed; no product has a landed cost yet) and editors may have the PIM make stock items. The door for customers' requests stays off there until its company and warehouse are named. Timed jobs on staging still off.
 - **26 Dec, 13:13.** Staging runs PIM 0.37.0 with store app 0.31.1 since 13:07 UTC (pull request 214), after two backups: no new errors, record counts unchanged. Switched on there, on the owner's word: buying set-up, barcodes, batches for goods that expire, pictures of many products, days kept for collection, ready to collect, a paid order submits itself, the hold until a delivery set-up is checked. Timed jobs on staging are off (asked of the owner), so nothing is sent by itself yet. Production unchanged.
 - **26 Dec, 13:02.** Staging runs PIM 0.34.0 with store app 0.28.1 since 12:58 UTC (pull request 185): checked at 13:01, no new errors, record counts unchanged, new switches off. Next: PIM 0.37.0 with store app 0.31.1 (pull request 214) after a fresh backup.
 - **26 Dec, 12:49.** PIM pull request 134 was merged on the owner's word (a box that starts unticked; for the next PIM release, not in the tested images). Staging still waits.
