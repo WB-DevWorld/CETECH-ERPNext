@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 00:02 Ghana time (UTC).** Other teams' repositories are read every half hour. Opening: planned for Monday 28 December 2026.
+**Last update: 26 Dec 2026, 00:21 Ghana time (UTC).** Other teams' repositories are read every half hour. Opening: planned for Monday 28 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **26 Dec, 00:21.** The till was tried for a whole day's work on a private copy with the opening version: open the shift, sell, take a return, close. All of it works; the rules for the people at the shop say what to watch.
 - **26 Dec, 00:02.** Full tests of main with the older staging image: every app test passed; the new step that opens the staff pages in a browser failed there, because it needs ready-made kinds of product, which that older image does not have yet. The same tests on the new image (0.35.0 with 0.29.0) are running. Other teams' repositories read: nothing new.
 - **25 Dec, 23:49.** Nothing new to report; the tests of the version after the opening one are still waiting or running.
 - **25 Dec, 23:42.** Other teams' repositories read. The version after the opening one (0.35.0 with 0.29.0) waits for its full tests. The rules for the people at the shop on the opening day are on main.
