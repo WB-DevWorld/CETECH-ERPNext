@@ -8,17 +8,17 @@ Their claims are theirs. We mark what we checked ourselves; the rest is advice.
 
 ## Where each team writes
 
-Read on 25 December 2026, on each repository's main branch. "Last change" is the last commit to that page.
+Read on 26 December 2026, on each repository's main branch. "Last change" is the last commit to that page.
 
 | Team | Lessons | Last change | Read it before you |
 |---|---|---|---|
-| Storefront for many brands | [Lessons](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md), [for other teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/FOR-OTHER-TEAMS.md), [collected from all teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/README.md) | 25 Dec | Add a field that a shop should show |
-| Matlao | [Lessons](https://github.com/WB-DevWorld/ContentDomains/blob/main/docs/retrospective/LESSONS_LEARNED.md) | 25 Dec | Touch payments, or test with real accounts |
+| Storefront for many brands | [Lessons](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md), [for other teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/FOR-OTHER-TEAMS.md), [collected from all teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/README.md) | 26 Dec | Add a field that a shop should show |
+| Matlao | [Lessons](https://github.com/WB-DevWorld/ContentDomains/blob/main/docs/retrospective/LESSONS_LEARNED.md) | 26 Dec | Touch payments, or test with real accounts |
 | Medusa | [Lessons](https://github.com/WB-DevWorld/CETECH_Medusa/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 25 Dec | Change anything in the Bridge's `medusa/` |
-| AccessLobby | [Lessons](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/LESSONS_LEARNED.md) | 25 Dec | Change staff sign-in, or run agents in parallel |
-| Delivery Engine | [Lessons](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/master/docs/knowledge/LESSONS_LEARNED.md) | 24 Dec | Touch WooCommerce orders or delivery |
+| AccessLobby | [Lessons](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/LESSONS_LEARNED.md) | 26 Dec | Change staff sign-in, or run agents in parallel |
+| Delivery Engine | [Lessons](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/master/docs/knowledge/LESSONS_LEARNED.md) | 23 Dec | Touch WooCommerce orders or delivery |
 | Tool Tracker | [Lessons](https://github.com/WB-DevWorld/Tool-Tracker/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 25 Dec | Design rights, or use a shared server |
-| DonLoft | [Lessons](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 25 Dec | Plan backups, or store files |
+| DonLoft | [Lessons](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 26 Dec | Plan backups, or store files |
 | POII | [Lessons](https://github.com/WB-DevWorld/POII/blob/main/docs/lessons/LESSONS_LEARNED.md) | 24 Dec | Build a page that loads many records |
 
 Ours for them: [LESSONS_LEARNED.md](LESSONS_LEARNED.md), and [REUSABLE_PATTERNS.md](REUSABLE_PATTERNS.md) for solutions to copy.
@@ -59,6 +59,18 @@ RECOMMENDED. Nothing in this table is done unless it says so.
 | Tool Tracker L-080 | A lesson on a page does not stop the next mistake | Taken over: a lesson ends in a test, a check or a numbered task ([how](DOCUMENTATION_MAINTENANCE.md#a-new-lesson)) |
 | AccessLobby | Docker's logs grow without a limit unless one is set | **Checked 25 Dec:** our compose files set none (K-28) |
 | Matlao L-26 | A check that never starts looks green | Happened here twice: L-04, L-63 |
+| Storefront, 26 Dec | When one thing can arrive in two ways, run the same test through both | **Found in ours by their walk:** [Bridge issue 143](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/143), L-87, R-27 |
+| Storefront, 25 Dec | "It did not answer" and "it did not happen" are two things. For each button, throw the answer away once and press again | Our send list has "Not Confirmed" for this (L-65). Not tried from the staff's buttons: a question for the next walk on the [practice system](../../sites/journeys/README.md) |
+| Storefront, 25 Dec | A restore that passed would have stopped the next release | Added to R-24: start the next release on the restored copy |
+| Storefront, 26 Dec | A number for people and a number for machines are two fields, also while they look the same | The Bridge finds an Item by the shop's own code. Keep it so when a new message is added |
+| Storefront; Tool Tracker L-081 | Before you ask the owner, or open a discussion, look whether another team has the answer or the discussion | Our threads read the shared issues first; write "reported by" beside what we did not hear ourselves |
+| AccessLobby 78 | A log limit added later makes Compose create every container again, databases included | Changes how K-28 is closed: together with an update that restarts everything anyway, after a backup, never as a small change by itself |
+| AccessLobby 86 | Compare the time limits of every step a person passes, also across two systems | Ours to compare: days kept for collection, the promised day, the shop's own time for a payment. Not done |
+| AccessLobby 87 | Write "read, not tried" about another product until you have tried it | Our label for it is INFERRED; L-81 is our own case of the day |
+| DonLoft 47 | On the first day, list what only the owner or an outside company can give, and the last day it can arrive | R-11 is still open here, and the launch waited on such things more than once |
+| DonLoft 45, Tool Tracker L-083 | All teams work with the same AI model, so agreement among them is weak evidence. Ask each for one test that could prove the plan wrong | L-68 |
+| Matlao L-36 | For everything there is only one of (a time, the last piece, a name), write a test with two people and one of it | Ours is the last piece, sold at the till and on the web at once. Today a person looks through the web drafts ([opening day rules](../runbooks/OPENING_DAY_2026-12-28.md)); there is no test with two buyers |
+| Tool Tracker L-082 | An approval has a subject, a scope and an end | Done here since 24 Dec: an approval is written with its hour and what it was for, and never stretched |
 
 ## How we keep this alive
 
