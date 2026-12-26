@@ -36,7 +36,7 @@ A new folder `orders_copy_<day>_<time>`, for its owner alone:
 | `customers.jsonl` | Every customer account, with what plugins keep on it (a wholesale group, say) |
 | `coupons.jsonl` | Every coupon |
 | `orders.csv`, `order_lines.csv`, `refunds.csv` | The same for a spreadsheet. What a customer typed is never run as a formula |
-| `SUMMARY.json` | For each list: how many were kept and how many the shop said it has. Orders by state, by payment method and by month with their sums, the money refunded, the first and last order, and each file's sha256 |
+| `SUMMARY.json` | For each list: how many were kept and how many the shop said it has. Orders by state, by payment method, by how they were made (the checkout, the shop's admin, a till, another program) and by month with their sums, the money refunded, the first and last order, and each file's sha256 |
 
 ## Check it
 

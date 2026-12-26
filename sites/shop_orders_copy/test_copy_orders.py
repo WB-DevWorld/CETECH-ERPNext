@@ -28,6 +28,7 @@ def order(number, **more):
         "total_tax": "17.00",
         "shipping_total": "15.00",
         "payment_method": "cod",
+        "created_via": "checkout",
         "billing": {"first_name": "Ama", "last_name": "Stand-In", "email": "ama@example.test", "city": "Accra"},
         "shipping": {},
         "customer_note": "",
@@ -46,6 +47,8 @@ class StandIn:
         self.orders = [order(n) for n in range(1, 251)]
         self.orders[4]["refunds"] = [{"id": 900, "reason": "damaged", "total": "-45.00"}]
         self.orders[6]["customer_note"] = "=HYPERLINK(\"https://example.test\")"
+        for made_at_a_till in self.orders[:40]:
+            made_at_a_till["created_via"] = "pos"
         self.binned = [order(400, status="trash")]
         self.refunds = {5: [{"id": 900, "amount": "45.00", "reason": "damaged", "date_created": "2026-03-01T10:00:00"}]}
         self.customers = [{"id": n, "email": f"c{n}@example.test", "meta_data": [{"key": "group", "value": "trade"}]}
@@ -151,6 +154,7 @@ class CopyTest(unittest.TestCase):
         self.assertEqual(summary["orders"]["by_state"], {"completed": 250})
         self.assertEqual(sum(m["orders"] for m in summary["orders"]["by_month_and_currency"].values()), 250)
         self.assertEqual(summary["orders"]["refunded_by_currency"], {"GHS": "45.00"})
+        self.assertEqual(summary["orders"]["by_how_it_was_made"], {"checkout": 210, "pos": 40})
         self.assertEqual(summary["orders"]["first_order"]["id"], 1)
         self.assertEqual(summary["orders"]["last_order"]["id"], 250)
 
