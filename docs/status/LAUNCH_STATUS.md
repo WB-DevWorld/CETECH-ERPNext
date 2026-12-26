@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 15:25 Ghana time (UTC).** Other teams' repositories are read every half hour. Opening: planned for Monday 28 December 2026.
+**Last update: 26 Dec 2026, 15:32 Ghana time (UTC).** Other teams' repositories are read every half hour. Opening: planned for Monday 28 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **26 Dec, 15:32.** Production has a holiday list with 1 January 2027 since 15:27 UTC (the owner's word), read back; nothing else changed there. Staging runs PIM 0.38.0 with store app 0.32.0.
 - **26 Dec, 15:25.** The owner moved the opening (15:17 UTC): no production update on Sunday 27 December; the new date follows a reworked staff path, at the earliest Tuesday 29 December. Staging runs the final pair so far, PIM 0.38.0 with store app 0.32.0, since 15:24 UTC, checked clean, as the base for that work. Production unchanged except a holiday list being added on the owner's word.
 - **26 Dec, 15:02.** The final pair waits for its turn on the shared staging server (pull request 219); its image-level tests are queued behind another run.
 - **26 Dec, 14:44.** Rehearsal of the final pair (PIM 0.38.0, store app 0.32.0, built from the tags) on a copy of production: clean. Migrate 68 seconds, 6 patches, 60 checks passed, the upgrade and two rounds sent nothing, all new switches off, the tick that keeps the second press works, a till day works, the last steps change nothing on a second run. The published image's full tests are still running.
