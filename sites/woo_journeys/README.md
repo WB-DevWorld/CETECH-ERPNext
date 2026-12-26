@@ -54,7 +54,7 @@ docker exec -d -w /home/frappe/frappe-bench/sites woo-bench \
 
 - **The Delivery Engine.** The plugin belongs to its own project and is not installed here. Its walk is done on the staging shop ([the runbook](../../docs/runbooks/WOOCOMMERCE_SHOP_ON_STAGING.md)).
 - **A payment company.** The practice shop has cash on delivery only. An order "paid online" is written by shop staff as a payment plugin would leave it; no payment company is asked.
-- **WoodMart and the shop's other plugins.** WoodMart is a paid theme. The practice shop wears Storefront. What the real theme and plugins do to a product page or a checkout is seen on the staging shop only.
+- **The real shop's theme and plugins.** The practice shop wears Storefront and has WooCommerce alone. What a real shop's theme and plugins do to a product page or a checkout is seen on the staging shop only.
 - **A till.** No Point of Sale is opened and Vitepos is not installed. A till sale is written by shop staff as WooCommerce's own till would leave it, or with the one field Vitepos marks its sales with; an order written that way says `rest-api` for how it was made, where Vitepos leaves that empty.
 - **A browser.** The shopper uses the Store API, which is what WooCommerce's own cart and checkout pages call. No page is clicked.
 
