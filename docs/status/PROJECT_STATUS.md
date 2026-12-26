@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 18:26 Ghana time (UTC).** Other teams' repositories last read: 18:23.
+**Last update: 26 Dec 2026, 18:25 Ghana time (UTC).** Other teams' repositories last read: 18:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 26 Dec, 18:26 |
+| Work | State, 26 Dec, 18:25 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
 | The opening version: PIM 0.38.0, Bridge 0.32.0 | Released 26 Dec, after the owner decided that the shops open with our latest version. Rehearsed clean on a copy of production. On staging since 26 Dec, 15:24; not on production |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **26 Dec, 18:25.** **The sending trial with the Delivery Engine passed on staging (18:11 to 18:24):** a delivery order went through processing, dispatched with carrier and tracking, and delivered, every call accepted at the first try; a pickup order was left alone, as meant. Not tried yet: our own riders' trips, a part delivery, and Ready to Collect with the hand-over. The sending switches are off again.
 - **26 Dec, 18:26.** **Read at 18:23.** The delivery trial with the Delivery Engine's staging shop is running (launch status has the steps). The Delivery Engine follows the owner's decision on who has the say over closed days and accepts our address and form (Bridge pull request 161, open, off for every shop); one question on the list of open days is being answered.
 - **26 Dec, 18:10.** **The trial with the Delivery Engine is brought forward to this evening**, as soon as its two paid orders exist on the staging shop; Sunday no longer stands.
 - **26 Dec, 18:05.** **Our staging is connected to the Delivery Engine's WooCommerce staging shop since 17:50** (a new key from the owner; every switch off, nothing sent or read yet). The sending trial and the pickup walk are proposed to its team for Sunday 27 December, 14:00 (Bridge issue 96).
