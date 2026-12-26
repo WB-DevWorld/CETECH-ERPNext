@@ -424,6 +424,95 @@ class TwoShops(unittest.TestCase):
             self.assertEqual(self.copy.keyed_asked, ["system_status", "orders", "customers"])
             self.assertEqual(self.copy.methods, {"GET"})
 
+    def test_a_closed_shop_shows_one_page_and_that_is_said(self):
+        closed = "<html><head><meta name='robots' content='noindex' /></head><body class='woocommerce-coming-soon-default'>Soon</body></html>"
+        self.copy.front = self.copy.product_page = closed
+        code, text = self.check()
+        self.assertEqual(code, 0, text)
+        for code_ in ("A4", "A5"):
+            self.assertIn("LOOK", self.line(text, code_))
+            self.assertIn('"Coming soon" page', self.line(text, code_))
+        self.assertIn("--called then reads what their browser called", text)
+        self.copy.front = closed.replace("Soon", "<script src='https://stats.wp.com/e.js'></script>")
+        code, text = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("WordPress.com statistics", self.line(text, "A4"))
+        self.copy.front, self.copy.front_goes_to = "<html></html>", self.copy.address + "/wp-login.php"
+        self.copy.closed_to_visitors = True
+        code, text = self.check()
+        self.assertIn("Only the shop's sign-in page came", self.line(text, "A4"))
+
+    def walk(self, *lines, har=False, live=True):
+        """What --called says about a walk, and how often each shop was asked meanwhile."""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / ("walk.har" if har else "walk.txt")
+            if har:
+                path.write_text(json.dumps({"log": {"entries": [{"request": {"method": "GET", "url": line, "cookies": [{"value": "session-1"}]}}
+                                                                 for line in lines]}}))  # fmt: skip
+            else:
+                path.write_text("\n".join(lines))
+            before, out = (self.copy.asked, self.live.asked), io.StringIO()
+            argv = ["--copy", self.copy.address, "--called", str(path)] + (["--live", self.live.address] if live else [])
+            code = check_copy.run(check_copy.arguments(argv), out=out)
+            self.assertEqual((self.copy.asked, self.live.asked), before)
+            return code, out.getvalue()
+
+    def test_a_walk_that_called_only_the_copy(self):
+        code, text = self.walk(self.copy.address + "/", self.copy.address + "/product/1/", self.copy.address + "/wp-content/uploads/p1.png", har=True)
+        self.assertEqual(code, 0, text)
+        self.assertIn("3 calls were read: 3 to the copy itself, 0 to others", self.line(text, "D1"))
+        for fine in ("D2", "D3", "D4"):
+            self.assertIn("fine", self.line(text, fine))
+
+    def test_a_walk_that_called_the_live_shop_and_a_counter(self):
+        live, copy = self.live.address, self.copy.address
+        code, text = self.walk(
+            copy + "/checkout/?billing_email=ama@example.test&key=wc_order_abc",
+            live + "/wp-content/uploads/a.png",
+            live + "/?wc-ajax=get_refreshed_fragments",
+            "https://pictures.example/" + live.split("://")[1] + "/wp-content/uploads/b.png",
+            "https://www.googletagmanager.com/gtm.js?id=GTM-STANDIN",
+            "https://www.google-analytics.com/g/collect?v=2&ep.email=ama@example.test",
+            "https://fonts.example/css?family=Stand+In",
+            "https://js.paystack.co/v2/inline.js",
+            "data:image/png;base64,AAAA",
+            har=True,
+        )
+        self.assertEqual(code, 1, text)
+        self.assertIn("8 calls were read: 1 to the copy itself, 7 to others", self.line(text, "D1"))
+        self.assertIn("1 pages and requests; 1 pictures; 1 through a picture service", self.line(text, "D2").replace(", ", "; "))
+        self.assertIn("Google Analytics (1), Google Tag Manager (1)", self.line(text, "D3"))
+        self.assertIn("how often: fonts.example (1), js.paystack.co (1)", self.line(text, "D4"))
+        self.assertIn("Paystack", text)
+        for never in ("ama@example.test", "wc_order_abc", "GTM-STANDIN", "session-1", "Stand+In"):
+            self.assertNotIn(never, text)
+
+    def test_a_walk_given_as_a_list_of_lines(self):
+        live, copy = self.live.address, self.copy.address
+        code, text = self.walk(f"GET {copy}/ 200", f"  POST {copy}/?wc-ajax=checkout 200", "", "a line without an address",
+                               f"'{live.replace('http://', 'http://www.')}/wp-includes/js/jquery/jquery.min.js',")  # fmt: skip
+        self.assertEqual(code, 1, text)
+        self.assertIn("3 calls were read: 2 to the copy itself, 1 to others", self.line(text, "D1"))
+        self.assertIn("1 scripts", self.line(text, "D2"))
+        code, text = self.walk(f"GET {copy}/ 200", f"GET {live}/ 200", live=False)
+        self.assertEqual(code, 0, text)
+        self.assertIn("No --live address was given", self.line(text, "D2"))
+        self.assertIn("LOOK", self.line(text, "D4"))
+        code, text = self.walk("nothing here")
+        self.assertEqual(code, 0)
+        self.assertIn("NOT RUN", self.line(text, "D1"))
+
+    def test_the_live_shops_host_outside_the_shop_is_another_host(self):
+        out = io.StringIO()
+        report = check_copy.Report(out)
+        copy, live = check_copy.Door("https://staging.shop.example"), check_copy.Door("https://shop.example/gh")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "walk.txt"
+            path.write_text("https://shop.example/about/\nhttps://staging.shop.example/gh/x.png\nhttps://shop.example/ghana/\n")
+            check_copy.called(copy, live, [path], report)
+        self.assertIn("No call went to the live shop", out.getvalue())
+        self.assertIn("how often: shop.example (2)", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -19,6 +19,12 @@ python sites/shop_copy_check/check_copy.py --copy https://<the copy's address> -
     --facts <a private folder>
 ```
 
+```bash
+# a copy that is closed to visitors: what the browser of a signed-in person called while they walked it
+python sites/shop_copy_check/check_copy.py --called <a private folder>/walk.har \
+    --copy https://<the copy's address> --live https://<the live shop's address>
+```
+
 It asks for the Consumer key and the Consumer secret without showing them, or reads them from `WOO_KEY` and `WOO_SECRET`. They are never arguments and are written to no file. The key is one **made on the copy**, of an administrator. Python's own library is all it needs.
 
 It ends with **0** when no check is WRONG, **1** when one is, **2** when it was refused.
@@ -28,6 +34,17 @@ It ends with **0** when no check is WRONG, **1** when one is, **2** when it was 
 **The live shop** is read as any visitor reads it: its public index and its public list of products. With the usual `--sample` that is five questions, five seconds apart, none asked twice. When one answer takes longer than ten seconds, the live shop is asked nothing more in that run, and the checks that needed it say NOT RUN: a shop that is busy with its customers is not leaned on. `--live-pause`, `--live-slow` and `--sample` change the three numbers. **No key is ever sent to the address given as `--live`.** Leave `--live` out and only the copy is read.
 
 **The copy** is read as a visitor first. The key is sent only when the shop that answers at `--copy` names that address as its own. A copy whose address was not replaced still says it is the live shop, and gets no key.
+
+## A copy that is closed to visitors
+
+A copy that lets in only people who are signed in shows this program one page, its closed page or its sign-in page, whatever is asked for. A1 and A3 then say that strangers and search engines are kept out, which is what is wanted, and A4 and A5 say LOOK: the one page that came says nothing about the pages behind it. The key still reads everything of parts B and C.
+
+The pages behind are walked by a person who is signed in (point 5 of [the page](../../docs/runbooks/SHOP_COPY_ON_STAGING.md)), and `--called` reads what their browser called on that walk. It takes one or more files:
+
+- **A HAR file.** In the browser's developer tools, open Network and tick "Preserve log" before the walk. After it, export the list as HAR, **sanitised**, which is the browser's usual choice. The other export holds the sign-in cookie, which is as good as a password until the person signs out.
+- **A list with one address on a line**, as an assistant that drives the browser can write it from the tab's network requests. Other words on a line are ignored.
+
+With `--called` neither shop is asked anything and no key is asked for. The file holds the addresses whole, with what the pages put into them, so it is kept in the private folder and deleted after the check. The program prints host names and counts and nothing else of it.
 
 ## What each line means
 
@@ -43,8 +60,8 @@ It ends with **0** when no check is WRONG, **1** when one is, **2** when it was 
 | A1 | The front page answers, and does not send the visitor to another address |
 | A2 | The shop's own index names the copy's address as its own, not the live shop's |
 | A3 | Search engines are told to stay away, or cannot get in. Where the copy is open and only asks them to stay away, a note says that a robot which does not listen is kept out by a sign-in or an allow-list alone |
-| A4 | The pages read load none of the usual counters and advertisers, which would count a staging visit as a real one |
-| A5 | The live shop's address is in none of the pages read: not in a form, a script, a picture or a link |
+| A4 | The pages read load none of the usual counters and advertisers, which would count a staging visit as a real one. LOOK when only the closed page of a closed shop came |
+| A5 | The live shop's address is in none of the pages read: not in a form, a script, a picture or a link. LOOK when only the closed page of a closed shop came |
 | B1 | The plugins and parts that answer from outside are the same on both |
 | B2, B3 | A visitor is shown the same number of products and of categories on both |
 | B4 | Products taken evenly from the whole list are the same on both: name, code, kind, prices, number of pictures, categories, choices |
@@ -57,10 +74,14 @@ It ends with **0** when no check is WRONG, **1** when one is, **2** when it was 
 | C6 | Delivery choices at the checkout that are not WooCommerce's own, for their makers to answer for |
 | C7 | How many orders and accounts the copy holds, how many orders were placed since `--copied-at`, and how many orders are still open. Always LOOK: the report to the owner carries it |
 | C8 | With `--above`: a new order gets a number above the ones ERPNext already holds |
+| D1 | With `--called`: how many calls the browser made on the walk, and how many of them to the copy itself |
+| D2 | None of them went to the live shop, directly or through a picture service that fetches the live shop's files |
+| D3 | None of them went to the usual counters and advertisers. A practice order would be counted there as a real sale |
+| D4 | Every other host the pages called, with how often. LOOK: a person says for each whose it is. A payment provider's own script is named as such: loading it moves no money, and C2 says whether the method could charge |
 
 ## What it prints, and what it never prints
 
-Counts, product numbers, plugin and theme names with versions, payment method names, webhook topics with the host they tell. Never a key, never a setting's value, never a webhook's full address, never a customer's name, address, phone or e-mail, never an order's content.
+Counts, product numbers, plugin and theme names with versions, payment method names, webhook topics with the host they tell, and the hosts a walk called. Never a key, never a setting's value, never a webhook's full address, never a customer's name, address, phone or e-mail, never an order's content.
 
 `--facts` keeps what runs on the copy in `facts_copy.json`: the versions of WordPress, WooCommerce, PHP and the database server, the theme, every plugin with its version, switched on or off, the must-use plugins, and the number of rows by kind. **The folder is refused inside a git repository.** What runs on a shop, and how the copy differs from the live shop, stays private: it is never put into a repository, an issue or a pull request.
 
@@ -82,11 +103,12 @@ Each of these needs the word of whoever made the copy, with how it was done, or 
 - **The shop's own key list.** WooCommerce's API does not list its keys. The owner reads the list in the shop's admin: it holds the key made on the copy and no other.
 - **Connections that plugins keep for themselves**, to services outside the shop.
 - **The database login, the security keys in the configuration file, and files outside the web folder.**
-- **Pages behind a sign-in or behind "Coming soon".** A person who is let in looks at them.
+- **Pages behind a sign-in or behind "Coming soon".** A person who is let in looks at them. `--called` then reads what their browser called, and nothing else of those pages: whether a page looks right is the person's to say.
 - **That the live shop was only read.** From outside one sees only that it still answers and shows what it showed.
 
 ## How it was tried
 
-- `test_check_copy.py`: twenty-six tests against two stand-in shops on the same machine. Among them: it only ever asks; the key never reaches the live shop; nothing secret or personal is printed; a copy that still says it is the live shop gets no key; a live key on a payment method, a webhook to a stranger, a counter in the page, a picture served by the live shop and a missing product are each found; a slow live shop is left alone after one question; a usual run asks the live shop five times; a copy closed to visitors is compared through its key; the facts folder is refused inside a git repository.
+- `test_check_copy.py`: thirty-one tests against two stand-in shops on the same machine. Among them: it only ever asks; the key never reaches the live shop; nothing secret or personal is printed; a copy that still says it is the live shop gets no key; a live key on a payment method, a webhook to a stranger, a counter in the page, a picture served by the live shop and a missing product are each found; a slow live shop is left alone after one question; a usual run asks the live shop five times; a copy closed to visitors is compared through its key, and its closed page is not taken for its pages; a walk's calls to the live shop, to a counter and to other hosts are told apart, nothing of an address but its host is printed, and neither shop is asked meanwhile; the facts folder is refused inside a git repository.
 - On the practice shop of [the WooCommerce journeys](../woo_journeys/README.md) (WordPress 7.2, WooCommerce 11.4.1), 26 December 2026, with an administrator's key: every check of part C came, and each number it gave was the number read from the shop directly (webhooks, orders by state, accounts, payment methods, delivery choices).
 - The visitor part ran once against a real staging shop and a real live shop the same day: three questions to the live shop. Two faults it showed in the program were repaired (a list that comes whole carries no count; an address in a page's description is not a script).
+- `--called` read a real list the same day: every address one view of a real staging shop's front page wanted to call, written by a browser that let through only the calls to that shop itself. It told the shop's own calls, a counter and another host apart.
