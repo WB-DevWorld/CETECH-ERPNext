@@ -132,6 +132,35 @@ class Warehouses(unittest.TestCase):
 		):
 			self.assertTrue(bs.warehouse_problem(have, rejected, SHOP), (have, rejected))
 
+	def test_only_the_place_where_goods_wait_carries_the_type_receiving(self):
+		self.assertEqual(bs.TYPES, {"Goods Received, To Check": "Receiving"})
+		self.assertEqual(bs.RECEIVING, "Receiving")
+		self.assertNotIn(bs.DAMAGED, bs.TYPES)
+		self.assertTrue(set(bs.TYPES) <= set(bs.WAREHOUSES))
+		# ERPNext's own type for goods on the road has a rule of its own, and is never the one given here.
+		self.assertNotIn("Transit", bs.TYPES.values())
+
+	def test_a_warehouse_without_a_type_gets_it(self):
+		for have in (None, "", "  "):
+			self.assertEqual(bs.type_plan(have, bs.RECEIVING), ("Receiving", None), have)
+
+	def test_a_second_run_changes_nothing(self):
+		self.assertEqual(bs.type_plan("Receiving", bs.RECEIVING), (None, None))
+
+	def test_a_type_a_person_chose_is_listed_and_never_replaced(self):
+		give, left = bs.type_plan("Transit", bs.RECEIVING)
+		self.assertIsNone(give)
+		self.assertIn("Transit", left)
+		self.assertIn("Receiving", left)
+
+	def test_a_warehouse_this_script_gives_no_type_keeps_what_it_has(self):
+		for have in (None, "", "Transit", "Receiving"):
+			self.assertEqual(bs.type_plan(have, bs.TYPES.get(bs.DAMAGED)), (None, None), have)
+
+	def test_the_type_says_what_it_is_for(self):
+		self.assertIn("wait to be counted and checked", bs.RECEIVING_IS)
+		self.assertIn("Nothing is sold", bs.RECEIVING_IS)
+
 
 class Market(unittest.TestCase):
 	GOOD = {"supplier_group": bs.MARKET_GROUP, "disabled": 0, "is_internal_supplier": 0, **dict.fromkeys(bs.WITHOUT_ORDER_AND_RECEIPT, 1)}

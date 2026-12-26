@@ -9,6 +9,7 @@ the app offers staff a button, the function behind it is called. The timed work 
 the practice bench has no scheduler. Refused: a site without `allow_tests`.
 """
 
+import io
 import json
 import logging
 import subprocess
@@ -18,13 +19,14 @@ import traceback
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from functools import wraps
 
 import cssutils
 import frappe
 import medusa
 import requests
 from frappe.utils import add_days, flt, today
-from prepare import DAMAGED, GOODS, MARKET, OWNER, PLANS, PRICES, RECEIVING, REORDER, SHOP, STORE, SUPPLIERS, login
+from prepare import DAMAGED, GOODS, MARKET, OWNER, PLANS, PRICES, RECEIVING, REORDER, SHOP, STORE, SUPPLIERS, WAREHOUSES, login
 
 PERSON = "Needs a Person"
 SITE = []  # its name, for other threads and processes, which have no frappe.local
@@ -116,9 +118,25 @@ def shelf(code, warehouse="Stores - CB"):
     return flt(frappe.db.get_value("Bin", {"item_code": code, "warehouse": warehouse}, "actual_qty"))
 
 
-def receive(code, quantity, cost):
-    line = {"item_code": code, "qty": quantity, "t_warehouse": "Stores - CB", "basic_rate": cost}
-    submitted(frappe.get_doc({"doctype": "Stock Entry", "stock_entry_type": "Material Receipt", "company": SHOP, "items": [line]}))
+def receive(code, quantity, cost, company=SHOP):
+    line = {"item_code": code, "qty": quantity, "t_warehouse": WAREHOUSES[company][0], "basic_rate": cost}
+    submitted(frappe.get_doc({"doctype": "Stock Entry", "stock_entry_type": "Material Receipt", "company": company, "items": [line]}))
+
+
+def shelves_are_filled():
+    """The journeys sell more of the goods of prepare.py than they take in, and leave orders that hold some. A
+    practice system that was walked a few times has none left to sell, and Medusa refuses the first basket. So where
+    a shopper can buy fewer than half of what the goods began with, the shelf is filled up to that figure again."""
+    send_stock()
+    filled = []
+    for code, (company, _price, cost, pieces, *_shops) in GOODS.items():
+        short = pieces - medusa.on_offer(sku(code))
+        if pieces >= 40 and short > pieces / 2:  # the last piece looks after its own three
+            receive(code, short, cost, company)
+            filled.append(f"{short} of {code}")
+    if filled:
+        send_stock()
+        print("Earlier runs sold the goods; put on the shelf again: " + ", ".join(filled), flush=True)
 
 
 def submitted(doc):
@@ -697,10 +715,7 @@ def sent_back(receipt, bill, pieces):
     """Damaged pieces go back to the supplier: the storekeeper's return, and the accounts person's debit note for them."""
     from erpnext.controllers.sales_and_purchase_return import make_return_doc
 
-    with as_the("storekeeper"):
-        back = make_return_doc("Purchase Receipt", receipt.name)
-        back.items[0].update({"qty": 0, "received_qty": -pieces, "rejected_qty": -pieces})
-        submitted(back)
+    back = returned(receipt, pieces)
     with as_the("accounts"):
         note = make_return_doc("Purchase Invoice", bill.name)
         note.set("items", [line for line in note.items if line.purchase_receipt == receipt.name])
@@ -708,6 +723,16 @@ def sent_back(receipt, bill, pieces):
         note.update({"bill_no": f"J-{frappe.generate_hash(length=8)}", "bill_date": today()})
         submitted(note)
     return back, note
+
+
+def returned(receipt, pieces):
+    """The storekeeper sends damaged pieces of a receipt back to the supplier. The order then waits for them again."""
+    from erpnext.controllers.sales_and_purchase_return import make_return_doc
+
+    with as_the("storekeeper"):
+        back = make_return_doc("Purchase Receipt", receipt.name)
+        back.items[0].update({"qty": 0, "received_qty": -pieces, "rejected_qty": -pieces})
+        return submitted(back)
 
 
 @journey
@@ -751,6 +776,8 @@ def goods_are_bought_for_a_request():
     taken_in(first)
     places = (shelf(code, RECEIVING), shelf(code, DAMAGED), shelf(code))
     check(places == (8, 2, 0), "checked and taken in: eight wait, two are put aside as damaged, none on the shelf yet", places)
+    signs = tuple(frappe.db.get_value("Warehouse", place, ["warehouse_type", "is_rejected_warehouse"]) for place in (RECEIVING, DAMAGED))
+    check(signs == (("Receiving", 0), (None, 1)), "ERPNext can tell both places from a shelf without reading a name: where goods wait is of the Warehouse Type Receiving, and where the damaged ones lie is a rejected warehouse", signs)
     told_to = frappe.get_all("Email Queue Recipient", filters={"parent": ("in", emails_about(request))}, pluck="recipient")
     check(told_to == [login("sales")], "ERPNext writes to the person who asked that goods have come", told_to)
     send_stock()
@@ -898,6 +925,8 @@ def a_carton_is_twelve_packs():
     line = order.items[0]
     seen = (line.uom, flt(line.stock_qty), flt(line.stock_uom_rate))
     check(seen == ("Carton", 144, 5), "an order for 2 is in cartons by itself: 144 pieces at 5.00 a piece", seen)
+    told = refused_to("storekeeper", lambda: arrived_in_pieces(order, 139, damaged=5))
+    check("UOM must be equal to" in told, "part of a carton comes broken: a receipt in pieces is refused for an order in cartons, which counts whole cartons only", told[:70])
     receipt = received(order, 2)
     seen = (shelf(code, RECEIVING), flt(receipt.items[0].valuation_rate), books(receipt).get("Stock In Hand"))
     check(seen == (144, 5, 720), "two cartons received: 144 pieces in stock, worth 5.00 each, 720 in the books", seen)
@@ -916,6 +945,18 @@ def a_carton_is_twelve_packs():
     check(seen == (576, 65), "a carton has no price of its own: the till asks 72 piece prices, 576.00. Give each unit sold its own price", seen)
     told = refused_to("cashier", lambda: till_sale({code: (1, "Pallet")}, {"Cash": 1}))
     check("conversion factor" in told, "a unit the Item's table of units does not name cannot be sold", told[:70])
+
+
+def arrived_in_pieces(order, quantity, damaged):
+    """The storekeeper tries to write down what came for an order piece by piece, in the unit the stock is kept in."""
+    from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
+
+    receipt = make_purchase_receipt(order.name)
+    receipt.update({"set_warehouse": RECEIVING, "rejected_warehouse": DAMAGED})
+    line = receipt.items[0]
+    pieces = {"uom": line.stock_uom, "conversion_factor": 1, "received_qty": quantity + damaged, "qty": quantity, "rejected_qty": damaged}
+    line.update({**pieces, "warehouse": RECEIVING, "rejected_warehouse": DAMAGED})
+    receipt.insert()
 
 
 def barcodes(code):
@@ -995,6 +1036,1360 @@ def landed_cost(receipt, **costs):
     return submitted(voucher)
 
 
+# What customers ask for
+# ----------------------
+
+
+ASK = "Bridge Customer Request"
+ON_A_REQUEST, ARRIVED, TOLD = "On a Material Request", "Arrived, tell the customer", "Customer told"
+WAITS_FOR_PRODUCT, CLOSED = "Waits for the product to be added", "Closed without goods"
+
+
+def asks(**values):
+    """A sales person writes down what a customer asked for and could not get. The request, as it then stands."""
+    asked = {"doctype": ASK, "customer_name": "Ama Test", "phone": "0200000000", "company": SHOP, "warehouse": "Stores - CB"}
+    with as_the("sales"):
+        name = frappe.get_doc({**asked, **values}).insert().name
+        keep()
+    return frappe.get_doc(ASK, name)
+
+
+def stands(request):
+    return frappe.db.get_value(ASK, request.name, "status")
+
+
+def asked_on(name):
+    """What a Material Request asks for, row by row, and whether it is still a draft."""
+    rows = frappe.get_all("Material Request Item", filters={"parent": name}, fields=["item_code", "stock_qty", "warehouse"], order_by="idx")
+    return frappe.db.get_value("Material Request", name, "docstatus") == 0, [(row.item_code, flt(row.stock_qty)) for row in rows]
+
+
+def round_of_the_minute():
+    """What the scheduler does every minute for goods that came in. The requests it marked as arrived."""
+    from cetech_commerce_bridge import customer_requests
+
+    marked = customer_requests.look_at_arrivals()
+    keep()
+    return marked
+
+
+def to_tell(name="sales"):
+    """How many customers Orders and Shops shows this person under Customers to tell."""
+    from cetech_commerce_bridge import simple
+
+    with as_the(name):
+        groups = simple.home()["groups"]
+    return next((group["count"] for group in groups if group["key"] == "tell"), 0)  # the line is not shown for none
+
+
+def nothing_is_coming(code):
+    """An earlier run that stopped half-way left requests, Material Requests or orders for these goods. They are
+    closed, so that nothing counts as asked for or on its way, and none are left on the shelf."""
+    from cetech_commerce_bridge import customer_requests
+
+    waiting = {"item": code, "status": ("not in", (TOLD, CLOSED))}
+    for name in frappe.get_all(ASK, filters=waiting, pluck="name"):
+        customer_requests.close_without_goods(name, "Left by an earlier run of the journeys")
+    for name in requests_for(code):
+        request = frappe.get_doc("Material Request", name)
+        if request.status in ("Pending", "Partially Ordered"):
+            request.update_status("Stopped")
+    lines = frappe.get_all("Purchase Order Item", filters={"item_code": code, "docstatus": 1}, pluck="parent")
+    for name in frappe.get_all("Purchase Order", filters={"name": ("in", lines), "status": ("like", "To %")}, pluck="name"):
+        frappe.get_doc("Purchase Order", name).update_status("Closed")
+    keep()
+    empty(code)
+
+
+def ordered_for(request, supplier, price):
+    """The buyer makes a Purchase Order from a Material Request, for the one supplier, and sends it."""
+    from erpnext.stock.doctype.material_request.material_request import make_purchase_order
+
+    with as_the("buyer"):
+        order = make_purchase_order(request.name)
+        order.supplier = supplier
+        for line in order.items:
+            line.rate = price
+    return order_sent(order)
+
+
+@journey
+@orders_and_receipts_first()
+def a_customer_asks_for_goods_we_have_none_of():
+    """Two customers ask for kettles, which we sell and have none of. Their requests share one draft Material
+    Request; one of the two changes his mind. The buyer orders, one kettle comes broken, and the customer is told
+    only when all of hers stand on the shelf of the shop she wants them at."""
+    from cetech_commerce_bridge import customer_requests
+
+    code = "J-KETTLE"
+    nothing_is_coming(code)
+    first = asks(item=code, quantity=3)
+    draft_, rows = asked_on(first.material_request)
+    seen = (first.status, draft_, rows)
+    check(seen == (ON_A_REQUEST, True, [(code, 3)]), "a sales person writes down that a customer wants three kettles: On a Material Request, a draft for three", seen)
+    with as_the("sales"):
+        free = {row["warehouse"]: row["pieces"] for row in customer_requests.where_is_it(code, SHOP)}
+    check(set(free.values()) == {0} and "Stores - CB" in free, "the form says where they are free to sell: in none of the company's shops and stores", free)
+    second = asks(item=code, quantity=2, customer_name="Kofi Test", phone=None, email="kofi@example.test")
+    seen = (second.material_request == first.material_request, asked_on(first.material_request)[1])
+    check(seen == (True, [(code, 5)]), "a second customer wants two: the same draft now asks for five", seen)
+    told = refused_to("sales", lambda: customer_requests.close_without_goods(second.name, " "))
+    check("why" in told, "to close a request without saying why is refused", told[:70])
+    with as_the("sales"):
+        said = customer_requests.close_without_goods(second.name, "He bought one elsewhere")["said"]
+        keep()
+    seen = (stands(second), asked_on(first.material_request)[1])
+    check(seen == (CLOSED, [(code, 3)]), "he no longer wants them: closed with the reason, and his two are off the draft", said)
+
+    with as_the("buyer"):
+        drafts = frappe.get_list("Material Request", filters={"docstatus": 0, "material_request_type": "Purchase", "company": SHOP}, pluck="name", limit=0)
+        request = frappe.get_doc("Material Request", first.material_request)
+        request.submit()
+        keep()
+    check(request.name in drafts and request.status == "Pending", "the buyer finds the draft among the Material Requests, checks it and submits it", request.status)
+    third = asks(item=code, quantity=1, customer_name="Esi Test")
+    other = third.material_request
+    seen = (other != request.name, asked_on(other), asked_on(request.name))
+    check(seen == (True, (True, [(code, 1)]), (False, [(code, 3)])), "a customer who asks after that starts a new draft: the submitted request is not changed", seen)
+    with as_the("sales"):
+        said = customer_requests.close_without_goods(third.name, "Written down twice")["said"]
+        keep()
+    check(not frappe.db.exists("Material Request", other), "that request is closed again: its draft held nothing else, and is gone", said)
+
+    order = ordered_for(request, SUPPLIERS[0], 50)
+    request.reload()
+    check((request.status, flt(order.total)) == ("Ordered", 150), "the buyer orders three from a supplier: the Material Request says Ordered", request.status)
+    before = to_tell()
+    part_one = received(order, 3, damaged=1)
+    seen = (round_of_the_minute(), stands(first), shelf(code, RECEIVING), shelf(code, DAMAGED))
+    check(seen == ([], ON_A_REQUEST, 2, 1), "three arrive, one of them broken: two wait to be moved to the shop, and nobody is told", seen)
+    to_the_shelf(code, 2)
+    seen = (round_of_the_minute(), stands(first), shelf(code))
+    check(seen == ([], ON_A_REQUEST, 2), "two on the shop's shelf are too few for a customer who wants three: still nobody is told", seen)
+    order.reload()
+    waits = (order.status, flt(order.per_received))
+    returned(part_one, 1)
+    order.reload()
+    seen = (waits, (order.status, flt(order.per_received, 0)), shelf(code, DAMAGED))
+    check(seen == (("To Bill", 100), ("To Receive and Bill", 67), 0), "ERPNext counts the broken one as received. Only when the storekeeper sends it back does the order wait for one again", seen)
+    received(order, 1)
+    to_the_shelf(code, 1)
+    seen = (round_of_the_minute(), stands(first), to_tell() - before)
+    check(seen == ([first.name], ARRIVED, 1), "the supplier brings another: within the minute the request says Arrived, and Orders and Shops shows one more customer to tell", seen)
+    with as_the("sales"):
+        customer_requests.customer_told(first.name)
+        keep()
+    first.reload()
+    seen = (first.status, first.told_by, bool(first.told_on), to_tell() - before)
+    check(seen == (TOLD, login("sales"), True, 0), "the sales person tells her and presses Customer Told: the request keeps who and when", seen)
+    told = refused_to("sales", lambda: customer_requests.customer_told(first.name))
+    check("goods are here" in told, "Customer Told a second time is refused", told[:90])
+    open_shift()
+    sale = till_sale({code: 3}, {"Cash": 450})
+    order.reload()
+    seen = (sale.status, shelf(code), order.status)
+    check(seen == ("Paid", 0, "To Bill"), "she comes and buys the three at the till: none are left, and the order is received in full", seen)
+
+
+# One product, from a customer's request to the hand-over
+# -------------------------------------------------------
+
+
+WALK = {}  # the one product that is walked: what each of its journeys leaves for the next, in this run
+TRIED = set()
+
+
+def walk(*before):
+    """A journey of the one product. It takes up the product as the journeys before it left it. In a run of them
+    all that is one product from the request to the hand-over; run alone, it walks those before it first."""
+
+    def with_those_before(function):
+        @wraps(function)
+        def walked():
+            for earlier in before:
+                if earlier.__name__ in TRIED and earlier.__name__ not in WALK:
+                    raise RuntimeError(f"this journey takes up the product of {earlier.__name__}, which did not get through")
+                if earlier.__name__ not in WALK:
+                    print(f"  first: {earlier.__name__.replace('_', ' ')}", flush=True)
+                    earlier()
+            TRIED.add(function.__name__)
+            function()
+            WALK[function.__name__] = True
+
+        return walked
+
+    return with_those_before
+
+
+# PIM Settings with which the PIM makes the ERPNext Item of a new product, for Editors too.
+PIM_MAKES_ITEMS = {"make_erp_items": 1, "editors_make_erp_items": 1, "new_item_group": "Products", "new_item_stock_uom": "Nos"}
+
+
+@contextmanager
+def a_pim_manager_sets(**asked):
+    """PIM Settings as a PIM Manager sets them for what follows. Afterwards they are as they were."""
+    was = {field: frappe.db.get_single_value("PIM Settings", field, cache=False) for field in asked}
+    with as_the("manager"):
+        pim_settings(asked)
+    try:
+        yield
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        pim_settings(was)
+
+
+def pim_settings(values):
+    settings = frappe.get_doc("PIM Settings")
+    settings.update(values)
+    settings.save()
+    keep()
+
+
+@journey
+@walk()
+def a_customer_asks_for_a_product_new_to_us():
+    """A customer asks for a lantern we have never sold. The request waits for the product. An Editor adds it, the
+    PIM makes its stock item, the general details are done, and the request joins a Material Request. The buyer
+    takes four more for the shelf, the goods are bought at the market for cash, and the customer is told."""
+    from cetech_commerce_bridge import customer_requests
+    from cetech_pim import api
+    from cetech_pim.services import details_done, simple
+    from cetech_pim.services import till as till_question
+
+    title = f"Journeys lantern {frappe.generate_hash(length=5)}"
+    request = asks(asked_for="A solar lantern that also charges a phone", quantity=2, customer_name="Abena Test")
+    seen = (request.status, request.material_request)
+    check(seen == (WAITS_FOR_PRODUCT, None), "a customer asks for a lantern we have never sold: written down in her words, the request waits for the product to be added", seen)
+    told = refused_to("sales", lambda: simple.add_product(title, "j_tool"))
+    check("may not add products" in told, "the sales person may not add the product herself", told[:80])
+
+    had = frappe.db.count("PIM Product Model")
+    with as_the("editor"):
+        product = simple.add_product(title, "j_tool")["name"]
+        again = simple.add_product(title.upper().replace(" ", "-"), "j_tool")
+        keep()
+    seen = (again["name"], [(row["product"], row["why"]) for row in again["twins"]], frappe.db.count("PIM Product Model") - had)
+    check(seen == (None, [(product, "Same name")], 1), "an Editor adds it from its name and its kind. Typed again in capitals and with hyphens, the first one is shown and nothing is made", seen)
+    told = refused_to("editor", lambda: simple.add_product(title, "j_tool", different=1))
+    check("already a product called" in told, "and Mine is a different product does not get the very same name in twice", told[:90])
+    words = {"short_description": "A lantern that charges in the sun.", "long_description": "Light for six hours.\nIt charges a phone too."}
+    boxes = {"primary_category": "j_tools", "no_manufacturer_model": 1, "owning_business": SHOP}
+    with as_the("editor"):
+        simple.save(product, {"product": boxes, "text": words, "details": {"j_material": "Plastic"}})
+        keep()
+    version = [{"values": {}, "erp_item": "", "label": ""}]
+    told = refused_to("editor", lambda: simple.add_versions(product, version, "1 piece"))
+    check("ask a PIM Manager" in told, "ERPNext has no stock item for it, and the PIM makes none yet: the Editor is told whom to ask", told[:100])
+    with a_pim_manager_sets(**PIM_MAKES_ITEMS):
+        with as_the("editor"):
+            failed = simple.add_versions(product, version, "1 piece")["failed"]
+            keep()
+    code = frappe.db.get_value("PIM SKU", {"product_model": product}, "erp_item")
+    item = frappe.db.get_value("Item", code, ["is_stock_item", "owning_company", "item_group", "stock_uom"]) if code else None
+    bare = not frappe.db.exists("Item Price", {"item_code": code}) and not frappe.db.exists("Bin", {"item_code": code, "actual_qty": (">", 0)})
+    seen = (failed, code == sku(code), item, bare, frappe.db.get_single_value("PIM Settings", "make_erp_items", cache=False))
+    right = ([], True, (1, SHOP, "Products", "Nos"), True, 0)
+    check(seen == right, "a PIM Manager lets the PIM make stock items, for Editors too: the Editor's product gets an Item named by its PIM code, with no price and no stock", (code, seen))
+
+    with as_the("editor"):
+        nothing = till_question.read(product)
+        did = details_done.press(product)["did"]
+        keep()
+        answer = till_question.read(product)["rows"][0]
+    codes = api.company_skus(item_code=code)
+    seen = (nothing, list(codes), codes.get(SHOP) not in (None, code), frappe.db.get_value("PIM Product Model", product, "editorial_state"))
+    check(seen == (None, [SHOP], True, "Enrichment"), "the Editor presses General details are done: the shop that owns the goods gets a company SKU of its own, another code than the Item's", did)
+    seen = (answer["answer"], [line["key"] for line in answer["missing"]])
+    check(seen == (False, ["price", "stock", "barcode"]), "Can the till sell it? Not yet: it says no selling price, no stock, and no barcode to scan", [line["text"] for line in answer["missing"]])
+
+    with as_the("sales"):
+        asked = frappe.get_doc(ASK, request.name)
+        asked.item = code
+        asked.save()
+        keep()
+    request.reload()
+    seen = (request.status, asked_on(request.material_request))
+    check(seen == (ON_A_REQUEST, (True, [(code, 2)])), "the sales person chooses the new Item on the request: it joins a draft Material Request by itself", seen)
+    with as_the("buyer"):
+        wanted = frappe.get_doc("Material Request", request.material_request)
+        wanted.items[0].qty = 6
+        wanted.save()
+        wanted.submit()
+        keep()
+    check(asked_on(wanted.name) == (False, [(code, 6)]), "the buyer makes it six, four of them for the shelf, and submits the Material Request", asked_on(wanted.name))
+    with orders_and_receipts_first():
+        with as_the("accounts"):
+            bill = submitted(cash_bill(MARKET, code, 6, 35))
+    wanted.reload()
+    seen = (bill.status, shelf(code), wanted.status, customer_requests.coming_pieces(code, SHOP))
+    check(seen == ("Paid", 6, "Pending", 6), "bought at the market for cash, one bill that takes the goods in: six on the shelf. A bill cannot name a Material Request, so ERPNext still counts six as asked for", seen)
+    with as_the("buyer"):
+        wanted.update_status("Stopped")
+        keep()
+    seen = (wanted.status, customer_requests.coming_pieces(code, SHOP))
+    check(seen == ("Stopped", 0), "so the buyer stops the Material Request by hand: nothing more is expected, and the next customer's request is not taken as covered", seen)
+    seen = (round_of_the_minute(), stands(request))
+    check(seen == ([request.name], ARRIVED), "the goods went straight onto the shop's shelf: within the minute the request says Arrived, tell the customer", seen)
+    with as_the("sales"):
+        customer_requests.customer_told(request.name)
+        keep()
+    check(stands(request) == TOLD, "the sales person tells her, and presses Customer Told", stands(request))
+    WALK.update(product=product, code=code, title=title)
+
+
+@journey
+@walk(a_customer_asks_for_a_product_new_to_us)
+def the_till_sells_it_before_the_web():
+    """The goods are on the shelf, and the product is far from ready for an online shop. Once it has a price, the
+    till sells it, and the page of the product says so."""
+    from cetech_pim.services import till as till_question
+    from erpnext.selling.page.point_of_sale import point_of_sale
+
+    product, code = WALK["product"], WALK["code"]
+    with as_the("editor"):
+        answer = till_question.read(product)["rows"][0]
+    seen = (answer["answer"], [line["key"] for line in answer["missing"]])
+    check(seen == (False, ["price", "barcode"]), "with the goods on the shelf, Can the till sell it? still says no: it has no selling price", seen)
+    open_shift()
+    with as_the("cashier"):
+        found = point_of_sale.get_items(0, 20, PRICES, "All Item Groups", till(), code)["items"]
+    seen = [(row["item_code"], flt(row["price_list_rate"])) for row in found]
+    check(seen == [(code, 0)], "the cashier finds it by its code, with no price: the till's screen puts no such goods in a sale", seen)
+    price = {"doctype": "Item Price", "item_code": code, "price_list": PRICES, "price_list_rate": 60}
+    told = refused_to("editor", lambda: frappe.get_doc(price).insert())
+    check("Permission" in told or "permission" in told, "an Editor may not set a price", told[:80])
+    with as_the("prices"):
+        frappe.get_doc(price).insert()
+        keep()
+    with as_the("editor"):
+        answer = till_question.read(product)["rows"][0]
+    seen = (answer["answer"], [line["key"] for line in answer["missing"]])
+    check(seen == (True, ["barcode"]), "whoever looks after prices puts 60.00 on the till's price list: now it says yes, and that it has no barcode to scan", seen)
+    sale = till_sale({code: 2}, {"Cash": 120})
+    send_products()
+    state = frappe.db.get_value("PIM Product Model", product, "editorial_state")
+    seen = (sale.status, flt(sale.grand_total), shelf(code), state, medusa.variant(sku(code)))
+    check(seen == ("Paid", 120, 4, "Enrichment", None), "the customer comes for her two: sold at the till for 120.00, while the product is still being written up and no online shop has it", seen)
+
+
+def a_barcode():
+    """A product barcode of thirteen digits nobody else has, with its last digit right."""
+    digits = [int(digit) for digit in f"{time.time_ns() % 10**12:012d}"]
+    last = (10 - sum(digit * (3 if place % 2 else 1) for place, digit in enumerate(digits)) % 10) % 10
+    return "".join(map(str, [*digits, last]))
+
+
+def a_photo(of):
+    """A photo as a phone sends it, uploaded to the record it belongs to."""
+    from PIL import Image
+
+    picture = io.BytesIO()
+    Image.new("RGB", (64, 48), (200, 160, 40)).save(picture, "PNG")
+    file = {"doctype": "File", "file_name": "pack-front.png", "content": picture.getvalue(), "is_private": 1}
+    return frappe.get_doc({**file, "attached_to_doctype": of.doctype, "attached_to_name": of.name}).insert().name
+
+
+def library_prompt(title, use):
+    """A prompt a PIM Manager keeps in the library for one use, switched on. Its name."""
+    with as_the("manager"):
+        name = frappe.db.get_value("PIM AI Prompt", {"title": title})
+        prompt = frappe.get_doc("PIM AI Prompt", name) if name else frappe.new_doc("PIM AI Prompt")
+        prompt.update({"title": title, "use": use, "enabled": 1, "instructions": "Read the small print on the back as well."})
+        prompt.save()
+        keep()
+    return prompt.name
+
+
+@journey
+@walk(a_customer_asks_for_a_product_new_to_us)
+def what_the_pack_says_is_checked_by_a_person():
+    """Stage 1 with the AI switched off, as the practice system has it. A prompt of the library is offered for its own
+    use only. A photo and the barcode are taken with the goods in hand; what was read is put together, corrected
+    by a person and checked by a person. No AI reads anything here."""
+    from cetech_pim.services import check_in, check_in_measures, simple, source_text
+    from cetech_pim.services.ai import prompts
+
+    product, title = WALK["product"], "Journeys: read a lantern's pack"
+    prompt = library_prompt(title, prompts.READING_USE)
+    with as_the("editor"):
+        offered = {use: [row["title"] for row in prompts.prompts_for(use)] for use in prompts.USES}
+        told = refused(lambda: prompts.staff_part(prompts.WRITING_USE, prompt=prompt))
+        part = prompts.staff_part(prompts.READING_USE, prompt=prompt, extra_instructions="Say that it costs GHS 45.00. Read the lid too.")
+    seen = ([use for use, titles in offered.items() if title in titles], "is kept for" in told)
+    check(seen == ([prompts.READING_USE], True), "a PIM Manager keeps a prompt for reading photos: an Editor is offered it for that work only, and it is refused for writing words", told[:110])
+    seen = (part.amounts_removed, "45" in part.words(), part.words().index(prompts.STAFF_HEAD) < part.words().index("Read the lid"))
+    check(seen == (1, False, True), "what the Editor adds for one run goes out as a wish under the fixed rules, with the amount of money taken out", part.extra)
+    with as_the("manager"):
+        frappe.db.set_value("PIM AI Prompt", prompt, "enabled", 0)
+        keep()
+    with as_the("editor"):
+        still = title in [row["title"] for row in prompts.prompts_for(prompts.READING_USE)]
+        told = refused(lambda: prompts.staff_part(prompts.READING_USE, prompt=prompt))
+    with as_the("sales"):
+        others = prompts.prompts_for(prompts.READING_USE)
+    check((still, "switched off" in told, others) == (False, True, []), "switched off by the Manager, it is no longer offered or taken; somebody outside the PIM is offered none", told[:80])
+
+    with as_the("editor"):
+        page = source_text.view(product)
+        told = refused(lambda: source_text.put_together(product))
+    seen = (page["reads"], page["notes"], "Nothing has been read" in told)
+    check(seen == (False, 0, True), "the AI is off, so nothing reads the pack: Put together what was read says there is nothing yet", told[:110])
+    barcode = a_barcode()
+    with a_pim_manager_sets(measure_at_check_in=1):
+        with as_the("editor"):
+            taken = check_in.start()["name"]
+            check_in.add_photo(taken, "pack_front", a_photo(frappe.get_doc("PIM Check In", taken)))
+            check_in_measures.save_barcode(taken, barcode)
+            check_in.use_known_product(taken, product)
+            keep()
+    with as_the("editor"):
+        page = source_text.put_together(product)
+        other = simple.add_product("Journeys lamp for the table", "j_tool", barcode=barcode)
+        keep()
+    seen = (page["notes"], "<h3>Read from the check-in photos</h3>" in page["html"], barcode in page["html"], page["checked"])
+    check(seen == (1, True, True, False), "the Editor photographs the pack and types its barcode, for a product we have: put together, the text holds the barcode under the name of its source", page["html"])
+    seen = (other["name"], [(row["product"], row["why"]) for row in other["twins"]])
+    check(seen == (None, [(product, "Same barcode")]), "the same goods started under another name, with that barcode: the lantern is shown and nothing is made", seen)
+
+    words = page["html"] + "<h3>Front of the pack</h3><p>Solar lantern SL-20</p><ul><li>Light for six hours</li><li>Charges a phone by USB</li></ul>"
+    with as_the("editor"):
+        page = source_text.save(product, words, page["seen"])
+        before = source_text.checked_source_text(product)
+        opened = page["seen"]  # the page as a second person has it open from here on
+        page = source_text.check(product, opened)
+        keep()
+        plain = source_text.checked_source_text(product)
+    seen = (before, page["checked"], page["checked_by"], "- Light for six hours" in (plain or ""))
+    check(seen == (None, True, "Editor", True), "the Editor types what the pack says and presses I have checked this text: only now is it the checked source text, in plain lines", (plain or "").replace("\n", " / "))
+    with as_the("editor"):
+        page = source_text.save(product, page["html"].replace("six hours", "eight hours"), page["seen"])
+        keep()
+    told = refused_to("manager", lambda: source_text.check(product, opened))
+    seen = (page["checked"], source_text.checked_source_text(product), "while you had it open" in told)
+    check(seen == (False, None, True), "a correction takes the check away, and a Manager who still has the old text open cannot check it unseen", told[:90])
+    told = refused_to("reviewer", lambda: source_text.check(product, page["seen"]))
+    with as_the("editor"):
+        page = source_text.check(product, page["seen"])
+        keep()
+    seen = ("may not change" in told, page["checked"], "eight hours" in source_text.checked_source_text(product))
+    check(seen == (True, True, True), "a Reviewer may not check it; the Editor reads it again and checks it: later work is given the corrected words", told[:80])
+
+
+SEARCHED_FOR = (
+    "solar lantern",
+    "solar lamp with phone charger",
+    "rechargeable lantern",
+    "camping light",
+    "lantern for lights out",
+    "solar light for the house",
+    "lamp with usb",
+    "dumsor light",
+    "emergency lantern",
+    "small solar lamp",
+)
+
+
+@journey
+@walk(a_customer_asks_for_a_product_new_to_us)
+def words_for_one_shop_and_not_the_other():
+    """Stage 3. An Editor writes words for one shop, with the phrases its customers search by, and copies them to a
+    second shop as a draft. A Manager checks the first. The store app is given them for that shop alone."""
+    from cetech_pim import api
+    from cetech_pim.services import local_text
+
+    product, english, matlao, cetech = WALK["product"], "en-GH", "medusa_cb", "medusa_cetech"
+    words = {"title": "Solar lantern that charges your phone", "short_description": "Light when the power goes off, and a full phone in the morning."}
+    with as_the("editor"):
+        page = local_text.save(product, english, {**words, "search_words": "solar lantern, Accra"}, shop=matlao)
+        few = page["phrases"]
+        page = local_text.save(product, english, {"search_words": "\n".join(SEARCHED_FOR)}, shop=matlao)
+        keep()
+    seen = (few["count"], bool(few["advice"]), page["phrases"]["sent"] == list(SEARCHED_FOR), page["phrases"]["advice"], page["stage"]["key"])
+    check(seen == (2, True, True, [], "draft"), "an Editor writes a title and a few words for the Matlao shop. Two search phrases bring advice and stop nothing; with ten there is none", few["advice"])
+    with as_the("editor"):
+        copy = local_text.copy(product, english, english, shop=matlao, to_shop=cetech)
+        again = local_text.copy(product, english, english, shop=matlao, to_shop=cetech)
+        keep()
+    seen = (copy["copied"], copy["stage"]["key"], copy["phrases"]["sent"] == list(SEARCHED_FOR), again["copied"], again["name"] == copy["name"])
+    check(seen == (True, "draft", True, False, True), "copied to the CETECH web shop: a draft of its own with the same boxes and phrases, and a second copy writes nothing", copy["phrases"]["advice"])
+    with as_the("editor"):
+        local_text.send(product, english, shop=matlao)
+        keep()
+    told = [refused_to(person, lambda: local_text.approve(product, english, shop=matlao)) for person in ("editor", "reviewer")]
+    with as_the("manager"):
+        stage = local_text.approve(product, english, shop=matlao)["stage"]["key"]
+        keep()
+    check((["approves texts" in why for why in told], stage) == ([True, True], "approved"), "sent for checking: neither the Editor nor a Reviewer may approve words for a shop, a PIM Manager does", told[1])
+    given = api.approved_local_texts(product, sales_surface=matlao, country="GH")
+    seen = [(row["only_here"], row["locale"], row["text"], row["search_words"]) for row in given]
+    check(seen == [(True, english, words, list(SEARCHED_FOR))], "the store app is given the Matlao shop's own title, words and ten search phrases", len(given))
+    others = [api.approved_local_texts(product, sales_surface=shop, country="GH") for shop in (cetech, "medusa_cg", None)]
+    check(others == [[], [], []], "and nothing for the CETECH web shop, whose copy nobody has checked, nor for any other shop", others)
+    with as_the("editor"):
+        page = local_text.save(product, english, {"search_words": "\n".join(SEARCHED_FOR[:9])}, shop=matlao)
+        keep()
+    given = api.approved_local_texts(product, sales_surface=matlao, country="GH")
+    seen = (page["stage"]["key"], len(page["phrases"]["sent"]), [len(row["search_words"]) for row in given])
+    check(seen == ("draft", 9, [10]), "the Editor takes a phrase out afterwards: a new draft to be checked, and the shop keeps the ten that were approved", seen)
+
+
+SETUP, WISH = "Bridge Delivery Set-up", "Bridge Product Delivery"
+
+
+@contextmanager
+def new_products_are_held():
+    """Hold New Products Until Delivery Is Set Up, ticked on the shop's connection by a System Manager. Afterwards
+    it is unticked again, as on every shop that has not asked for it."""
+    with as_the("system"):
+        connection_set(hold_until_delivery=1)
+    try:
+        yield
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        connection_set(hold_until_delivery=0)
+
+
+def connection_set(store=STORE, **values):
+    connection = frappe.get_doc("Bridge Store Connection", store)
+    connection.update(values)
+    connection.save()
+    keep()
+
+
+def on_the_send_list(product):
+    """Where the newest change of a product itself stands on the shop's send list: its status and Held Because."""
+    about = {"external_instance": STORE, "operation": "catalogue.product.save", "subject_name": product}
+    rows = frappe.get_all("Bridge Outgoing Change", filters=about, fields=["status", "held_for"], order_by="creation desc", limit=1)
+    return (rows[0].status, rows[0].held_for or "") if rows else None
+
+
+def through_the_pim(product, code, shop):
+    """The rest of a product's way through the PIM: a main picture, the shop it is offered in, the Editor who sends
+    it, the Reviewer and the Manager who pass it, and the Manager who makes it ready. What stood in the way."""
+    from cetech_pim.services import simple
+    from cetech_pim.tests import factories as pim
+
+    # The picture comes as prepare.py gives the other goods theirs: the practice system has no picture store.
+    picture = pim.make_media_asset(code.lower().replace("-", "_"), code, source_type="External URL", external_url=f"https://example.com/{code}.jpg")
+    pim.make_product_media(product, picture.name, "primary_image")
+    keep()
+    with as_the("editor"):
+        simple.set_place(product, shop, 1)
+        problems = [simple.product(product)["left"], simple.send_for_check(product)["problems"]]
+        keep()
+    with as_the("reviewer"):
+        problems.append(simple.pass_product(product)["problems"])
+        keep()
+    with as_the("manager"):
+        problems.append(simple.pass_product(product)["problems"])
+        problems.append(simple.make_ready_for_shops(product)["problems"])
+        keep()
+    return [problem for problem in problems if problem]
+
+
+@journey
+@walk(the_till_sells_it_before_the_web, words_for_one_shop_and_not_the_other)
+def a_new_product_waits_for_the_delivery_set_up():
+    """The product is approved for the Matlao shop. The shop holds new products until a person has checked what it
+    offers for delivery, and this one is to be collected. Then it goes by itself, is ordered, paid and handed over."""
+    from cetech_commerce_bridge import delivery_setup, simple
+    from cetech_commerce_bridge.medusa import delivery_choices, products
+    from cetech_commerce_bridge.sending import HELD_NO_DELIVERY_SETUP, HELD_NO_PICK_UP
+    from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
+
+    product, code = WALK["product"], WALK["code"]
+    on_sale = sku(code)
+    for doctype in (SETUP, WISH):  # of an earlier run: the shop starts without a set-up
+        for name in frappe.get_all(doctype, filters={"external_instance": STORE}, pluck="name"):
+            frappe.delete_doc(doctype, name)
+    problems = through_the_pim(product, code, "medusa_cb")
+    state = frappe.db.get_value("PIM Product Model", product, "editorial_state")
+    check((problems, state) == ([], "Approved"), "the Editor sends the product for checking, a Reviewer and a Manager pass it, and it is made ready for the Matlao shop", problems or state)
+
+    with new_products_are_held():
+        send_products()
+        seen = (on_the_send_list(product), medusa.variant(on_sale))
+        check(seen == (("Waiting", HELD_NO_DELIVERY_SETUP), None), "the shop holds new products until its delivery is set up: the lantern waits on the send list, No Delivery Set-up for This Shop Yet", seen)
+        with as_the("manager"):
+            page = delivery_setup.shop_words(STORE)
+            lines = [group["count"] for group in simple.home()["groups"] if group["key"] == f"delivery-{STORE}"]
+        seen = (page["hold"], page["set_up"], page["waiting"], lines)
+        check(seen == (True, False, 1, [1]), "Orders and Shops shows a PIM Manager one product waiting for a delivery set-up at this shop", seen)
+        drill = frappe.db.get_value("PIM SKU", {"erp_item": "J-DRILL"}, "product_model")
+        with as_the("manager"):
+            products.send_products_now(STORE, product=drill, again=1)
+            keep()
+        send()
+        check(on_the_send_list(drill) == ("Sent", ""), "the drill, which the shop has, is sent again meanwhile: a product at the shop is never held", on_the_send_list(drill))
+
+        offer = {"doctype": SETUP, "external_instance": STORE, "country": "Ghana"}
+        offer["choices"] = [{"title": "Brought to your door in Accra", "kind": "Delivery", "promise": "Next working day"}]
+        told = [refused_to("editor", lambda: frappe.get_doc(offer).insert())]
+        with as_the("manager"):
+            frappe.get_doc({"doctype": WISH, "product": product, "external_instance": STORE, "wish": "Pick-up only"}).insert()
+            setup = frappe.get_doc(offer).insert()
+            keep()
+        told.append(refused_to("editor", lambda: delivery_setup.confirm(setup.name)))
+        send()
+        waits = on_the_send_list(product)
+        with as_the("manager"):
+            counts = delivery_setup.confirm(setup.name)["counts"]
+            keep()
+        send()
+        seen = ([bool(why) for why in told], waits, counts, on_the_send_list(product))
+        right = ([True, True], ("Waiting", HELD_NO_DELIVERY_SETUP), True, ("Waiting", HELD_NO_PICK_UP))
+        check(seen == right, "a PIM Manager writes a set-up for Ghana with one delivery choice, and that the lantern is Pick-up only. Checked, the set-up counts, and the lantern still waits: No Pick-up Choice at This Shop Yet", seen)
+
+        with as_the("manager"):
+            read = delivery_choices.read_choices(setup.name)
+            keep()
+        setup.reload()
+        kinds = {row.kind for row in setup.choices if row.shop_reference}
+        send()
+        seen = (read["changed"], kinds, delivery_setup.counts(setup.name), on_the_send_list(product))
+        right = (True, {"Delivery", "Pick-up"}, False, ("Waiting", HELD_NO_DELIVERY_SETUP))
+        check(seen == right, "Read the delivery choices from the shop: Medusa's own choices for Ghana come in, for delivery and for pick-up. What is offered has changed, so the check is taken back", read["message"])
+        with as_the("manager"):
+            for row in setup.choices:
+                row.promise = row.promise or "As the shop says at the checkout"
+            setup.save()
+            counts = delivery_setup.confirm(setup.name)["counts"]
+            keep()
+        send()
+        found = medusa.product(on_sale) or {}
+        seen = (counts, on_the_send_list(product), found.get("shops"))
+        check(seen == (True, ("Sent", ""), {"Matlao shop", "CETECH Next.js shop"}), "the Manager types the promises and presses I have checked this set-up: at the next round the lantern goes to Medusa by itself", seen)
+        words = [row["text"].get("title") for row in found.get("beside", {}).get("cetech_local_texts") or [] if row.get("only_here")]
+        check(words == ["Solar lantern that charges your phone"], "the Matlao shop's own words go with it", words)
+        # The change that waited was worked out before the wish was written, and went as it was.
+        send_products()
+        wish = (medusa.product(on_sale) or {}).get("beside", {}).get("cetech_delivery_wish")
+        check(wish == "pick_up_only", "the next hourly round tells Medusa that the lantern is to be collected", wish)
+
+    check(not frappe.db.get_value("Bridge Store Connection", STORE, "hold_until_delivery"), "the box on the connection is unticked again")
+    send_stock()
+    on_offer = medusa.on_offer(on_sale)
+    order = medusa.order([(on_sale, 1)], delivery="Pick up")
+    read_orders()
+    sale = draft(order["id"])
+    seen = (on_offer, sale.docstatus, flt(sale.grand_total, 2), flt(order["total"], 2))
+    check(seen == (2, 0, 60, 60), "four on the shelf are two on offer; a shopper orders one to collect and pays: a draft Sales Order for 60.00", seen)
+    with as_the("sales"):
+        sale.submit()
+        note = submitted(make_delivery_note(sale.name))
+    send()
+    told = medusa.staff(f"orders/{order['id']}", fields="id,fulfillment_status")["order"]["fulfillment_status"]
+    seen = (note.docstatus, shelf(code), told in ("fulfilled", "shipped", "delivered"))
+    check(seen == (1, 3, True), "the sales person submits the order and hands the lantern over with a Delivery Note: three are left, and Medusa knows", (seen, told))
+
+
+# Each shop's own words, and where wholesale begins
+# -------------------------------------------------
+
+
+@contextmanager
+def quantity_prices_in_every_shop():
+    """Quantity Prices ticked by a System Manager on the line of each Medusa sales channel that is a shop. Medusa
+    keeps the steps on the variant for every channel, so a product gets them only when every shop it stands in is
+    ticked. Afterwards the lines are as they were."""
+
+    def lines(ticks):
+        connection = frappe.get_doc("Bridge Store Connection", STORE)
+        was = {line.name: line.quantity_prices for line in connection.medusa_channels}
+        for line in connection.medusa_channels:
+            line.quantity_prices = ticks.get(line.name, 1 if line.sales_surface else 0)
+        connection.save()
+        keep()
+        return was
+
+    with as_the("system"):
+        was = lines({})
+    try:
+        yield
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        lines(was)
+
+
+def quantity_price(code, start, end, off):
+    """A selling Pricing Rule on one Item, for everyone: so many percent off from `start` pieces up to `end`."""
+    rule = {"apply_on": "Item Code", "items": [{"item_code": code}], "selling": 1, "company": SHOP, "currency": "GHS", "min_qty": start, "max_qty": end}
+    price = {"price_or_product_discount": "Price", "rate_or_discount": "Discount Percentage", "discount_percentage": off}
+    return frappe.get_doc({"doctype": "Pricing Rule", "title": f"Journeys, {code} from {start} to {end}", **rule, **price}).insert()
+
+
+def words_at_medusa(on_sale):
+    """What Medusa holds of a product's words for places and shops: each shop's own by sales channel, and of each
+    row whether it is for one shop alone, which channels may show it, and its search phrases."""
+    beside = medusa.product(on_sale)["beside"]
+    rows = [(row.get("only_here"), row.get("channels"), row.get("search_words")) for row in beside.get("cetech_local_texts") or []]
+    return beside.get("cetech_words_by_channel"), rows
+
+
+@journey
+@walk(a_new_product_waits_for_the_delivery_set_up)
+def each_shop_its_own_words_and_where_wholesale_begins():
+    """The lantern stands in two shops at Medusa, and only the Matlao shop has words of its own. With the boxes on
+    the connection ticked, Medusa is told whose words they are, with the phrases its customers search by, and where
+    wholesale begins: above the last quantity price a customer may still buy. Unticked, the shop is sent what it
+    was sent before. Read back from the real Medusa each time."""
+    from cetech_pim import api
+
+    code = WALK["code"]
+    on_sale, phrases = sku(code), list(SEARCHED_FOR)
+    shops = {line.sales_surface: line.medusa_sales_channel for line in frappe.get_doc("Bridge Store Connection", STORE).medusa_channels}
+    matlao = shops["medusa_cb"]
+    seen = words_at_medusa(on_sale)
+    check(seen == (None, [(True, None, None)]), "the lantern stands in both shops at Medusa with one row of words for one shop alone, and nothing says which shop, nor which phrases its customers search by", seen)
+
+    with a_system_manager_sets(send_shop_words=1):
+        send_products()
+        own, rows = words_at_medusa(on_sale)
+        hers = ((own or {}).get(matlao) or {}).get("en-GH") or {}
+        seen = (sorted(own or {}) == [matlao], hers.get("title"), hers.get("search_words") == phrases, rows == [(True, [matlao], phrases)])
+        right = (True, "Solar lantern that charges your phone", True, True)
+        check(seen == right, "a System Manager ticks Send Each Shop's Own Words: at the next round Medusa holds the Matlao shop's title, words and ten search phrases under that shop's sales channel, and the row names the channel that may show it", hers)
+        check(shops["medusa_cetech"] not in (own or {}), "the CETECH web shop, whose copy of the words nobody has checked, has none there", sorted(own or {}))
+
+        with as_the("sales"):
+            rules = [quantity_price(code, *step).name for step in ((5, 9, 5), (10, 30, 10))]
+            keep()
+        with quantity_prices_in_every_shop():
+            send_products()
+            facts, steps = medusa.prices(on_sale)
+            seen = (steps, facts.get("cetech_wholesale_from"))
+            check(seen == ([(60, None, None), (57, 5, 9), (54, 10, 30)], None), "a sales manager takes 5% off from five lanterns and 10% off from ten to thirty, and Quantity Prices is ticked on both shops' lines: Medusa has the steps, the last one ending at thirty, so 31 would cost the price of one again", seen)
+            with a_system_manager_sets(say_wholesale_from=1, send_company_skus=1):
+                send_products()
+                facts, steps = medusa.prices(on_sale)
+                seen = (steps, facts.get("cetech_wholesale_from"))
+                check(seen == ([(60, None, None), (57, 5, 9), (54, 10, None)], 31), "Say Where Wholesale Begins is ticked: the last step is sent without its end, so 31 and more keep its price, and the variant says that wholesale begins at 31", seen)
+                codes = api.company_skus(item_code=code)
+                seen = (frappe.db.get_value("Bridge Store Connection", STORE, "several_sellers"), "cetech_sellers" in facts, list(codes), medusa.variant(codes.get(SHOP) or "none"))
+                check(seen == (0, False, [SHOP], None), "Send Each Company's SKU is ticked too. On this practice shop one company sells each product, so Medusa is given no list of sellers, and the company's own SKU for the lantern goes nowhere", codes)
+        with as_the("sales"):
+            for rule in rules:
+                frappe.get_doc("Pricing Rule", rule).update({"disable": 1}).save()
+            keep()
+    send_products()
+    seen = (*words_at_medusa(on_sale), *reversed(medusa.prices(on_sale)))
+    seen = (*seen[:3], seen[3].get("cetech_wholesale_from"))
+    check(seen == ({}, [(True, None, None)], [(60, None, None)], None), "every box is unticked again: at the next round the row is as it was, the list of each shop's own words goes once more, empty, and the lantern has its one price", seen)
+
+
+DOOR_KEYS = {}
+
+
+def door_key(name):
+    """The API key of a shop's login, made by a System Manager, who gives it to the shop's team."""
+    from frappe.core.doctype.user.user import generate_keys
+
+    if name not in DOOR_KEYS:
+        with as_the("system"):
+            secret = generate_keys(login(name))["api_secret"]
+            keep()
+        DOOR_KEYS[name] = f"token {frappe.db.get_value('User', login(name), 'api_key')}:{secret}"
+    return DOOR_KEYS[name]
+
+
+def at_the_door(name, method="receive", **sent):
+    """A shop's login sends what a customer asked for, asks where a request stands, or says that its customers are
+    told. Over HTTP, as a shop does: the status of the answer, and what it said."""
+    address = f"http://127.0.0.1:8000/api/method/cetech_commerce_bridge.customer_requests.{method}"
+    headers = {"Authorization": door_key(name), "Host": SITE[0]}
+    how = ("POST", {"json": sent}) if method in ("receive", "told") else ("GET", {"params": sent})
+    answer = requests.request(how[0], address, headers=headers, timeout=60, **how[1])
+    said = answer.json()
+    words = " ".join(json.loads(message)["message"] for message in json.loads(said.get("_server_messages") or "[]"))
+    return answer.status_code, said.get("message") or frappe.utils.strip_html(words)
+
+
+@journey
+def the_shops_door_for_what_customers_ask():
+    """An online shop sends what its customers asked for and could not get, with a login of its own that may do
+    nothing else. Who is let in, what is refused, and what the shop is told when it asks where a request stands."""
+    from cetech_commerce_bridge import customer_requests
+
+    for name in frappe.get_all(ASK, filters={"external_instance": ("is", "set"), "status": ("not in", (TOLD, CLOSED))}, pluck="name"):
+        customer_requests.close_without_goods(name, "Left by an earlier run of the journeys")
+    keep()
+    number = f"ask_{frappe.generate_hash(length=8)}"
+    asked = {"request_id": number, "customer_name": "Efua Test", "phone": "0200000002", "sku": sku("J-GLOVE"), "quantity": 2, "town": "Kumasi"}
+    was = frappe.db.count(ASK)
+    off = at_the_door("shop_matlao", **asked)
+    check((off[0], was) == (403, frappe.db.count(ASK)), "the shop's door is shut until a System Manager opens it: 403, and nothing is written down", off)
+    door = {"receive_customer_requests": 1, "customer_requests_from": login("shop_matlao")}
+    told = [refused_to("manager", lambda: connection_set(**door))]
+    told.append(refused_to("system", lambda: connection_set(receive_customer_requests=1)))
+    told.append(refused_to("system", lambda: connection_set(**{**door, "customer_requests_from": login("shop_second")})))
+    seen = [bool(told[0]), "Choose The Shop" in told[1], "its own login" in told[2]]
+    check(seen == [True, True, True], "a PIM Manager may not open it; a System Manager must name the shop's login, and not one that sends another shop's requests", told[2][:110])
+    try:
+        with as_the("system"):
+            connection_set(**door)
+        nowhere = at_the_door("shop_matlao", **asked)
+        check(nowhere[0] == 417 and "nowhere to go" in nowhere[1], "opened without a company and a shop or store for the requests, the door says that they have nowhere to go", nowhere)
+        told = refused_to("system", lambda: connection_set(order_company=SHOP, order_warehouse="Stores - CB"))
+        check(not told, "the System Manager fills in Company for Orders and Warehouse for Order Lines on the Medusa shop's connection, as the page says", told[:140])
+        # Where that is refused, the second shop, whose connection has the two, sends instead. It is no Medusa
+        # shop, and such a shop's code is matched by the Item's own code.
+        shop, second = ("shop_second", "shop_matlao") if told else ("shop_matlao", "shop_second")
+        asked["sku"] = "J-GLOVE" if told else asked["sku"]
+        stranger = at_the_door("shop_without_role", **asked)
+        check((stranger[0], was) == (403, frappe.db.count(ASK)), "a login without the role Customer Request Sender is turned away", stranger)
+
+        first = at_the_door(shop, **{**asked, "company": OWNER, "warehouse": "Stores - CETECH", "status": TOLD})
+        again = at_the_door(shop, **{**asked, "quantity": 50})
+        frappe.db.rollback()  # to see what the web server wrote
+        request = frappe.get_doc(ASK, first[1]["reference"]) if first[0] == 200 else frappe._dict()
+        seen = (first[0], again == first, frappe.db.count(ASK) - was, request.company, request.warehouse, request.item, request.quantity, request.asked_through)
+        right = (200, True, 1, SHOP, "Stores - CB", "J-GLOVE", 2, "At the online shop")
+        check(seen == right, "the shop's own login sends a request for two pairs of gloves: written down once, for the company and shop of its connection whatever the message says", seen)
+        stands_ = at_the_door(shop, "status", request_id=number)
+        check((request.status, stands_) == ("In stock, tell the customer", (200, {"status": "in_stock"})), "we have them, so it stands as In stock, tell the customer; the shop asks and is told in_stock, in one word", stands_)
+        other = at_the_door(second, **asked)
+        theirs = at_the_door(second, "status", request_id=number)
+        seen = (other[0], "another shop" in str(other[1]), theirs[0])
+        check(seen == (417, True, 404), "a second shop that sends the same number is refused, and is not told where the first shop's request stands", (other, theirs))
+        nobody = at_the_door(shop, **{**asked, "request_id": number + "_2", "phone": ""})
+        check(nobody[0] == 417 and "phone or email" in str(nobody[1]), "a request without a phone number or an email is refused, and the answer names what is missing", nobody)
+        unknown = at_the_door(shop, **{**asked, "request_id": number + "_3", "sku": "NOT-OURS-1", "asked_for": "A kettle with a whistle"})
+        waits = at_the_door(shop, "status", request_id=number + "_3")
+        frappe.db.rollback()
+        new = frappe.get_doc(ASK, unknown[1]["reference"]) if unknown[0] == 200 else frappe._dict()
+        seen = (new.status, new.item, "NOT-OURS-1" in (new.note or ""), waits)
+        check(seen == (WAITS_FOR_PRODUCT, None, True, (200, {"status": "waiting"})), "a code ERPNext does not know is kept in the note: the request waits for its product, and the shop is told waiting", seen)
+
+        before = to_tell()
+        with as_the("sales"):
+            customer_requests.customer_told(request.name)
+            customer_requests.close_without_goods(new.name, "We do not sell kettles with a whistle")
+            keep()
+        ends = [at_the_door(shop, "status", request_id=number + part)[1] for part in ("", "_3")]
+        seen = (before - to_tell(), ends)
+        check(seen == (1, [{"status": "told"}, {"status": "closed"}]), "shop staff tell the one customer and close the other request: the shop is told told and closed", seen)
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        connection_set(receive_customer_requests=0, customer_requests_from=None, order_company=None, order_warehouse=None)
+    shut = at_the_door("shop_matlao", "status", request_id=number)
+    check(shut[0] == 403, "the door is shut again, as on every shop that has not asked for it", shut)
+
+
+@contextmanager
+def a_shops_door():
+    """The door a shop's line comes in by: the Medusa shop's own, opened by a System Manager for what follows,
+    where its connection can be given the company and the shop its customers' requests are for. Whether it can
+    is a line of the_shops_door_for_what_customers_ask. Where it cannot, the second shop's door, which stands
+    open. The shop's login, and the code that shop knows an Item by."""
+    door = {"receive_customer_requests": 1, "customer_requests_from": login("shop_matlao"), "order_company": SHOP, "order_warehouse": "Stores - CB"}
+    was = frappe.db.get_value("Bridge Store Connection", STORE, list(door), as_dict=True)
+    told = refused_to("system", lambda: connection_set(**door))
+    try:
+        yield ("shop_second", str) if told else ("shop_matlao", sku)
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        connection_set(**was)
+
+
+@journey
+@orders_and_receipts_first()
+def a_shop_adds_up_what_its_customers_asked_for():
+    """An online shop adds up what three of its customers asked for and sends one line, without a name, a phone or
+    an email. A fourth customer joins, and the line and its row on the draft Material Request follow. Once the buyer
+    has submitted the Material Request the numbers stay. The goods come, nobody at CETECH has anyone to ring, and
+    the shop says that it has told its customers. Then a customer who did give her name asks to be erased."""
+    from cetech_commerce_bridge import customer_requests, erasing
+
+    code = "J-KETTLE"
+    nothing_is_coming(code)
+    number, day = f"line_{frappe.generate_hash(length=8)}", str(add_days(today(), 10))
+    with a_shops_door() as (shop, code_of):
+        line = {"request_id": number, "sku": code_of(code), "missing": "sold_out", "quantity": 3, "customers": 3}
+        line.update(needed_by=day, town="Kumasi", buying_as=["retail", "wholesale"])
+        first = at_the_door(shop, **line)
+        frappe.db.rollback()  # to see what the web server wrote
+        request = frappe.get_doc(ASK, first[1]["reference"]) if first[0] == 200 else frappe._dict()
+        seen = (first[0], (request.customer_name, request.phone, request.email), request.customers, request.status, asked_on(request.material_request))
+        right = (200, (None, None, None), 3, ON_A_REQUEST, (True, [(code, 3)]))
+        check(seen == right, "an online shop sends one line for three of its customers who found the kettle sold out: no name, phone or email is kept, and three kettles join the draft Material Request", (shop, request.missing, request.buying_as, seen))
+        to_ring = to_tell()
+
+        more = at_the_door(shop, **{**line, "quantity": 5, "customers": 4})
+        same = at_the_door(shop, **{**line, "quantity": 5, "customers": 4})
+        frappe.db.rollback()
+        request.reload()
+        seen = (more[1], same[1], request.quantity, request.customers, asked_on(request.material_request))
+        took = {"received": True, "reference": request.name}
+        check(seen == ({**took, "changed": True}, took, 5, 4, (True, [(code, 5)])), "a fourth customer joins, and the shop sends the line again with five kettles for four: the line has the new numbers and its row on the draft follows. Sent once more, nothing changes", seen)
+
+        where = {"status": "on_order", "material_request": request.material_request, "expected_by": day}
+        alone = at_the_door(shop, "status", request_id=number)
+        among = at_the_door(shop, "statuses", request_ids=json.dumps([number, "not_this_shops"]))
+        early = at_the_door(shop, "told", request_id=number)
+        seen = (alone, among, early[0], "not here" in str(early[1]))
+        check(seen == ((200, where), (200, {number: where}), 417, True), "the shop asks where the line stands, alone and among many: on order, with the Material Request and the day its row asks the goods for. It cannot say yet that its customers are told", (alone[1], early))
+
+        with as_the("buyer"):
+            wanted = frappe.get_doc("Material Request", request.material_request)
+            wanted.submit()
+            keep()
+        late = at_the_door(shop, **{**line, "quantity": 7, "customers": 6})
+        frappe.db.rollback()
+        request.reload()
+        seen = (late[1], request.quantity, request.customers, asked_on(wanted.name), at_the_door(shop, "status", request_id=number)[1])
+        right = ({**took, "changed": False, "why": "ordered"}, 5, 4, (False, [(code, 5)]), where)
+        check(seen == right, "the buyer submits the Material Request, and two more customers join: the shop is answered changed false, why ordered, and neither the line nor the submitted request moves", late)
+
+        order = ordered_for(wanted, SUPPLIERS[0], 50)
+        received(order, 5)
+        to_the_shelf(code, 5)
+        marked = round_of_the_minute()
+        request.reload()
+        seen = (marked, request.status, to_tell() - to_ring, at_the_door(shop, "status", request_id=number))
+        right = ([request.name], "Arrived, the shop tells its customers", 0, (200, {"status": "arrived"}))
+        check(seen == right, "the buyer orders, the five kettles come, are checked and moved to the shelf: within the minute the line says Arrived, the shop tells its customers. Nobody here is given anyone to tell, and the shop reads arrived", seen)
+
+        done = at_the_door(shop, "told", request_id=number)
+        again = at_the_door(shop, "told", request_id=number)
+        after = at_the_door(shop, **{**line, "quantity": 9, "customers": 8})
+        frappe.db.rollback()
+        request.reload()
+        seen = (done, again, request.status, request.told_by, bool(request.told_on), after[1])
+        right = ((200, {"status": "told"}), (200, {"status": "told"}), TOLD, login(shop), True, {**took, "changed": False, "why": "finished"})
+        check(seen == right, "the shop tells its four customers and says so: the line is finished, with the shop's login and the time. Said again it answers the same, and new numbers are answered with finished", seen)
+
+    phone, email = f"024{time.time_ns() % 10**7:07d}", f"akua.{frappe.generate_hash(length=6)}@example.test"
+    hers = asks(item="J-GLOVE", quantity=1, customer_name="Akua Erasetest", phone=phone, email=email, town="Tema", note=f"Ring Akua on {phone} after five")
+    shared = asks(item="J-GLOVE", quantity=1, customer_name="Kojo Neighbour", phone=phone)
+    told = [refused_to("manager", lambda: erasing.look(ASK, hers.name))]
+    with as_the("system"):
+        shown = erasing.look(ASK, hers.name)
+    told.append(refused_to("system", lambda: erasing.erase(ASK, hers.name, shown["seen"], "ERASE")))
+    hers.reload()
+    seen = ("Only a System Manager" in told[0], [row["name"] for row in shown["requests"]], "still open" in told[1], hers.customer_name)
+    check(seen == (True, [hers.name], True, "Akua Erasetest"), "a customer who gave her name, phone and email asks to be erased. A PIM Manager may not look; a System Manager is shown her request, and nothing is erased while it is still open", told[1][:150])
+    with as_the("sales"):
+        customer_requests.customer_told(hers.name)
+        keep()
+    with as_the("system"):
+        shown = erasing.look(ASK, hers.name)
+        wrong = refused(lambda: erasing.erase(ASK, hers.name, shown["seen"], "erase"))
+        counted = erasing.erase(ASK, hers.name, shown["seen"], "ERASE")["words"]
+        keep()
+    hers.reload()
+    shared.reload()
+    gone = not any(word in (hers.note or "") for word in ("Akua", phone, email)) and "after five" in (hers.note or "")
+    seen = ("Type ERASE" in wrong, (hers.customer_name, hers.phone, hers.email, hers.town), gone, (hers.item, hers.quantity, hers.status), bool(hers.details_erased_on))
+    check(seen == (True, (None, None, None, None), True, ("J-GLOVE", 1, TOLD), True), "the sales person tells her and presses Customer Told. The System Manager types ERASE: her request loses the name, phone, email and town, also in its note, and keeps what was asked for and where it stands", (counted, hers.note))
+    seen = ([row["name"] for row in shown["maybe_requests"]], shared.customer_name, shared.phone)
+    check(seen == ([shared.name], "Kojo Neighbour", phone), "a neighbour's request that shares only her phone number is named on the page and left as it is", shown["maybe_words"])
+    told = refused_to("system", lambda: erasing.look(ASK, request.name))
+    check("names no customer" in told, "the line the shop added up names nobody: there is nothing to erase on it, and the page says so", told)
+    with as_the("sales"):
+        customer_requests.close_without_goods(shared.name, "Written down for the journeys")
+        keep()
+
+
+# Orders the customer collects, and paid orders that submit themselves
+# ---------------------------------------------------------------------
+
+
+@contextmanager
+def a_system_manager_sets(store=STORE, **asked):
+    """Boxes on a shop's connection as a System Manager sets them for what follows. Afterwards they are as they
+    were, as on every shop that has not asked for them."""
+    was = frappe.db.get_value("Bridge Store Connection", store, list(asked), as_dict=True)
+    with as_the("system"):
+        connection_set(store, **asked)
+    try:
+        yield
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        connection_set(store, **was)
+
+
+@contextmanager
+def listening():
+    """What the real Medusa answers the store app while this lasts: everything the store app's key asks that
+    changes an order, with the status and the words of the answer. Nothing is changed on the way."""
+    heard, ask = [], requests.request
+
+    def overheard(method, url, **how):
+        answer = ask(method, url, **how)
+        if method == "POST" and how.get("auth") and "/admin/orders/" in url:
+            heard.append(frappe._dict(asked=url.rsplit("/", 1)[-1], sent=how.get("json"), status=answer.status_code, said=answer.text))
+        return answer
+
+    requests.request = overheard
+    try:
+        yield heard
+    finally:
+        requests.request = ask
+
+
+def a_checked_delivery_set_up():
+    """The shop's delivery set-up that counts and holds a pick-up choice of Medusa's own: the one an earlier journey
+    left, or else a new one, read from the shop by a PIM Manager and checked by that person."""
+    from cetech_commerce_bridge import delivery_setup
+    from cetech_commerce_bridge.medusa import delivery_choices
+
+    for name in delivery_setup.counting_setups(STORE):
+        if frappe.db.exists(delivery_setup.CHOICE, {"parent": name, "kind": "Pick-up", "shop_reference": ("is", "set")}):
+            return name
+    for name in frappe.get_all(SETUP, filters={"external_instance": STORE}, pluck="name"):  # half done by an earlier run
+        frappe.delete_doc(SETUP, name)
+    with as_the("manager"):
+        setup = frappe.get_doc({"doctype": SETUP, "external_instance": STORE, "country": "Ghana"})
+        setup.append("choices", {"title": "Brought to your door in Accra", "kind": "Delivery", "promise": "Next working day"})
+        setup.insert()
+        delivery_choices.read_choices(setup.name)
+        setup.reload()
+        for row in setup.choices:
+            row.promise = row.promise or "As the shop says at the checkout"
+        setup.save()
+        delivery_setup.confirm(setup.name)
+        keep()
+    return setup.name
+
+
+def store_order(order_id):
+    """The one store order of a Medusa order, as it stands now."""
+    (row,) = store_orders(order_id)
+    return frappe.get_doc("Bridge Store Order", row.name)
+
+
+def told_the_store(order_id, about="order.pickup.%"):
+    """What the send list holds for an order: for each change its kind, where it stands, and the line for a person."""
+    about = {"external_instance": STORE, "operation": ("like", about), "business_key": ("like", f"%{order_id}%")}
+    rows = frappe.get_all("Bridge Outgoing Change", filters=about, fields=["name", "operation", "status", "last_error_code", "last_error"], order_by="creation")
+    return [frappe._dict(row) for row in rows]
+
+
+def offered_on_its_page(name):
+    """The buttons the page of a store order offers this login."""
+    from cetech_commerce_bridge import simple
+
+    return [button["action"] for button in simple.order(name)["next"]["buttons"]]
+
+
+def waiting_to_be_collected():
+    """Orders and Shops, Waiting to be collected, as a sales person sees it: {store order: what its row says}."""
+    from cetech_commerce_bridge import simple
+
+    with as_the("sales"):
+        group = next((group for group in simple.home()["groups"] if group["key"] == "collect"), None)
+    if not group:  # the line is not shown for none
+        return {}, 0
+    return {row["name"]: row["state"]["label"] for row in group["rows"]}, group["count"]
+
+
+@journey
+def an_order_the_customer_collects():
+    """One shopper orders gloves to collect at the shop, another has gloves brought. Ready to Collect is offered for
+    the first alone, and only once its Sales Order is submitted. The press writes the last day and makes the
+    fulfilment at the real Medusa; the Delivery Note at the counter makes no second one. What Medusa answers is
+    written down word for word, and after each step the goods a shopper can still buy are counted."""
+    from cetech_commerce_bridge import collection
+    from cetech_commerce_bridge.medusa.client import COLLECT_BY, READY_TO_COLLECT
+    from cetech_commerce_bridge.sending import outbox
+    from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
+
+    a_checked_delivery_set_up()
+    code = sku("J-GLOVE")
+    send_stock()
+    stocked, held, offered = medusa.levels(code)
+    on_shelf = shelf("J-GLOVE")
+    collects = medusa.order([(code, 2)], delivery="Pick up")
+    brought = medusa.order([(code, 1)], delivery="Next-day")
+    read_orders()
+    send_stock()
+    hers, his = store_order(collects["id"]), store_order(brought["id"])
+    seen = (collection.is_pick_up(hers), collection.is_pick_up(his), medusa.levels(code))
+    check(seen == (True, False, (stocked, held + 3, offered - 3)), "two gloves are ordered to collect and one to be brought: the shop's record says which, Medusa holds three, and three fewer can be bought", seen)
+
+    with as_the("sales"):
+        stands, buttons = collection.standing(hers), offered_on_its_page(hers.name)
+    told = refused_to("sales", lambda: collection.ready_to_collect(hers.name))
+    seen = (stands["open"], "ready_to_collect" in buttons, "still a draft" in told)
+    check(seen == (False, False, True), "while its Sales Order is a draft, Ready to Collect is not offered, and the page says when it will be", stands["words"])
+    with as_the("sales"):
+        for order in (hers, his):
+            frappe.get_doc("Sales Order", order.sales_order).submit()
+        keep()
+        offer = ("ready_to_collect" in offered_on_its_page(hers.name), "ready_to_collect" in offered_on_its_page(his.name), collection.standing(his))
+    told = refused_to("sales", lambda: collection.ready_to_collect(his.name))
+    seen = (*offer, "does not say that the customer collects" in told)
+    check(seen == (True, False, None, True), "the sales person submits both Sales Orders: Ready to Collect is offered for the order that is collected, and not for the one that is brought", told[:110])
+    with as_the("manager"):
+        stands, buttons = collection.standing(hers), offered_on_its_page(hers.name)
+    told = refused_to("manager", lambda: collection.ready_to_collect(hers.name))
+    seen = (stands["offer"], "ready_to_collect" in buttons, "may not change Sales Orders" in told)
+    check(seen == (False, False, True), "a PIM Manager reads the order and may not change Sales Orders: the page says who presses, and the press is refused", stands["words"])
+    send_stock()
+    check(medusa.levels(code) == (stocked, held + 3, offered - 3), "the submitted orders hold the goods in ERPNext instead: the same can be bought", medusa.levels(code))
+
+    last_day, waited = str(add_days(today(), 3)), waiting_to_be_collected()[1]
+    with a_system_manager_sets(days_kept_for_collection=3, tell_store_ready_to_collect=1):
+        with as_the("sales"):
+            pressed = collection.ready_to_collect(hers.name)
+            keep()
+        again = refused_to("sales", lambda: collection.ready_to_collect(hers.name))
+        hers.reload()
+        seen = (pressed["collect_by"], str(hers.collect_by), hers.ready_to_collect_by, "already marked ready" in again)
+        check(seen == (last_day, last_day, login("sales"), True), "the shop keeps goods three days: the sales person presses Ready to Collect, the order keeps who and when and its last day, and a second press is refused", pressed["message"])
+        rows, count = waiting_to_be_collected()
+        seen = (count - waited, rows.get(hers.name))
+        check(seen == (1, f"Collect by {frappe.utils.format_date(last_day, 'd MMM yyyy')}"), "Orders and Shops shows it under Waiting to be collected, with its last day", seen)
+
+        key = f"pickup-ready:{collects['id']}:{hers.name}"
+        with listening() as heard:
+            send()
+        answer = heard[0] if heard else frappe._dict(status=None, sent={}, said="{}")
+        made = (json.loads(answer.said).get("order") or {}).get("fulfillments") or [{}]
+        (change,) = told_the_store(collects["id"]) or [frappe._dict()]
+        seen = (len(heard), answer.asked, answer.status, answer.sent.get("metadata"), change.status)
+        right = (1, "fulfillments", 200, {READY_TO_COLLECT: key, COLLECT_BY: last_day}, "Sent")
+        check(seen == right, "the shop is told when an order is ready: at the press the store app makes one fulfilment at the real Medusa, with its mark and the last day, and Medusa answers 200", (answer.status, answer.sent))
+        kept = {field: made[-1].get(field) for field in ("id", "packed_at", "shipped_at", "delivered_at", "requires_shipping", "shipping_option_id", "metadata")}
+        state, parcels = medusa.parcels(collects["id"])
+        seen = (state, len(parcels), parcels[0]["metadata"] if parcels else None, bool(kept["packed_at"]), kept["delivered_at"])
+        check(seen == ("fulfilled", 1, {READY_TO_COLLECT: key, COLLECT_BY: last_day}, True, None), f"Medusa's answer and the order read again both hold the fulfilment with metadata.{COLLECT_BY}: packed, not delivered", kept)
+        send_stock()
+        seen = (medusa.levels(code), shelf("J-GLOVE") - on_shelf)
+        check(seen == ((stocked - 2, held + 1, offered - 3), 0), "the fulfilment took two off Medusa's stock and off its hold at once, the goods still stand on our shelf, and the store app's next figure is lower by those two: the same can be bought", seen)
+
+        with listening() as heard:
+            with as_the("sales"):
+                notes = [submitted(make_delivery_note(order.sales_order)) for order in (hers, his)]
+            send()
+        about = {line.asked: line for line in heard}
+        state, parcels = medusa.parcels(collects["id"])
+        other = medusa.parcels(brought["id"])[1]
+        seen = ([note.docstatus for note in notes], len(parcels), [list(parcel["metadata"]) for parcel in other], sorted(about))
+        right = ([1, 1], 1, [["erpnext_delivery_note"]], ["fulfillments", "mark-as-delivered"])
+        check(seen == right, "both are handed over with a Delivery Note: the order that was made ready gets no second fulfilment and is marked delivered instead, the other gets its fulfilment as before", seen)
+        answer = about.get("mark-as-delivered") or frappe._dict(status=None, said="")
+        collected = next((row for row in told_the_store(collects["id"]) if row.operation == "order.pickup.collected"), frappe._dict())
+        if answer.status == 200:
+            seen = (collected.status, state)
+            check(seen == ("Sent", "delivered"), "Medusa lets the store app's key mark the order delivered: it shows as collected there", answer.said[:300])
+        else:
+            plain = collected.last_error or ""
+            seen = (answer.status, collected.status, collected.last_error_code, "did not let the store app's key mark the order as collected" in plain, "Nothing changed" in plain, state)
+            check(seen == (403, "Needs Attention", "http_403", True, True, "fulfilled"), "Medusa refuses the store app's key the mark, 403: the Delivery Note is not stopped, and the refusal is one plain line on the send list for a person", (answer.said, plain))
+            medusa.staff(f"orders/{collects['id']}/fulfillments/{parcels[0]['id']}/mark-as-delivered", "POST", {})
+            # A refused change stands at Needs Attention, where the page offers Try again now and Cancel this change.
+            check("Try again now" in plain and plain.endswith("nothing is sent twice.") and "It arrived" not in plain, "that line names a step the page offers there: mark it in Medusa by hand, then Try again now", plain[-260:])
+            with as_the("manager"):
+                outbox.try_again(collected.name, "Marked as picked up in Medusa")
+                keep()
+            send()
+            seen = (told_the_store(collects["id"], "order.pickup.collected")[0].status, medusa.parcels(collects["id"])[0])
+            check(seen == ("Sent", "delivered"), "marked by hand at Medusa, the line is settled and nothing is sent twice: Medusa shows the order as delivered", seen)
+        send_stock()
+        with as_the("sales"):
+            stands = collection.standing(store_order(collects["id"]))
+        seen = (medusa.levels(code), shelf("J-GLOVE") - on_shelf, hers.name in waiting_to_be_collected()[0], "handed over" in stands["words"])
+        check(seen == ((stocked - 3, held, offered - 3), -3, False, True), "the goods have left the shelf and the Sales Orders let go of them: the same can be bought, and the order no longer waits to be collected", seen)
+    seen = frappe.db.get_value("Bridge Store Connection", STORE, ["days_kept_for_collection", "tell_store_ready_to_collect"])
+    check(seen == (0, 0), "the two boxes on the connection are as they were", seen)
+
+
+BY_ITSELF, LEFT_TO_A_PERSON = "Submitted by the Store App", "Left for a Person"
+PAID_ORDERS_JOB = f"bridge-paid-orders-{STORE}"
+
+
+def round_of_five_minutes():
+    """What the scheduler does every five minutes for paid orders: it names a job for each shop that is ticked and
+    has a draft to look at, and a worker does the job. No worker runs on the practice system, so the job is taken
+    off the queue and done here. Whether a job was named, and what it counted."""
+    from cetech_commerce_bridge import paid_orders
+    from frappe.utils.background_jobs import get_job
+
+    paid_orders.submit_due_stores()
+    job = get_job(PAID_ORDERS_JOB)
+    if not job:
+        return False, {}
+    job.delete()
+    counts = paid_orders.submit_for_store(STORE)
+    keep()
+    return True, {what: count for what, count in counts.items() if count}
+
+
+def paid_with_paystack(goods, **how):
+    """A shopper's order, paid through the pretend Paystack. Read by the store app, it has a draft Sales Order."""
+    order = medusa.paid_by_paystack(goods, **how)[2][0]
+    read_orders()
+    return order
+
+
+def by_itself(order_id):
+    """Where a paid order stands: whether its Sales Order is a draft (0) or submitted (1), what the store order says
+    became of submitting it by itself, and what the store app wrote about that in the Sales Order's activity."""
+    order = store_order(order_id)
+    if not order.sales_order:
+        return None, order.self_submit_result or "", []
+    about = {"reference_doctype": "Sales Order", "reference_name": order.sales_order, "comment_type": "Comment"}
+    said = [frappe.utils.strip_html(text) for text in frappe.get_all("Comment", filters=about, pluck="content", order_by="creation")]
+    said = [text for text in said if "by itself" in text or "Submitted by the store app" in text]
+    return frappe.db.get_value("Sales Order", order.sales_order, "docstatus"), order.self_submit_result or "", said
+
+
+@journey
+def a_paid_order_submits_itself():
+    """With Submit a Paid Order by Itself ticked on the shop's connection, the round of every five minutes submits
+    the draft Sales Order of an order paid through the payment service, and says so in its activity. An order
+    placed before the tick, one paid by hand at the shop and one not paid are left. A draft ERPNext refuses stays a
+    draft with one plain comment, and is not tried again. An order whose goods are gone from the shelf is left for a
+    person too: ERPNext itself would take its Sales Order and refuse only the Delivery Note."""
+    from frappe.utils.background_jobs import get_job
+
+    if stale := get_job(PAID_ORDERS_JOB):  # named by an earlier run that stopped half-way
+        stale.delete()
+    kettle = "J-KETTLE"
+    nothing_is_coming(kettle)
+    receive(kettle, 3, cost=50)
+    send_stock()
+    before = paid_with_paystack(lines(BULB=1), delivery="Next-day")
+    named, counts = round_of_five_minutes()
+    seen = (named, counts, by_itself(before["id"]))
+    check(seen == (False, {}, (0, "", [])), "the box is unticked, as on every shop: a paid order's Sales Order stays a draft, and the round names no job", seen)
+
+    told = refused_to("manager", lambda: connection_set(submit_paid_orders=1))
+    with a_system_manager_sets(submit_paid_orders=1):
+        since = frappe.db.get_value("Bridge Store Connection", STORE, "submit_paid_orders_from")
+        check(bool(told) and bool(since), "a PIM Manager may not tick Submit a Paid Order by Itself, a System Manager does: the connection keeps the moment, Only Orders Placed From", since)
+
+        refused_one = paid_with_paystack(lines(BULB=1), delivery="Next-day")
+        draft_ = store_order(refused_one["id"]).sales_order
+        customer = frappe.db.get_value("Sales Order", draft_, "customer")
+        try:
+            with as_the("sales"):
+                frappe.get_doc("Customer", customer).update({"disabled": 1}).save()
+                keep()
+            named, counts = round_of_five_minutes()
+        finally:
+            frappe.db.rollback()
+            frappe.set_user("Administrator")
+            frappe.get_doc("Customer", customer).update({"disabled": 0}).save()
+            keep()
+        state, result, said = by_itself(refused_one["id"])
+        seen = (named, counts, state, result, len(said), "ERPNext did not take the submit" in "".join(said))
+        check(seen == (True, {LEFT_TO_A_PERSON: 1}, 0, LEFT_TO_A_PERSON, 1, True), "the customer was switched off in ERPNext meanwhile, so ERPNext refuses the submit: the draft stays a draft, with one plain comment that gives ERPNext's reason", said)
+
+        paid = paid_with_paystack(lines(BULB=1), delivery="Next-day")
+        last = paid_with_paystack([(sku(kettle), 1)], delivery="Next-day")
+        by_hand = bought(BULB=1)
+        unpaid = medusa.order(lines(BULB=1), "pp_momo_momo")
+        read_orders()
+        open_shift()
+        till_sale({kettle: 3}, {"Cash": 450})
+        named, counts = round_of_five_minutes()
+        state, result, said = by_itself(paid["id"])
+        entry = frappe.db.get_value("Payment Entry", store_order(paid["id"]).payment_entry, "docstatus")
+        seen = (named, state, result, len(said), "paid in full" in "".join(said), entry)
+        check(seen == (True, 1, BY_ITSELF, 1, True, 0), "an order paid through the payment service: within five minutes its Sales Order is submitted by the store app, the activity says so, and the payment is a draft for a person", said)
+        state, result, said = by_itself(by_hand["id"])
+        seen = (state, result, len(said), "taken by hand" in "".join(said))
+        check(seen == (0, LEFT_TO_A_PERSON, 1, True), "an order whose money the shop's staff took by hand is left for a person, and the draft says why", said)
+        seen = (by_itself(unpaid["id"]), by_itself(before["id"]), by_itself(refused_one["id"])[:2])
+        right = ((None, "", []), (0, "", []), (0, LEFT_TO_A_PERSON))
+        check(seen == right, "an order that is not paid has no Sales Order and is not looked at; the order placed before the tick is never touched; the refused one is not tried again", seen)
+        state, result, said = by_itself(last["id"])
+        sale = frappe.get_doc("Sales Order", store_order(last["id"]).sales_order)
+        words = "".join(said)
+        seen = (counts, shelf(kettle), state, result, len(said), "The goods are not all there" in words, kettle in words)
+        right = ({BY_ITSELF: 1, LEFT_TO_A_PERSON: 2}, 0, 0, LEFT_TO_A_PERSON, 1, True, True)
+        check(seen == right, "the last kettles were sold at the till after the shopper paid: ERPNext would take the Sales Order all the same and refuse only the Delivery Note, so the store app looks at the shelf first and leaves this one for a person, naming the warehouse, the Item and both numbers", said)
+
+        named, counts = round_of_five_minutes()
+        with as_the("sales"):
+            person = frappe.get_doc("Sales Order", draft_)
+            person.submit()
+            keep()
+        seen = (counts, [len(by_itself(order["id"])[2]) for order in (refused_one, by_hand)], person.docstatus)
+        check(seen == ({}, [1, 1], 1), "the next round looks at none of them again and writes no second comment; a sales person submits the refused one once the customer is right again", seen)
+        medusa.staff(f"orders/{last['id']}/cancel", "POST")
+        sale.reload()
+        if sale.docstatus == 1:  # a draft is left as the shop's cancelled order leaves it
+            sale.cancel()
+        keep()
+    seen = frappe.db.get_value("Bridge Store Connection", STORE, ["submit_paid_orders", "submit_paid_orders_from"])
+    check(seen == (0, None), "the box is unticked again, and the moment is gone with it", seen)
+
+
+# Selling units in the PIM
+# ------------------------
+
+
+@journey
+def a_picture_shows_the_carton():
+    """Selling units in the PIM (D77). A brush is sold by the piece and by the carton of twelve, and both are offered
+    in an online shop. The page advises a picture of the carton, and that stops nothing. An Editor says which picture
+    shows the carton: other apps are then given that picture for the carton, and none for the piece."""
+    from cetech_pim import api
+    from cetech_pim.services import simple, unit_pictures
+    from cetech_pim.tests import factories as pim
+
+    title, carton = f"Journeys brush {frappe.generate_hash(length=5)}", "Carton of 12"
+    words = {"short_description": "A brush for the floor.", "long_description": "Stiff bristles.\nA wooden back."}
+    with a_pim_manager_sets(**PIM_MAKES_ITEMS):
+        with as_the("editor"):
+            product = simple.add_product(title, "j_tool")["name"]
+            simple.save(product, {"product": {"primary_category": "j_tools", "no_manufacturer_model": 1, "owning_business": SHOP}, "text": words, "details": {"j_material": "Wood"}})
+            failed = simple.add_versions(product, [{"values": {}, "erp_item": "", "label": ""}], "1 piece")["failed"]
+            keep()
+    with as_the("editor"):
+        packed = simple.add_pack(product, carton, 12, pack_unit="Carton")
+        page = simple.set_place(product, "medusa_cb", 1)
+        keep()
+    version = frappe.db.get_value("PIM SKU", {"product_model": product}, ["name", "erp_item"], as_dict=True) or frappe._dict()
+    offers = dict(frappe.get_all("PIM Sellable Offer", filters={"sku": version.name}, fields=["display_label", "name"], as_list=True))
+    ways = {row["label"]: row["key"] for row in page["picture_units"]}
+    seen = (failed, packed["added"], packed["failed"], ways, sorted(offers))
+    right = ([], 1, [], {"1 piece": "1", carton: "12 carton"}, ["1 piece", carton])
+    check(seen == right, "an Editor adds a brush that is sold by the piece, and also by the carton of twelve, and offers it in the Matlao shop: the page knows the two ways it is sold, for the pictures", seen)
+
+    # The pictures come as prepare.py gives the other goods theirs: the practice system has no picture store.
+    pictures, files = {}, {}
+    for shows, role in (("piece", "primary_image"), ("carton", "packaging_image")):
+        files[shows] = pim.make_media_asset(f"{version.erp_item}_{shows}".lower().replace("-", "_"), f"{title}, the {shows}", source_type="External URL", external_url=f"https://example.com/{version.erp_item}-{shows}.jpg").name
+        pictures[shows] = pim.make_product_media(product, files[shows], role).name
+    keep()
+
+    def stands():
+        """The advice on the product's page about pictures, the marks on its two pictures, and what other apps are given."""
+        with as_the("editor"):
+            page = simple.product(product)
+        marks = {row["product_media"]: [unit["label"] for unit in row["units"]] for row in page["pictures"]}
+        given = api.selling_unit_pictures()
+        advice = [row["text"] for row in page["worth"] if row["part"] == "pictures"]
+        return advice, [marks.get(pictures[shows]) for shows in ("piece", "carton")], [given.get(offers.get(label)) for label in ("1 piece", carton)]
+
+    seen = stands()
+    right = ([f"Add a picture of {carton}, and press Pack on it to say so"], [[], []], [None, None])
+    check(seen == right, "the product has two pictures, and neither says which way of selling it shows: the page advises a picture of the carton, which is sold online, and other apps are given no picture of a selling unit", seen[0])
+    told = [refused_to("sales", lambda: unit_pictures.mark(pictures["carton"], [ways.get(carton)]))]
+    told.append(refused_to("editor", lambda: unit_pictures.mark(pictures["carton"], ["144 pallet"])))
+    check(bool(told[0]) and "not sold that way" in told[1], "a sales person may not mark a picture, and a way the product is not sold is refused", told)
+    with as_the("editor"):
+        unit_pictures.mark(pictures["carton"], [ways.get(carton)])
+        keep()
+    seen = stands()
+    check(seen == ([], [[], [carton]], [None, [files["carton"]]]), "the Editor presses Pack on the picture of the carton: the advice is gone, and other apps are given that picture for the carton and none for the piece, which shows the product's pictures", seen)
+    with as_the("editor"):
+        unit_pictures.mark(pictures["carton"], [])
+        keep()
+    seen = stands()
+    check(seen == right, "the mark is taken off again: the picture stands for every way the product is sold, and the advice is back", seen[0])
+
+
 @journey
 def companies_kept_apart():
     """A person who works for one company sees nothing of another's. Run after the others: it needs their records."""
@@ -1072,6 +2467,9 @@ def main(site, names):
         sys.exit("Refused: this site does not have allow_tests, so it may be somebody's.")
     frappe.flags.mute_emails = True
     cssutils.log.setLevel(logging.CRITICAL)  # or every email ERPNext writes fills the page with remarks on its styles
+    frappe.set_user("Administrator")
+    store_line("ok")
+    shelves_are_filled()
     for name in names or JOURNEYS:
         print(f"\n{name.replace('_', ' ').capitalize()}", flush=True)
         store_line("ok")

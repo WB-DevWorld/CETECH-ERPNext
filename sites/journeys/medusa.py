@@ -53,10 +53,43 @@ def channels(sku):
     return {channel["name"] for channel in product["sales_channels"]}
 
 
+def product(sku):
+    """The product that has this code: its shops, and what the store app wrote beside it. None when there is none."""
+    found = variant(sku)
+    if not found:
+        return None
+    row = staff("products", id=found["product_id"], fields="id,status,metadata,*sales_channels")["products"][0]
+    return {"shops": {channel["name"] for channel in row["sales_channels"]}, "status": row["status"], "beside": row.get("metadata") or {}}
+
+
+def prices(sku):
+    """One version of a product as Medusa keeps it: what the store app wrote beside it, and its prices as
+    (amount, from how many, up to how many), the price of one first."""
+    found = variant(sku)
+    row = staff(f"products/{found['product_id']}", fields="id,*variants,*variants.prices")["product"]
+    version = next(one for one in row["variants"] if one["sku"] == sku)
+    steps = sorted((price.get("min_quantity") or 0, price["amount"], price.get("max_quantity")) for price in version.get("prices") or [])
+    return version.get("metadata") or {}, [(amount, start or None, end) for start, amount, end in steps]
+
+
 def on_offer(sku):
     """How many a shopper can still buy, all places of storage together."""
     items = staff("inventory-items", sku=sku, fields="id,sku,*location_levels")["inventory_items"]
     return sum(level["available_quantity"] for level in items[0]["location_levels"]) if items else 0
+
+
+def levels(sku):
+    """What Medusa keeps of these goods, all places of storage together: in stock, held for its own orders, and
+    what a shopper can still buy."""
+    items = staff("inventory-items", sku=sku, fields="id,sku,*location_levels")["inventory_items"]
+    rows = items[0]["location_levels"] if items else []
+    return tuple(sum(level[key] for level in rows) for key in ("stocked_quantity", "reserved_quantity", "available_quantity"))
+
+
+def parcels(order_id):
+    """How far Medusa says an order has got, and its fulfilments as Medusa keeps them."""
+    found = staff(f"orders/{order_id}", fields="id,fulfillment_status,*fulfillments")["order"]
+    return found["fulfillment_status"], found["fulfillments"]
 
 
 # Buying

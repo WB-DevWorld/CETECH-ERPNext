@@ -37,6 +37,10 @@ PEOPLE = {
     "buying_manager": ["Purchase User", "Purchase Manager"],
     "storekeeper": ["Stock User", "Quality Manager"],
     "accounts": ["Accounts User", "Stock Manager"],
+    # The product cycle. ERPNext lets only a Sales Master Manager set a selling price, and the store app
+    # only a System Manager tick a switch on a shop's connection.
+    "prices": ["Sales Master Manager"],
+    "system": ["System Manager"],
 }
 # code: company, price with tax, cost, pieces, where the PIM shows it, where it is not sold
 GOODS = {
@@ -69,6 +73,11 @@ BOUGHT = {
     "J-RICE": ({}, {}),
 }
 REORDER = ("J-TAPE", "Stores - CB", 10, 24)  # asked for again at 10 or under, 24 at a time
+# The shops' door for what customers asked for. Each shop's team has a login of its own with one role, which
+# may send requests and read nothing. The third login has no role at all: somebody who found a key.
+DOOR_ROLE = "Customer Request Sender"
+DOOR = {"shop_matlao": [DOOR_ROLE], "shop_second": [DOOR_ROLE], "shop_without_role": []}
+SECOND_STORE = "second_journeys"  # a second shop, which only sends requests: nothing is sent to it
 # What a person at the till may do. As on production, a cashier may not read Sales Channel, Pricing Rule,
 # Selling Settings, Tax Category or Item Tax Template, and the till has to work without them.
 CASHIER_MAY = {
@@ -203,11 +212,11 @@ def people():
     make("User Permission", user=login("owner_staff"), allow="Company", for_value=OWNER, apply_to_all_doctypes=1)
 
 
-def logins():
+def logins(people=PEOPLE, user_type="System User"):
     """A login for each of PEOPLE that has none yet."""
     from frappe.utils.password import update_password
 
-    for name, roles in PEOPLE.items():
+    for name, roles in people.items():
         if frappe.db.exists("User", login(name)):
             continue
         make(
@@ -215,7 +224,7 @@ def logins():
             email=login(name),
             first_name=name.title(),
             send_welcome_email=0,
-            user_type="System User",
+            user_type=user_type,
             roles=[{"role": role} for role in roles],
         )
         update_password(login(name), PASSWORD)
@@ -386,12 +395,40 @@ def buying():
     suite("companies/cost_prices.py", "--company", SHOP, "--out", "/tmp/journeys_cost_prices.csv", "--apply", allowed=(0, 2))
 
 
+def product_cycle():
+    """What the journeys of one product's whole cycle need beside buying: the logins of whoever sets prices and of
+    a System Manager, the logins of two shops' teams for the door customers' requests come in by, and a second
+    shop for the second of them. Its connection has nothing ticked but that door, so nothing is ever sent to it.
+
+    It makes only what is missing, so a practice system built before these journeys gets it with
+    `--only-product-cycle`.
+    """
+    from cetech_pim.tests import factories as pim
+
+    logins()
+    logins(DOOR, user_type="Website User")
+    if not frappe.db.exists("PIM External Instance", SECOND_STORE):
+        system = pim.make_system("journeys_shop", "Journeys second shop")
+        pim.make_instance(SECOND_STORE, "Second shop of the journeys", system.name, base_url="https://second-shop.example.test")
+    if not frappe.db.exists("Bridge Store Connection", SECOND_STORE):
+        make(
+            "Bridge Store Connection",
+            external_instance=SECOND_STORE,
+            order_company=SHOP,
+            order_warehouse=WAREHOUSES[SHOP][0],
+            receive_customer_requests=1,
+            customer_requests_from=login("shop_second"),
+        )
+    frappe.db.commit()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("site")
     parser.add_argument("--this-is-a-test-site", action="store_true", required=True)
     parser.add_argument("--keys", default="/tmp/journeys.json")
     parser.add_argument("--only-buying", action="store_true", help="add the buying set-up to a system that is already built")
+    parser.add_argument("--only-product-cycle", action="store_true", help="add what the product cycle's journeys need to such a system")
     args = parser.parse_args()
     frappe.init(site=args.site)
     frappe.connect()
@@ -399,8 +436,8 @@ def main():
         sys.exit("Refused: this site does not have allow_tests, so it may be somebody's.")
     frappe.set_user("Administrator")
     frappe.flags.mute_emails = True
-    if args.only_buying:
-        buying()
+    if args.only_buying or args.only_product_cycle:
+        buying() if args.only_buying else product_cycle()
         frappe.db.commit()
         return
     with open(args.keys) as f:
@@ -413,6 +450,7 @@ def main():
     store(keys)
     goods()
     buying()
+    product_cycle()
     frappe.db.commit()
 
 
