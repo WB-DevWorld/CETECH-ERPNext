@@ -27,6 +27,10 @@ services:
         bench set-config -g redis_socketio redis://staging-redis-queue:6379
         bench set-config -gp socketio_port 9000
         bench set-config -gp mute_emails 1
+        # Frappe's scheduler looks for due jobs every 240 seconds unless told otherwise, so a job
+        # "of every minute" (the store app's send list, stock and incoming rounds) ran every four.
+        # Read when the scheduler starts: start the workers' scheduler again after this.
+        bench set-config -gp scheduler_tick_interval 60
 
   backend:
     <<: *frappe-common
