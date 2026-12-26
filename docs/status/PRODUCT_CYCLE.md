@@ -65,7 +65,7 @@ On 26 December 2026 the launch work put PIM 0.37.0 with Commerce Bridge 0.31.1 o
 
 ## Not proven
 
-- Anything on production. On staging: the versions are there and most functions are switched on (the launch work's report of 26 December), but none was tried on screen there, the timed jobs were off, and the door for customers' requests is off until the release after 0.31.1.
+- Anything on production. On staging: the versions are there and most functions are switched on (the launch work's report of 26 December), but none was tried on screen there, the timed jobs were off, and the door for customers' requests is off until the release after 0.31.1. The first walk on screen there is planned with the CETECH web shop's team, from 29 December 2026: [Walking the product cycle on staging](../runbooks/CYCLE_WALK_ON_STAGING.md).
 - A real AI provider: reading the pack, writing words, refining pictures. All three were tried against stand-ins only.
 - A real Delivery Engine, for an order the customer collects at a WooCommerce shop.
 - Medusa letting the store app's key mark a fulfilment delivered: it answered 403 (issue 204 of this repository). Until then staff mark it in Medusa and press Try again now.

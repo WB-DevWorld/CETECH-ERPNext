@@ -97,6 +97,7 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 | [Launch readiness](docs/status/LAUNCH_READINESS.md) | What of our part is proven, how, and what is open |
 | [The product cycle](docs/status/PRODUCT_CYCLE.md) | One product from a customer's request to the hand-over: what does each step, its switch, how far it is proven, and what waits on whom |
 | [Staff test](docs/runbooks/STAFF_TEST.md) | Five people, twenty real products: what to say, watch and count |
+| [Walking the product cycle on staging](docs/runbooks/CYCLE_WALK_ON_STAGING.md) | One test product from nothing to a collected order, with a shop's team: every value, and what to see after each step |
 | [Batches and expiry dates](docs/plans/BATCHES_AND_EXPIRY.md) | Which goods get a batch, why, and what is still to decide |
 | [Standards](docs/quality/STANDARDS.md) | How we stand against ISO, OWASP, WCAG and others |
 | [Moving the repositories](docs/MIGRATION.md) | What was moved in December, and what is left |
