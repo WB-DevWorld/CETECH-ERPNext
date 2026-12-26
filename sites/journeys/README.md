@@ -11,7 +11,7 @@ You need Docker, Node, pnpm, about 6 GB of disk, and a folder each with `cetech_
 ```bash
 sites/journeys/start.sh <cetech_pim> <cetech_commerce_bridge> <CETECH_Medusa>     # about 4 minutes
 docker exec -w /home/frappe/frappe-bench/sites journeys-bench \
-  ../env/bin/python -W ignore /suite/sites/journeys/journeys.py journeys.localhost # about 2 minutes
+  ../env/bin/python -W ignore /suite/sites/journeys/journeys.py journeys.localhost # 3 to 10 minutes, by how busy the machine is
 sites/journeys/start.sh --stop                                                    # throws everything away
 ```
 
@@ -55,17 +55,36 @@ docker exec journeys-bench bash -c 'kill -HUP "$(cat /tmp/journeys-web.pid)"'
 | `what_the_pack_says_is_checked_by_a_person` | Stage 1 with the AI off: a prompt of the library for its own use only; a photo and the barcode at check-in; the source text put together, corrected and checked |
 | `words_for_one_shop_and_not_the_other` | Words and ten search phrases for one shop, a copy for a second shop, a Manager's check, and what the store app is given for each shop |
 | `a_new_product_waits_for_the_delivery_set_up` | The product through the PIM; held at Medusa for want of a delivery set-up, then of a pick-up choice; the choices read from the real Medusa; it goes by itself; ordered, paid, a Delivery Note |
+| `each_shop_its_own_words_and_where_wholesale_begins` | The lantern of the journey before, in two shops at Medusa: the Matlao shop's own title, words and search phrases under its sales channel, and the row that names the channel; quantity prices, and the variant that says where wholesale begins; each company's SKU, which goes nowhere while one company sells each product; every box unticked, and the shop as it was. Read back from the real Medusa each time |
 | `the_shops_door_for_what_customers_ask` | Over HTTP, with a shop's own login: who is let in, a request written down once, another shop's number, what is missing, and where a request stands |
+| `a_shop_adds_up_what_its_customers_asked_for` | Over HTTP, with a shop's own login: one line for three customers without a name, a phone or an email; a fourth joins and the draft Material Request follows; after the buyer's submit the numbers stay; the goods come and the line says that the shop tells its customers; the shop says that it has. Then a customer who did give her name is erased by a System Manager: her request names nobody, her neighbour's is untouched |
+| `an_order_the_customer_collects` | Two orders at the real Medusa, one to collect and one to be brought; Ready to Collect, who may press it and the last day; Waiting to be collected on the store app's first page; the fulfilment the real Medusa is asked for and what it answers; the Delivery Note, which makes no second fulfilment; what Medusa answers when the store app marks the order delivered; the stock a shopper can buy after each step |
+| `a_paid_order_submits_itself` | Submit a Paid Order by Itself, ticked by a System Manager: an order paid through the payment service is submitted within five minutes; money taken by hand, an order not paid, an order from before the tick and one ERPNext refuses are left for a person, each with its reason, once; goods sold at the till after the shopper paid |
+| `a_picture_shows_the_carton` | PIM D77: a brush sold by the piece and by the carton of twelve; the page advises a picture of the carton; an Editor says which way of selling a picture shows; what other apps are given; the mark taken off again |
 | `companies_kept_apart` | Staff of one company, against another's records and reports. Needs the records of the others |
 | `the_store_does_not_answer` | A store that is down, and an answer that is lost |
 
 The buying journeys act as a buyer, a head of buying, a storekeeper and an accounts person, each with the fewest roles the work takes (`PEOPLE` in `prepare.py`). Three of them run with Buying Settings as production gets them (an order before a receipt or bill, a receipt before a bill) and put them back afterwards. What they taught about ERPNext is in [`erpnext/buying/README.md`](../../erpnext/buying/README.md).
 
-**One product from the request to the hand-over.** Five of these journeys are one product's whole cycle, each taking up the product as the one before left it: a customer asks for a product new to us, the till, what the pack says, words for one shop, the delivery set-up and the hand-over. Run together they walk one lantern. Named alone, a journey first walks those it needs, and says so. Each is done by the login whose work it is: a sales person, an Editor, a Reviewer, a PIM Manager, a buyer, an accounts person, whoever sets prices, a cashier and a System Manager. Every switch a journey ticks is unticked again when it ends, as on a shop that has not asked for it.
+**One product from the request to the hand-over.** Five of these journeys are one product's whole cycle, each taking up the product as the one before left it: a customer asks for a product new to us, the till, what the pack says, words for one shop, the delivery set-up and the hand-over. Run together they walk one lantern. Named alone, a journey first walks those it needs, and says so. `each_shop_its_own_words_and_where_wholesale_begins` takes up the same lantern after them. Each is done by the login whose work it is: a sales person, an Editor, a Reviewer, a PIM Manager, a buyer, an accounts person, whoever sets prices, a cashier and a System Manager. Every switch a journey ticks is unticked again when it ends, as on a shop that has not asked for it.
 
 They were first walked on 26 December 2026, with both apps as they stood that morning, unreleased. What they found is in the [launch readiness](../../docs/status/LAUNCH_READINESS.md). One line of `the_shops_door_for_what_customers_ask` is not as it should be until the store app is repaired: a Medusa shop that is paid for several companies cannot be given the company its customers' requests are for.
 
+**The second walk** was done later on 26 December 2026, with both apps as they stood in their folders by then, unreleased: `each_shop_its_own_words_and_where_wholesale_begins`, `a_shop_adds_up_what_its_customers_asked_for`, `an_order_the_customer_collects`, `a_paid_order_submits_itself` and `a_picture_shows_the_carton`, 47 checks, and one more line in the buying journey for the Warehouse Type of the place where goods wait. What a real Medusa 2.24.3 answered is in the [launch readiness](../../docs/status/LAUNCH_READINESS.md). A full run then had 233 checks, and two lines of it are not as they should be until the store app is repaired: the one above, and one of `an_order_the_customer_collects`. When Medusa refuses the mark that an order was collected, the store app tells staff to mark it in Medusa by hand "and then say It arrived"; a change that was refused stands at Needs Attention, where It arrived is neither offered nor taken. What does work is **Try again now**, which reads the order first and sends nothing a second time.
+
+Two more things the second walk met, which are no faults of a journey. ERPNext takes a Sales Order for goods that are not on the shelf, so a paid order whose goods were sold at the till meanwhile is submitted by the store app like any other, and only its Delivery Note is refused. And `a_shop_adds_up_what_its_customers_asked_for` comes in by the second shop's door as long as the Medusa shop's own cannot be opened (the line above); its first line names the login it came in by.
+
 **Not walked:** anything an AI provider does (the practice system has no key and no stand-in: reading photos and papers, suggestions, words written by AI), the note under the bell for whoever wrote a request down (no worker runs here), the screens of both apps in a browser, the hourly rounds by the clock (the journeys call them), a pack of several pieces or a product with versions through this cycle, WooCommerce shops, the storefronts themselves, real Paystack, printing, email leaving the system (one journey sees ERPNext's email to the person who asked for goods waiting in the queue), a Request for Quotation sent to a supplier, goods bought in another currency, the daily jobs by the clock (the journey calls the re-order job itself), and rights as they stand on production.
+
+**Not walked of the second round:**
+
+- Pictures refined by AI (PIM D78). It needs an AI provider that changes a picture, and the practice system has neither a key nor a stand-in.
+- The company's own SKU beside each seller at Medusa (`sku` in `cetech_sellers`). The practice shop has one company selling each product (Several Sellers is off), and a several-sellers set-up was not built for it. The journey sees that nothing is sent.
+- A line without names through the Medusa shop's own door. The journey tries that door first and takes the second shop's when the connection cannot be saved.
+- An order that passed its last day to collect, and the collection steps of a WooCommerce shop and the Delivery Engine.
+- The other reasons a paid order is left for a person: a draft that a person changed, a part refund, a card charged in another currency, goods of two companies with one payment, a payment that Paystack itself does not agree with, and any order of a WooCommerce shop.
+- The store app refusing a warehouse of the type Receiving as a shop's shelf. On 26 December it still took one; the type is set by [`erpnext/buying`](../../erpnext/buying/README.md), and the store app's part was being added that day.
+- Four things that were being repaired or added in the apps while this walk was done, and were not in their folders yet: a delivery wish for one sales channel, and wishes told without the hold box; a shop taking its line back with `quantity: 0`; the Delivery Engine's own last day to collect; goods bought at the market no longer counted as coming.
 
 ## The files
 
@@ -80,7 +99,7 @@ They were first walked on 26 December 2026, with both apps as they stood that mo
 
 Both scripts that write refuse a site without `allow_tests`. The keys in these files are the made-up ones of Medusa's own test workflow.
 
-## Six things that cost time
+## Things that cost time
 
 - ERPNext adds the Sales Channel to its documents in the background. Without a worker nothing can be booked, so `prepare.py` runs one until the work is done.
 - A Medusa shop sells every product of the companies it sells for. The PIM's list of places does not take one out; **Not Sold On** does.
@@ -88,3 +107,7 @@ Both scripts that write refuse a site without `allow_tests`. The keys in these f
 - A customer without a Customer Group is charged tax on top of the shelf price at the till.
 - A web server that started before the apps changed answers 500 with `ImportError` for what is new in them, while the same call made by a journey itself works. Have it read the code again, as above.
 - A journey that needs a record another journey left makes it itself when run alone. The journeys of the one product do so by walking those before them.
+- The journeys sell more than they take in, and leave orders that hold goods. After a few runs on one system Medusa refuses the first basket ("insufficient_inventory", HTTP 400) and four journeys stop there. A run now fills the shelves first, where a shopper can buy fewer than half of what the goods began with, and says so in its first line.
+- No worker runs here. Work the store app hands to a worker (a paid order's submit, for one) waits in the queue for ever, so a journey takes the job off the queue and does it itself, as the worker would.
+- The store app's first page leaves out a group that holds nothing. A journey that reads "Waiting to be collected" must take "not there" for none.
+- ERPNext refuses a Delivery Note for want of stock, and never a Sales Order. A journey that expects a submit to be refused for goods that are gone waits in vain.
