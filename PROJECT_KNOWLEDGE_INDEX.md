@@ -95,6 +95,7 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 | [Page check](sites/page_check/README.md) | The staff pages in a real browser, on every suite image |
 | [Journeys](sites/journeys/README.md) | Whole orders, a day at the till, buying, one product from a customer's request to the hand-over, an order the customer collects and more, with a real Medusa, into the books |
 | [WooCommerce journeys](sites/woo_journeys/README.md) | A product from the PIM to a real WooCommerce shop, a guest's order back into the books, payment references, cancel, refund, a changed order, the same order twice, a shop that is down |
+| [A second copy of a shop's orders](sites/shop_orders_copy/README.md) | Orders, refunds, customers and coupons of a WooCommerce shop read with a Read key into private files, with counts and sums to check; for before a shop's orders are removed |
 | [Walks](sites/journeys/walk/README.md) | What a member of staff meets on the way, in a real browser: found by words, presses counted, a picture after each; the owner's tests C and G |
 | [Launch readiness](docs/status/LAUNCH_READINESS.md) | What of our part is proven, how, and what is open |
 | [The product cycle](docs/status/PRODUCT_CYCLE.md) | One product from a customer's request to the hand-over: what does each step, its switch, how far it is proven, and what waits on whom |

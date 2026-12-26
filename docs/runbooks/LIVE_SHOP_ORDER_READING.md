@@ -40,7 +40,7 @@ A record that production lacks for this (an account, a sales channel) is made on
 
 1. **The key.** At the live shop's admin, as an administrator who stays: WooCommerce, Settings, Advanced, REST API, **Add key**. Permissions **Read**. **Generate API key** shows a Consumer key and a Consumer secret once.
 2. **Into ERPNext.** The owner pastes both into the connection's **Consumer Key** and **Consumer Secret** himself, saves, and presses **Test the connection**. The key is written nowhere else: not in a chat, a message, a file or a repository.
-3. **The shop's front door.** If the test is answered by a challenge page in place of the shop, the owner makes one exception at the service that guards the shop: for production's outgoing address alone, and for the shop's WooCommerce API addresses alone. Whoever reaches production gives him that address privately. It is written in no repository.
+3. **The shop's front door.** If the test is answered by a challenge page in place of the shop, the owner makes one exception at the service that guards the shop: for production's two outgoing addresses alone, and for the shop's WooCommerce API addresses alone. Production calls out from one address when a person presses a button and from another for the timed reading; both need it. Whoever reaches production gives him the two privately. They are written in no repository.
 
 **You should see** after step 2 or 3: **Test the connection** says Works, and the connection notes the shop's WooCommerce version and its currency.
 
@@ -52,7 +52,7 @@ By whoever reaches production, on the connection, under Orders:
 2. Tick **Read Orders Every Hour** and **Read Orders Every Five Minutes**. A draft is made only for an order placed after this moment.
 3. After the next round, read **What the Last Reading Found**.
 
-**You should see:** a count of orders read, and no sentence that the reading stopped. The first order placed at the shop after the tick is on **Orders and Shops** within about ten minutes, with a draft Sales Order whose total is the shop's total to the pesewa.
+**You should see:** a count of orders read, and no sentence that the reading stopped. The button in step 2 tried only the first of production's two addresses; this first timed reading is what shows that the second is let through, and that production's timed jobs reach the internet at all. The first order placed at the shop after the tick is on **Orders and Shops** within about ten minutes, with a draft Sales Order whose total is the shop's total to the pesewa.
 
 Then one small real order, which the owner authorises, is followed from the checkout to its draft, its Sales Order and its Delivery Note.
 
@@ -89,4 +89,21 @@ Reported on 26 December 2026 and not confirmed here: the shop may be restarted l
 3. After the restart, press **Test the connection**. A key belongs to a user of the shop, so the key is made under an administrator who stays.
 4. Each product keeps its SKU.
 5. **Only Orders Placed From** is the day of the restart.
-6. ERPNext is no copy of the shop's old orders: production has never read one. What the shop must keep of them (unfinished orders, payments that may be refunded, the years the accounts need) is kept by the shop's own backup before the restart.
+6. What is kept of the shop's old orders first is the next part.
+
+## Before any order is removed at the live shop
+
+The owner, 26 December 2026: a full backup of the shop's orders comes first, and nothing is removed at the live shop without his separate yes. ERPNext is no copy of the shop's old orders: production has never read one.
+
+| # | What is kept | Who | How it is checked |
+| --- | --- | --- | --- |
+| 1 | The shop whole: its database and its files | Whoever restarts the shop, with the host's own tools | Brought back once into an empty WordPress that is not on the internet. Its number of orders is the live shop's |
+| 2 | A second copy of orders, refunds, customers and coupons, by [`sites/shop_orders_copy`](../../sites/shop_orders_copy/README.md) | The owner, or whoever he names, with a Read key he types himself | It ends with "Every count agrees". `--check` says the copy is whole. Two months of its sums equal the shop's own report |
+| 3 | No order is left unfinished: processing, on hold or waiting for payment | Shop staff: each is delivered, or cancelled with the customer told | A second copy made right before the restart shows none in those states, or each one left is known by name |
+| 4 | Payments that may still be refunded or returned, with their payment references | The accountant, from `orders.csv` of the copy | The owner names the days a customer may still return goods. Every paid order of those days has its reference |
+| 5 | The orders of the years the accounts and the tax law ask for | The accountant, who names the years | `orders.csv` and `order_lines.csv` lie with the books of those years |
+| 6 | Wholesale customers and their groups; the wholesale plugin's own price lists | The copy keeps the accounts with their groups. The price lists are the plugin's own export, by the shop's team | A wholesale customer picked at random is found in `customers.jsonl` with the group |
+| 7 | Deliveries still on their way | The Delivery Engine's team | Its own list for the open orders of row 3 |
+| 8 | Two private places for rows 1 and 2 | The owner | `--check` says whole in each place |
+
+Only then the owner is asked for his separate yes.
