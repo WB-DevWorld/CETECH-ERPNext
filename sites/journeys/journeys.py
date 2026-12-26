@@ -1246,6 +1246,94 @@ def pim_settings(values):
     keep()
 
 
+# PIM Settings with which the PIM also writes a pack's number of pieces to the units of an Item it made (D77).
+PIM_WRITES_UNITS = {**PIM_MAKES_ITEMS, "write_item_units": 1}
+
+
+def units_of(code):
+    """The Item's table of units as ERPNext holds it: {unit: how many of the stock unit}."""
+    rows = frappe.get_all("UOM Conversion Detail", filters={"parent": code, "parenttype": "Item"}, fields=["uom", "conversion_factor"])
+    return {row.uom: flt(row.conversion_factor) for row in rows}
+
+
+def ordered_by_the(unit, code, quantity, price):
+    """A Purchase Order for goods counted in a unit the buyer names, such as two cartons."""
+    order = frappe.get_doc({"doctype": "Purchase Order", "company": SHOP, "supplier": SUPPLIERS[0]})
+    order.append("items", {"item_code": code, "qty": quantity, "uom": unit, "rate": price, "warehouse": "Stores - CB"})
+    return order_sent(order)
+
+
+@journey
+@orders_and_receipts_first()
+def the_pim_tells_erpnext_how_many_are_in_a_carton():
+    """An Editor adds candles, the PIM makes their stock item, and she says they also come in a Carton of 24. With the
+    box in PIM Settings unticked, ERPNext hears nothing of it. A PIM Manager ticks The PIM Also Writes the Units of
+    Its Items: the carton is on the stock item, a buyer orders two cartons, and 48 candles come in. A number
+    ERPNext already holds is never changed, and a unit it does not have is never made."""
+    from cetech_pim.services import simple
+
+    title = f"Journeys candles {frappe.generate_hash(length=5)}"
+    boxes = {"primary_category": "j_tools", "no_manufacturer_model": 1, "owning_business": SHOP}
+    words = {"short_description": "Plain white candles.", "long_description": "Each burns for eight hours."}
+    with a_pim_manager_sets(**PIM_MAKES_ITEMS):
+        with as_the("editor"):
+            product = simple.add_product(title, "j_tool")["name"]
+            simple.save(product, {"product": boxes, "text": words, "details": {"j_material": "Wax"}})
+            simple.add_versions(product, [{"values": {}, "erp_item": "", "label": ""}], "1 piece")
+            added = simple.add_pack(product, "Carton of 24", 24, pack_unit="Carton")
+            keep()
+            page = simple.product(product).get("item_units")
+    code = frappe.db.get_value("PIM SKU", {"product_model": product}, "erp_item")
+    seen = (added["added"], added["failed"], units_of(code), page)
+    check(seen == (1, [], {"Nos": 1}, None), "an Editor adds candles, the PIM makes their stock item, and she adds a Carton of 24. The box for units is unticked, as everywhere today: the pack is kept in the PIM, ERPNext's stock item knows only single pieces, and the page says nothing of it", seen)
+    told = refused_to("buyer", lambda: ordered_by_the("Carton", code, 2, 240))
+    check("conversion factor" in told.lower(), "a buyer cannot order these candles by the carton: ERPNext does not know how many are in one", told[:110])
+
+    told = refused_to("editor", lambda: pim_settings(PIM_WRITES_UNITS))
+    check(bool(told), "an Editor may not tick the box herself", told[:80])
+    with a_pim_manager_sets(**PIM_WRITES_UNITS):
+        with as_the("reviewer"):
+            page = simple.product(product)["item_units"]
+        told = refused_to("reviewer", lambda: simple.tell_item_units(product))
+        seen = (len(page["lines"]), "does not know yet that one Carton is 24 Nos" in page["lines"][0], "A PIM Manager can tell ERPNext" in page["lines"][-1], page["can_tell"], "Only a PIM Manager" in told, units_of(code))
+        check(seen == (2, True, True, False, True, {"Nos": 1}), "a PIM Manager ticks The PIM Also Writes the Units of Its Items. The pack was saved before, so nothing is written yet: the product's page says that ERPNext does not know the carton, and a Reviewer, who may not have the PIM make stock items, is told whom to ask", (page["lines"], told[:60]))
+        with as_the("editor"):
+            page = simple.tell_item_units(product).get("item_units")
+            keep()
+        said = [words for words in frappe.get_all("Comment", filters={"reference_doctype": "Item", "reference_name": code, "comment_type": "Info"}, pluck="content") if "PIM" in words]
+        seen = (units_of(code), page, ["one Carton is 24 Nos" in frappe.utils.strip_html(words) for words in said])
+        check(seen == ({"Nos": 1, "Carton": 24}, {"lines": [], "can_tell": False}, [True]), "the Editor presses Tell ERPNext about these packs: the stock item now says that one Carton is 24, a line on it says where that came from, and the page has nothing left to say", seen)
+
+        with as_the("editor"):
+            pallet = simple.add_pack(product, "Pallet of 480", 480, pack_unit="Pallet")
+            again = simple.add_pack(product, "Small carton of 12", 12, pack_unit="Carton")
+            keep()
+        seen = (pallet["added"], again["added"], ["already sold as Carton of 24" in row["message"] for row in again["failed"]], units_of(code))
+        check(seen == (1, 0, [True], {"Nos": 1, "Carton": 24, "Pallet": 480}), "with the box ticked, the Pallet of 480 she adds next is on the stock item as soon as it is saved. A second carton with another number is refused: ERPNext keeps one number for one unit of a stock item", (seen, [row["message"][:110] for row in again["failed"]]))
+
+        # Whoever looks after stock items in ERPNext wrote a number of their own on this one.
+        item = frappe.get_doc("Item", code)
+        item.append("uoms", {"uom": "Box", "conversion_factor": 10})
+        item.save()
+        keep()
+        with as_the("editor"):
+            box = simple.add_pack(product, "Box of 12", 12, pack_unit="Box")
+            drum = simple.add_pack(product, "Drum of 6", 6, pack_unit="Drum")
+            keep()
+            page = simple.product(product)["item_units"]
+        lines = sorted(page["lines"])
+        seen = (box["added"], drum["added"], units_of(code).get("Box"), "Drum" in units_of(code), frappe.db.exists("UOM", "Drum"), len(lines), "ERPNext says one Box is 10 Nos, and this pack has 12. The PIM changed nothing in ERPNext" in lines[0], "ERPNext has no unit called Drum" in lines[1], page["can_tell"])
+        check(seen == (1, 1, 10, False, None, 2, True, True, False), "ERPNext already says that a Box of these is 10. Her Box of 12 is kept in the PIM and ERPNext's number is left alone: the page says both numbers and who decides. ERPNext has no unit Drum, and the PIM makes none: the page names it and says who adds it", lines)
+
+        order = ordered_by_the("Carton", code, 2, 240)
+        line = order.items[0]
+        receipt = received(order, 2)
+        seen = ((line.uom, flt(line.conversion_factor), flt(line.stock_qty), flt(line.stock_uom_rate)), flt(receipt.items[0].stock_qty), shelf(code, RECEIVING))
+        check(seen == (("Carton", 24, 48, 10), 48, 48), "now the buyer orders two cartons at 240.00 each: ERPNext counts 48 candles at 10.00 a piece, and 48 come into Goods Received, To Check", seen)
+    seen = (frappe.db.get_single_value("PIM Settings", "write_item_units", cache=False), units_of(code))
+    check(seen == (0, {"Nos": 1, "Carton": 24, "Pallet": 480, "Box": 10}), "the box is unticked again, as everywhere today. What was written stays on the stock item: the PIM takes nothing back", seen)
+
+
 @journey
 @walk()
 def a_customer_asks_for_a_product_new_to_us():
