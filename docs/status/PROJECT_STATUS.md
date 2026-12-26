@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 05:26 Ghana time (UTC).** Other teams' repositories last read: 05:23.
+**Last update: 26 Dec 2026, 05:56 Ghana time (UTC).** Other teams' repositories last read: 05:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 26 Dec, 05:26 |
+| Work | State, 26 Dec, 05:56 |
 |---|---|
 | Opening of the shops | See the launch status |
 | The opening version: PIM 0.34.0, Bridge 0.28.1 | Released; full tests (2,604, none failed) and a rehearsal on a copy of production passed ([PR 185](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/185), draft). On no server yet. Staging as soon as signing in to the shared server works again and 10 GB are free; no new time yet |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **26 Dec, 05:56.** Second round of the product cycle work is merged (PIM pull request 132, Bridge 146), every new function switched off, on no server and in no release yet. No other change.
 - **26 Dec, 05:26.** Second round of the product cycle work is in open pull requests (PIM 132, Bridge 146), not merged: request lines from the shops, Ready to Collect, each shop's words, company SKUs, a picture for each selling unit. Follow-up answers posted on issues 202, 205, 206 and 157. Staging still waits for the sign-in to the shared server.
 - **26 Dec, 04:27.** The first part of the product cycle work is merged (PIM pull request 131, Bridge 145), every new function switched off, on no server. The storefront, Matlao and POII teams agreed to our answers on issues 206, 202 and 157 and asked a few small things, which are being answered.
 - **26 Dec, 03:56.** Answered all seven teams on the owner's product cycle brief, on issues [200](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/200) to [206](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/206) and 157: shops send their customers' requests to one address of ours, the company SKU, a shop's own words, where wholesale begins, ready to collect, and delivery set-ups. The first part is in pull requests (PIM 131 and Bridge 145, open; CETECH-ERPNext 207 merged), switched off, on no server. Confirmed on [issue 285](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/issues/285) which of the Bridge's two sending switches production has.
