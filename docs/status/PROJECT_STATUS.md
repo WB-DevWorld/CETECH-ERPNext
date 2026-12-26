@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 14:56 Ghana time (UTC).** Other teams' repositories last read: 14:53.
+**Last update: 26 Dec 2026, 15:23 Ghana time (UTC).** Other teams' repositories last read: 15:20.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,9 +15,9 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 26 Dec, 14:56 |
+| Work | State, 26 Dec, 15:23 |
 |---|---|
-| Opening of the shops | See the launch status |
+| Opening of the shops | **May move** (the owner, 26 Dec). No production update from us on Sunday 27 December; the new date is not set |
 | The opening version: PIM 0.38.0, Bridge 0.32.0 | Released 26 Dec, after the owner decided that the shops open with our latest version. Rehearsed clean on a copy of production; full tests on the built image running. Not on staging yet, not on production |
 | Trade prices for business customers | A read-only preview ([Bridge PR 122](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/122)), merged. The staging trial waits for Medusa: 29 December at the earliest ([its issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64)) |
 | Picture store: smaller pictures, the mark "made with AI", pictures of past orders | [Bridge PR 118](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/118), merged for the next version |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **26 Dec, 15:23.** **The opening may move.** The owner told us today that the date may move so that the way our staff work is right first. Our side makes no production update on Sunday 27 December, and the new date is not set. Told to Medusa, Matlao and the Delivery Engine on their issues, with the question whether a later opening hurts anything on their side. Staging goes on: the final pair goes there today, and the walk with the CETECH shop's team on 29 December stays.
 - **26 Dec, 14:56.** **The final pair for the opening is released: PIM 0.38.0 with Bridge 0.32.0.** Rehearsed clean on a copy of production (60 checks; the upgrade sent nothing); its full tests on the built image are running. It goes on staging in our next turn on the shared server, announced on AccessLobby issue 367. Medusa read Bridge 0.32.0 against the version it runs on production and found nothing that it refuses while the new functions are off ([its issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95)).
 - **26 Dec, 14:26.** The final pair for the opening is being cut: release pull requests for PIM 0.38.0 and Bridge 0.32.0 are open and their tests run (by the launch thread's page). Answered Medusa on [its issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95): six functions stay off on production until its half is live, and a paid order is not submitted by itself there on Monday. The storefront team walked its staging shop after our first round: all ten products pass. A walk of the product cycle on staging is agreed with it for Tuesday 29 December, once two conditions hold.
 - **26 Dec, 13:51.** Timed jobs run on our staging since 13:44. The first round sent 16 changes to staging Medusa, none refused (by the launch thread); other teams may walk against our staging. Regular order reading is not on there yet, and the door for customers' requests is still off. PIM 0.37.0 with Bridge 0.31.1 was rehearsed on a copy of production: 60 checks passed, the upgrade itself sent nothing to a shop.
