@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **26 Dec, 23:01.** For the teams that share staging: ERPNext's turn started at 23:00 UTC. Please wait for the line 'done' here or on the shared issue before the next turn.
 - **26 Dec, 23:01.** 23:00 UTC: staging update to PIM 0.39.1 with store app 0.33.0 started (CETECH-ERPNext pull request 242) after a full backup. Checks follow; not yet verified.
 - **26 Dec, 22:57.** 22:57 UTC: test run of the new image (PIM 0.39.1, store app 0.33.0) finished, Integration run 52011756413. All 3,643 tests passed (16 skipped) and all 12 staff pages opened. The run is red for one limit: our shared page files weigh 61 KB, the limit is 60 KB. The limit is not changed; the files are made lighter in the next release. Staging is being prepared for this version; production waits for a green run.
 - **26 Dec, 22:32.** 22:32 UTC: other teams' repositories read, nothing new for us. On staging since 22:22: stock staff may read a customer's address (reading only, read back). The full test run of the new image is still running.
