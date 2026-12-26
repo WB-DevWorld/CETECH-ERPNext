@@ -697,10 +697,7 @@ def sent_back(receipt, bill, pieces):
     """Damaged pieces go back to the supplier: the storekeeper's return, and the accounts person's debit note for them."""
     from erpnext.controllers.sales_and_purchase_return import make_return_doc
 
-    with as_the("storekeeper"):
-        back = make_return_doc("Purchase Receipt", receipt.name)
-        back.items[0].update({"qty": 0, "received_qty": -pieces, "rejected_qty": -pieces})
-        submitted(back)
+    back = returned(receipt, pieces)
     with as_the("accounts"):
         note = make_return_doc("Purchase Invoice", bill.name)
         note.set("items", [line for line in note.items if line.purchase_receipt == receipt.name])
@@ -708,6 +705,16 @@ def sent_back(receipt, bill, pieces):
         note.update({"bill_no": f"J-{frappe.generate_hash(length=8)}", "bill_date": today()})
         submitted(note)
     return back, note
+
+
+def returned(receipt, pieces):
+    """The storekeeper sends damaged pieces of a receipt back to the supplier. The order then waits for them again."""
+    from erpnext.controllers.sales_and_purchase_return import make_return_doc
+
+    with as_the("storekeeper"):
+        back = make_return_doc("Purchase Receipt", receipt.name)
+        back.items[0].update({"qty": 0, "received_qty": -pieces, "rejected_qty": -pieces})
+        return submitted(back)
 
 
 @journey
@@ -993,6 +1000,161 @@ def landed_cost(receipt, **costs):
         voucher.append("taxes", {"description": what, "expense_account": "Expenses Included In Valuation - CB", "amount": amount})
     voucher.get_items_from_purchase_receipts()
     return submitted(voucher)
+
+
+# What customers ask for
+# ----------------------
+
+
+ASK = "Bridge Customer Request"
+ON_A_REQUEST, ARRIVED, TOLD = "On a Material Request", "Arrived, tell the customer", "Customer told"
+WAITS_FOR_PRODUCT, CLOSED = "Waits for the product to be added", "Closed without goods"
+
+
+def asks(**values):
+    """A sales person writes down what a customer asked for and could not get. The request, as it then stands."""
+    asked = {"doctype": ASK, "customer_name": "Ama Test", "phone": "0200000000", "company": SHOP, "warehouse": "Stores - CB"}
+    with as_the("sales"):
+        name = frappe.get_doc({**asked, **values}).insert().name
+        keep()
+    return frappe.get_doc(ASK, name)
+
+
+def stands(request):
+    return frappe.db.get_value(ASK, request.name, "status")
+
+
+def asked_on(name):
+    """What a Material Request asks for, row by row, and whether it is still a draft."""
+    rows = frappe.get_all("Material Request Item", filters={"parent": name}, fields=["item_code", "stock_qty", "warehouse"], order_by="idx")
+    return frappe.db.get_value("Material Request", name, "docstatus") == 0, [(row.item_code, flt(row.stock_qty)) for row in rows]
+
+
+def round_of_the_minute():
+    """What the scheduler does every minute for goods that came in. The requests it marked as arrived."""
+    from cetech_commerce_bridge import customer_requests
+
+    marked = customer_requests.look_at_arrivals()
+    keep()
+    return marked
+
+
+def to_tell(name="sales"):
+    """How many customers Orders and Shops shows this person under Customers to tell."""
+    from cetech_commerce_bridge import simple
+
+    with as_the(name):
+        groups = simple.home()["groups"]
+    return next((group["count"] for group in groups if group["key"] == "tell"), 0)  # the line is not shown for none
+
+
+def nothing_is_coming(code):
+    """An earlier run that stopped half-way left requests, Material Requests or orders for these goods. They are
+    closed, so that nothing counts as asked for or on its way, and none are left on the shelf."""
+    from cetech_commerce_bridge import customer_requests
+
+    waiting = {"item": code, "status": ("not in", (TOLD, CLOSED))}
+    for name in frappe.get_all(ASK, filters=waiting, pluck="name"):
+        customer_requests.close_without_goods(name, "Left by an earlier run of the journeys")
+    for name in requests_for(code):
+        request = frappe.get_doc("Material Request", name)
+        if request.status in ("Pending", "Partially Ordered"):
+            request.update_status("Stopped")
+    lines = frappe.get_all("Purchase Order Item", filters={"item_code": code, "docstatus": 1}, pluck="parent")
+    for name in frappe.get_all("Purchase Order", filters={"name": ("in", lines), "status": ("like", "To %")}, pluck="name"):
+        frappe.get_doc("Purchase Order", name).update_status("Closed")
+    keep()
+    empty(code)
+
+
+def ordered_for(request, supplier, price):
+    """The buyer makes a Purchase Order from a Material Request, for the one supplier, and sends it."""
+    from erpnext.stock.doctype.material_request.material_request import make_purchase_order
+
+    with as_the("buyer"):
+        order = make_purchase_order(request.name)
+        order.supplier = supplier
+        for line in order.items:
+            line.rate = price
+    return order_sent(order)
+
+
+@journey
+@orders_and_receipts_first()
+def a_customer_asks_for_goods_we_have_none_of():
+    """Two customers ask for kettles, which we sell and have none of. Their requests share one draft Material
+    Request; one of the two changes his mind. The buyer orders, one kettle comes broken, and the customer is told
+    only when all of hers stand on the shelf of the shop she wants them at."""
+    from cetech_commerce_bridge import customer_requests
+
+    code = "J-KETTLE"
+    nothing_is_coming(code)
+    first = asks(item=code, quantity=3)
+    draft_, rows = asked_on(first.material_request)
+    seen = (first.status, draft_, rows)
+    check(seen == (ON_A_REQUEST, True, [(code, 3)]), "a sales person writes down that a customer wants three kettles: On a Material Request, a draft for three", seen)
+    with as_the("sales"):
+        free = {row["warehouse"]: row["pieces"] for row in customer_requests.where_is_it(code, SHOP)}
+    check(set(free.values()) == {0} and "Stores - CB" in free, "the form says where they are free to sell: in none of the company's shops and stores", free)
+    second = asks(item=code, quantity=2, customer_name="Kofi Test", phone=None, email="kofi@example.test")
+    seen = (second.material_request == first.material_request, asked_on(first.material_request)[1])
+    check(seen == (True, [(code, 5)]), "a second customer wants two: the same draft now asks for five", seen)
+    told = refused_to("sales", lambda: customer_requests.close_without_goods(second.name, " "))
+    check("why" in told, "to close a request without saying why is refused", told[:70])
+    with as_the("sales"):
+        said = customer_requests.close_without_goods(second.name, "He bought one elsewhere")["said"]
+        keep()
+    seen = (stands(second), asked_on(first.material_request)[1])
+    check(seen == (CLOSED, [(code, 3)]), "he no longer wants them: closed with the reason, and his two are off the draft", said)
+
+    with as_the("buyer"):
+        drafts = frappe.get_list("Material Request", filters={"docstatus": 0, "material_request_type": "Purchase", "company": SHOP}, pluck="name", limit=0)
+        request = frappe.get_doc("Material Request", first.material_request)
+        request.submit()
+        keep()
+    check(request.name in drafts and request.status == "Pending", "the buyer finds the draft among the Material Requests, checks it and submits it", request.status)
+    third = asks(item=code, quantity=1, customer_name="Esi Test")
+    other = third.material_request
+    seen = (other != request.name, asked_on(other), asked_on(request.name))
+    check(seen == (True, (True, [(code, 1)]), (False, [(code, 3)])), "a customer who asks after that starts a new draft: the submitted request is not changed", seen)
+    with as_the("sales"):
+        said = customer_requests.close_without_goods(third.name, "Written down twice")["said"]
+        keep()
+    check(not frappe.db.exists("Material Request", other), "that request is closed again: its draft held nothing else, and is gone", said)
+
+    order = ordered_for(request, SUPPLIERS[0], 50)
+    request.reload()
+    check((request.status, flt(order.total)) == ("Ordered", 150), "the buyer orders three from a supplier: the Material Request says Ordered", request.status)
+    before = to_tell()
+    part_one = received(order, 3, damaged=1)
+    seen = (round_of_the_minute(), stands(first), shelf(code, RECEIVING), shelf(code, DAMAGED))
+    check(seen == ([], ON_A_REQUEST, 2, 1), "three arrive, one of them broken: two wait to be moved to the shop, and nobody is told", seen)
+    to_the_shelf(code, 2)
+    seen = (round_of_the_minute(), stands(first), shelf(code))
+    check(seen == ([], ON_A_REQUEST, 2), "two on the shop's shelf are too few for a customer who wants three: still nobody is told", seen)
+    order.reload()
+    waits = (order.status, flt(order.per_received))
+    returned(part_one, 1)
+    order.reload()
+    seen = (waits, (order.status, flt(order.per_received, 0)), shelf(code, DAMAGED))
+    check(seen == (("To Bill", 100), ("To Receive and Bill", 67), 0), "ERPNext counts the broken one as received. Only when the storekeeper sends it back does the order wait for one again", seen)
+    received(order, 1)
+    to_the_shelf(code, 1)
+    seen = (round_of_the_minute(), stands(first), to_tell() - before)
+    check(seen == ([first.name], ARRIVED, 1), "the supplier brings another: within the minute the request says Arrived, and Orders and Shops shows one more customer to tell", seen)
+    with as_the("sales"):
+        customer_requests.customer_told(first.name)
+        keep()
+    first.reload()
+    seen = (first.status, first.told_by, bool(first.told_on), to_tell() - before)
+    check(seen == (TOLD, login("sales"), True, 0), "the sales person tells her and presses Customer Told: the request keeps who and when", seen)
+    told = refused_to("sales", lambda: customer_requests.customer_told(first.name))
+    check("goods are here" in told, "Customer Told a second time is refused", told[:90])
+    open_shift()
+    sale = till_sale({code: 3}, {"Cash": 450})
+    order.reload()
+    seen = (sale.status, shelf(code), order.status)
+    check(seen == ("Paid", 0, "To Bill"), "she comes and buys the three at the till: none are left, and the order is received in full", seen)
 
 
 @journey
