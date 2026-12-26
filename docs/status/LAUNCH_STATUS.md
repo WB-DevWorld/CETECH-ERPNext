@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 10:12 Ghana time (UTC).** Other teams' repositories are read every half hour. Opening: planned for Monday 28 December 2026.
+**Last update: 26 Dec 2026, 10:16 Ghana time (UTC).** Other teams' repositories are read every half hour. Opening: planned for Monday 28 December 2026.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **26 Dec, 10:16.** Other teams' repositories read. The image of PIM 0.37.0 with Bridge 0.31.1 is built; its full tests are running.
 - **26 Dec, 10:12.** Bridge 0.31.1 is tagged (the repaired test, and two small changes that are off or words only). Its image with PIM 0.37.0 is being built, then tested in full.
 - **26 Dec, 09:49.** The failing test of the 0.37.0 with 0.31.0 image is understood: the test itself was wrong about a unit that another test had changed; the code that staff and shops use is right. Its repair is being checked; Bridge 0.31.1 follows.
 - **26 Dec, 09:32.** Other teams' repositories read. The second test run of the 0.37.0 with 0.31.0 image is under way.
