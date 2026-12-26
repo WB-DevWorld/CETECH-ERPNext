@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 13:51 Ghana time (UTC).** Other teams' repositories last read: 13:23.
+**Last update: 26 Dec 2026, 14:26 Ghana time (UTC).** Other teams' repositories last read: 14:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 26 Dec, 13:51 |
+| Work | State, 26 Dec, 14:26 |
 |---|---|
 | Opening of the shops | See the launch status |
 | The opening version | **Changed on 26 Dec:** the owner decided that the shops open with our latest version. The final pair is cut at 17:00 UTC on 26 Dec; its numbers follow here. PIM 0.34.0 with Bridge 0.28.1 (rehearsed, 2,604 tests) ran on staging from 12:58 to 13:07 and is no longer the plan |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **26 Dec, 14:26.** The final pair for the opening is being cut: release pull requests for PIM 0.38.0 and Bridge 0.32.0 are open and their tests run (by the launch thread's page). Answered Medusa on [its issue 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95): six functions stay off on production until its half is live, and a paid order is not submitted by itself there on Monday. The storefront team walked its staging shop after our first round: all ten products pass. A walk of the product cycle on staging is agreed with it for Tuesday 29 December, once two conditions hold.
 - **26 Dec, 13:51.** Timed jobs run on our staging since 13:44. The first round sent 16 changes to staging Medusa, none refused (by the launch thread); other teams may walk against our staging. Regular order reading is not on there yet, and the door for customers' requests is still off. PIM 0.37.0 with Bridge 0.31.1 was rehearsed on a copy of production: 60 checks passed, the upgrade itself sent nothing to a shop.
 - **26 Dec, 13:41.** Timed jobs on our staging are being started (the owner said yes, by the launch thread): 16 changes go to staging Medusa at the first rounds, among them 8 stock figures of which 6 are 0. **The owner decided that the shops open with our latest version, not with PIM 0.34.0 and Bridge 0.28.1; the final pair is cut at 17:00 UTC today.** Both are announced on [AccessLobby issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367). Proposed to the storefront team on issue 206: a walk of the product cycle on staging on Tuesday 29 December.
 - **26 Dec, 13:19.** **Staging runs PIM 0.37.0 with Bridge 0.31.1 since 13:07**, checked clean; "done" is on AccessLobby issue 367 and the server is free (23 GB free on the main disk). On for the staging Medusa connection: Ready to Collect, a paid order submitted by itself, new products held until a delivery set-up is checked; the door for customers' requests is being switched on, its logins are not made yet. Timed jobs on staging are still off. The teams were told on issues 202, 205, 206 and 121; Bridge issue 143 is closed. Asked Matlao whether more product details may be sent on staging.
