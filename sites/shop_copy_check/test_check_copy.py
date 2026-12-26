@@ -31,7 +31,8 @@ class StandIn:
         self.robots = "User-agent: *\nDisallow: /\n"
         self.namespaces = ["wp/v2", "wc/v3", "wc/store/v1", "theme/v1"]
         self.count, self.changed, self.gone, self.pictures_at = 250, {}, set(), None
-        self.challenge = self.closed_to_visitors = False
+        self.challenge = self.closed_to_visitors = self.index_closed = self.password_page = self.files_closed = False
+        self.described = {}
         self.no_picture = set()
         self.slow_for = self.asked = 0
         self.front_goes_to = None
@@ -52,7 +53,8 @@ class StandIn:
             "permalink": f"{self.address}/product/{number}/",
             "prices": {"price": price, "regular_price": price, "sale_price": price, "currency_code": "GHS", "currency_minor_unit": 2},
             "images": [] if number in self.no_picture else [{"src": f"{self.pictures_at or self.address}/wp-content/uploads/p{number}.png"}],
-            "categories": [{"id": 5}], "variations": [],
+            "categories": [{"id": 5}], "variations": [], "description": self.described.get(number, "<p>A hammer.</p>"),
+            "meta_data": [{"id": 1, "key": "_shown_when_shared", "value": f"{self.pictures_at or self.address}/wp-content/uploads/p{number}.png"}],
         }  # fmt: skip
 
     def numbers(self):
@@ -93,6 +95,12 @@ def handler_for(shop):
             path = parts.path[len(shop.prefix):] or "/"
             if shop.challenge:
                 return self._send(403, "<html><title>Just a moment...</title></html>", {"cf-mitigated": "challenge"}, "text/html")
+            closed_here = not path.startswith(("/wp-json/", "/wp-content/")) or (shop.files_closed and path.startswith("/wp-content/"))
+            if shop.password_page and closed_here and path != "/robots.txt":
+                if asked.get("password-protected") != "login":
+                    return self._send(302, "", {"Location": shop.address + "/?password-protected=login"}, "text/html")
+                return self._send(200, "<html><head><meta name='robots' content='noindex' /></head><body><form method='post'>"
+                                       "<input type='password' name='pwd' /></form></body></html>", kind="text/html")  # fmt: skip
             if path == "/":
                 if shop.front_goes_to:
                     return self._send(302, "", {"Location": shop.front_goes_to}, "text/html")
@@ -106,6 +114,8 @@ def handler_for(shop):
             if path.startswith("/wp-content/uploads/"):
                 return self._send(200, PICTURE, kind="image/png")
             if path == "/wp-json/":
+                if shop.index_closed:
+                    return self._send(401, {"code": "rest_not_logged_in"})
                 mine = shop.says_it_is or shop.address
                 return self._send(200, {"name": "Stand-in", "url": mine, "home": mine, "namespaces": shop.namespaces})
             if shop.closed_to_visitors and path.startswith("/wp-json/wc/store/"):
@@ -155,6 +165,9 @@ def handler_for(shop):
                         rows = [dict(shop.product(int(n)), price="45.00", regular_price="45.00", sale_price="", variations=[])
                                 for n in asked["include"].split(",") if int(n) in shop.numbers()]  # fmt: skip
                         return self._send(200, rows)
+                    if "page" in asked:
+                        numbers = shop.numbers()[(int(asked["page"]) - 1) * 10: int(asked["page"]) * 10]
+                        return self._send(200, [shop.product(n) for n in numbers], {"X-WP-Total": str(len(shop.numbers()))})
                     return self._send(200, [{"id": 250}], {"X-WP-Total": str(len(shop.numbers()))})
                 if what == "orders":
                     rows = [] if "after" in asked else [dict(shop.orders[-1], number=str(shop.orders[-1]["id"]))]
@@ -193,7 +206,7 @@ class TwoShops(unittest.TestCase):
         code, text = self.check("--copied-at", "2026-12-27T15:00:00")
         self.assertEqual(code, 0, text)
         self.assertNotIn("WRONG  ", text.replace("0 WRONG", ""))
-        for fine in ("A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "C1", "C2", "C3", "C4", "C6"):
+        for fine in ("A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "B4", "B5", "B6", "C1", "C2", "C3", "C4", "C6"):
             self.assertIn("fine", self.line(text, fine), fine)
         self.assertIn("50 products", self.line(text, "B4"))
         self.assertIn("LOOK", self.line(text, "C5"))
@@ -441,6 +454,69 @@ class TwoShops(unittest.TestCase):
         self.copy.closed_to_visitors = True
         code, text = self.check()
         self.assertIn("Only the shop's sign-in page came", self.line(text, "A4"))
+
+    def test_a_copy_whose_pages_ask_for_a_password(self):
+        self.copy.password_page = self.copy.closed_to_visitors = self.copy.index_closed = True
+        code, text = self.check()
+        self.assertEqual(code, 0, text)
+        self.assertIn("asks for a password, whatever is asked for", self.line(text, "A1"))
+        self.assertIn("Asked with its key, the shop says this is its own address", self.line(text, "A2"))
+        self.assertIn("fine", self.line(text, "A3"))
+        for code_ in ("A4", "A5"):
+            self.assertIn("password page", self.line(text, code_))
+        for fine in ("B2", "B3", "B4", "B5", "B6", "C1", "C2", "C4"):
+            self.assertIn("fine", self.line(text, fine), text)
+        self.assertEqual(self.copy.keyed_asked[0], "system_status")
+        self.copy.files_closed = True
+        code, text = self.check()
+        self.assertEqual(code, 0, text)
+        self.assertIn("a visitor is not given it", self.line(text, "B5"))
+        code, text = self.check("--no-key", key=None)
+        self.assertIn("NOT RUN", self.line(text, "A2"))
+        self.assertIn("With a key the shop itself is asked", self.line(text, "A2"))
+        self.assertFalse(self.copy.keyed_asked[len(self.copy.keyed_asked):])
+
+    def test_a_closed_index_and_a_shop_that_is_not_the_copy(self):
+        self.copy.index_closed, self.copy.says_it_is = True, self.live.address
+        code, text = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("LIVE shop's", self.line(text, "A2"))
+        self.assertEqual(self.copy.keyed_asked, ["system_status"])
+        self.assertIn("NOT RUN", self.line(text, "C1"))
+        self.copy.says_it_is, self.copy.keyed_asked = None, []
+        code, text = self.check(key="ck_another_shops_key")
+        self.assertEqual(code, 0, text)
+        self.assertIn("the shop refused the key", self.line(text, "A2"))
+        self.assertEqual(self.copy.keyed_asked, [])
+        self.assertIn("NOT RUN", self.line(text, "C1"))
+
+    def test_an_open_shop_with_a_sign_in_box_on_its_pages_is_not_closed(self):
+        self.copy.front = "<html><head><meta name='robots' content='noindex' /></head><body><input type='password' name='pwd'>Shop</body></html>"
+        code, text = self.check()
+        self.assertEqual(code, 0, text)
+        for fine in ("A1", "A4", "A5"):
+            self.assertIn("fine", self.line(text, fine))
+
+    def test_the_live_address_in_the_copys_own_data(self):
+        live = self.live.address
+        self.copy.described = {1: f"<p>See <a href='{live}/product/2/'>the other hammer</a>.</p>", 2: f"<img src='{live.replace('http://', 'http://www.')}/a.png'>"}
+        code, text = self.check()
+        self.assertEqual(code, 0, text)
+        self.assertIn("LOOK", self.line(text, "B6"))
+        self.assertIn("2 of 50 products (in: description): products 1, 2", self.line(text, "B6"))
+        self.assertNotIn("the other hammer", text)
+        self.copy.described, self.copy.pictures_at = {}, live
+        code, text = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("50 of 50 products have their page or their pictures at the LIVE shop's address", self.line(text, "B6"))
+        code, text = self.check("--no-key", key=None)
+        self.assertIn("NOT RUN", self.line(text, "B6"))
+
+    def test_the_data_is_searched_when_the_live_shop_could_not_be_compared(self):
+        self.live.challenge = True
+        self.copy.described = {3: f"<a href='{self.live.address}/'>our shop</a>"}
+        code, text = self.check("--sample", "2")
+        self.assertIn("1 of 20 products (in: description): products 3", self.line(text, "B6"))
 
     def walk(self, *lines, har=False, live=True):
         """What --called says about a walk, and how often each shop was asked meanwhile."""
