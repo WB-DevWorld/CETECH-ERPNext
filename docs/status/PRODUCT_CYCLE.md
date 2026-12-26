@@ -9,7 +9,7 @@ What the owner asked for on 26 December 2026: one product, from the moment a cus
 - **Walked**: done from end to end on the practice system ([`sites/journeys`](../../sites/journeys/README.md)), as the staff who do it, with a real Medusa and ERPNext's own books.
 - **On staging** and **on production**: said only when it was put there and looked at there.
 
-**State on 26 December 2026.** Everything on this page is built and in main of its repository, except the one piece named under "Waits for the owner's merge". It was released that day as PIM 0.37.0 and Commerce Bridge 0.31.0, which are for staging first; the two pieces under "Added after the walk" came after those releases and are unreleased. **Walked:** 233 of 233 checks in 29 journeys, with both apps exactly as they stand on their main branches since that day's merges (PIM `58accb4`, Commerce Bridge `d75b1a7`). **On staging: nothing. On production: nothing.** Staging could not be reached that day.
+**State on 26 December 2026.** Everything on this page is built and in main of its repository, except the one piece named under "Waits for the owner's merge". It was released that day as PIM 0.37.0 and Commerce Bridge 0.31.0, which are for staging first. The test run of their image then failed in one of the store app's tests: the test leaned on a unit that the other app's tests had made differently, and nothing in the product was wrong. With that test repaired, Commerce Bridge 0.31.1 was released the same day; it also holds the two pieces under "Added after the walk", and it is the version for staging. Its image had not passed its test run when this was written. One repair came after 0.31.1 and is unreleased: the last line of "What walking it found". **Walked:** 254 of 254 checks in 31 journeys, on a practice system built afresh after the releases, with PIM 0.37.0 (`249e963`) and the Commerce Bridge's main after 0.31.0 (`08d14b8`) with the one repair that walk led to (its pull request 153). The walk before it, on the mains as they stood before the releases (PIM `58accb4`, Commerce Bridge `d75b1a7`), had 233 of 233 in 29 journeys. **On staging: nothing. On production: nothing.** Staging could not be reached that day.
 
 Every new function starts off, or acts only when a person uses it. With every new box left as it is, a shop is sent exactly what it was sent before.
 
@@ -46,13 +46,14 @@ Each of these was found by doing the step at a real system, not by a test of its
 - A quantity price left open before the last one holds again where a later one ends, so more pieces cost more each. It is sent as the rules mean it and counted for staff. Found by the storefront team's own walk.
 - A receipt line cannot be changed from cartons to pieces, and a part of a carton is refused. What works: take the whole carton in, then move broken pieces aside. Not repaired: it is ERPNext's rule, and the buying page says so.
 - A replacement piece cannot be received until the broken one is returned. ERPNext's rule as well.
+- For an order nobody collects, staff are told to cancel the Sales Order and then the order at the shop. Once they had, the store order asked them to "Cancel or change the Sales Order", which was cancelled already. It now says so, and names what is left: a payment if one was booked, then Dealt With by Hand. Found by the third walk.
 
 ## Added after the walk
 
-Two pieces came from the other teams' answers after the walk and after the releases. Both are built and in main of the Commerce Bridge, unreleased, tried by their own tests on a bench, and **not walked**.
+Two pieces came from the other teams' answers after the second walk and after the releases. Both are built and in main of the Commerce Bridge, and go out with Commerce Bridge 0.31.1. The second is **walked** since the third walk; the first is tried by its own tests on a bench only.
 
 - **An order past a last day that the Delivery Engine named says "ask the shop before putting the goods back."** The engine's day is read once, and its team wrote that staff at the shop can keep a ready pick-up longer afterwards (issue 205 of this repository). Words only. Following a moved day is not built.
-- **A shop can finish a line whose last pieces never come.** A line an online shop adds up for its own customers is marked as arrived only when all its pieces are here. Where the last pieces came broken and nobody sends new ones, the shop may have served its customers from the rest. Its call `told` is now also taken for such a line once its goods are ordered and some have come into its warehouse. Asked by the storefront team after its own walk (issue 206 of this repository); tried with real goods receipts on a bench, not at a shop.
+- **A shop can finish a line whose last pieces never come.** A line an online shop adds up for its own customers is marked as arrived only when all its pieces are here. Where the last pieces came broken and nobody sends new ones, the shop may have served its customers from the rest. Its call `told` is now also taken for such a line once its goods are ordered and some have come into its warehouse. Asked by the storefront team after its own walk (issue 206 of this repository). Walked on the practice system by both ways of buying: through a Purchase Order of which three of five came, and with goods bought at the market, where the buyer is told on the Material Request. The storefront team walked it on its own system too.
 
 ## Not proven
 
@@ -60,7 +61,8 @@ Two pieces came from the other teams' answers after the walk and after the relea
 - A real AI provider: reading the pack, writing words, refining pictures. All three were tried against stand-ins only.
 - A real Delivery Engine, for an order the customer collects at a WooCommerce shop.
 - Medusa letting the store app's key mark a fulfilment delivered: it answered 403 (issue 204 of this repository). Until then staff mark it in Medusa and press Try again now.
-- An order past its last day to collect; the company's SKU beside each seller at Medusa; a shop's line taken back; a shop's line finished after only part of its goods came.
+- The company's SKU beside each seller at Medusa: the practice shop has one company selling each product.
+- An order past a last day that the Delivery Engine named, and a day that staff at the shop moved later. An order past a last day the store app counts is walked, at the Medusa shop, with the days written back by the journey: the clock itself is not walked.
 - Real staff doing each step without help.
 
 ## Waits for the owner's merge
@@ -73,7 +75,7 @@ Who approves a purchase and from what amount. Which goods are inspected when the
 
 ## Waits for other teams
 
-- Medusa's team: the key's right to mark a fulfilment delivered (issue 204 of this repository).
-- The Delivery Engine's team: a package that holds its last day to collect (`collect_by`) on its staging shop. It then walks one pick-up order through all four steps with us, and asks for Commerce Bridge 0.31.0 on our staging first (issue 205 of this repository).
+- Medusa's team: the key's right to mark a fulfilment delivered. Its team answered on 26 December that the repair is built and goes in after the opening, and writes on issue 204 of this repository when it is on its staging. Until then staff mark it in Medusa and press Try again now, as the walks did.
+- The Delivery Engine's team: a package that holds its last day to collect (`collect_by`) on its staging shop. It then walks one pick-up order through all four steps with us, and asks for the released Commerce Bridge on our staging first, which is 0.31.1 or later (issue 205 of this repository).
 - The shops' teams: building against the door for customers' requests, and reading each shop's own words, the delivery wish and where wholesale begins.
 - The Delivery Engine's team: a staging engine that records pick-ups, to walk one order through its four steps.

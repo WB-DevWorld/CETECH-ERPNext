@@ -1995,6 +1995,154 @@ def a_shop_adds_up_what_its_customers_asked_for():
         keep()
 
 
+def on_the_draft(name, code):
+    """How many of these goods a Material Request asks for while it is a draft: nought when it asks for none, is
+    no longer a draft, or is gone."""
+    return flt(frappe.db.get_value("Material Request Item", {"parent": name, "item_code": code, "docstatus": 0}, "stock_qty"))
+
+
+def said_on(doctype, name):
+    """What the store app wrote on a record for a person, oldest first, in plain words."""
+    about = {"reference_doctype": doctype, "reference_name": name, "comment_type": "Comment"}
+    return [frappe.utils.strip_html(words) for words in frappe.get_all("Comment", filters=about, pluck="content", order_by="creation")]
+
+
+@journey
+@orders_and_receipts_first()
+def a_shops_line_ends_another_way():
+    """Three lines an online shop added up for its own customers, which do not end as planned. The first is taken back
+    with quantity 0 while its kettles are still on a draft. The second is ordered, and only three of its five kettles
+    come at first: the shop serves its customers from those and finishes the line itself, and the two that come later
+    are stock like any other. For the third no order is made: three kettles are bought at the market, the shop finishes
+    the line, and the buyer is told on the Material Request, which still asks for them."""
+    from cetech_commerce_bridge import customer_requests
+
+    code = "J-KETTLE"
+    nothing_is_coming(code)
+    to_ring = to_tell()
+    with a_shops_door() as (shop, code_of):
+        number = f"line_{frappe.generate_hash(length=8)}"
+        line = {"request_id": number, "sku": code_of(code), "missing": "sold_out", "quantity": 4, "customers": 3}
+        first = at_the_door(shop, **line)
+        frappe.db.rollback()  # to see what the web server wrote
+        request = frappe.get_doc(ASK, first[1]["reference"]) if first[0] == 200 else frappe._dict()
+        draft_of_it, took = request.material_request, {"received": True, "reference": request.name}
+        seen = (first[0], request.status, on_the_draft(draft_of_it, code))
+        check(seen == (200, ON_A_REQUEST, 4), "an online shop sends one line for three customers who want four kettles: they join a draft Material Request", seen)
+        hers = f"ask_{frappe.generate_hash(length=8)}"
+        named = at_the_door(shop, request_id=hers, customer_name="Efua Named", phone="0200000003", sku=code_of("J-GLOVE"), quantity=1)
+        not_the_shops = at_the_door(shop, request_id=hers, quantity=0)
+        back = at_the_door(shop, **{**line, "quantity": 0})
+        again = at_the_door(shop, **{**line, "quantity": 0})
+        never_sent = at_the_door(shop, request_id=f"{number}_x", quantity=0)
+        frappe.db.rollback()
+        request.reload()
+        seen = (back, again[1], request.status, on_the_draft(draft_of_it, code), at_the_door(shop, "status", request_id=number), never_sent[0], "has sent no line with that request_id" in str(never_sent[1]))
+        right = ((200, {**took, "changed": True}), {**took, "changed": False, "why": "finished"}, CLOSED, 0, (200, {"status": "closed"}), 417, True)
+        check(seen == right, "none of the three wants a kettle any more, and the shop sends the line again with quantity 0: the line is closed without goods, its four kettles are off the draft, and the shop reads closed. Sent once more it is answered finished, and a number never sent is refused in words", (seen, request.closed_why, never_sent[1]))
+        stands_as = frappe.db.get_value(ASK, named[1]["reference"], "status") if named[0] == 200 else None
+        seen = (named[0], not_the_shops[0], "names a customer: CETECH's staff close it" in str(not_the_shops[1]), stands_as not in (None, CLOSED))
+        check(seen == (200, 417, True, True), "a request the shop sent with a customer's name is not the shop's to take back: quantity 0 is refused in words, and the request stands for CETECH's staff", not_the_shops)
+        if named[0] == 200:
+            with as_the("sales"):
+                customer_requests.close_without_goods(named[1]["reference"], "Written down for the journeys")
+                keep()
+
+        number = f"line_{frappe.generate_hash(length=8)}"
+        line = {"request_id": number, "sku": code_of(code), "missing": "sold_out", "quantity": 5, "customers": 4}
+        first = at_the_door(shop, **line)
+        frappe.db.rollback()
+        request = frappe.get_doc(ASK, first[1]["reference"]) if first[0] == 200 else frappe._dict()
+        with as_the("buyer"):
+            wanted = frappe.get_doc("Material Request", request.material_request)
+            wanted.submit()
+            keep()
+        too_late = at_the_door(shop, **{**line, "quantity": 0})
+        early = at_the_door(shop, "told", request_id=number)
+        frappe.db.rollback()
+        request.reload()
+        seen = (too_late[1], request.status, early[0], "ordered and none of them has come yet" in str(early[1]))
+        right = ({"received": True, "reference": request.name, "changed": False, "why": "ordered"}, ON_A_REQUEST, 417, True)
+        check(seen == right, "a second line, five kettles for four customers, and the buyer submits its Material Request. Taken back now, the shop is answered changed false, why ordered, and the line stays. It cannot say that its customers are told while no kettle has come", (too_late[1], early[1]))
+
+        order = ordered_for(wanted, SUPPLIERS[0], 50)
+        received(order, 3)
+        to_the_shelf(code, 3)
+        marked = round_of_the_minute()
+        request.reload()
+        where = at_the_door(shop, "status", request_id=number)
+        seen = (request.name in (marked or []), request.status, where[0], (where[1] or {}).get("status"), shelf(code))
+        check(seen == (False, ON_A_REQUEST, 200, "on_order", 3), "the buyer orders five and the supplier sends three: they are checked and moved to the shelf. The line is not marked as arrived, because not all of its kettles are here, and the shop still reads on order", (marked, where))
+
+        done = at_the_door(shop, "told", request_id=number)
+        again = at_the_door(shop, "told", request_id=number)
+        frappe.db.rollback()
+        request.reload()
+        note = " ".join(said_on(ASK, request.name))
+        seen = (done, again, request.status, request.told_by, "although not all 5 pieces of this line had come: 3 are free at Stores - CB now" in note, to_tell() - to_ring)
+        right = ((200, {"status": "told"}), (200, {"status": "told"}), TOLD, login(shop), True, 0)
+        check(seen == right, "the shop serves its customers from the three and says that they are told: the line is finished, with the shop's login, and says that not all five had come and that three are free. Said again it answers the same, and nobody here is given anyone to tell", (seen, note[-260:]))
+        for_the_buyer = [words for words in said_on("Material Request", wanted.name) if "finished this line" in words]
+        seen = (for_the_buyer, tuple(flt(pieces) for pieces in frappe.db.get_value("Purchase Order Item", {"parent": order.name, "item_code": code}, ["qty", "received_qty"])), customer_requests.coming_pieces(code, SHOP))
+        check(seen == ([], (5, 3), 2), "the Material Request asks for nothing more, all five are on the Purchase Order, so it gets no comment. The two kettles the supplier still owes stay on that order, and ERPNext counts them as on order", seen)
+
+        after = asks(item=code, quantity=4, customer_name="Yaw Next")
+        seen = (after.status, after.material_request not in (None, wanted.name), on_the_draft(after.material_request, code))
+        check(seen == (ON_A_REQUEST, True, 2), "the next customer wants four kettles: the two that are still on order count for him, and only two more are asked for, on a new draft", seen)
+        with as_the("sales"):
+            customer_requests.close_without_goods(after.name, "Written down for the journeys")
+            keep()
+        received(order, 2)
+        to_the_shelf(code, 2)
+        marked = round_of_the_minute()
+        request.reload()
+        later = asks(item=code, quantity=2, customer_name="Adwoa Later")
+        seen = (request.name in (marked or []), request.status, shelf(code), later.status)
+        check(seen == (False, TOLD, 5, "In stock, tell the customer"), "the last two kettles come a week later: the finished line stays finished, nobody is rung for it, and the five on the shelf are stock like any other, which the next customer is told at once", (marked, later.status))
+        with as_the("sales"):
+            customer_requests.close_without_goods(later.name, "Written down for the journeys")
+            keep()
+
+        nothing_is_coming(code)  # the kettles of the line before are written off: we have none again
+        number = f"line_{frappe.generate_hash(length=8)}"
+        line = {"request_id": number, "sku": code_of(code), "missing": "sold_out", "quantity": 5, "customers": 2}
+        first = at_the_door(shop, **line)
+        frappe.db.rollback()
+        request = frappe.get_doc(ASK, first[1]["reference"]) if first[0] == 200 else frappe._dict()
+        with as_the("buyer"):
+            wanted = frappe.get_doc("Material Request", request.material_request)
+            wanted.submit()
+            keep()
+        with as_the("accounts"):
+            bill = cash_bill(MARKET, code, 3, 40)
+            bill.insert()
+            keep()
+        inspected(bill)
+        with as_the("accounts"):
+            bill.reload()
+            bill.submit()
+            keep()
+        marked = round_of_the_minute()
+        done = at_the_door(shop, "told", request_id=number)
+        frappe.db.rollback()
+        request.reload()
+        for_the_buyer = [words for words in said_on("Material Request", wanted.name) if "finished this line before all its goods had come" in words]
+        said = " ".join(for_the_buyer)
+        seen = (request.name in (marked or []), shelf(code), done, request.status, len(for_the_buyer), "5 of J-KETTLE are still asked for here" in said, "stop it (the button Stop)" in said, customer_requests.coming_pieces(code, SHOP))
+        right = (False, 3, (200, {"status": "told"}), TOLD, 1, True, True, 0)
+        check(seen == right, "a third line of five, and no order is made: three kettles are bought at the market for cash, and the shop serves its customers from them and finishes the line. This time the Material Request still asks for all five, so the buyer is told there, once: the shop finished the line, stop it if nothing more is to be bought. The store app no longer counts its kettles as on the way", (seen, said))
+        with as_the("buyer"):
+            frappe.get_doc("Material Request", wanted.name).update_status("Stopped")
+            keep()
+
+    after = asks(item=code, quantity=4, customer_name="Yaw Next")
+    seen = (frappe.db.get_value("Material Request", wanted.name, "status"), after.status, after.material_request not in (None, wanted.name), on_the_draft(after.material_request, code))
+    check(seen == ("Stopped", ON_A_REQUEST, True, 4), "the buyer stops that Material Request, as its comment says. The next customer wants four kettles, with three on the shelf: all four are asked for afresh, on a new draft", seen)
+    with as_the("sales"):
+        customer_requests.close_without_goods(after.name, "Written down for the journeys")
+        keep()
+
+
 # Orders the customer collects, and paid orders that submit themselves
 # ---------------------------------------------------------------------
 
@@ -2197,6 +2345,140 @@ def an_order_the_customer_collects():
             stands = collection.standing(store_order(collects["id"]))
         seen = (medusa.levels(code), shelf("J-GLOVE") - on_shelf, hers.name in waiting_to_be_collected()[0], "handed over" in stands["words"])
         check(seen == ((stocked - 3, held, offered - 3), -3, False, True), "the goods have left the shelf and the Sales Orders let go of them: the same can be bought, and the order no longer waits to be collected", seen)
+    seen = frappe.db.get_value("Bridge Store Connection", STORE, ["days_kept_for_collection", "tell_store_ready_to_collect"])
+    check(seen == (0, 0), "the two boxes on the connection are as they were", seen)
+
+
+def collected_at_medusa(order_id):
+    """The mark that an order was collected, seen through at the real Medusa. Where Medusa refuses the store app's
+    key the mark, shop staff mark it there by hand and a PIM Manager presses Try again now, as the line on the
+    send list says. Where the change stands in the end, how far Medusa says the order has got, and how the change
+    stood first."""
+    from cetech_commerce_bridge.sending import outbox
+
+    collected = next((row for row in told_the_store(order_id) if row.operation == "order.pickup.collected"), None)
+    if not collected:
+        return None, medusa.parcels(order_id)[0], None
+    first = (collected.status, collected.last_error_code)
+    if first == ("Needs Attention", "http_403"):
+        medusa.staff(f"orders/{order_id}/fulfillments/{medusa.parcels(order_id)[1][0]['id']}/mark-as-delivered", "POST", {})
+        with as_the("manager"):
+            outbox.try_again(collected.name, "Marked as picked up in Medusa")
+            keep()
+        send()
+    return told_the_store(order_id, "order.pickup.collected")[0].status, medusa.parcels(order_id)[0], first
+
+
+@journey
+def an_order_past_its_last_day_to_collect():
+    """Two shoppers each order a glove to collect, and both orders are made ready at a shop that keeps goods two
+    days. The days go by and nobody comes. Nothing happens by itself. One customer comes late after all and is
+    handed her glove. The other never comes: a sales person cancels the Sales Order and is told what to do at the
+    shop, shop staff do it at the real Medusa, the glove can be bought again, and the order is settled by hand."""
+    from cetech_commerce_bridge import collection, simple
+    from cetech_commerce_bridge.woocommerce.orders import deal_with
+    from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
+    from frappe.utils import add_to_date, format_date, now_datetime
+
+    def first_page():
+        """Waiting to be collected, as a sales person sees it: each row's order, label and reason, the count and the note."""
+        with as_the("sales"):
+            group = next((group for group in simple.home()["groups"] if group["key"] == "collect"), None) or {"rows": [], "count": 0}
+        return [(row["name"], row["state"]["label"], row.get("why")) for row in group["rows"]], group["count"], group.get("note") or ""
+
+    a_checked_delivery_set_up()
+    code = sku("J-GLOVE")
+    send_stock()
+    stocked, held, offered = medusa.levels(code)
+    on_shelf, waited = shelf("J-GLOVE"), first_page()[1]
+    comes_late, never_comes = (medusa.order([(code, 1)], delivery="Pick up") for _ in range(2))
+    read_orders()
+    late, never = store_order(comes_late["id"]), store_order(never_comes["id"])
+    with a_system_manager_sets(days_kept_for_collection=2, tell_store_ready_to_collect=1):
+        with as_the("sales"):
+            for order in (late, never):
+                frappe.get_doc("Sales Order", order.sales_order).submit()
+            keep()
+            for order in (late, never):
+                collection.ready_to_collect(order.name)
+            keep()
+        send()
+        send_stock()
+        rows, count, _note = first_page()
+        labels = {name: label for name, label, _why in rows}
+        by = f"Collect by {format_date(add_days(today(), 2), 'd MMM yyyy')}"
+        seen = (count - waited, labels.get(late.name), labels.get(never.name), [medusa.parcels(order["id"])[0] for order in (comes_late, never_comes)], medusa.levels(code))
+        right = (2, by, by, ["fulfilled", "fulfilled"], (stocked - 2, held, offered - 2))
+        check(seen == right, "two shoppers each order a glove to collect, and both orders are made ready at a shop that keeps goods two days: both wait with their last day, and the real Medusa holds a fulfilment for each", seen)
+
+        # The days go by. A journey cannot wait for them, so it writes both orders back, as if they had: one made
+        # ready five days ago, with its last day three days ago, the other three days ago, with its last day yesterday.
+        for order, ago in ((never, 5), (late, 3)):
+            frappe.db.set_value("Bridge Store Order", order.name, {"ready_to_collect_on": add_to_date(now_datetime(), days=-ago), "collect_by": add_days(today(), 2 - ago)})
+        keep()
+        rows, count, note = first_page()
+        place = {name: index for index, (name, _label, _why) in enumerate(rows)}
+        ours = [(label, why) for name, label, why in rows if name in (never.name, late.name)]
+        days = [format_date(add_days(today(), 2 - ago), "d MMM yyyy") for ago in (5, 3)]
+        seen = (place.get(never.name, 99) < place.get(late.name, -1), ours, "past their last day to collect" in note)
+        right = (True, [("Past its last day", f"Past its last day to collect, {day}.") for day in days], True)
+        check(seen == right, "the days go by and nobody comes (the journey writes both orders back, as if they had): Orders and Shops puts both first, the one that is late longest before the other, each named Past its last day with that day, and counts them in its note", (seen, note))
+        with as_the("sales"):
+            stands, buttons = collection.standing(store_order(never_comes["id"])), offered_on_its_page(never.name)
+        words = stands["words"] or ""
+        seen = (stands["late"], stands["waits"], "that day has passed. Nothing happens by itself: phone the customer, then decide what becomes of the order." in words, "ask the shop" in words, "not_ready_after_all" in buttons)
+        check(seen == (True, True, True, False, True), "the order's own page says that its last day has passed and what to do: phone the customer, then decide. It does not say to ask the shop, because this shop's last day is counted here", words)
+
+        round_of_the_minute()
+        round_of_five_minutes()
+        read_orders()
+        send()
+        send_stock()
+        kept = [(state, len(found), found[0].get("canceled_at") if found else "none") for state, found in (medusa.parcels(order["id"]) for order in (comes_late, never_comes))]
+        seen = ([frappe.db.get_value("Sales Order", order.sales_order, "docstatus") for order in (late, never)], kept, first_page()[1] - waited, shelf("J-GLOVE") - on_shelf, medusa.levels(code))
+        right = ([1, 1], [("fulfilled", 1, None)] * 2, 2, 0, (stocked - 2, held, offered - 2))
+        check(seen == right, "nothing happens by itself: after the rounds of the minute and of five minutes, a reading of the orders, the send list and the stock figures, both Sales Orders stand, both orders still wait, Medusa keeps both fulfilments, and both gloves are still on our shelf and held", seen)
+
+        with as_the("sales"):
+            handed = submitted(make_delivery_note(late.sales_order))
+        send()
+        change, state, first = collected_at_medusa(comes_late["id"])
+        with as_the("sales"):
+            stands = collection.standing(store_order(comes_late["id"]))
+        seen = (handed.docstatus, change, state, late.name in {name for name, _label, _why in first_page()[0]}, "handed over" in (stands["words"] or ""))
+        check(seen == (1, "Sent", "delivered", False, True), "one customer comes a day late after all: her Delivery Note is submitted like any other, Medusa shows her order as collected, and it no longer waits", (first, seen))
+
+        told = refused_to("sales", lambda: frappe.get_doc("Sales Order", never.sales_order).cancel())
+        keep()
+        words = (said_on("Bridge Store Order", never.name) or [""])[-1]
+        with as_the("sales"):
+            stands = collection.standing(store_order(never_comes["id"]))
+        state, found = medusa.parcels(never_comes["id"])
+        seen = (told, "has now been cancelled. Nothing was changed at the shop." in words, "in Medusa, cancel that fulfilment of the order first" in words, never.name in {name for name, _label, _why in first_page()[0]}, "cancelled or closed, so there is nothing to hand over" in (stands["words"] or ""), state, found[0].get("canceled_at") if found else "none")
+        right = ("", True, True, False, True, "fulfilled", None)
+        check(seen == right, "the other customer never comes, and the sales person cancels the Sales Order: the store order says in words what to do at the shop, the order no longer waits to be collected, and nothing is cancelled at Medusa on a guess", words)
+        send_stock()
+        seen = (shelf("J-GLOVE") - on_shelf, medusa.levels(code))
+        check(seen == (-1, (stocked - 1, held, offered - 1)), "her glove was never handed over: it is free on our shelf again, and the store app's next figure lets a shopper buy it", seen)
+
+        medusa.staff(f"orders/{never_comes['id']}/fulfillments/{found[0]['id']}/cancel", "POST", {})
+        medusa.staff(f"orders/{never_comes['id']}/cancel", "POST", {})
+        read_orders()
+        send()
+        send_stock()
+        at_the_shop = medusa.staff(f"orders/{never_comes['id']}", fields="id,status")["order"]["status"]
+        after = store_order(never_comes["id"])
+        with as_the("sales"):
+            buttons = offered_on_its_page(after.name)
+        words = after.problem or ""
+        seen = (at_the_shop, medusa.levels(code), after.intake_state, "is already cancelled, so nothing is left to cancel here" in words, "Cancel or change the Sales Order" in words, "deal_with" in buttons)
+        right = ("canceled", (stocked - 1, held, offered - 1), PERSON, True, False, True)
+        check(seen == right, "shop staff do at the real Medusa what the store order said, the fulfilment first and then the order, and Medusa lets them. The next reading finds the order cancelled there, and the store order asks for nothing that is done already: its Sales Order is cancelled, a payment is seen to if one was booked, then Dealt With by Hand. One glove fewer can be bought than at the start, the one that was collected", (seen, words))
+        with as_the("sales"):
+            deal_with(after.name, "Never collected: Sales Order cancelled, and the order cancelled at the shop")
+            keep()
+        seen = (store_order(never_comes["id"]).intake_state, never.name in {name for name, _label, _why in first_page()[0]})
+        check(seen == ("Dealt With by Hand", False), "the sales person presses Dealt With by Hand and says what was done: the order is settled and waits for nobody", seen)
     seen = frappe.db.get_value("Bridge Store Connection", STORE, ["days_kept_for_collection", "tell_store_ready_to_collect"])
     check(seen == (0, 0), "the two boxes on the connection are as they were", seen)
 
