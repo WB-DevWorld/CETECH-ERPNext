@@ -31,18 +31,19 @@ A run prints one line for each thing looked at, `ok` or `FAIL`, with what the pa
 | `WALK_HOST`, `WALK_PASSWORD` | Another site name or password than the practice system's. |
 | `WALK_KIND` | For C: the kind of product to choose when a product is added. Without it, the first kind offered. |
 | `WALK_READY` | For C: the name of a draft whose general details are complete. See below. |
+| `WALK_SHOP` | For C: words of the shop to choose at Step 3. Without it, the first shop offered. |
 
 ## The scripts
 
 | File | What it walks | What it changes |
 |---|---|---|
 | `staff.js` | The helper: one member of staff in one browser. Sign in, find by words, press, type, choose, the browser's Back, Forward and refresh, a picture and a record after each step. | Nothing by itself |
-| `checks.js` | The lines a walk prints, and the words the walks look for: the place ("Step 2 of 4" or "Stage 2 of 5"), the way on, the way back a step, the way back to the queue. | Nothing |
+| `checks.js` | The lines a walk prints, and the words the walks look for: the place as the page says it above the step's title ("Prepare product · Step 2 of 4", and "After the four steps" for Review and publish; "Stage 2 of 5" on a site with the older page), a step's button, the way on, the way back a step, the way back to the queue, Step 3's question "Which shop are you preparing?", and the address of a step (`.../product/<name>/step-3`, `.../review`). | Nothing |
 | `go.js` | One walk from the command line, step by step. For looking at a page before a script is written for it. | Whatever you press |
-| `c_safe_movement.js` | The owner's test C, "Safe movement": an Editor adds a product by its name, saves part of step 1 without finishing it, leaves, finds it again, moves 2 > 3 > 2 > 3, refreshes, uses the browser's Back and Forward, and looks whether looking alone finished anything. | Adds one product named `QA walk C <month day time>` at every run and leaves it as a draft. |
-| `g_real_navigation.js` | The owner's test G, "Real navigation": from My Work, from filtered results and back to them, to the full form and back, by a direct link with no history, after the session is gone, as a login that may not see the product, the bell of the person who checks, and at 390 wide. | Nothing |
+| `c_safe_movement.js` | The owner's test C, "Safe movement": an Editor adds a product by its name, saves part of Step 1 without finishing it, leaves, finds it again, moves 2 > 3 > 2 > 3 and reads the address each time, answers Step 3's question with one shop, goes back and on again, refreshes, uses the browser's Back and Forward, and looks whether looking alone finished anything. | Adds one product named `QA walk C <month day time>` at every run and leaves it as a draft, with one shop chosen at Step 3 where the page takes the choice. |
+| `g_real_navigation.js` | The owner's test G, "Real navigation": from a row of My Work to the step that row names, a row that leads to Review and publish, from filtered results and back to them, to the full form and back, by a direct link with no history to the step in its address and to another step, after the session is gone, as a login that may not see the product, the bell of the person who checks, and at 390 wide. | Nothing |
 
-With `WALK_READY=<name of a draft>` test C also presses the button that finishes the general details twice in a row on that draft, and looks for one company SKU, the next step without a press in between, and what the page says about the till. That press is real: the draft gets its company SKU and cannot be used for this a second time. Give it a product made for the purpose.
+With `WALK_READY=<name of a draft>` test C also presses the button that finishes the general details twice in a row on that draft, and looks for the receipt ("General details saved. Company SKU assigned."), Step 3 without a press in between, what the page says about the till, the question which shop to prepare, and one visible way back to the general details. That press is real: the draft gets its company SKU and cannot be used for this a second time. Give it a product made for the purpose.
 
 Not walked by C yet: two people at one box, a save the server refuses, and a late answer of the AI after the shop was changed. They need a second browser at the same record, a server that can be made to refuse, and the AI switched on.
 

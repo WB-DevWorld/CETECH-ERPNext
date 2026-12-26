@@ -27,10 +27,41 @@ class TheDefaults(unittest.TestCase):
 			self.assertTrue(fp.page_of(path), path)
 			self.assertNotIn(name, fp.EVERYBODY)
 
-	def test_accounts_is_not_among_them(self):
-		# "Orders and Shops" is not open to Accounts User: a default there would strand its holders
-		self.assertNotIn("Accounts User", fp.PAGES)
-		self.assertNotIn("Accounts Manager", fp.PAGES)
+	def test_accounts_are_among_them_and_marked_as_let_in_only_with_payments(self):
+		# From the store app's release after 0.32.0 "Orders and Shops" is open to accounts, where a shop makes draft Payment Entries
+		for name in ("Accounts User", "Accounts Manager"):
+			self.assertEqual(fp.PAGES[name], QUEUE)
+			self.assertTrue(fp.needs_payments(name, QUEUE))
+			self.assertTrue(fp.needs_payments(name, " desk/store-home/ "))
+			# another page of theirs has no such condition
+			self.assertFalse(fp.needs_payments(name, TILL))
+		for name in ("Sales User", "Purchase User", "Stock User", "Stock Manager"):
+			self.assertFalse(fp.needs_payments(name, QUEUE))
+
+
+class Accounts(unittest.TestCase):
+	OPEN_FROM_0_33 = OPEN_TO | {"Accounts User", "Accounts Manager"}
+
+	def test_on_a_store_app_whose_page_is_not_open_to_accounts_the_role_is_left(self):
+		what, why = fp.decide(QUEUE, role("Accounts User"), OPEN_TO)
+		self.assertEqual(what, "left")
+		self.assertIn("not open to this role", why)
+
+	def test_where_no_shop_makes_payment_entries_the_role_is_left_and_told_why(self):
+		what, why = fp.decide(QUEUE, role("Accounts User"), self.OPEN_FROM_0_33, lacking=fp.NO_PAYMENTS)
+		self.assertEqual(what, "left")
+		self.assertIn("Make Payment Entries", why)
+		# also with --replace, and also when the page is already there: the run says so and leaves it
+		self.assertEqual(fp.decide(QUEUE, role("Accounts User", home_page="/desk/accounting"), self.OPEN_FROM_0_33, True, fp.NO_PAYMENTS)[0], "left")
+		self.assertEqual(fp.decide(QUEUE, role("Accounts Manager", home_page=QUEUE), self.OPEN_FROM_0_33, lacking=fp.NO_PAYMENTS)[0], "left")
+
+	def test_where_a_shop_makes_them_the_role_gets_the_page(self):
+		self.assertEqual(fp.decide(QUEUE, role("Accounts User"), self.OPEN_FROM_0_33), ("set", ""))
+		self.assertEqual(fp.decide(QUEUE, role("Accounts Manager", home_page=QUEUE), self.OPEN_FROM_0_33), ("right", ""))
+
+	def test_a_missing_role_or_page_is_said_before_the_payments(self):
+		self.assertEqual(fp.decide(QUEUE, None, self.OPEN_FROM_0_33, lacking=fp.NO_PAYMENTS), ("left", "the site has no such role"))
+		self.assertIn("no page store-home", fp.decide(QUEUE, role("Accounts User"), None, lacking=fp.NO_PAYMENTS)[1])
 
 
 class Addresses(unittest.TestCase):
@@ -83,10 +114,10 @@ class TypedPairs(unittest.TestCase):
 		self.assertEqual(fp.chosen(pairs, []), pairs)
 		self.assertEqual(fp.chosen(pairs, ["Till Staff", "Stock User"]), {"Till Staff": TILL, "Stock User": QUEUE})
 		with self.assertRaises(SystemExit) as refused:
-			fp.chosen(pairs, ["Accounts User"])
-		self.assertIn("Accounts User", str(refused.exception))
+			fp.chosen(pairs, ["Website Manager"])
+		self.assertIn("Website Manager", str(refused.exception))
 
-	def test_also_may_give_one_of_the_six_another_page(self):
+	def test_also_may_give_one_of_the_defaults_another_page(self):
 		site, apply, replace, back, pairs = fp.parse(["a.site", "--also", "Sales User=/desk/point-of-sale"])
 		self.assertEqual((site, apply, replace, back), ("a.site", False, False, False))
 		self.assertEqual(pairs["Sales User"], TILL)

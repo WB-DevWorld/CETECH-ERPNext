@@ -37,19 +37,42 @@ class Lines {
   }
 }
 
-// Words that may change while the page is rebuilt: "Stage 2 of 5" today, "Step 2 of 4" tomorrow.
+// The words of a product's page (PIM D81): four numbered steps, "Step 2 of 4", and after them "Review
+// and publish", which carries no number. The place is read where the page itself says it, above the
+// step's title ("Prepare product · Step 2 of 4"), and not from a row of My Work, which says the same
+// words about another product. "Stage 2 of 5" stays in the patterns so that a site which still has the
+// older page can be walked for a baseline.
+const REVIEW = 5;
 const WORDS = {
-  place: /\b(Stage|Step) (\d) of (\d)\b/i,
+  place: /Prepare product · (?:Step (\d) of (\d)|After the four steps)|\bStage (\d) of (\d)\b/i,
   onward: /(go on|continue) to /i,
   backAStep: /^Back to (Stage|Step|general|photos|pictures|a shop)/i,
   toQueue: /^(Back to|Return to) (My Work|Products|All Products)|^My Work$/i,
-  stepButton: (n) => new RegExp(`^(Stage|Step) ${n}\\b`, 'i'),
+  // A step's button says its name first and its number after it: "Prepare a shop and market Step 3 · Not started".
+  stepButton: (n) => new RegExp(`\\b(Stage|Step) ${n}\\b`, 'i'),
+  reviewButton: /^Review and publish\b/i,
+  // Step 3 asks for the shop before anything else, then for the market and language.
+  shopQuestion: /Which shop are you preparing\?/i,
+  shopChoice: /^Prepare \S/i,
+  marketQuestion: /Which market and language is this for\?/i,
+  shopChosen: /Choose another shop/i,
+  marketChosen: /Change the market or language/i,
+  finish: /^Finish general details$|General details are done/i,
+  // Where the browser's address says the same: /desk/pim-home/product/<name>/step-3, and /review.
+  address: (n) => new RegExp(`/pim-home/product/[^/]+/${n === REVIEW ? 'review' : `step-${n}`}(/|$|\\?)`),
 };
 
+// 1 to 4 for a step, 5 for "Review and publish", 0 when the screen is not a product's page.
 async function placeNow(staff) {
   const text = await staff.read(WORDS.place);
   const found = text.match(WORDS.place);
-  return found ? Number(found[2]) : 0;
+  if (!found) return 0;
+  return Number(found[1] || found[3]) || REVIEW;
 }
 
-module.exports = { Lines, WORDS, placeNow };
+// The part of the address after the site, without what follows a "?".
+function addressOf(entry) {
+  return String((entry && entry.address) || '').split('?')[0].replace(/\/$/, '');
+}
+
+module.exports = { Lines, WORDS, REVIEW, placeNow, addressOf };

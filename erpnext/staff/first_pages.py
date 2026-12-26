@@ -26,7 +26,11 @@ A desk user's Default App is not looked at by this kind of sign-in. A new ERPNex
 
 What it sets: for each role below, the Home Page `/desk/store-home`, the page that shows each person
 what waits for them. Sales User, Sales Manager, Purchase User, Purchase Manager, Stock User and Stock
-Manager are the roles of ERPNext that the page is open to.
+Manager are the roles of ERPNext that the page is open to. From the store app's release after 0.32.0 it is also open to
+Accounts User and Accounts Manager, and shows them the payments to book, but only where a shop's
+connection has Make Payment Entries ticked: without that tick the page tells an accounts login that it
+may not open the store app. So the two accounts roles are set only on a site whose page is open to
+them and where such a tick exists; anywhere else they are listed and left.
 
   --also "Role=/desk/page,Role=/desk/page"   more roles, or another page for one of the six. A till role
                                              of the site's own to the till: "Till Staff=/desk/point-of-sale"
@@ -39,8 +43,10 @@ Manager are the roles of ERPNext that the page is open to.
 A role is listed and left, and the run goes on, when:
   - the site has no such role, or it is switched off, or its holders do not work at the desk;
   - the site has no such page (a site without the store app has no `store-home`);
-  - the page is not open to the role: its holders would land on a page that refuses them. "Orders and
-    Shops" is not open to Accounts User, so that role is not among the six;
+  - the page is not open to the role: its holders would land on a page that refuses them. Up to
+    store app 0.32.0 "Orders and Shops" is not open to Accounts User or Accounts Manager;
+  - the page has nothing for the role on this site: for the two accounts roles, no shop's connection
+    has Make Payment Entries ticked;
   - a person set another Home Page (without --replace).
 A role that every signed-in person holds (All, Desk User, Guest, Administrator) is refused outright: a
 page there would be everybody's.
@@ -83,7 +89,13 @@ PAGES = {
 	"Purchase Manager": QUEUE,
 	"Stock User": QUEUE,
 	"Stock Manager": QUEUE,
+	"Accounts User": QUEUE,
+	"Accounts Manager": QUEUE,
 }
+# Roles the page lets in only where it has something for them (the store app's `books_shop_payments`):
+# role -> why its holders would be turned away on a site that lacks it.
+ONLY_WITH_PAYMENTS = ("Accounts User", "Accounts Manager")
+NO_PAYMENTS = "no shop's connection has Make Payment Entries ticked, so Orders and Shops would tell its holders that their login may not open the store app"
 # A page of the desk, named by its own name: /desk/<name of the Page>.
 PATH = re.compile(r"^/desk/([A-Za-z0-9][A-Za-z0-9_-]*)$")
 # Roles that every signed-in person holds (Frappe gives them by itself), and the two nobody is given.
@@ -148,12 +160,18 @@ def chosen(pairs, only):
 	return {role: pairs[role] for role in only}
 
 
-def decide(wanted, role, admits, replace=False):
+def needs_payments(role, wanted):
+	"""Whether this role is let into this page only where a shop makes draft Payment Entries."""
+	return role in ONLY_WITH_PAYMENTS and same(wanted, QUEUE)
+
+
+def decide(wanted, role, admits, replace=False, lacking=""):
 	"""What to do with one role.
 
 	wanted: the address. role: None when the site has no such role, else its name, home_page, disabled
 	and desk_access. admits: None when the site has no such page, else the roles the page is open to (an
-	empty set: open to everybody).
+	empty set: open to everybody). lacking: why the page would turn this role away on this site although
+	it is open to it, or "" when it would not.
 	Returns ("set", what the Home Page was before or ""), ("right", "") or ("left", why).
 	"""
 	if role is None:
@@ -166,6 +184,8 @@ def decide(wanted, role, admits, replace=False):
 		return "left", f"the site has no page {page_of(wanted)}"
 	if admits and role["name"] not in admits:
 		return "left", f"the page {page_of(wanted)} is not open to this role: its holders would land on a page that refuses them"
+	if lacking:
+		return "left", lacking
 	now = (role.get("home_page") or "").strip()
 	if same(now, wanted):
 		return "right", ""
@@ -280,6 +300,16 @@ def open_to(frappe, page):
 	return roles
 
 
+def lacking(frappe, role, path):
+	"""Why the page would turn this role away on this site although it is open to it; "" when it would not."""
+	if not needs_payments(role, path):
+		return ""
+	connection = "Bridge Store Connection"
+	if not frappe.db.exists("DocType", connection) or not frappe.db.has_column(connection, "make_payment_entries"):
+		return NO_PAYMENTS
+	return "" if frappe.db.exists(connection, {"make_payment_entries": 1}) else NO_PAYMENTS
+
+
 def write(frappe, role, path):
 	doc = frappe.get_doc("Role", role)
 	doc.home_page = path
@@ -289,7 +319,7 @@ def write(frappe, role, path):
 def set_pages(frappe, run, pairs, replace):
 	found = roles_of_the_site(frappe, pairs)
 	for role, path in pairs.items():
-		what, note = decide(path, found.get(role), open_to(frappe, page_of(path)), replace)
+		what, note = decide(path, found.get(role), open_to(frappe, page_of(path)), replace, lacking(frappe, role, path))
 		if what == "right":
 			run.ok(f"role {role}: Home Page {path}")
 		elif what == "left":
@@ -341,7 +371,7 @@ def where_people_land(frappe, run, pairs, back):
 			if back:
 				if take_back(path, found.get(role))[0] == "empty":
 					pages.pop(role, None)
-			elif decide(path, found.get(role), open_to(frappe, page_of(path)), run.adopt)[0] == "set":
+			elif decide(path, found.get(role), open_to(frappe, page_of(path)), run.adopt, lacking(frappe, role, path))[0] == "set":
 				pages[role] = path
 	portal = (frappe.db.get_single_value("Portal Settings", "default_portal_home") or "").strip()
 	elsewhere = f"{portal} (Portal Settings' Default Portal Home)" if portal else DESKTOP

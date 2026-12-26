@@ -2,16 +2,19 @@
 //
 //   WALK_ADDRESS=<address of the bench container> WALK_OUT=<private folder> node c_safe_movement.js
 //
-// An Editor adds a product by its name (a made-up one, new at every run), saves part of step 1, leaves,
-// comes back, moves 2 > 3 > 2 > 3, refreshes, uses the browser's Back and Forward, and looks whether
-// looking alone changed anything. With WALK_READY=<words of a draft whose general details are complete>
-// the button that finishes the general details is pressed twice in a row, and the company SKU is read
-// before and after a second look.
+// An Editor adds a product by its name (a made-up one, new at every run), saves part of Step 1, leaves,
+// comes back, moves 2 > 3 > 2 > 3, answers Step 3's first question (which shop), refreshes, uses the
+// browser's Back and Forward, and looks whether looking alone changed anything. The page has four
+// numbered steps and "Review and publish" after them, and the browser's address names the step
+// (/desk/pim-home/product/<name>/step-3). With WALK_READY=<words of a draft whose general details are
+// complete> the button that finishes the general details is pressed twice in a row, and the company SKU
+// is read before and after a second look. WALK_SHOP=<words of a shop> chooses that shop at Step 3;
+// without it, the first shop offered.
 //
 // Not walked here yet: two people at one box, a save the server refuses, a late answer of the AI after
 // the shop was changed. They need a second browser, a server that can be made to refuse, and the AI on.
 const { Staff } = require('./staff');
-const { Lines, WORDS, placeNow } = require('./checks');
+const { Lines, WORDS, placeNow, addressOf } = require('./checks');
 
 (async () => {
   const lines = new Lines('C. Safe movement: part of the work saved, left, resumed, 2 > 3 > 2 > 3, refresh, Back');
@@ -36,7 +39,9 @@ const { Lines, WORDS, placeNow } = require('./checks');
     const open = await editor.waitFor(WORDS.place, { kind: 'text', ms: 8000 });
     lines.check(open && (await editor.sees(name, { kind: 'text' })), 'After "Save and continue" the page of the new product is open and names it', made.headings.join(' | '), made);
     if (!open) throw new Error('The new product did not open, so the rest could not be walked.');
-    lines.check((await placeNow(editor)) === 1, 'A new product opens at step 1', await editor.read(WORDS.place), made);
+    lines.check((await placeNow(editor)) === 1, 'A new product opens at Step 1 of 4', await editor.read(WORDS.place), made);
+    const opened = await editor.look('opened');
+    lines.check(WORDS.address(1).test(addressOf(opened)), "The browser's address names the step: .../product/<name>/step-1", addressOf(opened), opened);
 
     // Part of step 1: the text of the pack, typed and saved, not checked.
     let waited = await editor.waitFor(/Write it yourself|Read the photos|Put together/i, { kind: 'button', ms: 6000 });
@@ -71,35 +76,69 @@ const { Lines, WORDS, placeNow } = require('./checks');
     const walk = [];
     for (const n of [2, 3]) {
       const entry = lines.step(await editor.press(WORDS.stepButton(n), { kind: 'button' }));
-      walk.push([n, await placeNow(editor), entry]);
+      await editor.waitFor(WORDS.place, { kind: 'text', ms: 4000 });
+      walk.push([n, await placeNow(editor), await editor.look(`step-${n}`)]);
+      if (entry.missing) lines.check(false, `The steps of the product offer Step ${n} by its number`, entry.how, entry);
     }
+    lines.check(await editor.sees(WORDS.shopQuestion, { kind: 'text' }), 'Step 3 asks first which shop is being prepared', (walk[1][2].headings || []).join(' | '), walk[1][2]);
     const back = lines.step(await editor.press(WORDS.backAStep, { kind: 'button' }));
-    walk.push([2, await placeNow(editor), back]);
-    lines.check(!back.missing, 'From step 3, one visible Back action returns to the step before', back.how, back);
+    walk.push([2, await placeNow(editor), await editor.look('back-to-2')]);
+    lines.check(!back.missing, 'From Step 3, one visible Back action returns to the step before', back.how, back);
     const on = lines.step(await editor.press(WORDS.stepButton(3), { kind: 'button' }));
-    walk.push([3, await placeNow(editor), on]);
+    await editor.waitFor(WORDS.place, { kind: 'text', ms: 4000 });
+    walk.push([3, await placeNow(editor), await editor.look('on-to-3')]);
     lines.check(walk.every(([wanted, got]) => wanted === got), 'Moving 2 > 3 > 2 > 3 shows the step asked for each time', walk.map(([wanted, got]) => `${wanted}:${got}`).join(' '), on);
-    lines.check(await editor.sees(name, { kind: 'text' }), 'At step 3 the screen still names the product without scrolling back', '', on);
+    lines.check(walk.every(([wanted, , entry]) => WORDS.address(wanted).test(addressOf(entry))), "The browser's address names the step each time", walk.map(([, , entry]) => addressOf(entry).split('/').slice(-1)[0]).join(' '), on);
+    lines.check(await editor.sees(name, { kind: 'text' }), 'At Step 3 the screen still names the product without scrolling back', '', on);
+
+    // Step 3's first question: one shop, then its market and language. Nothing is sold by answering.
+    const shops = editor.page.getByRole('button', { name: WORDS.shopChoice });
+    const offered = (await shops.allInnerTexts().catch(() => [])).map((one) => one.replace(/\s+/g, ' ').trim());
+    lines.check(offered.length > 0, 'Step 3 offers each shop as a button named for it', offered.join(' | ') || 'no button that begins with "Prepare"', on);
+    let withShop = '';
+    if (offered.length) {
+      const shop = process.env.WALK_SHOP ? new RegExp(process.env.WALK_SHOP, 'i') : offered[0];
+      const chosen = lines.step(await editor.press(shop, { kind: 'button' }));
+      // The page asks the server before it shows the shop as chosen; two seconds is what a person gives it.
+      await editor.page.waitForTimeout(2000);
+      const after = await editor.look('shop-chosen');
+      withShop = addressOf(after);
+      lines.check(!after.says.some((one) => /^Message|Not permitted|Error/i.test(one)), 'Choosing a shop is taken without a message box', after.says.join(' | '), after);
+      lines.check((await editor.sees(WORDS.shopChosen, { kind: 'button' })) && (await placeNow(editor)) === 3, 'After the choice Step 3 names the shop and offers to choose another', (after.headings || []).join(' | '), after);
+      const market = (await editor.sees(WORDS.marketChosen, { kind: 'button' })) || (await editor.sees(WORDS.marketQuestion, { kind: 'text' }));
+      lines.check(market, 'Then the market and language: named, or asked for', await editor.read(/Market and language/i), after);
+      lines.check(WORDS.address(3).test(withShop) && Boolean(withShop.split('/step-3/')[1]), "The browser's address carries the shop that was chosen", withShop, chosen);
+      // A message box, if one came, has to be closed before anything else can be pressed.
+      if (after.says.some((one) => /^Message|Not permitted|Error/i.test(one))) await editor.key('Escape').catch(() => {});
+
+      // Back to Step 2 and on again: the same shop and market, not the question a second time.
+      lines.step(await editor.press(WORDS.backAStep, { kind: 'button' }));
+      lines.step(await editor.press(WORDS.stepButton(3), { kind: 'button' }));
+      await editor.waitFor(WORDS.place, { kind: 'text', ms: 4000 });
+      const again3 = await editor.look('step-3-again');
+      lines.check(addressOf(again3) === withShop && (await editor.sees(WORDS.shopChosen, { kind: 'button' })), 'Back to Step 2 and on to Step 3 again shows the same shop and market', `${addressOf(again3)} (was ${withShop})`, again3);
+    }
 
     // Refresh in the middle.
-    const fresh = lines.step(await editor.refresh());
+    lines.step(await editor.refresh());
     await editor.waitFor(WORDS.place, { kind: 'text' });
-    lines.check((await placeNow(editor)) === 3, 'A refresh at step 3 shows step 3 again', await editor.read(WORDS.place), await editor.look('after-refresh'));
+    const fresh = await editor.look('after-refresh');
+    lines.check((await placeNow(editor)) === 3, 'A refresh at Step 3 shows Step 3 again', await editor.read(WORDS.place), fresh);
+    if (withShop) lines.check(addressOf(fresh) === withShop && (await editor.sees(WORDS.shopChosen, { kind: 'button' })), 'After the refresh the shop and market are the ones chosen before', `${addressOf(fresh)} (was ${withShop})`, fresh);
 
     // The browser's own Back and Forward.
-    lines.step(await editor.press(WORDS.stepButton(3), { kind: 'button' }));
     const browserBack = lines.step(await editor.back());
-    const stayed = (await placeNow(editor)) > 0;
-    lines.check(stayed, "The browser's Back from step 3 stays with the product (the step before)", `${browserBack.headings.slice(0, 2).join(' | ')}`, browserBack);
+    const stayed = (await placeNow(editor)) > 0 && (await editor.sees(name, { kind: 'text' }));
+    lines.check(stayed, "The browser's Back from Step 3 stays with the product", `${await editor.read(WORDS.place)} ${addressOf(browserBack)}`, browserBack);
     const browserForward = lines.step(await editor.forward());
     await editor.waitFor(WORDS.place, { kind: 'text', ms: 4000 });
-    lines.check((await placeNow(editor)) === 3, "The browser's Forward comes back to step 3", await editor.read(WORDS.place), browserForward);
+    lines.check((await placeNow(editor)) === 3, "The browser's Forward comes back to Step 3", `${await editor.read(WORDS.place)} ${addressOf(browserForward)}`, browserForward);
 
     // Looking was safe: still a draft, nothing sent, the general details not finished by looking.
     lines.step(await editor.press(WORDS.stepButton(2), { kind: 'button' }));
     lines.check(await editor.sees('Draft', { kind: 'text' }), 'After all of this the product is still a Draft', '', await editor.look('still-draft'));
     lines.check(!(await editor.sees(/company SKU [A-Z0-9-]+/i, { kind: 'text' })), 'No company SKU was given by looking and moving', await editor.read(/company SKU [A-Z0-9-]+/i));
-    lines.check(await editor.sees(/General details are done|Finish general details/i, { kind: 'button' }), 'Step 2 still offers its finishing button', '');
+    lines.check(await editor.sees(WORDS.finish, { kind: 'button' }), 'Step 2 still offers its finishing button, or says what is missing before it can', await editor.read(/Still to do here[^\n]*|Before you go on[^\n]*/i));
 
     // Twice on the finishing button, on a draft somebody prepared for it.
     if (process.env.WALK_READY) {
@@ -110,13 +149,17 @@ const { Lines, WORDS, placeNow } = require('./checks');
       lines.step(await editor.press(WORDS.stepButton(2), { kind: 'button' }));
       // A press within a second of opening the step was once lost without a word (26 Dec 2026), so wait.
       await editor.page.waitForTimeout(2000);
-      const twice = lines.step(await editor.pressTwice(/General details are done|Finish general details/i, { kind: 'button' }));
-      const first = await editor.read(/company SKU [A-Z0-9-]+/i);
-      lines.check(Boolean(first), 'Finishing the general details says which company SKU was given', first || twice.says.join(' | '), twice);
-      lines.check((await placeNow(editor)) === 3, 'After the finishing press the next view is step 3, with no press in between', await editor.read(WORDS.place), twice);
-      lines.check(await editor.sees(/The till (needs|can sell|cannot)/i, { kind: 'text' }), 'The receipt says what the till can do, apart from the SKU', await editor.read(/General details (are done|saved)[^\n]*/i), twice);
-      lines.step(await editor.press(WORDS.backAStep, { kind: 'button' }));
-      lines.check(!(await editor.sees(/General details are done: go on|Finish general details/i, { kind: 'button' })), 'Back at step 2 the finishing button is not offered a second time', '', await editor.look('step2-after-done'));
+      const twice = lines.step(await editor.pressTwice(WORDS.finish, { kind: 'button' }));
+      await editor.waitFor(/General details saved/i, { kind: 'text', ms: 8000 });
+      const after = await editor.look('after-finishing');
+      const receipt = await editor.read(/General details saved[^\n]*/i);
+      lines.check(/Company SKU assigned/i.test(receipt), 'A short receipt reads "General details saved. Company SKU assigned."', receipt || after.says.join(' | '), after);
+      lines.check((await placeNow(editor)) === 3 && WORDS.address(3).test(addressOf(after)), 'After the finishing press the next view is Step 3 of 4, with no press in between', `${await editor.read(WORDS.place)} ${addressOf(after)}`, after);
+      lines.check(await editor.sees(/The till (needs|can sell|cannot)/i, { kind: 'text' }), 'The receipt says what the till can do, apart from the SKU', await editor.read(/The till [^\n]*/i), after);
+      lines.check(await editor.sees(WORDS.shopQuestion, { kind: 'text' }), 'The main task then asks which shop to prepare', (after.headings || []).join(' | '), after);
+      const toGeneral = lines.step(await editor.press(/^Back to (general details|Step 2)/i, { kind: 'button' }));
+      lines.check(!toGeneral.missing && (await placeNow(editor)) === 2, 'One visible action, Back to general details, shows them again', await editor.read(WORDS.place), toGeneral);
+      lines.check(!(await editor.sees(WORDS.finish, { kind: 'button' })), 'Back at Step 2 the finishing button is not offered a second time', '', await editor.look('step2-after-done'));
     } else {
       lines.note('The press twice on the finishing button was not walked: give WALK_READY the name of a draft whose general details are complete.');
     }

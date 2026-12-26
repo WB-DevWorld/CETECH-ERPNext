@@ -5,12 +5,15 @@
 // Starts from My Work, from filtered results, from the bell and from a direct link; uses the browser's
 // Back and Forward, signs in again after the session is gone, changes to a login that may not see the
 // product, opens the page at the width of a phone, and goes to the full form and back. It changes no
-// record: it only opens and looks, at the product of the first row of My Work.
+// record: it only opens and looks, at the product of the first row of My Work that stands at one of
+// the four numbered steps. A row says where it leads ("Step 3 of 4 · Prepare a shop and market"), and
+// the walk holds the page to that: the step it opens at and the browser's address
+// (/desk/pim-home/product/<name>/step-3; "Review and publish" is .../review).
 //
 // Not walked here yet: the keyboard of a real phone, and a notification that leads to its task (there was
 // none to press on 26 Dec 2026).
 const { Staff } = require('./staff');
-const { Lines, WORDS, placeNow } = require('./checks');
+const { Lines, WORDS, REVIEW, placeNow, addressOf } = require('./checks');
 
 const SYSTEM_WORDS = /doctype|DocType|role permission|Traceback|frappe\.|resource you are looking for/;
 
@@ -21,17 +24,40 @@ const SYSTEM_WORDS = /doctype|DocType|role permission|Traceback|frappe\.|resourc
   try {
     lines.step(await editor.signIn());
 
-    // From My Work: one selection opens the identified task.
-    const rows = editor.page.getByRole('link').filter({ hasText: /Draft|Sent back|left to do/ });
-    const first = ((await rows.first().innerText().catch(() => '')).split('\n')[0] || '').trim();
-    if (!first) throw new Error('My Work has no row to open.');
+    // From My Work: one selection opens the identified task. The row names the step it leads to.
+    const rows = editor.page.getByRole('link').filter({ hasText: /Step \d of \d/ });
+    const rowWords = (await rows.first().innerText().catch(() => '')).split('\n').map((one) => one.trim()).filter(Boolean);
+    const first = rowWords[0] || '';
+    if (!first) throw new Error('My Work has no row that stands at a numbered step.');
+    const promised = Number((rowWords.join(' ').match(/Step (\d) of \d/) || [])[1]) || 0;
     const before = editor.presses;
     const opened = lines.step(await editor.press(first, { kind: 'link' }));
     await editor.waitFor(WORDS.place, { kind: 'text' });
     lines.check(editor.presses - before === 1 && (await editor.sees(first, { kind: 'text' })), 'From My Work one selection opens the product of that row, and the page names it', opened.headings.slice(0, 2).join(' | '), opened);
-    lines.check(await editor.sees(WORDS.onward, { kind: 'button' }), 'The page offers one way on, named by where it leads', '', opened);
-    const address = opened.address;
     const placeAtFirst = await placeNow(editor);
+    const arrived = await editor.look('arrived');
+    lines.check(placeAtFirst === promised, `The row said Step ${promised} of 4, and the page opens at that step`, await editor.read(WORDS.place), arrived);
+    lines.check(WORDS.address(promised).test(addressOf(arrived)), "The browser's address names that step", addressOf(arrived), arrived);
+    lines.check(await editor.sees(WORDS.onward, { kind: 'button' }), 'The page offers one way on, named by where it leads', arrived.buttons_in_view.slice(-4).join(' | '), arrived);
+    if (promised === 3) lines.check((await editor.sees(WORDS.shopQuestion, { kind: 'text' })) || (await editor.sees(WORDS.shopChosen, { kind: 'button' })), 'Step 3 asks which shop is being prepared, or names the one chosen before', arrived.headings.join(' | '), arrived);
+    const address = arrived.address;
+
+    // A row that leads to "Review and publish", when My Work has one. Opened and looked at, nothing pressed there.
+    lines.step(await editor.press(WORDS.toQueue, { kind: 'button' }));
+    const reviewRows = editor.page.getByRole('link').filter({ hasText: /Review and publish/ });
+    const reviewName = ((await reviewRows.first().innerText().catch(() => '')).split('\n')[0] || '').trim();
+    if (reviewName) {
+      const review = lines.step(await editor.press(reviewName, { kind: 'link' }));
+      await editor.waitFor(WORDS.place, { kind: 'text', ms: 6000 });
+      const atReview = await editor.look('review');
+      lines.check((await placeNow(editor)) === REVIEW && WORDS.address(REVIEW).test(addressOf(atReview)), 'A row that says Review and publish opens Review and publish, and the address ends in /review', `${await editor.read(WORDS.place)} ${addressOf(atReview)}`, atReview);
+      lines.check(await editor.sees(WORDS.backAStep, { kind: 'button' }), 'From Review and publish one visible Back action leads to the step before', review.buttons_in_view.slice(-5).join(' | '), atReview);
+      lines.step(await editor.press(WORDS.toQueue, { kind: 'button' }));
+    } else {
+      lines.note('My Work has no row that leads to Review and publish, so that row was not walked.');
+    }
+    lines.step(await editor.press(first, { kind: 'link' }));
+    await editor.waitFor(WORDS.place, { kind: 'text' });
 
     // The browser's Back and Forward.
     const back = lines.step(await editor.back());
@@ -72,7 +98,12 @@ const SYSTEM_WORDS = /doctype|DocType|role permission|Traceback|frappe\.|resourc
     lines.step(await direct.signIn());
     const linked = lines.step(await direct.link(address));
     await direct.waitFor(WORDS.place, { kind: 'text' });
-    lines.check(await direct.sees(first, { kind: 'text' }), 'A direct link opens the product', linked.headings.slice(0, 2).join(' | '), linked);
+    lines.check((await direct.sees(first, { kind: 'text' })) && (await placeNow(direct)) === placeAtFirst, 'A direct link opens the product at the step its address names', `${linked.headings.slice(0, 2).join(' | ')} ${await direct.read(WORDS.place)}`, linked);
+    // The same product at another step, by its address alone: a step that lies before is looked at, not changed.
+    const other = placeAtFirst > 1 ? placeAtFirst - 1 : 2;
+    const elsewhere = lines.step(await direct.link(address.split('?')[0].replace(/\/step-\d.*$/, `/step-${other}`)));
+    await direct.waitFor(WORDS.place, { kind: 'text' });
+    lines.check((await placeNow(direct)) === other && (await direct.sees(first, { kind: 'text' })), `A direct link to step-${other} of the same product opens Step ${other}`, `${await direct.read(WORDS.place)} ${addressOf(elsewhere)}`, elsewhere);
     const out = lines.step(await direct.press(WORDS.toQueue, { kind: 'button' }));
     lines.check(/pim-home\/?$/.test(out.address.split('?')[0]), 'With no history, the return control leads to My Work', out.address, out);
     await direct.signedOut();

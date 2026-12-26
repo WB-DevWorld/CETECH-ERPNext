@@ -69,6 +69,76 @@ The owner's words: fixtures are set up and the resulting records inspected separ
 
 [The practice system's table](../../sites/journeys/README.md#the-toothbrush-of-the-staff-path-records-not-a-journey) has each of these with exact values. Its script refuses any site that is not a test site, so on staging they are made by hand.
 
+### The test records, by the name to give each
+
+`sites/journeys/toothbrush.py` makes the records of the table above on the practice system. It cannot run on staging and must not be changed so that it can: it stops at a site that does not have `allow_tests` ("this site … may be somebody's"), and it takes its logins, its shop, its supplier and its warehouses from the practice system's own set-up, which staging does not have. So on staging each record is made by hand, through the pages a person sees, by the test login whose work it is.
+
+**Every one is a test record and says so.** Its name begins with **Path test**, so that a list, a search and a later clean-up find it and nobody takes it for real goods, a real supplier or a real customer. Staging only. **Never on production**: no test product, supplier, customer, order, stock or payment is made there, by anybody, for any reason.
+
+| Test record, with the name to give it | Who makes it | Where, by visible controls | Look at it afterwards, apart from the walk |
+|---|---|---|---|
+| **Path test toothbrush Classic**, a product with two colour versions | A PIM Editor's test login. If the site has no kind of product with a colour choice of two colours, a PIM Manager's test login makes that first (the PIM's menu: the kinds of product, Specifications, Choices for a Specification, Categories) | My Work, **Add a product**, **Only its name**, the name, the kind, **Save and continue**. Stop there. The two colours are chosen in the walk itself, at Step 2 | The product stands in the Editor's unfinished work with nothing done but its name. No company SKU yet |
+| Stock items **PATH-TEST-TB-BLUE** and **PATH-TEST-TB-GREEN**, named "Path test toothbrush Classic, blue" and "…, green" | The login that may add stock items on the site | ERPNext's Item form: kept in pieces, with the units Pack (6 pieces) and Carton (72 pieces), bought by the carton, a barcode for the piece and one for the pack. No opening stock | Each item has no stock anywhere. The till's search finds the piece and the pack by their barcodes |
+| **Path test supplier** | The login that may add suppliers | ERPNext's Supplier form. A name and the supplier group, nothing else: no real address, phone number or bank details | It appears in a Purchase Order's supplier box for the buyer's test login |
+| **Path test customer** | The sales test login | ERPNext's Customer form, or the customer a request makes when sales take one down. A made-up name, and a phone number and e-mail that belong to nobody: no message may reach a real person | It appears where sales choose a customer |
+| Warehouse **Path test arrivals**, of the shop's business | The login that may add warehouses | ERPNext's Warehouse form: empty, for goods that arrive. The shop's shelf holds none of the toothbrush either | Empty before the walk; after test B, 72 pieces came in and were moved on |
+| **Path test order**: one order at the staging shop for the toothbrush, by the test customer | The shop team's test customer at the staging shop, or the cashier's test login at the till | The staging shop's own checkout, paid with the payment provider's practice card or practice number, never real money. At the till: a sale of one pack. Not a store order typed in, put in by a call, or made as Administrator | The order stands on Orders and Shops for the person whose turn it is, once, with the test customer's name |
+| A customer's request, a Purchase Order and its receipt for the toothbrush | Nobody beforehand | These are the walk's own work (tests A and B): sales take the request down, the buyer orders one carton from **Path test supplier** into **Path test arrivals**, the storekeeper receives it | Each exists once after the walk |
+| A selling price for the piece and the pack of the blue toothbrush on the shop's price list, none for the green one; two quantity steps for the blue one, the last from 21 to 30 pieces | The test login that may set selling prices | The page or form the site's prices are set on. Made-up prices | The till shows the blue one's prices and says the green one has none |
+
+The four look-alike toothbrushes and the eight further products of the table above are named the same way (**Path test toothbrush Compact**, **Travel**, **Sensitive**, **Whitening**, and so on), each stopped where its row says, by walking that far as an Editor.
+
+**How far this is proven.** NOT TRIED on staging: nobody who wrote this page can reach it. The names of the controls are those of the practice system on 26 December 2026; where staging's page says something else, write down what it says. If a record cannot be made through a page by a test login that should be able to, that is a finding of the walk. Do not make it another way and go on.
+
+**Afterwards.** The test records stay on staging under their names. A second walk makes its own with a number at the end (**Path test toothbrush Classic 2**), since general details are finished once and a carton is received once.
+
+### The first page each test login meets after signing in
+
+Step 1 of every walk is the ordinary sign-in. On 26 December 2026 the launch thread saw at staging that the test logins holding only Stock User, Purchase User, Sales User or Accounts User do not land at their work: they land in the help desk, because another app has set the first page for the whole site and none of those roles has a page of its own. ERPNext asks a role before it asks the site ([the rule, and the script](../../erpnext/staff/README.md)). `erpnext/staff/first_pages.py` gives each of those roles **Orders and Shops** (`/desk/store-home`) as its Home Page. It writes that one field of the roles it names and nothing else, and it has a way back.
+
+**When.** After the pair of apps that has the guided pages is deployed and migrated on staging (the PIM, and the store app's release after 0.32.0), and after the baseline of section 1 was taken a second time. Before that pair, Orders and Shops tells a buyer and a storekeeper that nothing waits for them and is closed to accounts, so sending them there helps nobody. Staging first. On production only on the owner's word, after a backup, once staging was looked at.
+
+**The commands**, on the server that runs the application, from a checkout of this repository at the suite version that was deployed. The script reads a helper from the folder `companies` beside its own, so both files go in, in the same two folders:
+
+```bash
+B=<backend container>; SITE=<site>
+docker exec $B mkdir -p /tmp/suite/staff /tmp/suite/companies
+docker cp erpnext/staff/first_pages.py $B:/tmp/suite/staff/first_pages.py
+docker cp erpnext/companies/business_companies.py $B:/tmp/suite/companies/business_companies.py
+RUN="cd /home/frappe/frappe-bench/sites && ../env/bin/python /tmp/suite/staff/first_pages.py $SITE"
+
+docker exec $B bash -c "$RUN"                       # 1. dry run: reads only. Keep what it prints, privately
+docker exec $B bash -c "cd /home/frappe/frappe-bench && bench --site $SITE backup"    # 2. a backup
+docker exec $B bash -c "$RUN --apply"               # 3. sets the Home Page of the roles the dry run named
+docker exec $B bash -c "$RUN"                       # 4. once more: nothing is left to change
+
+docker exec $B bash -c "$RUN --take-back --apply"   # the way back, at any time: empties what step 3 set
+docker exec -u root $B rm -rf /tmp/suite            # when done
+```
+
+**Read the dry run before step 3.** It names each role and what would happen to it, then counts where the people of the site would land. It ends with 0 when all is plain, with 2 when something is listed for a person to settle, and with 1 when it refused or failed and wrote nothing.
+
+- Sales User, Sales Manager, Purchase User, Purchase Manager, Stock User and Stock Manager: "Home Page /desk/store-home: would be made". A role is listed and left when a person gave it another Home Page (use `--replace` only if that page was a mistake), or when the site has no such page: then the store app is not installed or not migrated, and the deploy is not finished.
+- Accounts User and Accounts Manager are set only where the page is open to them (the store app's release after 0.32.0) **and** a shop's connection has **Make Payment Entries** ticked. Otherwise the run lists them, says which of the two is missing, and leaves them: an accounts login sent to a page that tells it "Your login may not open the store app" would be worse off. That tick is the owner's decision, not this script's. Until it is ticked, an accounts login keeps landing where it does now, and the walk writes that down as open.
+- A person whose roles lead to two different pages is listed by login. That part of the output is private. Give the person a Default Workspace of their own, or one of the roles only.
+- The cashier is not among the roles: a till role is the site's own. Where staging has one, the launch thread may add `--also "<the till role>=/desk/point-of-sale"`. Without it the cashier's test login still has no visible way to the till, and the walk writes that down.
+- The PIM's people are not touched: a login whose Default App is the PIM goes to My Work before any role is asked.
+- A sign-in with AccessLobby is not reached by this: the store app sends such a person to the Desktop whatever a role says. Check with a sign-in by name and password, and write down apart what a sign-in with AccessLobby does.
+
+**How to check, with each test login.** In a private window, at the site's ordinary sign-in page, type the name and password of the test login that holds only that role. People who were signed in already are not moved: sign out first.
+
+| Test login that holds only | The first page should be | And on it |
+|---|---|---|
+| Stock User | Orders and Shops | What waits for a storekeeper: goods to receive and orders to get ready, each a row that opens that task with one press. With nothing waiting it says so in words |
+| Purchase User | Orders and Shops | What waits for a buyer: customers' requests to order for |
+| Sales User | Orders and Shops | Requests and orders of the shops that wait for sales |
+| Accounts User | Orders and Shops with the payments to book, **only** where the dry run said the role would be set. Otherwise the page it landed on before | Write down which of the two it was |
+| A PIM Editor, Reviewer or Manager | My Work, as before | Nothing changed for them |
+
+One row that is not as the table says is a finding: write down the role, the page the login landed on and what that page said, and take the change back with `--take-back --apply` if staff would be worse off than before. After the way back, sign in once more as one of the logins and see the page it had before.
+
+**How far this is proven.** The decisions have 33 unit tests beside the script. On the practice system (26 December 2026, the store app with the guided pages, a shop there with Make Payment Entries ticked), copied in exactly as above: the dry run named all eight roles, `--apply` made eight changes, a second dry run found nothing left to change, and the logins of the buyer, the head of buying, the storekeeper, sales and accounts, each typing name and password at the sign-in page, landed on Orders and Shops with their work on it. The cashier still landed on the Desktop and a PIM Editor on My Work. `--take-back --apply` emptied the eight and the buyer and accounts landed on the Desktop again. A site where accounts are left (no tick) was tried in the unit tests only. NOT RUN on staging or on production. A sign-in with AccessLobby was not tried.
+
 ## 3. The first walk: the hand-off from Step 2 into Step 3, and back
 
 The owner asked for this first. Give the person the goal and nothing else. At 1280 wide, then again on a phone.

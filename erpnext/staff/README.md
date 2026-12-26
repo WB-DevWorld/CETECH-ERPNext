@@ -39,14 +39,16 @@ A desk user's Default App is not looked at by this kind of sign-in. A new site s
 
 Point 4, and nothing else: the Home Page `/desk/store-home` (Orders and Shops) on Sales User, Sales Manager, Purchase User, Purchase Manager, Stock User and Stock Manager, the roles of ERPNext that the page is open to. Dry run unless `--apply`. A second run changes nothing. It makes no record and removes none.
 
+From the store app's release after 0.32.0 the page is also open to Accounts User and Accounts Manager, and shows them the payments to book, but only where a shop's connection has **Make Payment Entries** ticked. Without that tick the page tells an accounts login that it may not open the store app. So the script sets the two accounts roles only on a site whose page is open to them and where such a tick exists. Anywhere else it lists them and leaves them, and says which of the two is missing. An accounts login on such a site still has no first page of its own: that is a decision about the tick, which is the owner's, not about this script.
+
 | Option | What it does |
 |---|---|
-| `--also "Role=/desk/page,Role=/desk/page"` | More roles, or another page for one of the six. For the cashier: a till role of the site's own and `/desk/point-of-sale` |
+| `--also "Role=/desk/page,Role=/desk/page"` | More roles, or another page for one of the defaults. For the cashier: a till role of the site's own and `/desk/point-of-sale` |
 | `--only "Role A,Role B"` | These roles only |
 | `--replace` | A Home Page that a person set differently is replaced. Without it, such a role is listed and left |
 | `--take-back` | The way back: empties the Home Page of each role where it is the page this script sets |
 
-A role is listed and left when the site has no such role or page, when the role is switched off, when a person gave it another Home Page, and when the page is not open to the role: its holders would land on a page that refuses them. That is why Accounts User is not among the six.
+A role is listed and left when the site has no such role or page, when the role is switched off, when a person gave it another Home Page, when the page is not open to the role (its holders would land on a page that refuses them: Accounts User and Accounts Manager up to store app 0.32.0), and when the page has nothing for the role on this site (the two accounts roles where no shop's connection has Make Payment Entries ticked).
 
 After the roles, the run counts where the people of the site would land: how many on each page, how many are sent by the PIM or by their own Default Workspace, and which sets of roles still lead to the Desktop. It names no one, with one exception: a person whose roles lead to two different pages is listed by login, because which of the two ERPNext takes is not settled. Give such a person a Default Workspace or one of the roles only.
 
@@ -54,7 +56,7 @@ People who are signed in are not moved. The page is where they arrive the next t
 
 ## The cashier
 
-ERPNext's till page is open to Sales User, Sales Manager, Accounts User and Accounts Manager. A cashier who holds Sales User and nothing more would be sent to Orders and Shops by the six defaults, not to the till. To send cashiers to the till they need a role of their own that only they hold, which the till page is open to (Role Permission for Page and Report), and `--also "<that role>=/desk/point-of-sale"`. Whether there is such a role on production is the owner's decision; this script makes none.
+ERPNext's till page is open to Sales User, Sales Manager, Accounts User and Accounts Manager. A cashier who holds Sales User and nothing more would be sent to Orders and Shops by the defaults, not to the till. To send cashiers to the till they need a role of their own that only they hold, which the till page is open to (Role Permission for Page and Report), and `--also "<that role>=/desk/point-of-sale"`. Whether there is such a role on production is the owner's decision; this script makes none.
 
 ## Order on a site
 
@@ -67,18 +69,19 @@ After a backup, from the bench's `sites` folder, as plain Python:
 
 ## How far this is proven
 
-- The decisions: 29 unit tests (`python -m unittest erpnext/staff/test_first_pages.py`).
+- The decisions: 33 unit tests (`python -m unittest erpnext/staff/test_first_pages.py`), five of them for the two accounts roles.
 - On the practice system, with a role and a login made for the trial and removed after it: before, the login landed on the Desktop; after `--apply` it landed on the page named; a second run changed nothing; a page not open to the role was refused; `--take-back --apply` emptied it and the login landed on the Desktop again.
 - `/desk/store-home`, loaded as a whole page by a person the page is open to, draws Orders and Shops.
-- **Not done:** the six real roles were not changed on the practice system, which other people were using. For them only the dry run was read there. Nothing was tried on staging. A sign-in with AccessLobby was not tried.
+- On the practice system with the store app that has the guided pages (26 Dec 2026, later the same day), the real roles: the dry run named all eight, `--apply` made eight changes, a second dry run found nothing to change, and the buyer, the head of buying, the storekeeper, sales and accounts, typing name and password, each landed on Orders and Shops with their work on it. The cashier still landed on the Desktop, a PIM Editor on My Work. `--take-back --apply` emptied the eight and the buyer and accounts landed on the Desktop again. It was then applied once more and left so.
+- **Not done:** a site where the two accounts roles are left (no shop with Make Payment Entries ticked) was tried in the unit tests only. Nothing was tried on staging. A sign-in with AccessLobby was not tried.
 
 ## What is not the suite's to mend
 
 For the store app (`cetech_commerce_bridge`), each seen on the practice system unless it says read:
 
 1. **A sign-in with AccessLobby ends on the Desktop** whatever a role or the PIM says: `signin/pages.py` sends the person to the address in the link or to `/desk`. Read in the code, not tried. Until it asks ERPNext for the person's first page, this script helps only those who type a password.
-2. **Orders and Shops is not open to Accounts User or Accounts Manager**, though checking payments is on it.
+2. **Orders and Shops was not open to Accounts User or Accounts Manager**, though checking payments is on it. The store app's release after 0.32.0 opens it to them where a shop's connection has Make Payment Entries ticked, with the payments to book on it (seen on the practice system). On a site without that tick an accounts login is still told that it may not open the store app.
 3. **The tile's title is cut** on the Desktop: "CETECH Commerce Bridge" shows as "CETECH Co...". Staff know the page as Orders and Shops.
-4. **The page says "Nothing is waiting for you" to the buyer and the storekeeper** while one submitted Purchase Order waited to be received and one Material Request waited to be ordered. Their lists are ERPNext's own (Purchase Order, To Receive and Bill; Material Request, Pending), and nothing leads there.
+4. **The page said "Nothing is waiting for you" to the buyer and the storekeeper** while one submitted Purchase Order waited to be received and one Material Request waited to be ordered. With the store app's release after 0.32.0 the buyer's first page lists the customers' requests that wait for buying and the storekeeper's the orders to pack, each one press from its task (seen on the practice system). Still open: that Purchase Order and that Material Request are on nobody's first page, because no customer's request stands behind them. Goods bought for the shelf, or asked for by a re-order level, are still found only in ERPNext's own lists (Purchase Order, To Receive and Bill; Material Request, Pending).
 
 For ERPNext itself: its Home page opens with a permission error about Accounting Dimension for the two practice logins that hold Accounts User. Not looked into further.
