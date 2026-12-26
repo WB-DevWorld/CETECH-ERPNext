@@ -1699,11 +1699,11 @@ def door_key(name):
 
 
 def at_the_door(name, method="receive", **sent):
-    """A shop's login sends what a customer asked for, or asks where a request stands. Over HTTP, as a shop does:
-    the status of the answer, and what it said."""
+    """A shop's login sends what a customer asked for, asks where a request stands, or says that its customers are
+    told. Over HTTP, as a shop does: the status of the answer, and what it said."""
     address = f"http://127.0.0.1:8000/api/method/cetech_commerce_bridge.customer_requests.{method}"
     headers = {"Authorization": door_key(name), "Host": SITE[0]}
-    how = ("POST", {"json": sent}) if method == "receive" else ("GET", {"params": sent})
+    how = ("POST", {"json": sent}) if method in ("receive", "told") else ("GET", {"params": sent})
     answer = requests.request(how[0], address, headers=headers, timeout=60, **how[1])
     said = answer.json()
     words = " ".join(json.loads(message)["message"] for message in json.loads(said.get("_server_messages") or "[]"))
@@ -1780,6 +1780,122 @@ def the_shops_door_for_what_customers_ask():
         connection_set(receive_customer_requests=0, customer_requests_from=None, order_company=None, order_warehouse=None)
     shut = at_the_door("shop_matlao", "status", request_id=number)
     check(shut[0] == 403, "the door is shut again, as on every shop that has not asked for it", shut)
+
+
+@contextmanager
+def a_shops_door():
+    """The door a shop's line comes in by: the Medusa shop's own, opened by a System Manager for what follows,
+    where its connection can be given the company and the shop its customers' requests are for. Whether it can
+    is a line of the_shops_door_for_what_customers_ask. Where it cannot, the second shop's door, which stands
+    open. The shop's login, and the code that shop knows an Item by."""
+    door = {"receive_customer_requests": 1, "customer_requests_from": login("shop_matlao"), "order_company": SHOP, "order_warehouse": "Stores - CB"}
+    was = frappe.db.get_value("Bridge Store Connection", STORE, list(door), as_dict=True)
+    told = refused_to("system", lambda: connection_set(**door))
+    try:
+        yield ("shop_second", str) if told else ("shop_matlao", sku)
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        connection_set(**was)
+
+
+@journey
+@orders_and_receipts_first()
+def a_shop_adds_up_what_its_customers_asked_for():
+    """An online shop adds up what three of its customers asked for and sends one line, without a name, a phone or
+    an email. A fourth customer joins, and the line and its row on the draft Material Request follow. Once the buyer
+    has submitted the Material Request the numbers stay. The goods come, nobody at CETECH has anyone to ring, and
+    the shop says that it has told its customers. Then a customer who did give her name asks to be erased."""
+    from cetech_commerce_bridge import customer_requests, erasing
+
+    code = "J-KETTLE"
+    nothing_is_coming(code)
+    number, day = f"line_{frappe.generate_hash(length=8)}", str(add_days(today(), 10))
+    with a_shops_door() as (shop, code_of):
+        line = {"request_id": number, "sku": code_of(code), "missing": "sold_out", "quantity": 3, "customers": 3}
+        line.update(needed_by=day, town="Kumasi", buying_as=["retail", "wholesale"])
+        first = at_the_door(shop, **line)
+        frappe.db.rollback()  # to see what the web server wrote
+        request = frappe.get_doc(ASK, first[1]["reference"]) if first[0] == 200 else frappe._dict()
+        seen = (first[0], (request.customer_name, request.phone, request.email), request.customers, request.status, asked_on(request.material_request))
+        right = (200, (None, None, None), 3, ON_A_REQUEST, (True, [(code, 3)]))
+        check(seen == right, "an online shop sends one line for three of its customers who found the kettle sold out: no name, phone or email is kept, and three kettles join the draft Material Request", (shop, request.missing, request.buying_as, seen))
+        to_ring = to_tell()
+
+        more = at_the_door(shop, **{**line, "quantity": 5, "customers": 4})
+        same = at_the_door(shop, **{**line, "quantity": 5, "customers": 4})
+        frappe.db.rollback()
+        request.reload()
+        seen = (more[1], same[1], request.quantity, request.customers, asked_on(request.material_request))
+        took = {"received": True, "reference": request.name}
+        check(seen == ({**took, "changed": True}, took, 5, 4, (True, [(code, 5)])), "a fourth customer joins, and the shop sends the line again with five kettles for four: the line has the new numbers and its row on the draft follows. Sent once more, nothing changes", seen)
+
+        where = {"status": "on_order", "material_request": request.material_request, "expected_by": day}
+        alone = at_the_door(shop, "status", request_id=number)
+        among = at_the_door(shop, "statuses", request_ids=json.dumps([number, "not_this_shops"]))
+        early = at_the_door(shop, "told", request_id=number)
+        seen = (alone, among, early[0], "not here" in str(early[1]))
+        check(seen == ((200, where), (200, {number: where}), 417, True), "the shop asks where the line stands, alone and among many: on order, with the Material Request and the day its row asks the goods for. It cannot say yet that its customers are told", (alone[1], early))
+
+        with as_the("buyer"):
+            wanted = frappe.get_doc("Material Request", request.material_request)
+            wanted.submit()
+            keep()
+        late = at_the_door(shop, **{**line, "quantity": 7, "customers": 6})
+        frappe.db.rollback()
+        request.reload()
+        seen = (late[1], request.quantity, request.customers, asked_on(wanted.name), at_the_door(shop, "status", request_id=number)[1])
+        right = ({**took, "changed": False, "why": "ordered"}, 5, 4, (False, [(code, 5)]), where)
+        check(seen == right, "the buyer submits the Material Request, and two more customers join: the shop is answered changed false, why ordered, and neither the line nor the submitted request moves", late)
+
+        order = ordered_for(wanted, SUPPLIERS[0], 50)
+        received(order, 5)
+        to_the_shelf(code, 5)
+        marked = round_of_the_minute()
+        request.reload()
+        seen = (marked, request.status, to_tell() - to_ring, at_the_door(shop, "status", request_id=number))
+        right = ([request.name], "Arrived, the shop tells its customers", 0, (200, {"status": "arrived"}))
+        check(seen == right, "the buyer orders, the five kettles come, are checked and moved to the shelf: within the minute the line says Arrived, the shop tells its customers. Nobody here is given anyone to tell, and the shop reads arrived", seen)
+
+        done = at_the_door(shop, "told", request_id=number)
+        again = at_the_door(shop, "told", request_id=number)
+        after = at_the_door(shop, **{**line, "quantity": 9, "customers": 8})
+        frappe.db.rollback()
+        request.reload()
+        seen = (done, again, request.status, request.told_by, bool(request.told_on), after[1])
+        right = ((200, {"status": "told"}), (200, {"status": "told"}), TOLD, login(shop), True, {**took, "changed": False, "why": "finished"})
+        check(seen == right, "the shop tells its four customers and says so: the line is finished, with the shop's login and the time. Said again it answers the same, and new numbers are answered with finished", seen)
+
+    phone, email = f"024{time.time_ns() % 10**7:07d}", f"akua.{frappe.generate_hash(length=6)}@example.test"
+    hers = asks(item="J-GLOVE", quantity=1, customer_name="Akua Erasetest", phone=phone, email=email, town="Tema", note=f"Ring Akua on {phone} after five")
+    shared = asks(item="J-GLOVE", quantity=1, customer_name="Kojo Neighbour", phone=phone)
+    told = [refused_to("manager", lambda: erasing.look(ASK, hers.name))]
+    with as_the("system"):
+        shown = erasing.look(ASK, hers.name)
+    told.append(refused_to("system", lambda: erasing.erase(ASK, hers.name, shown["seen"], "ERASE")))
+    hers.reload()
+    seen = ("Only a System Manager" in told[0], [row["name"] for row in shown["requests"]], "still open" in told[1], hers.customer_name)
+    check(seen == (True, [hers.name], True, "Akua Erasetest"), "a customer who gave her name, phone and email asks to be erased. A PIM Manager may not look; a System Manager is shown her request, and nothing is erased while it is still open", told[1][:150])
+    with as_the("sales"):
+        customer_requests.customer_told(hers.name)
+        keep()
+    with as_the("system"):
+        shown = erasing.look(ASK, hers.name)
+        wrong = refused(lambda: erasing.erase(ASK, hers.name, shown["seen"], "erase"))
+        counted = erasing.erase(ASK, hers.name, shown["seen"], "ERASE")["words"]
+        keep()
+    hers.reload()
+    shared.reload()
+    gone = not any(word in (hers.note or "") for word in ("Akua", phone, email)) and "after five" in (hers.note or "")
+    seen = ("Type ERASE" in wrong, (hers.customer_name, hers.phone, hers.email, hers.town), gone, (hers.item, hers.quantity, hers.status), bool(hers.details_erased_on))
+    check(seen == (True, (None, None, None, None), True, ("J-GLOVE", 1, TOLD), True), "the sales person tells her and presses Customer Told. The System Manager types ERASE: her request loses the name, phone, email and town, also in its note, and keeps what was asked for and where it stands", (counted, hers.note))
+    seen = ([row["name"] for row in shown["maybe_requests"]], shared.customer_name, shared.phone)
+    check(seen == ([shared.name], "Kojo Neighbour", phone), "a neighbour's request that shares only her phone number is named on the page and left as it is", shown["maybe_words"])
+    told = refused_to("system", lambda: erasing.look(ASK, request.name))
+    check("names no customer" in told, "the line the shop added up names nobody: there is nothing to erase on it, and the page says so", told)
+    with as_the("sales"):
+        customer_requests.close_without_goods(shared.name, "Written down for the journeys")
+        keep()
 
 
 # Orders the customer collects, and paid orders that submit themselves
