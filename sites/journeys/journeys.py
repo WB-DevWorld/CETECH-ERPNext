@@ -1768,8 +1768,9 @@ def each_shop_its_own_words_and_where_wholesale_begins():
                 seen = (steps, facts.get("cetech_wholesale_from"))
                 check(seen == ([(60, None, None), (57, 5, 9), (54, 10, None)], 31), "Say Where Wholesale Begins is ticked: the last step is sent without its end, so 31 and more keep its price, and the variant says that wholesale begins at 31", seen)
                 codes = api.company_skus(item_code=code)
-                seen = (frappe.db.get_value("Bridge Store Connection", STORE, "several_sellers"), "cetech_sellers" in facts, list(codes), medusa.variant(codes.get(SHOP) or "none"))
-                check(seen == (0, False, [SHOP], None), "Send Each Company's SKU is ticked too. On this practice shop one company sells each product, so Medusa is given no list of sellers, and the company's own SKU for the lantern goes nowhere", codes)
+                # An empty list is one that was taken back: the journey of two companies leaves it so on every product.
+                seen = (frappe.db.get_value("Bridge Store Connection", STORE, "several_sellers"), bool(facts.get("cetech_sellers")), list(codes), medusa.variant(codes.get(SHOP) or "none"))
+                check(seen == (0, False, [SHOP], None), "Send Each Company's SKU is ticked too. Several Companies May Sell the Same Product is not, so Medusa is given no list of sellers, and the company's own SKU for the lantern goes nowhere", codes)
         with as_the("sales"):
             for rule in rules:
                 frappe.get_doc("Pricing Rule", rule).update({"disable": 1}).save()
@@ -2670,6 +2671,190 @@ def a_picture_shows_the_carton():
         keep()
     seen = stands()
     check(seen == right, "the mark is taken off again: the picture stands for every way the product is sold, and the advice is back", seen[0])
+
+
+# Two companies sell one product
+# ------------------------------
+
+TORCH = "J-TORCH"  # CETECH Ghana's own; approved for the other company's web shop as well, and kept off it (prepare.py)
+WHO_SELLS = ("medusa_sales_channel", "company", "sales_surface", "price_list")
+
+
+def who_sells(rows, **boxes):
+    """Who Sells in Each Shop on the practice shop's connection, with boxes beside it, as the signed-in person sets them."""
+    connection = frappe.get_doc("Bridge Store Connection", STORE)
+    connection.set("medusa_sellers", [dict(zip(WHO_SELLS, row, strict=True)) for row in rows])
+    connection.update(boxes)
+    connection.save()
+    keep()
+
+
+@contextmanager
+def several_companies_may_sell(*rows):
+    """Who Sells in Each Shop filled in, and Several Companies May Sell the Same Product ticked, by a System
+    Manager. Afterwards the lines are gone and both boxes are unticked, as on every shop that has not asked."""
+    with as_the("system"):
+        who_sells(rows, several_sellers=1)
+    try:
+        yield
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        who_sells((), several_sellers=0, send_company_skus=0)
+
+
+def sellers_at_medusa(on_sale):
+    """Who Medusa is told sells one version in cedis, by the shop's name: the company's short word, the company, and
+    its own SKU for the goods. None when Medusa holds no list for it, and {} when the list was taken back."""
+    told = medusa.prices(on_sale)[0].get("cetech_sellers")
+    if not told:
+        return told
+    names = {row["id"]: row["name"] for row in medusa.staff("sales-channels")["sales_channels"]}
+    return {names[shop]: tuple((by.get("ghs") or {}).get(key) for key in ("company", "company_name", "sku")) for shop, by in told.items()}
+
+
+def sold_on(product, surface, yes):
+    """A PIM Manager takes a sales surface off a product's Not Sold On list and makes the product ready for the shops
+    again, or puts the surface on the list. What stood in the way."""
+    from cetech_pim.services import simple
+
+    with as_the("manager"):
+        model = frappe.get_doc("PIM Product Model", product)
+        model.set("not_sold_on", [row for row in model.not_sold_on if row.sales_surface != surface])
+        if not yes:
+            model.append("not_sold_on", {"sales_surface": surface, "reason": "Its own company sells it"})
+        model.save()
+        problems = simple.make_ready_for_shops(product)["problems"] if yes else []
+        keep()
+    return problems
+
+
+def products_note():
+    return frappe.db.get_value("Bridge Store Connection", STORE, "last_products_note") or ""
+
+
+def torch_sellers(codes=None):
+    """The torch's seller in each of the two shops, as Medusa should hold them; with each company's own SKU when given."""
+    codes = codes or {}
+    return {"Matlao shop": ("cetech", OWNER, codes.get(OWNER)), "CETECH Next.js shop": ("cb", SHOP, codes.get(SHOP))}
+
+
+@journey
+def two_companies_sell_one_product_each_under_its_own_sku():
+    """CETECH Ghana's torch stands in the Matlao shop, where CETECH Ghana sells it itself. Consolidated Businesses is
+    to sell the same torch in the CETECH web shop. A shop takes that only with Who Sells in Each Shop filled in; then
+    Medusa is told who sells in which shop, each company under its own SKU, an order from each shop lands in its
+    seller's books, and the goods are counted once. Taken back, everything is as it was."""
+    from cetech_pim import api
+    from cetech_pim.services import company_skus, details_done
+    from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
+
+    MATLAO, WEB = "Matlao shop", "CETECH Next.js shop"
+    one_seller = {MATLAO: ("cb", SHOP, None), WEB: ("cb", SHOP, None)}  # of the drill, which one company sells in both shops
+    product, version = frappe.db.get_value("PIM SKU", {"erp_item": TORCH}, ["product_model", "name"])
+    on_sale, code = sku(TORCH), frappe.db.get_value("PIM Product Model", product, "product_model_code")
+    shops = {line.sales_surface: line.medusa_sales_channel for line in frappe.get_doc("Bridge Store Connection", STORE).medusa_channels}
+    rows = (
+        (shops["medusa_cb"], OWNER, "medusa_cg", PRICES),
+        (shops["medusa_cb"], SHOP, "medusa_cb", PRICES),
+        (shops["medusa_cetech"], SHOP, "medusa_cetech", PRICES),
+    )
+
+    send_products()
+    found = medusa.product(on_sale) or {}
+    seen = (found.get("shops"), found.get("beside", {}).get("company_name"), bool(sellers_at_medusa(on_sale)), "two companies" in products_note())
+    check(seen == ({MATLAO}, OWNER, False, False), "the torch is approved for the other company's web shop too, and on its Not Sold On list for it. That is one company: CETECH Ghana goes on selling it in the Matlao shop, and the round leaves nothing out", seen)
+
+    problems = sold_on(product, "medusa_cetech", True)
+    back_on_the_list = []
+    try:
+        send_products()
+        seen = (problems, medusa.channels(on_sale), f"The product {code} is listed on sales surfaces of two companies" in products_note(), "Not Sold On list" in products_note())
+        check(seen == ([], {MATLAO}, True, True), "a PIM Manager takes the web shop off the torch's Not Sold On list. One Medusa product sells for one company, so the round leaves the torch as it is, and says why and how to undo it", products_note()[-230:])
+
+        told = refused_to("sales", lambda: who_sells(rows, several_sellers=1))
+        check(bool(told), "a sales manager may not fill in who sells in each shop", told[:90])
+        told = [refused_to("system", lambda: who_sells((), several_sellers=1)), refused_to("system", lambda: who_sells(rows[1:], several_sellers=1))]
+        seen = (f"no line for {SHOP} selling what is listed on medusa_cb" in told[0], f"no line for {OWNER} selling what is listed on medusa_cg" in told[1])
+        check(seen == (True, True), "a System Manager ticks Several Companies May Sell the Same Product with no lines, and then without CETECH Ghana's: both are refused, and each time the line that is missing is named", [words[:105] for words in told])
+
+        with several_companies_may_sell(*rows):
+            send_products()
+            send_stock()
+            on_offer = medusa.on_offer(on_sale)
+            seen = (medusa.channels(on_sale), sellers_at_medusa(on_sale), "two companies" in products_note())
+            check(seen == ({MATLAO, WEB}, torch_sellers(), False), "with the three lines the box is ticked. At the next round the torch stands in both shops, and Medusa is told that CETECH Ghana sells it in the Matlao shop and Consolidated Businesses in the CETECH web shop", seen[1])
+            seen = (sellers_at_medusa(sku("J-DRILL")), sellers_at_medusa(sku("J-CEMENT")), medusa.channels(sku("J-DRILL")), medusa.channels(sku("J-CEMENT")))
+            right = (one_seller, {MATLAO: ("cetech", OWNER, None)}, {MATLAO, WEB}, {MATLAO})
+            check(seen == right, "the goods that one company sells stay in the shops they were in, each with its one seller named: the drill in both, the cement in the Matlao shop", seen[:2])
+
+            with as_the("editor"):
+                did = details_done.press(product)["did"]
+                keep()
+            told = refused_to("editor", lambda: company_skus.add_company(product, version, SHOP))
+            with as_the("manager"):
+                hers = company_skus.add_company(product, version, SHOP)["code"]
+                keep()
+            codes = api.company_skus(item_code=TORCH)
+            seen = ("Only a PIM Manager" in told, sorted(codes) == sorted((OWNER, SHOP)), codes.get(SHOP) == hers, len({on_sale, TORCH, *codes.values()}))
+            check(seen == (True, True, True, 4), "General details are done gives CETECH Ghana its own SKU for the torch. An Editor may not add another company that sells it; a PIM Manager adds Consolidated Businesses, which gets a code of its own: four codes, none like another", (told[:80], did))
+
+            send_products()
+            check(sellers_at_medusa(on_sale) == torch_sellers(), "Send Each Company's SKU is not ticked, so Medusa is told the sellers as before, without their codes", sellers_at_medusa(on_sale))
+            with a_system_manager_sets(send_company_skus=1):
+                send_products()
+                seen = (sellers_at_medusa(on_sale), bool(medusa.variant(on_sale)), [medusa.variant(own) for own in codes.values()], sellers_at_medusa(sku("J-DRILL")))
+                check(seen == (torch_sellers(codes), True, [None, None], one_seller), "a System Manager ticks it: each seller of the torch now carries its company's own SKU, the version at Medusa keeps the code it had, and the drill, whose company has no code of its own, is named as before", seen[0])
+
+                orders = {MATLAO: medusa.order([(on_sale, 1)], delivery="Pick up"), WEB: medusa.order([(on_sale, 1)], delivery="Pick up", at="cetech")}
+                read_orders()
+                sales, seen = {}, {}
+                for shop, order in orders.items():
+                    kept = store_orders(order["id"])
+                    sales[shop] = sale = frappe.get_doc("Sales Order", kept[0].sales_order) if len(kept) == 1 and kept[0].sales_order else None
+                    books = sale and (sale.company, sale.items[0].warehouse, flt(sale.grand_total, 2))
+                    seen[shop] = ([row.order_company for row in kept], books, " ".join(filter(None, (kept[0].payment_problem, kept[0].problem))) if kept else "")
+                right = {MATLAO: ([OWNER], (OWNER, WAREHOUSES[OWNER][0], 50), ""), WEB: ([SHOP], (SHOP, WAREHOUSES[SHOP][0], 50), "")}
+                check(seen == right, "a shopper buys one torch in each shop and pays. The Matlao order is a draft Sales Order in CETECH Ghana's books, from its warehouse; the web shop's is in Consolidated Businesses' books", seen)
+
+                send_stock()
+                seen = [medusa.on_offer(on_sale)]
+                with as_the("owner_staff"):
+                    sales[MATLAO].submit()
+                    keep()
+                send_stock()
+                seen.append(medusa.on_offer(on_sale))
+                check(seen == [on_offer - 2, on_offer - 2], "the goods are the same goods whoever sells them: two torches fewer are on offer after the two orders, and still two fewer after CETECH Ghana's staff submit theirs", (on_offer, seen))
+
+                holds = {row["name"]: row["id"] for row in medusa.staff("stock-locations", fields="id,name")["stock_locations"]}
+                had = shelf(TORCH, WAREHOUSES[OWNER][0])
+                with as_the("owner_staff"):
+                    note = submitted(make_delivery_note(sales[MATLAO].name))
+                send()
+                status, parcels = medusa.parcels(orders[MATLAO]["id"])
+                seen = (note.company, shelf(TORCH, WAREHOUSES[OWNER][0]) - had, status in ("fulfilled", "shipped", "delivered"), [parcel["location_id"] == holds["Consolidated Businesses store"] for parcel in parcels])
+                check(seen == (OWNER, -1, True, [True]), "CETECH Ghana's staff hand their torch over with a Delivery Note from their own warehouse. Medusa is told, at the stock location that shows the torch's stock", (status, seen))
+
+            problems = sold_on(product, "medusa_cetech", False)
+            back_on_the_list.append(True)
+            send_products()
+            seen = (problems, medusa.channels(on_sale), sellers_at_medusa(on_sale))
+            check(seen == ([], {MATLAO}, {MATLAO: ("cetech", OWNER, None)}), "the PIM Manager puts the web shop back on the torch's Not Sold On list: it leaves that shop at the next round, and CETECH Ghana is its one seller", seen)
+    finally:
+        if not back_on_the_list:
+            frappe.db.rollback()
+            frappe.set_user("Administrator")
+            sold_on(product, "medusa_cetech", False)
+
+    send_products()
+    read_orders()
+    found = medusa.product(on_sale) or {}
+    connection = frappe.get_doc("Bridge Store Connection", STORE)
+    seen = (connection.several_sellers, len(connection.medusa_sellers), found.get("shops"), found.get("beside", {}).get("company_name"), sellers_at_medusa(on_sale), sellers_at_medusa(sku("J-DRILL")), medusa.channels(sku("J-DRILL")), "two companies" in products_note())
+    check(seen == (0, 0, {MATLAO}, OWNER, {}, {}, {MATLAO, WEB}, False), "the box is unticked and the lines are gone: the next round takes every list of sellers back, and each product is in the shops it was in before, sold by its one company", seen)
+    still = store_orders(orders[WEB]["id"])
+    seen = ([row.order_company for row in still], [row.sales_order for row in still] == [sales[WEB].name], frappe.db.get_value("Sales Order", sales[WEB].name, ["docstatus", "company"]))
+    check(seen == ([SHOP], True, (0, SHOP)), "the order that Consolidated Businesses took in the web shop stays in its books, as a draft, whatever is changed afterwards", seen)
 
 
 @journey
