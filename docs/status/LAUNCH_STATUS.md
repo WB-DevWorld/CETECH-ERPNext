@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 23:09 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 26 Dec 2026, 23:16 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **26 Dec, 23:16.** 23:20 UTC: a made-up product was taken through the four product steps on staging with real work. Steps 1, 2 and 4 can be done without help. Found and handed over for repair: a wrong shop can be chosen in Step 2 without a warning, and some steps have no main button or two. Review and approval are being tried on a test shop that sends nothing.
 - **26 Dec, 23:09.** 23:06 UTC, read on staging: all record counts and settings are as before the update, and each role's first page is set. The seven test logins open on their own work without a refusal; the four product steps, Review and publish, and the ways back open correctly. Not yet done: a product taken through all four steps with real work. Found: two steps without a main button, two main buttons on order forms, one photo that does not load.
 - **26 Dec, 23:03.** 23:03 UTC, read on staging: PIM 0.39.1 with store app 0.33.0 runs; the update finished without error and the site answers. For the teams that share staging: 'done' at 23:03 UTC, the next turn is free. The comparison with the counts before and the walk of the guided pages follow.
 - **26 Dec, 23:02.** 23:02 UTC: other teams' repositories read, nothing new for us. The staging update is under way.
