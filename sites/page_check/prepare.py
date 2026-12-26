@@ -8,6 +8,7 @@ Prints the product's code, which check.js opens. Refused: a site whose config do
 """
 
 import argparse
+import importlib.util
 import json
 import os
 import sys
@@ -57,7 +58,9 @@ def product():
     if not frappe.db.exists("PIM Product Family", KIND):
         product_kinds.add_kind(KIND)
     frappe.set_user("page.editor@example.com")
-    code = simple.add_product(script("name")[:140], KIND)["name"]
+    # The PIM refuses a second product of the same name, so each run has its own.
+    name = f"{frappe.generate_hash(length=6)} {script('name')}"[:140]
+    code = simple.add_product(name, KIND)["name"]
     simple.save(
         code,
         json.dumps(
@@ -75,7 +78,7 @@ def product():
     )
     # Frappe takes script out of what is saved. Put it back behind its back, as a careless import would, so
     # that the pages' own escaping is tried too.
-    frappe.db.set_value("PIM Product Model", code, "product_name", script("name")[:140])
+    frappe.db.set_value("PIM Product Model", code, "product_name", name)
     for row in frappe.get_all(
         "PIM Product Attribute Value",
         {"parent": code, "value_text": ["!=", ""]},
@@ -106,6 +109,10 @@ def main():
         if not frappe.conf.get("allow_tests"):
             raise SystemExit(
                 "REFUSED: this site's config does not have allow_tests, so it is not a test site."
+            )
+        if not importlib.util.find_spec("cetech_pim.services.use_counts"):
+            raise SystemExit(
+                "REFUSED: this PIM is older than 0.35.0, and check.js opens pages it does not have."
             )
         logins(password)
         finish_set_up()
