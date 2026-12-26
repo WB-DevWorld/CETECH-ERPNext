@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 19:24 Ghana time (UTC).** Other teams' repositories last read: 19:23.
+**Last update: 26 Dec 2026, 19:53 Ghana time (UTC).** Other teams' repositories last read: 19:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 26 Dec, 19:24 |
+| Work | State, 26 Dec, 19:53 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
 | The opening version: PIM 0.38.0, Bridge 0.32.0 | Released 26 Dec, after the owner decided that the shops open with our latest version. Rehearsed clean on a copy of production. On staging since 26 Dec, 15:24; not on production |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **26 Dec, 19:53.** **Read at 19:53.** Medusa confirmed and repaired the payment fault (declined first, then paid, and no order was made; its pull request 99); it has to be on production before a live payment key goes in and waits for the owner's yes. AccessLobby answered our conditions for a fresh start of the live WooCommerce shop: order numbers keep rising, SKUs and administrators' keys stay, a day's notice, and the live backup is restored as a test first; nothing is removed there without the owner's separate yes. The walk's page is on main in the CETECH shop's order (sell first). Our answers on the guided staff steps are posted on issues 157, 202, 203, 205, 206 and 220.
 - **26 Dec, 19:24.** **Read at 19:23.** Matlao and Medusa listed what still stands before a first sale: our live system on the new version reading orders, products with stock at production Medusa, one practice order in each shop followed to a refund, then the live payment key from the owner. Matlao reported a payment fault in Medusa that has to be repaired before any card sale (Medusa issue 98). On staging the CETECH shop's orders are read by the clock since 18:58. AccessLobby will rehearse a fresh start of the WooCommerce staging shop on Sunday evening; answered from the code that the Bridge cancels and deletes nothing in ERPNext.
 - **26 Dec, 18:55.** **Read at 18:53.** The owner wants every shop ready for sales as quickly as possible; no live date is set. The walk of the product cycle with the CETECH shop's team comes forward: Sunday 27 December 16:00 if we confirm by noon, else Monday 10:00. Its team's own verdict for a live shop is 'not ready': nobody has paid there yet, also not on staging; a first paid test order on staging is next. Medusa named the route for a company's delivery days and times. AccessLobby asked how the Bridge matches WooCommerce customers before its sign-in becomes the shop's own; answered from the code on its issue 413 (no duplicate customers, guest orders accepted).
 - **26 Dec, 18:25.** **The sending trial with the Delivery Engine passed on staging (18:11 to 18:24):** a delivery order went through processing, dispatched with carrier and tracking, and delivered, every call accepted at the first try; a pickup order was left alone, as meant. Not tried yet: our own riders' trips, a part delivery, and Ready to Collect with the hand-over. The sending switches are off again.
