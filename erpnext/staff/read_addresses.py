@@ -16,22 +16,30 @@ Delivery Note only for a customer without an address, and receive goods only fro
 one. Tried on the practice system: with reading alone given to Stock User, the same storekeeper made
 and submitted the Delivery Note.
 
-What it sets: for each role below, one rule on Address that gives reading and nothing else (level 0),
-as the Role Permission Manager would. The holders can then open an address and see it on a Delivery
-Note or Purchase Receipt. They cannot change, make, delete, export or print a list of addresses with
-this rule. An address is personal data of a customer: this is the owner's decision for each site, and
-the dry run says how many people it is about.
+What it sets: for each role below, one rule on Address that gives reading and nothing else (level 0).
+The holders can then open an address and see it on a Delivery Note or Purchase Receipt. They cannot
+change, make, delete, export or print a list of addresses with this rule. An address is personal data
+of a customer: this is the owner's decision for each site, and the dry run says how many people it is
+about.
+
+Frappe ticks Export on every new rule by itself (the box's own default), in the Role Permission
+Manager too, and Export lets its holder download the whole list as a file. This script unticks it on
+the rule it makes. The first version of this script (26 Dec 2026, up to commit 32252a1) did not: a
+site it was applied on has Read and Export on these roles. A run of this version finds such a rule,
+says so in the dry run, and with --apply unticks what Frappe ticked by itself, so that reading is
+what is left.
 
   Stock User, Stock Manager      the defaults: the roles of a storekeeper
   --also "Delivery User,Delivery Manager"    more roles. These two may make Delivery Notes in ERPNext
                                              and meet the same refusal
   --only "Stock User"            these roles only
   --take-back                    the way back: the rule is removed from each role where it gives
-                                 reading only. A rule that gives more was changed by a person, and
-                                 is listed and left
+                                 reading only, or reading and what Frappe ticked by itself. A rule
+                                 that gives more was changed by a person, and is listed and left
 
 A role is listed and left, and the run goes on, when the site has no such role or it is switched off.
-A role that may read an Address already, by a rule of ERPNext or one a person made, is right as it is.
+A role that may read an Address already, by a rule of ERPNext or one a person made, is right as it is,
+unless its own rule gives exactly reading and what Frappe ticks by itself: that one is narrowed.
 A role that every signed-in person holds (All, Desk User, Guest, Administrator) is refused outright.
 
 To know before applying. The first rule a site makes for a kind of record copies ERPNext's own rules
@@ -137,15 +145,28 @@ def own_rule(rules, role):
 	return None
 
 
-def decide(role, row, rules):
-	"""What to do for one role. Returns (kind, words): kind is 'give', 'right', 'left' or 'differs'.
+def by_itself_only(rule, rights, by_itself):
+	"""What a rule gives beyond reading, when all of it is what Frappe ticks on a new rule by itself:
+	the rule as `add_permission` or the Role Permission Manager leaves it, which nobody chose box by
+	box. An empty set for a rule that gives reading only, and for one that gives anything else."""
+	more = ticked(rule, rights) - {READ}
+	return more if more and more <= set(by_itself) else set()
 
-	`row` is the Role as the site has it, or None; `rules` are the rules in force for Address."""
+
+def decide(role, row, rules, rights=(), by_itself=()):
+	"""What to do for one role. Returns (kind, words): 'give', 'narrow', 'right', 'left' or 'differs'.
+
+	`row` is the Role as the site has it, or None; `rules` are the rules in force for Address;
+	`rights` the names of the rights a rule can give and `by_itself` those Frappe ticks on a new one."""
 	if not row:
 		return "left", "the site has no such role"
 	if row.get("disabled"):
 		return "left", "the role is switched off"
 	if role in readers(rules):
+		own = own_rule(rules, role)
+		more = by_itself_only(own, rights, by_itself) if own and own.get("custom") else set()
+		if more:
+			return "narrow", f"may read an address, and its rule also gives {', '.join(sorted(more))}, which Frappe ticked by itself"
 		return "right", "may read an address already"
 	if own_rule(rules, role):
 		# A rule for every record that does not give reading: a person unticked it. Theirs to change.
@@ -153,7 +174,7 @@ def decide(role, row, rules):
 	return "give", "may not read an address"
 
 
-def take_back(role, rule, rights):
+def take_back(role, rule, rights, by_itself=()):
 	"""What --take-back does for one role. Returns (kind, words): 'remove', 'right' or 'differs'."""
 	if not rule:
 		return "right", "has no rule of its own on Address"
@@ -164,6 +185,9 @@ def take_back(role, rule, rights):
 		return "remove", "its rule gives reading only"
 	if not gives:
 		return "remove", "its rule gives nothing"
+	left = by_itself_only(rule, rights, by_itself)
+	if left and READ in gives:
+		return "remove", f"its rule gives reading, and {', '.join(sorted(left))} that Frappe ticked by itself"
 	more = ", ".join(sorted(gives - {READ}))
 	return "differs", f"its rule also gives {more}: a person changed it, so it is left"
 
@@ -221,10 +245,40 @@ def roles_of_the_site(frappe, wanted):
 	return {row.name: row for row in rows}
 
 
-def give(frappe, role):
+def ticked_by_itself(frappe):
+	"""The rights Frappe ticks on a new rule without being asked, reading left out: the boxes of a rule
+	whose own default is ticked. On Frappe 16 that is Export."""
+	fields = frappe.get_meta("Custom DocPerm").fields
+	return {
+		f.fieldname
+		for f in fields
+		if f.fieldtype == "Check" and f.fieldname != READ and str(f.default or "0").strip() == "1"
+	}
+
+
+def keep_reading_only(frappe, name, rights):
+	"""Unticks every right of one rule except reading. Returns what it unticked."""
+	rule = frappe.get_doc("Custom DocPerm", name)
+	more = sorted(ticked(rule.as_dict(), rights) - {READ})
+	for right in more:
+		rule.set(right, 0)
+	if more:
+		rule.save(ignore_permissions=True)
+	frappe.clear_cache(doctype=ADDRESS)
+	return more
+
+
+def give(frappe, role, rights):
+	"""One rule for the role that gives reading and nothing else. `add_permission` makes the rule as the
+	Role Permission Manager does, with what Frappe ticks by itself; that is unticked at once. Only a role
+	without a rule of its own for every record gets here (`decide`), so the rule found is the new one."""
 	from frappe.permissions import add_permission
 
 	add_permission(ADDRESS, role, 0)
+	for name in frappe.get_all(
+		"Custom DocPerm", filters={"parent": ADDRESS, "role": role, "permlevel": 0, "if_owner": 0}, pluck="name"
+	):
+		keep_reading_only(frappe, name, rights)
 
 
 def remove(frappe, rule):
@@ -236,21 +290,26 @@ def give_reading(frappe, run, roles):
 	"""Returns (the roles that read an address before this run, those that do once it is applied)."""
 	found = roles_of_the_site(frappe, roles)
 	rules = rules_in_force(frappe, ADDRESS)
+	rights, by_itself = rights_of_a_rule(frappe), ticked_by_itself(frappe)
 	first = not any(rule.get("custom") for rule in rules)
 	before, after = readers(rules), readers(rules)
 	for role in roles:
-		kind, words = decide(role, found.get(role), rules)
+		kind, words = decide(role, found.get(role), rules, rights, by_itself)
 		if kind == "right":
 			run.ok(f"{role}: {words}")
 		elif kind == "left":
 			say(f"{role}: {words}, so it is left")
 		elif kind == "differs":
 			run.differ(role, words)
+		elif kind == "narrow":
+			run.change(f"{role}: {words}. Unticked, so that the rule gives reading and nothing else")
+			if run.apply:
+				keep_reading_only(frappe, own_rule(rules, role)["name"], rights)
 		else:
 			run.change(f"{role}: {words}. A rule that gives reading an Address, and nothing else")
 			after.add(role)
 			if run.apply:
-				give(frappe, role)
+				give(frappe, role, rights)
 	if first and run.changes:
 		say(
 			"To know: this is the site's first own rule for Address. ERPNext's rules for it are copied into the "
@@ -262,11 +321,11 @@ def give_reading(frappe, run, roles):
 def take_reading_back(frappe, run, roles):
 	"""Returns (the roles that read an address before this run, those that do once it is applied)."""
 	rules = rules_in_force(frappe, ADDRESS)
-	rights = rights_of_a_rule(frappe)
+	rights, by_itself = rights_of_a_rule(frappe), ticked_by_itself(frappe)
 	before, after = readers(rules), readers(rules)
 	for role in roles:
 		rule = own_rule(rules, role)
-		kind, words = take_back(role, rule, rights)
+		kind, words = take_back(role, rule, rights, by_itself)
 		if kind == "right":
 			run.ok(f"{role}: {words}")
 		elif kind == "differs":

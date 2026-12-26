@@ -319,8 +319,9 @@ def hammer_at_shop():
     return number
 
 
-def buy(lines, delivery="flat_rate", note=""):
-    """A guest fills a basket and pays cash on delivery at the checkout. ``lines``: [(number, quantity)]."""
+def buy(lines, delivery="flat_rate", note="", method="cod"):
+    """A guest fills a basket and chooses a way to pay at the checkout: cash on delivery, unless another is
+    named. ``lines``: [(number, quantity)]."""
     shop.delivery_choices()
     shopper = shop.Shopper()
     for number, quantity in lines:
@@ -329,7 +330,7 @@ def buy(lines, delivery="flat_rate", note=""):
             raise AssertionError(f"the basket refused product {number}: {answer}")
     shopper.deliver_to_me()
     shopper.choose_delivery(shopper.cart(), delivery)
-    answer = shopper.pay("cod", note)
+    answer = shopper.pay(method, note)
     if not answer.get("order_id"):
         raise AssertionError(f"the checkout refused the order: {answer}")
     return answer["order_id"]
@@ -827,7 +828,10 @@ def orders_not_paid_cancelled_refunded_or_changed():
     read_orders()
     kept = store_order(bought)
     check(kept.intake_state == PERSON and kept.payment_problem and "refunded" in (kept.problem or ""), "Part of an order refunded at the shop after its Sales Order: a person is told how much, and the Sales Order is not changed by itself", kept.problem)
-    held = shop.as_a_gateway_leaves_it([(number, 1)], status="on-hold", **bank)
+    # A paid order that the shop's staff put on hold to change it. (One that is on hold because nobody has seen
+    # its money has no draft yet: the journey of Mobile Money confirmed by hand.)
+    held = shop.as_a_gateway_leaves_it([(number, 1)], reference=f"PRACTICE-H{int(time.time())}")
+    shop.set_status(held["id"], "on-hold")
     read_orders()
     draft = sales_order_of(held["id"])
     first_total = flt(draft.grand_total) if draft else None
@@ -836,7 +840,7 @@ def orders_not_paid_cancelled_refunded_or_changed():
     read_orders()
     kept = store_order(held["id"])
     told = kept.intake_state == PERSON and draft and draft.name in (kept.problem or "") and "is now" in (kept.problem or "")
-    check(first_total and told and flt(frappe.db.get_value("Sales Order", draft.name, "grand_total")) == first_total, "An order the shop's staff change after its draft was made (two more hammers on an order waiting for a bank transfer) is put in front of a person, with both totals; the draft is not changed behind their back", f"draft {first_total}, shop now {shop.order(held['id'])['total']}, state {kept.intake_state}, {kept.problem}")
+    check(first_total and told and flt(frappe.db.get_value("Sales Order", draft.name, "grand_total")) == first_total, "An order the shop's staff change after its draft was made (two more hammers on a paid order they had put on hold) is put in front of a person, with both totals; the draft is not changed behind their back", f"draft {first_total}, shop now {shop.order(held['id'])['total']}, state {kept.intake_state}, {kept.problem}")
     code = f"W-NEW-{int(time.time())}"  # a new one on every run
     unknown = shop.own_product(code, "Practice product ERPNext has never heard of", 9, 5)
     stray = buy([(unknown, 1), (number, 1)])
@@ -853,6 +857,93 @@ def orders_not_paid_cancelled_refunded_or_changed():
     send_stock()
     open_pieces = 2 + 3 + 1  # the refunded order's two, the changed order's three, the last order's one
     check(shop.product(number)["stock_quantity"] <= at_first - 3, "Through all of this the shop's stock figure never went back up above what is really free", f"{at_first} at first, {shop.product(number)['stock_quantity']} now, {open_pieces} pieces in open orders")
+
+
+MOBILE_MONEY = "Mobile Money (manual)"
+
+
+def said_on(sales_order):
+    """What the store app wrote on a Sales Order as comments, in one string."""
+    return " | ".join(
+        frappe.get_all("Comment", filters={"reference_doctype": "Sales Order", "reference_name": sales_order, "comment_type": "Comment"}, pluck="content")
+    )
+
+
+@journey
+def mobile_money_that_the_shops_staff_confirm_by_hand():
+    """An order whose money a person has to see first is on hold at the shop: no draft Sales Order, and nothing to pack, until the shop says it is paid."""
+    from cetech_commerce_bridge import simple
+
+    number = hammer_at_shop()
+    switch(read_orders_hourly=1)
+    # WooCommerce's own method for a payment that a person confirms, under the name customers see.
+    shop.payment_method("bacs", MOBILE_MONEY)
+    enough("W-HAMMER", 12)
+    free = may_be_sold("W-HAMMER")
+
+    first = buy([(number, 2)], method="bacs")
+    at_shop = shop.order(first)
+    check(at_shop["status"] == "on-hold" and not at_shop["date_paid"] and at_shop["payment_method_title"] == MOBILE_MONEY, "A guest who chooses Mobile Money at the checkout leaves an order On hold at the shop, with no day paid", f"{at_shop['status']}, paid {at_shop['date_paid']}, {at_shop['payment_method_title']}")
+    read_orders()
+    kept = store_order(first)
+    check(kept.intake_state == "Waiting" and not kept.sales_order and not drafts_for(first), "ERPNext reads it and makes no draft Sales Order", f"{kept.intake_state}, {kept.sales_order}")
+    check("waiting for this order's money" in (kept.problem or "") and "Pack nothing for it yet" in (kept.problem or "") and MOBILE_MONEY in (kept.problem or ""), "The store order says the shop is waiting for the money, by which payment method, and that nothing is to be packed", kept.problem)
+    check(may_be_sold("W-HAMMER") == free - 2, "Its two hammers count as taken in the stock figure the shop is told, though no Sales Order holds them", f"{free} before, {may_be_sold('W-HAMMER')} now")
+    with as_user("sales"):
+        groups = {group["key"]: [row["name"] for row in group["rows"]] for group in simple.home()["groups"] if group.get("kind") == "orders"}
+        step = simple.order(kept.name)["next"]
+    everywhere = [name for names in groups.values() for name in names]
+    check(kept.name not in everywhere and step["title"] == "Not paid yet" and not step["buttons"], "On Orders and Shops it is in nobody's list of work, and its own page says Not paid yet and offers no button", f"{step['title']}, {len(step['buttons'])} buttons")
+    read_orders()
+    check(store_order(first).intake_state == "Waiting" and not drafts_for(first), "Read again while it waits: still no draft")
+
+    shop.set_status(first, "processing")
+    at_shop = shop.order(first)
+    check(at_shop["status"] == "processing" and at_shop["date_paid"], "When the shop's staff have seen the money and set the order to Processing, WooCommerce itself gives it its day paid", f"{at_shop['status']}, paid {at_shop['date_paid']}")
+    read_orders()
+    kept, made = store_order(first), sales_order_of(first)
+    check(made is not None and made.docstatus == 0 and len(drafts_for(first)) == 1 and kept.intake_state == "Made" and not kept.problem, "The next reading makes its one draft Sales Order, and nothing waits for a person", f"{kept.intake_state}, {kept.problem}")
+    if made:
+        check(f"payment method {MOBILE_MONEY}, no payment reference" in said_on(made.name), "The draft says how it was paid, and that the shop holds no payment reference", said_on(made.name))
+    check(may_be_sold("W-HAMMER") == free - 2, "The two hammers are counted once, now through the draft", f"{may_be_sold('W-HAMMER')}")
+
+    reference = f"MOMO-{int(time.time())}"
+    second = buy([(number, 1)], method="bacs")
+    read_orders()
+    waited = not drafts_for(second)
+    answer = shop.money_seen(second, reference)
+    at_shop = shop.order(second)
+    check(answer["done"] and at_shop["status"] == "processing" and at_shop["date_paid"] and at_shop["transaction_id"] == reference, "A payment method's own staff page says the payment is complete, with the reference the shop keeps for the money: Processing, a day paid and the reference", f"{at_shop['status']}, {at_shop['transaction_id']}")
+    read_orders()
+    made = sales_order_of(second)
+    check(waited and made is not None and len(drafts_for(second)) == 1 and f"payment reference {reference}" in said_on(made.name), "It waited without a draft; now its draft is made and names the payment reference", said_on(made.name) if made else store_order(second).problem)
+
+    third = buy([(number, 1)], method="bacs")
+    read_orders()
+    shop.money_seen(third, reference)
+    read_orders()
+    kept = store_order(third)
+    check(kept.intake_state == PERSON and not kept.sales_order and reference in (kept.problem or "") and "look where the money came in" in (kept.problem or ""), "The same reference given for a second order waits for a person: one payment never counts twice, and the words do not send anybody to Paystack", kept.problem)
+    from cetech_commerce_bridge.woocommerce.orders import deal_with
+
+    with as_user("sales"):
+        deal_with(kept.name, "Practice: the reference was typed twice by mistake; the customer paid again.")
+    keep()
+
+    before = may_be_sold("W-HAMMER")
+    fourth = buy([(number, 1)], method="bacs")
+    read_orders()
+    held_one = may_be_sold("W-HAMMER") == before - 1
+    shop.set_status(fourth, "cancelled")
+    read_orders()
+    kept = store_order(fourth)
+    check(kept.intake_state == "Not for ERPNext" and not kept.sales_order and not drafts_for(fourth) and not kept.problem, "Cancelled at the shop because the money never came: no Sales Order was ever made, and nobody is asked to do anything", f"{kept.intake_state}, {kept.problem}")
+    check(held_one and may_be_sold("W-HAMMER") == before, "Its hammer was held while it waited and is free again", f"{before} before, {may_be_sold('W-HAMMER')} now")
+
+    paid = shop.as_a_gateway_leaves_it([(number, 1)], reference=f"PRACTICE-M{int(time.time())}")
+    read_orders()
+    made = sales_order_of(paid["id"])
+    check(made is not None and len(drafts_for(paid["id"])) == 1 and "payment method Paystack, payment reference PRACTICE-M" in said_on(made.name), "An order paid at once through a payment company gets its draft at the first reading, as before, and the draft names its reference", store_order(paid["id"]).problem)
 
 
 @journey
