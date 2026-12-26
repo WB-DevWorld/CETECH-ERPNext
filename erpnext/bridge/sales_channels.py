@@ -24,8 +24,9 @@ Steps:
   2. the accounting dimension on Sales Channel, required on no entry. ERPNext adds its box to about
      fifty record types in the background after the run is written: run again a minute later for
      step 3;
-  3. each enabled till (POS Profile) with no Sales Channel gets "Shop till", so every till sale is
-     tagged with nothing for the cashier to do. Another value is left as it is.
+  3. each enabled till (POS Profile) with no Sales Channel gets "Shop till". Another value is left as it
+     is. ERPNext does not copy it to the sale: the store app does, from the release after 0.29.0
+     (its PR 139). Before that release till sales carry no channel, and --mandatory would stop the till.
 
 --mandatory (Frank: only after a one-week trial on staging): also, for each company, an Accounting
 Dimension Filter that makes Sales Channel mandatory on the company's income accounts (every account
