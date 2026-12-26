@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 15:36 Ghana time (UTC).** Other teams' repositories last read: 15:24.
+**Last update: 26 Dec 2026, 15:40 Ghana time (UTC).** Other teams' repositories last read: 15:24.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 26 Dec, 15:36 |
+| Work | State, 26 Dec, 15:40 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
 | The opening version: PIM 0.38.0, Bridge 0.32.0 | Released 26 Dec, after the owner decided that the shops open with our latest version. Rehearsed clean on a copy of production. On staging since 26 Dec, 15:24; not on production |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **26 Dec, 15:40.** **Production has a holiday list since 15:27** with 1 January 2027 on it (the owner's yes), so no delivery is promised for that day. Nothing else on production changed. Told on the Delivery Engine's issue 285.
 - **26 Dec, 15:36.** **Staging runs the final pair, PIM 0.38.0 with Bridge 0.32.0, since 15:24** (checked 15:25: no errors, same record counts, timed jobs running). The update sent nothing to the staging Medusa. The walk of the product cycle with the CETECH shop's team stays on Tuesday 29 December for now; we say by Monday 18:00 whether it moves by a day.
 - **26 Dec, 15:32.** **Neither Matlao nor the CETECH shop opens on Monday 28 December** (the owner, today): both open together with ERPNext's live system, and no customer should pay in either live shop before it has the new version and reads their orders. The new date is not set; our estimate is Tuesday 29 December at the earliest. Each team is asked to confirm that its live shop cannot take payments until then. The final pair (PIM 0.38.0, Bridge 0.32.0) started on our staging at 15:22.
 - **26 Dec, 15:23.** **The opening may move.** The owner told us today that the date may move so that the way our staff work is right first. Our side makes no production update on Sunday 27 December, and the new date is not set. Told to Medusa, Matlao and the Delivery Engine on their issues, with the question whether a later opening hurts anything on their side. Staging goes on: the final pair goes there today, and the walk with the CETECH shop's team on 29 December stays.
