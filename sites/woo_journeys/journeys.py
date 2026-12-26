@@ -862,20 +862,25 @@ def a_sale_at_the_shops_own_till():
     switch(read_orders_hourly=1, till_sales_too=0)
     sale = shop.sold_at_the_till([(number, 1)])
     check(sale.get("created_via") == "pos-rest-api" and sale.get("status") == "completed", "The shop holds a till sale among its orders, marked as made at its Point of Sale", f"{sale.get('created_via')}, {sale.get('status')}")
+    by_plugin = shop.sold_at_the_till([(number, 1)], plugin=True)
+    listed = [row for row in shop.api("GET", "orders", per_page=10, orderby="id", order="desc") if row["id"] == by_plugin["id"]]
+    marked = bool(listed) and shop.hidden_field(listed[0], "_is_vitepos") == "Y" and listed[0].get("created_via") != "pos-rest-api"
+    check(marked, "The shop's list of orders gives a till plugin's sale with its hidden field (Vitepos: _is_vitepos = Y)", [(row.get("created_via"), row.get("meta_data")) for row in listed])
     web = buy([(number, 1)])
     counts = read_orders()
-    left_out = not frappe.db.exists(ORDER, f"{STORE}-o-{sale['id']}") and not drafts_for(sale["id"])
-    check(counts.get("till") == 1 and left_out, "The reading leaves the till sale out: no store order and no Sales Order", counts)
+    left_out = not any(frappe.db.exists(ORDER, f"{STORE}-o-{row['id']}") or drafts_for(row["id"]) for row in (sale, by_plugin))
+    check(counts.get("till") == 2 and left_out, "The reading leaves both till sales out: no store order and no Sales Order", counts)
     note = frappe.db.get_value(CONNECTION, STORE, "last_orders_note") or ""
-    check("1 of them is a sale at the shop's till and was left out" in note, "What the Last Reading Found says that one sale at the till was left out", note)
-    check(sales_order_of(web) is not None, "The web order placed beside it gets its draft as before", store_order(web).problem)
+    check("2 of them are sales at the shop's till and were left out" in note, "What the Last Reading Found says that two sales at the till were left out", note)
+    check(sales_order_of(web) is not None, "The web order placed beside them gets its draft as before", store_order(web).problem)
     switch(till_sales_too=1)
-    second = shop.sold_at_the_till([(number, 1)])
+    later = [shop.sold_at_the_till([(number, 1)]), shop.sold_at_the_till([(number, 1)], plugin=True)]
     read_orders()
-    made = sales_order_of(second["id"])
-    said = frappe.get_all("Comment", filters={"reference_doctype": "Sales Order", "reference_name": made.name if made else "-", "comment_type": "Comment"}, pluck="content")
-    right = made is not None and made.docstatus == 0 and any("sold at the shop's till, so the customer already has the goods" in words for words in said)
-    check(right, "With Make Draft Sales Orders for Till Sales Too ticked, the next till sale becomes a draft that says the customer already has the goods", said or store_order(second["id"]).problem)
+    for row, till in zip(later, ("WooCommerce's own till", "the till plugin"), strict=True):
+        made = sales_order_of(row["id"])
+        said = frappe.get_all("Comment", filters={"reference_doctype": "Sales Order", "reference_name": made.name if made else "-", "comment_type": "Comment"}, pluck="content")
+        right = made is not None and made.docstatus == 0 and any("sold at the shop's till, so the customer already has the goods" in words for words in said)
+        check(right, f"With Make Draft Sales Orders for Till Sales Too ticked, the next sale at {till} becomes a draft that says the customer already has the goods", said or store_order(row["id"]).problem)
     switch(till_sales_too=0)
 
 

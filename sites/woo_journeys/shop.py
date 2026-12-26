@@ -118,21 +118,38 @@ def as_a_gateway_leaves_it(lines, method="paystack", title="Paystack", reference
     return api("POST", "orders", body)
 
 
-def sold_at_the_till(lines):
+def sold_at_the_till(lines, plugin=False):
     """A sale as the shop's own till leaves it: WooCommerce's Point of Sale, the till of its phone and tablet app.
 
     No till is opened: shop staff write the order as the till would, paid in cash, completed, with nothing to
     deliver, and marked as made by ``pos-rest-api`` (WooCommerce's PointOfSaleOrderUtil). ``lines``: [(product
-    number, quantity)]. Returns the order."""
+    number, quantity)]. Returns the order.
+
+    With ``plugin``, the sale is marked as the till plugin Vitepos marks its own instead: the order's hidden
+    field ``_is_vitepos`` with the value Y, beside two of its other fields (read in Vitepos 3.6.2,
+    libs/class-pos-payment.php). Vitepos is not installed here, and it leaves ``created_via`` empty, where an
+    order written through this door says ``rest-api``; the field is the mark either way."""
     body = {
-        "created_via": "pos-rest-api",
         "payment_method": "cod",
         "payment_method_title": "Cash",
         "set_paid": True,
         "status": "completed",
         "line_items": [{"product_id": number, "quantity": quantity} for number, quantity in lines],
     }
+    if plugin:
+        body["meta_data"] = [{"key": "_is_vitepos", "value": "Y"}, {"key": "_vtp_outlet_id", "value": "1"}, {"key": "_vt_is_paid", "value": "Y"}]
+    else:
+        body["created_via"] = "pos-rest-api"
     return api("POST", "orders", body)
+
+
+def hidden_field(order, name):
+    """The value of one hidden field of an order as the shop gives it (``meta_data``), or None."""
+    found = None
+    for field in order.get("meta_data") or []:
+        if field.get("key") == name:
+            found = field.get("value")
+    return found
 
 
 def send_messages_to(address, secret):

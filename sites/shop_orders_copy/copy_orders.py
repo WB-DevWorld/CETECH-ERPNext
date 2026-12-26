@@ -21,7 +21,8 @@ What it keeps, in a new folder `orders_copy_<day>_<time>` under --out:
     coupons.jsonl     every coupon
     orders.csv, order_lines.csv, refunds.csv    the same for a spreadsheet
     SUMMARY.json      counts, sums by month and by state, how the orders were made (the checkout, the shop's
-                      admin, a till, another program), the first and last order, each file's sha256
+                      admin, a till, another program), how many are sales at the shop's own till, by the
+                      till's mark, the first and last order, each file's sha256
 
 The files hold customers' names, addresses and phone numbers. So --out is refused inside a git repository, the
 folder is made for its owner alone, and nothing but counts is printed.
@@ -54,6 +55,12 @@ AGAIN = (429, 500, 502, 503, 504)
 WAITS = (5, 15, 45, 120)
 LOCAL = ("127.0.0.1", "localhost")
 FORMULA = ("=", "+", "-", "@", "\t", "\r")
+# How a shop's own till marks a sale. WooCommerce's Point of Sale writes a word in the order's `created_via`; the
+# plugin Vitepos leaves that empty and writes a hidden field of the order with the value that says yes. The store
+# app leaves such sales out of its reading by the same two lists (TILL_MARKS and TILL_FIELDS in
+# cetech_commerce_bridge/woocommerce/orders.py): keep these in step with them.
+TILL_WORDS = frozenset({"pos-rest-api"})
+TILL_FIELDS = {"_is_vitepos": "y"}
 
 ORDER_COLUMNS = [
     "number", "id", "status", "date_created", "date_paid", "date_completed", "customer_id", "billing_name",
@@ -232,6 +239,20 @@ def line_rows(order):
                    "total": line.get("total"), "total_tax": line.get("total_tax")}  # fmt: skip
 
 
+def till_mark(order):
+    """The mark that says the shop made this order at its own till, or None."""
+    made = str(order.get("created_via") or "").strip().lower()
+    if made in TILL_WORDS:
+        return made
+    for field in order.get("meta_data") or []:
+        if not isinstance(field, dict):
+            continue
+        name = str(field.get("key") or "").strip().lower()
+        if name in TILL_FIELDS and str(field.get("value") or "").strip().lower() == TILL_FIELDS[name]:
+            return name
+    return None
+
+
 class Sums:
     """What the summary says of the orders: enough for an accountant to see that the copy is whole."""
 
@@ -239,6 +260,7 @@ class Sums:
         self.states = defaultdict(int)
         self.methods = defaultdict(int)
         self.made = defaultdict(int)
+        self.tills = defaultdict(int)
         self.months = defaultdict(lambda: {"orders": 0, "total": Decimal("0"), "tax": Decimal("0")})
         self.refunded = defaultdict(lambda: Decimal("0"))
         self.first = self.last = None
@@ -247,6 +269,8 @@ class Sums:
         self.states[order.get("status") or ""] += 1
         self.methods[order.get("payment_method") or "(none)"] += 1
         self.made[order.get("created_via") or "(not said)"] += 1
+        if till_mark(order):
+            self.tills[till_mark(order)] += 1
         key = f"{(order.get('date_created') or '')[:7]} {order.get('currency') or ''}".strip()
         month = self.months[key]
         month["orders"] += 1
@@ -263,6 +287,7 @@ class Sums:
             "by_state": dict(sorted(self.states.items())),
             "by_payment_method": dict(sorted(self.methods.items())),
             "by_how_it_was_made": dict(sorted(self.made.items())),
+            "sold_at_the_shops_own_till": dict(sorted(self.tills.items())),
             "by_month_and_currency": {
                 k: {"orders": v["orders"], "total": str(v["total"]), "tax": str(v["tax"])}
                 for k, v in sorted(self.months.items())
