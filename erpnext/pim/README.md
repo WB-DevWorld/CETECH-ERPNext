@@ -183,6 +183,10 @@ Tried again on 24 Dec 2026 with PIM 0.30.0 and versions: 4 products with 14 Item
 
 Tried on 26 Dec 2026 with PIM 0.39.1 on a throwaway site: `--refresh` brought 29 waiting products up to date and a second run changed nothing; an approved product and one changed by a person were left alone; a detail taken out of the file was taken off the product. Then 38 products, 4 of them in sizes, were loaded, approved by a second person and prepared for a shop. No store app was on that site.
 
+## Pictures from our own files instead of a server that is gone (`item_pictures.py`)
+
+`item_pictures.py <site> <list.csv> <folder> --instead-of <text>` (dry run unless `--apply --kept <old.csv>`) gives Items a picture from the site's own public files. The list has `item_code` and `file`; the pictures were fetched and matched beforehand, and neither the list nor the pictures are kept in this repository. Only an Item with no picture, or with one at the address named by `--instead-of`, is changed; a file that several Items share is kept once; no Item is saved, so nothing goes to a shop. `--take-back <old.csv>` gives each Item its old address again. Take a backup first. Tests: `python -m unittest erpnext/pim/test_item_pictures.py`.
+
 ## Tidying Items brought in from elsewhere (`item_corrections.py`)
 
 `item_corrections.py <site> <list.csv>` (dry run unless `--apply`) writes what was decided for Items after they were brought in: Item Group, brand, active or disabled, and a first price. The list is business data and stays out of this repository. Its columns are `item_code` and any of `item_group`, `brand`, `status`, `price`; an empty cell changes nothing.
