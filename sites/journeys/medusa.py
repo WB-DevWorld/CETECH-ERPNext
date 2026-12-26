@@ -115,16 +115,18 @@ def basket(lines, delivery="Pick up", at="matlao"):
     return shop(f"carts/{cart['id']}/shipping-methods", "POST", {"option_id": option["id"]}, at=at)["cart"]
 
 
-def start_payment(cart, provider, data=None):
-    collection = shop("payment-collections", "POST", {"cart_id": cart["id"]})["payment_collection"]
-    shop(f"payment-collections/{collection['id']}/payment-sessions", "POST", {"provider_id": provider, **({"data": data} if data else {})})
+def start_payment(cart, provider, data=None, at="matlao"):
+    collection = shop("payment-collections", "POST", {"cart_id": cart["id"]}, at=at)["payment_collection"]
+    session = {"provider_id": provider, **({"data": data} if data else {})}
+    shop(f"payment-collections/{collection['id']}/payment-sessions", "POST", session, at=at)
 
 
 def order(lines, provider="pp_system_default", **how):
     """A shopper's order. With the first provider staff have already taken the money."""
+    at = how.get("at", "matlao")  # the shop it is placed in: each has a key of its own
     cart = basket(lines, **how)
-    start_payment(cart, provider)
-    done = shop(f"carts/{cart['id']}/complete", "POST")
+    start_payment(cart, provider, at=at)
+    done = shop(f"carts/{cart['id']}/complete", "POST", at=at)
     if done["type"] != "order":
         raise RuntimeError(f"no order: {done}")
     if provider == "pp_system_default":
