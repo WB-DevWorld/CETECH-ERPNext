@@ -64,7 +64,7 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 | [Development guide](docs/engineering/DEVELOPMENT_GUIDE.md) | Set-up, coding standards, tests, CI and CD, release, troubleshooting |
 | [Contributing](CONTRIBUTING.md) | The five steps |
 | [Base image](base/full/README.md) | How Frappe and the other apps are pinned and built |
-| [ERPNext set-up scripts](erpnext/README.md) | [Bridge](erpnext/bridge/README.md), [buying](erpnext/buying/README.md), [companies](erpnext/companies/README.md), [consolidated businesses](erpnext/consolidated/README.md), [PIM](erpnext/pim/README.md), [receipts](erpnext/receipts/README.md), [tax](erpnext/tax/README.md) |
+| [ERPNext set-up scripts](erpnext/README.md) | [Bridge](erpnext/bridge/README.md), [buying](erpnext/buying/README.md), [companies](erpnext/companies/README.md), [consolidated businesses](erpnext/consolidated/README.md), [PIM](erpnext/pim/README.md), [receipts](erpnext/receipts/README.md), [staff's first page](erpnext/staff/README.md), [tax](erpnext/tax/README.md) |
 
 ## Operations and security
 
@@ -98,6 +98,7 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 | [The product cycle](docs/status/PRODUCT_CYCLE.md) | One product from a customer's request to the hand-over: what does each step, its switch, how far it is proven, and what waits on whom |
 | [Staff test](docs/runbooks/STAFF_TEST.md) | Five people, twenty real products: what to say, watch and count |
 | [Walking the product cycle on staging](docs/runbooks/CYCLE_WALK_ON_STAGING.md) | One test product from nothing to a collected order, with a shop's team: every value, and what to see after each step |
+| [The staff path on staging](docs/runbooks/STAFF_PATH_ON_STAGING.md) | The owner's proof of guided progression: the baseline to record before and after a deploy, the hand-off from Step 2 into Step 3, tests A to G in short, what to write down, and the unaided staff trial. Recommended, not yet walked |
 | [Batches and expiry dates](docs/plans/BATCHES_AND_EXPIRY.md) | Which goods get a batch, why, and what is still to decide |
 | [Standards](docs/quality/STANDARDS.md) | How we stand against ISO, OWASP, WCAG and others |
 | [Moving the repositories](docs/MIGRATION.md) | What was moved in December, and what is left |
