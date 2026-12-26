@@ -7,7 +7,7 @@ For Monday 28 December 2026 and the days after, with PIM 0.34.0 and Commerce Bri
 1. **Open a shift in the morning and close it in the evening, every day.** ERPNext refuses a sale on a shift from another day, and allows one open shift per till.
 2. **An old shift that is still open must be closed first**, by somebody who counts the cash. Until then nobody can sell at that till.
 3. **Check that the total equals the shelf prices before you take the money.** Our shelf prices already hold the tax. If the total is higher, the customer has no Customer Group: do not take the money, choose the customer **Walk in**, and tell the person named for the day.
-4. **Mobile Money or card: empty the Cash line first, then choose Mobile Money, and look at the amount beside it before Complete Order.** The till puts the whole amount into Cash by itself; without this the sale is booked as Cash, without a warning.
+4. **Mobile Money or card: empty the Cash line first, then choose Mobile Money, and look at the amount beside it before Complete Order.** The till puts the whole amount into Cash by itself; without this the sale is booked as Cash, without a warning. **For a return, check the method too**: the till puts the whole refund on Cash, also when the customer paid by Mobile Money or card.
 5. **Before you sell the last piece of something, look at the draft web orders.** The till does not know that an online customer has already paid for that piece. If both sell it, the online order cannot be sent.
 
 ## Web orders
