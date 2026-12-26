@@ -63,6 +63,24 @@ class TestContent(unittest.TestCase):
 			brush["key_features"] = wrong
 			self.assertIn(why, "\n".join(lp.check_content(self.content)))
 
+	def test_same_details_whatever_the_order_and_the_empty_boxes(self):
+		on_site = [
+			{"attribute": "width", "measurement_value": 2.0, "measurement_uom": "Inch", "value_integer": 0, "value_text": None},
+			{"attribute": "colour", "value_text": "Black", "measurement_value": 0.0},
+		]
+		in_file = [{"attribute": "colour", "value_text": "Black"}, {"attribute": "width", "measurement_value": 2, "measurement_uom": "Inch"}]
+		self.assertTrue(lp.same_details(on_site, in_file))
+		self.assertFalse(lp.same_details(on_site, in_file[:1]))
+		in_file[1]["measurement_value"] = 3
+		self.assertFalse(lp.same_details(on_site, in_file))
+
+	def test_refresh_stands_alone(self):
+		base = ["site", "--content", "x.json", "--only", "all", "--refresh"]
+		self.assertTrue(lp.parse(base)[3]["--refresh"])
+		for more in (["--send"], ["--surface", "shop"]):
+			with self.assertRaises(SystemExit):
+				lp.parse(base + more)
+
 	def test_brands_once(self):
 		rows = [{"brand": "Max"}, {"brand": "MAX"}, {"brand": None}, {}, {"brand": "Cica"}]
 		self.assertEqual(lp.brands(rows), ["Max", "Cica"])
