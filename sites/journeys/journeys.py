@@ -18,6 +18,7 @@ import traceback
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from functools import wraps
 
 import cssutils
 import frappe
@@ -1155,6 +1156,182 @@ def a_customer_asks_for_goods_we_have_none_of():
     order.reload()
     seen = (sale.status, shelf(code), order.status)
     check(seen == ("Paid", 0, "To Bill"), "she comes and buys the three at the till: none are left, and the order is received in full", seen)
+
+
+# One product, from a customer's request to the hand-over
+# -------------------------------------------------------
+
+
+WALK = {}  # the one product that is walked: what each of its journeys leaves for the next, in this run
+
+
+def walk(*before):
+    """A journey of the one product. It takes up the product as the journeys before it left it. In a run of them
+    all that is one product from the request to the hand-over; run alone, it walks those before it first."""
+
+    def with_those_before(function):
+        @wraps(function)
+        def walked():
+            for earlier in before:
+                if earlier.__name__ not in WALK:
+                    print(f"  first: {earlier.__name__.replace('_', ' ')}", flush=True)
+                    earlier()
+            function()
+            WALK[function.__name__] = True
+
+        return walked
+
+    return with_those_before
+
+
+@contextmanager
+def the_pim_makes_stock_items():
+    """PIM Settings as a PIM Manager sets them so that the PIM makes the ERPNext Item of a new product, for Editors
+    too: in the item group Products, counted in Nos. Afterwards the settings are as they were."""
+    asked = {"make_erp_items": 1, "editors_make_erp_items": 1, "new_item_group": "Products", "new_item_stock_uom": "Nos"}
+    was = {field: frappe.db.get_single_value("PIM Settings", field, cache=False) for field in asked}
+    with as_the("manager"):
+        pim_settings(asked)
+    try:
+        yield
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        pim_settings(was)
+
+
+def pim_settings(values):
+    settings = frappe.get_doc("PIM Settings")
+    settings.update(values)
+    settings.save()
+    keep()
+
+
+@journey
+@walk()
+def a_customer_asks_for_a_product_new_to_us():
+    """A customer asks for a lantern we have never sold. The request waits for the product. An Editor adds it, the
+    PIM makes its stock item, the general details are done, and the request joins a Material Request. The buyer
+    takes four more for the shelf, the goods are bought at the market for cash, and the customer is told."""
+    from cetech_commerce_bridge import customer_requests
+    from cetech_pim import api
+    from cetech_pim.services import details_done, simple
+    from cetech_pim.services import till as till_question
+
+    title = f"Journeys lantern {frappe.generate_hash(length=5)}"
+    request = asks(asked_for="A solar lantern that also charges a phone", quantity=2, customer_name="Abena Test")
+    seen = (request.status, request.material_request)
+    check(seen == (WAITS_FOR_PRODUCT, None), "a customer asks for a lantern we have never sold: written down in her words, the request waits for the product to be added", seen)
+    told = refused_to("sales", lambda: simple.add_product(title, "j_tool"))
+    check("may not add products" in told, "the sales person may not add the product herself", told[:80])
+
+    had = frappe.db.count("PIM Product Model")
+    with as_the("editor"):
+        product = simple.add_product(title, "j_tool")["name"]
+        again = simple.add_product(title.upper().replace(" ", "-"), "j_tool")
+        keep()
+    seen = (again["name"], [(row["product"], row["why"]) for row in again["twins"]], frappe.db.count("PIM Product Model") - had)
+    check(seen == (None, [(product, "Same name")], 1), "an Editor adds it from its name and its kind. Typed again in capitals and with hyphens, the first one is shown and nothing is made", seen)
+    told = refused_to("editor", lambda: simple.add_product(title, "j_tool", different=1))
+    check("already a product called" in told, "and Mine is a different product does not get the very same name in twice", told[:90])
+    words = {"short_description": "A lantern that charges in the sun.", "long_description": "Light for six hours.\nIt charges a phone too."}
+    boxes = {"primary_category": "j_tools", "no_manufacturer_model": 1, "owning_business": SHOP}
+    with as_the("editor"):
+        simple.save(product, {"product": boxes, "text": words, "details": {"j_material": "Plastic"}})
+        keep()
+    version = [{"values": {}, "erp_item": "", "label": ""}]
+    told = refused_to("editor", lambda: simple.add_versions(product, version, "1 piece"))
+    check("ask a PIM Manager" in told, "ERPNext has no stock item for it, and the PIM makes none yet: the Editor is told whom to ask", told[:100])
+    with the_pim_makes_stock_items():
+        with as_the("editor"):
+            failed = simple.add_versions(product, version, "1 piece")["failed"]
+            keep()
+    code = frappe.db.get_value("PIM SKU", {"product_model": product}, "erp_item")
+    item = frappe.db.get_value("Item", code, ["is_stock_item", "owning_company", "item_group", "stock_uom"]) if code else None
+    bare = not frappe.db.exists("Item Price", {"item_code": code}) and not frappe.db.exists("Bin", {"item_code": code, "actual_qty": (">", 0)})
+    seen = (failed, code == sku(code), item, bare, frappe.db.get_single_value("PIM Settings", "make_erp_items", cache=False))
+    right = ([], True, (1, SHOP, "Products", "Nos"), True, 0)
+    check(seen == right, "a PIM Manager lets the PIM make stock items, for Editors too: the Editor's product gets an Item named by its PIM code, with no price and no stock", (code, seen))
+
+    with as_the("editor"):
+        nothing = till_question.read(product)
+        did = details_done.press(product)["did"]
+        keep()
+        answer = till_question.read(product)["rows"][0]
+    codes = api.company_skus(item_code=code)
+    seen = (nothing, list(codes), codes.get(SHOP) not in (None, code), frappe.db.get_value("PIM Product Model", product, "editorial_state"))
+    check(seen == (None, [SHOP], True, "Enrichment"), "the Editor presses General details are done: the shop that owns the goods gets a company SKU of its own, another code than the Item's", did)
+    seen = (answer["answer"], [line["key"] for line in answer["missing"]])
+    check(seen == (False, ["price", "stock", "barcode"]), "Can the till sell it? Not yet: it says no selling price, no stock, and no barcode to scan", [line["text"] for line in answer["missing"]])
+
+    with as_the("sales"):
+        asked = frappe.get_doc(ASK, request.name)
+        asked.item = code
+        asked.save()
+        keep()
+    request.reload()
+    seen = (request.status, asked_on(request.material_request))
+    check(seen == (ON_A_REQUEST, (True, [(code, 2)])), "the sales person chooses the new Item on the request: it joins a draft Material Request by itself", seen)
+    with as_the("buyer"):
+        wanted = frappe.get_doc("Material Request", request.material_request)
+        wanted.items[0].qty = 6
+        wanted.save()
+        wanted.submit()
+        keep()
+    check(asked_on(wanted.name) == (False, [(code, 6)]), "the buyer makes it six, four of them for the shelf, and submits the Material Request", asked_on(wanted.name))
+    with orders_and_receipts_first():
+        with as_the("accounts"):
+            bill = submitted(cash_bill(MARKET, code, 6, 35))
+    wanted.reload()
+    seen = (bill.status, shelf(code), wanted.status, customer_requests.coming_pieces(code, SHOP))
+    check(seen == ("Paid", 6, "Pending", 6), "bought at the market for cash, one bill that takes the goods in: six on the shelf. A bill cannot name a Material Request, so ERPNext still counts six as asked for", seen)
+    with as_the("buyer"):
+        wanted.update_status("Stopped")
+        keep()
+    seen = (wanted.status, customer_requests.coming_pieces(code, SHOP))
+    check(seen == ("Stopped", 0), "so the buyer stops the Material Request by hand: nothing more is expected, and the next customer's request is not taken as covered", seen)
+    seen = (round_of_the_minute(), stands(request))
+    check(seen == ([request.name], ARRIVED), "the goods went straight onto the shop's shelf: within the minute the request says Arrived, tell the customer", seen)
+    with as_the("sales"):
+        customer_requests.customer_told(request.name)
+        keep()
+    check(stands(request) == TOLD, "the sales person tells her, and presses Customer Told", stands(request))
+    WALK.update(product=product, code=code, title=title)
+
+
+@journey
+@walk(a_customer_asks_for_a_product_new_to_us)
+def the_till_sells_it_before_the_web():
+    """The goods are on the shelf, and the product is far from ready for an online shop. Once it has a price, the
+    till sells it, and the page of the product says so."""
+    from cetech_pim.services import till as till_question
+    from erpnext.selling.page.point_of_sale import point_of_sale
+
+    product, code = WALK["product"], WALK["code"]
+    with as_the("editor"):
+        answer = till_question.read(product)["rows"][0]
+    seen = (answer["answer"], [line["key"] for line in answer["missing"]])
+    check(seen == (False, ["price", "barcode"]), "with the goods on the shelf, Can the till sell it? still says no: it has no selling price", seen)
+    open_shift()
+    with as_the("cashier"):
+        found = point_of_sale.get_items(0, 20, PRICES, "All Item Groups", till(), code)["items"]
+    seen = [(row["item_code"], flt(row["price_list_rate"])) for row in found]
+    check(seen == [(code, 0)], "the cashier finds it by its code, with no price: the till's screen puts no such goods in a sale", seen)
+    price = {"doctype": "Item Price", "item_code": code, "price_list": PRICES, "price_list_rate": 60}
+    told = refused_to("editor", lambda: frappe.get_doc(price).insert())
+    check("Permission" in told or "permission" in told, "an Editor may not set a price", told[:80])
+    with as_the("prices"):
+        frappe.get_doc(price).insert()
+        keep()
+    with as_the("editor"):
+        answer = till_question.read(product)["rows"][0]
+    seen = (answer["answer"], [line["key"] for line in answer["missing"]])
+    check(seen == (True, ["barcode"]), "whoever looks after prices puts 60.00 on the till's price list: now it says yes, and that it has no barcode to scan", seen)
+    sale = till_sale({code: 2}, {"Cash": 120})
+    send_products()
+    state = frappe.db.get_value("PIM Product Model", product, "editorial_state")
+    seen = (sale.status, flt(sale.grand_total), shelf(code), state, medusa.variant(sku(code)))
+    check(seen == ("Paid", 120, 4, "Enrichment", None), "the customer comes for her two: sold at the till for 120.00, while the product is still being written up and no online shop has it", seen)
 
 
 @journey
