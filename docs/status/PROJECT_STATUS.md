@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 10:16 Ghana time (UTC).** Other teams' repositories last read: 09:53.
+**Last update: 26 Dec 2026, 11:16 Ghana time (UTC).** Other teams' repositories last read: 10:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 26 Dec, 10:16 |
+| Work | State, 26 Dec, 11:16 |
 |---|---|
 | Opening of the shops | See the launch status |
 | The opening version: PIM 0.34.0, Bridge 0.28.1 | Released; full tests (2,604, none failed) and a rehearsal on a copy of production passed ([PR 185](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/185), draft). On no server yet. Staging as soon as signing in to the shared server works again and 10 GB are free; no new time yet |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **26 Dec, 11:16.** PIM 0.37.0 with Bridge 0.31.1 on the built image: all 3,412 tests passed (by the launch thread). It holds the repair for Bridge issue 143, the door for customers' requests, Ready to Collect and the rest of the product cycle, all off. It goes to staging after the opening version, once the sign-in to the shared server works. Nothing of it is on staging yet.
 - **26 Dec, 10:16.** Bridge 0.31.1 is tagged: 0.31.0 plus the words about a last day that the Delivery Engine named, a shop's `told` for a line of which only part came, and the repaired test. It is the version for our staging; its image is tested next, and staging still can't be reached. The shops' door for customers' requests was walked over HTTP on our practice system with a real Medusa and a shop's own login, and answers as [the contract page](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/CUSTOMER_REQUESTS.md) says. Also walked: a pick-up order nobody collects; our staff cancel the fulfilment and the order in Medusa by hand, so a ready-to-collect fulfilment can later show `canceled_at`.
 - **26 Dec, 09:56.** The one failing test of the 0.37.0 with 0.31.0 image is understood: the test was wrong, the code that staff and shops use is right (by the launch thread's page). Its repair is merged and Bridge 0.31.1 is being released; that is the version for staging. Medusa agreed on issue 204 to everything for Ready to Collect and reading delivery choices; its repair for marking an order delivered comes after the opening.
 - **26 Dec, 08:57.** PIM 0.37.0 with Bridge 0.31.0 on the built image: 3,400 of 3,401 tests passed and one store app test failed; the version is not for staging until that is understood, and the opening version is not touched by it (by the launch thread's page). The storefront and Matlao teams built their halves of customers' requests against our contract; both wait for that Bridge on our staging.
