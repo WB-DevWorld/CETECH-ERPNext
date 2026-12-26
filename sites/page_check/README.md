@@ -7,7 +7,7 @@ It opens twelve pages of the PIM, the store app and ERPNext's own forms as an ed
 - a script or style file comes uncompressed, or a built file may not be kept for a year;
 - our own shared files weigh more than 60 KB on the wire. They were 41 KB of 1,290 KB on 25 December 2026. The rest is Frappe's and ERPNext's.
 
-The [Integration](../../.github/workflows/integration.yml) workflow runs it on every suite image, after the two suites, so before a release reaches a site.
+The [Integration](../../.github/workflows/integration.yml) workflow runs it on every suite image, after the two suites, so before a release reaches a site. It needs PIM 0.35.0 and Bridge 0.29.0 or later, and fails on an older image.
 
 By hand, on a throwaway bench whose site has `allow_tests`:
 

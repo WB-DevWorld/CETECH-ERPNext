@@ -131,8 +131,12 @@ jobs:
           export PAGE_PASSWORD="$(openssl rand -hex 12)Aa1!"
           docker cp sites/page_check/prepare.py bench:/tmp/prepare.py
           product="$(docker exec -e PAGE_PASSWORD -w /home/frappe/frappe-bench/sites bench ../env/bin/python /tmp/prepare.py \
-            test_site --this-is-a-test-site 2> /dev/null | tail -1)"
-          case "$product" in PIM-*) ;; *) echo "The test product was not made"; exit 1;; esac
+            test_site --this-is-a-test-site 2> prepare.log | tail -1)" || true
+          case "$product" in
+            PIM-*) rm -f prepare.log ;;
+            # The last line says what went wrong. No traceback: this log is public.
+            *) echo "The test product was not made: $(tail -1 prepare.log | cut -c1-300)"; rm -f prepare.log; exit 1 ;;
+          esac
           docker exec -d -w /home/frappe/frappe-bench/sites bench \
             ../env/bin/gunicorn -b 0.0.0.0:8000 --workers 2 --threads 4 --timeout 120 frappe.app:application --preload
           docker exec -d -e BACKEND=127.0.0.1:8000 -e SOCKETIO=127.0.0.1:9000 -e FRAPPE_SITE_NAME_HEADER=test_site bench nginx-entrypoint.sh
