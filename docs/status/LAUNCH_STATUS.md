@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 16:32 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 27 Dec 2026, 16:39 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 16:39.** REHEARSED on the copy of production: all setup steps of the update ran, in order, and read back right; nothing was sent to a shop. Production unchanged.
 - **27 Dec, 16:32.** Other teams' repositories read. The data steps of the production update are being rehearsed on the copy. Production unchanged.
 - **27 Dec, 16:27.** REHEARSED on a copy of production: the update to PIM 0.43.0 with Bridge 0.37.2 is clean. Migration 67 seconds, all 60 checks passed, the upgrade sends nothing, every new switch is off. The data steps are being rehearsed next. Production unchanged.
 - **27 Dec, 16:19.** The rehearsal of the production update with PIM 0.43.0 and Bridge 0.37.2 begins, on a copy only. Production unchanged.
