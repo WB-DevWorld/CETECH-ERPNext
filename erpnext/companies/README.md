@@ -184,3 +184,16 @@ US dollar to cedi rate (Currency Exchange), typed by a person: ERPNext's own fre
 Tax, the payment account and the dollar prices are not set by it. Tried on a throwaway site on 24 Dec 2026:
 a supplier's cedi invoice, the matching purchase invoice with the goods into "Stores - INTL", and a draft
 Sales Order in dollars. Not run on staging or production. Tests: `test_international_seller.py`.
+
+## Orders that go abroad: the country and the phone on the address
+
+`addresses_abroad.py <site>` (dry run), then `--apply`; `--take-back --apply` puts ERPNext's own text back. For a
+site whose shops send goods to other countries. ERPNext writes an address by an Address Template for each country.
+Its own one for the United States leaves the country out where the country is the United States, and has no phone;
+those of seven countries in Europe have no phone. So a Delivery Note made in Ghana for a customer in the United
+States named neither (seen on the practice system on 27 Dec 2026, on the first order from there). The script adds
+what is missing to ERPNext's own text, and lists and leaves a template that a person changed. Canada, the United
+Kingdom, Australia and all others use the site's default template, which names both. Documents that are saved
+already keep the text they have. Tried on the practice system: eight templates changed, a second run found
+nothing, back and forth once, and the Delivery Note made afterwards from the same order ends with "Oakland,
+CA 94601, United States, Phone: ...". Not run on staging or production. Tests: `test_addresses_abroad.py`.
