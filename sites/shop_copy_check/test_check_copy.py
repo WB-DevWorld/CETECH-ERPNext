@@ -32,7 +32,7 @@ class StandIn:
         self.namespaces = ["wp/v2", "wc/v3", "wc/store/v1", "theme/v1"]
         self.count, self.changed, self.gone, self.pictures_at = 250, {}, set(), None
         self.challenge = self.closed_to_visitors = self.index_closed = self.password_page = self.files_closed = False
-        self.described = {}
+        self.described, self.offered = {}, ["cod"]
         self.let_in, self.strangers_refused = None, 0
         self.no_picture = set()
         self.slow_for = self.asked = 0
@@ -127,6 +127,8 @@ def handler_for(shop):
                 return self._send(200, {"name": "Stand-in", "url": mine, "home": mine, "namespaces": shop.namespaces})
             if shop.closed_to_visitors and path.startswith("/wp-json/wc/store/"):
                 return self._send(404, {"code": "rest_no_route"})
+            if path == "/wp-json/wc/store/v1/cart":
+                return self._send(200, {"items": [], "payment_methods": shop.offered})
             if path == "/wp-json/wc/store/v1/products/categories":
                 return self._send(200, [{"id": 5}], {"X-WP-Total": "7"})
             if path == "/wp-json/wc/store/v1/products":
@@ -193,7 +195,7 @@ class TwoShops(unittest.TestCase):
         self.live, self.copy = StandIn("/gh"), StandIn()
         for shop in (self.live, self.copy):
             server = ThreadingHTTPServer(("127.0.0.1", 0), handler_for(shop))
-            threading.Thread(target=server.serve_forever, daemon=True).start()
+            threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()  # stops at once, not after half a second
             self.addCleanup(server.shutdown)
             self.addCleanup(server.server_close)
             shop.address = f"http://127.0.0.1:{server.server_address[1]}{shop.prefix}"
@@ -359,6 +361,28 @@ class TwoShops(unittest.TestCase):
         code, text = self.check()
         self.assertEqual(code, 0)
         self.assertIn("LOOK", self.line(text, "C3"))
+
+    def test_a_live_key_beside_the_test_mode_is_one_tick_from_real_money(self):
+        """The shape a card plugin's settings have: a tick for test mode, and a pair of keys for each of the two."""
+        settings = {"testmode": {"value": "yes"}, "test_secret_key": {"value": "sk_test_abc"}, "test_public_key": {"value": "pk_test_abc"},
+                    "live_secret_key": {"value": LIVE_SECRET}, "live_public_key": {"value": ""}}  # fmt: skip
+        self.copy.gateways[1].update(enabled=True, settings=settings)
+        self.copy.offered = ["cod", "card_plugin"]
+        code, text = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("fine", self.line(text, "C2"))
+        self.assertIn("the checkout offers a visitor: card_plugin, cod", text)
+        self.assertIn("WRONG", self.line(text, "C3"))
+        self.assertIn("One tick in its settings", self.line(text, "C3"))
+        self.assertNotIn(LIVE_SECRET, text)
+        settings["testmode"]["value"] = ""
+        code, text = self.check()
+        self.assertIn("WRONG", self.line(text, "C2"))
+        settings["testmode"]["value"], settings["live_secret_key"]["value"] = "yes", "sk_test_abc"
+        code, text = self.check()
+        self.assertEqual(code, 0, text)
+        for fine in ("C2", "C3"):
+            self.assertIn("fine", self.line(text, fine))
 
     def test_a_webhook_may_tell_staging_erpnext_and_nobody_else(self):
         self.copy.hooks["active"] = [{"topic": "order.updated", "delivery_url": "https://erp.staging.example/api/method/x"}]

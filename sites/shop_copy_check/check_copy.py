@@ -87,6 +87,7 @@ PAYS = {
 }
 PICTURE_FILES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".svg", ".ico")
 LIVE_KEY = re.compile(r"(?i)(?<![a-z])(?:[sp]k|rk|FLWSECK|FLWPUBK)[_-]live[_-]|(?<![a-z])live_[a-z0-9]{12,}")
+TEST_KEY = re.compile(r"(?i)^(?:[sp]k|rk|FLWSECK|FLWPUBK)[_-]test[_-]")
 SAYS_TEST = re.compile(r"(?i)test|sandbox")
 SECRET_NAME = re.compile(r"(?i)key|secret|token|password|merchant|api")
 TEST_WORDS = {"yes", "1", "true", "test", "testing", "sandbox", "staging", "on"}
@@ -744,32 +745,48 @@ def inside(copy, args, report):
         report.not_run("C2", "The payment methods did not come.")
     else:
         on = [g for g in gateways if g.get("enabled")]
-        risky, unknown, with_live_key = [], [], []
+        risky, unknown, with_live_key, one_tick = [], [], [], []
         for gateway in gateways:
             values = {str(k): v.get("value") for k, v in (gateway.get("settings") or {}).items() if isinstance(v, dict)}
+            # A test key that somebody put into the live key's box, so that the box is not empty, is a test key.
             holds_live = any(isinstance(v, str) and LIVE_KEY.search(v) for v in values.values()) or any(
-                "live" in k.lower() and SECRET_NAME.search(k) and v for k, v in values.items())  # fmt: skip
+                "live" in k.lower() and SECRET_NAME.search(k) and v and not TEST_KEY.search(str(v)) for k, v in values.items())  # fmt: skip
             holds_any = any(SECRET_NAME.search(k) and v for k, v in values.items())
             in_test = any(SAYS_TEST.search(k) and str(v).strip().lower() in TEST_WORDS for k, v in values.items()) or any(
                 k.lower() in ("mode", "environment", "env") and SAYS_TEST.search(str(v)) for k, v in values.items())  # fmt: skip
             if holds_live:
                 with_live_key.append(gateway.get("id"))
             if gateway.get("enabled") and gateway.get("id") not in BY_HAND:
-                if holds_live or (holds_any and not in_test):
+                if (holds_live or holds_any) and not in_test:
                     risky.append(gateway.get("id"))
+                elif holds_live:
+                    one_tick.append(gateway.get("id"))
                 elif not in_test:
                     unknown.append(gateway.get("id"))
         names = _some(sorted(str(g.get("id")) for g in on)) or "none"
         if risky:
-            report.wrong("C2", f"A buyer could be charged real money: {_some(risky)} is switched on and holds a live key, or holds a "
-                         f"key and is not shown to be in test mode. Switched on: {names}.")  # fmt: skip
+            report.wrong("C2", f"A buyer could be charged real money: {_some(risky)} is switched on, holds a key and is not shown to be "
+                         f"in test mode. Switched on: {names}.")  # fmt: skip
         elif unknown:
             report.look("C2", f"Switched on with no key in it and no test mode to read: {_some(unknown)}. A method where staff confirm the "
                         f"money by hand is fine; a person reads what each does. Switched on: {names}.")  # fmt: skip
         else:
             report.fine("C2", f"No payment method that moves money by itself is switched on outside its test mode. Switched on: {names}.")
-        idle = sorted(str(g) for g in with_live_key if g not in risky)
-        if idle:
+        # What a buyer may choose can be less than what is switched on: a plugin of the copy can hold a method back.
+        basket = copy.get(STORE + "cart")
+        offered = basket.json().get("payment_methods") if basket.status == 200 and isinstance(basket.json(), dict) else None
+        if isinstance(offered, list):
+            report.note(f"With an empty basket the checkout offers a visitor: {_some(sorted(str(m) for m in offered)) or 'nothing'}. "
+                        "A method can hide itself until there is something to pay for.")  # fmt: skip
+        else:
+            report.note(f"What the checkout offers a visitor was not read: {_why_not(basket)}.")
+
+        idle = sorted(str(g) for g in with_live_key if g not in risky and g not in one_tick)
+        if one_tick:
+            also = f" Switched off, but holding one too: {_some(idle)}." if idle else ""
+            report.wrong("C3", f"In test mode, but what looks like a live key is kept beside it: {_some(one_tick)}. One tick in its settings "
+                         f"and a tester charges real money. Take the key out.{also}")  # fmt: skip
+        elif idle:
             report.look("C3", f"Switched off, but still holding what looks like a live key: {_some(idle)}. Take the keys out.")
         else:
             report.fine("C3", "No payment method holds what looks like a live key.")
