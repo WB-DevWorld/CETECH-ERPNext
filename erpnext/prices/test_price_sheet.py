@@ -1,0 +1,101 @@
+"""Tests of the decisions in price_sheet.py. Run: python -m unittest erpnext/prices/test_price_sheet.py"""
+
+import csv
+import os
+import sys
+import tempfile
+import unittest
+from decimal import Decimal as D
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import price_sheet as ps  # noqa: E402
+
+
+def row(product="SAMPLE-1", who="Everyone", start="1", price="95", name="Tiles"):
+	return {"product": product, "name": name, "who_buys": who, "from_how_many": start, "price_for_one": price}
+
+
+class TheSheet(unittest.TestCase):
+	def read(self, *rows, samples=True):
+		return ps.read_rows(rows, samples)
+
+	def test_one_line_is_one_price_and_the_steps_come_in_order(self):
+		got = self.read(row(start="50", price="1,085.00"), row(price="1,095.5"), row(who="Wholesaler", price="68"), row(who="everyone", start="10", price="1090"))
+		self.assertEqual(got["SAMPLE-1"]["buyers"], {"Everyone": [(1, D("1095.5")), (10, D(1090)), (50, D("1085.00"))], "Wholesaler": [(1, D(68))]})
+
+	def test_an_empty_line_is_passed_over(self):
+		self.assertEqual(list(self.read(row(), row("", "", "", "", ""))), ["SAMPLE-1"])
+
+	def test_one_wrong_line_refuses_the_whole_sheet(self):
+		for wrong, said in (
+			(row("SAMPLE-2", start="0"), "whole number"),
+			(row("SAMPLE-2", start="2.5"), "whole number"),
+			(row("SAMPLE-2", price="cheap"), "above 0"),
+			(row("SAMPLE-2", price="0"), "above 0"),
+			(row("SAMPLE-2", price="9.999"), "two decimals"),
+			(row("SAMPLE-2", who=""), "missing"),
+			(row("SAMPLE-2", start="5"), "from 1"),
+			(row("SAMPLE-2", who="Wholesaler"), "no line for Everyone"),
+			(row(start="10", price="95"), "cost less"),
+			(row(start="10", price="96"), "cost less"),
+			(row(), "same quantity"),
+		):
+			with self.assertRaisesRegex(ps.Refused, said, msg=str(wrong)):
+				self.read(row(), wrong)
+
+	def test_samples_and_products_never_share_a_sheet(self):
+		with self.assertRaisesRegex(ps.Refused, "8311 is not a sample"):
+			self.read(row("8311"))
+		with self.assertRaisesRegex(ps.Refused, "is a sample, not a product"):
+			self.read(row(), samples=False)
+		self.assertEqual(list(self.read(row("8311"), samples=False)), ["8311"])
+
+	def test_an_empty_sheet_is_refused(self):
+		with self.assertRaisesRegex(ps.Refused, "no lines"):
+			self.read()
+
+	def test_the_columns_are_found_under_the_words_staff_see(self):
+		with tempfile.TemporaryDirectory() as folder:
+			path = os.path.join(folder, "sheet.csv")
+			with open(path, "w", encoding="utf-8", newline="") as handle:
+				csv.writer(handle).writerows([["Fill in one line for each price"], [], ["Product code", "Product name", "Who buys", "From how many", "Price for one", "Note"], ["8311", "Pump", "Everyone", 1, 48, ""]])
+			self.assertEqual(ps.read_rows(ps.read_sheet(path), False)["8311"]["buyers"], {"Everyone": [(1, D(48))]})
+
+	def test_a_missing_column_is_named(self):
+		with tempfile.TemporaryDirectory() as folder:
+			path = os.path.join(folder, "sheet.csv")
+			with open(path, "w", encoding="utf-8") as handle:
+				handle.write("product,name,from_how_many,price_for_one\n")
+			with self.assertRaisesRegex(ps.Refused, "who_buys"):
+				ps.read_sheet(path)
+
+
+class WhatIsMade(unittest.TestCase):
+	steps = [(1, D(95)), (10, D(90)), (50, D(85))]
+
+	def test_each_rule_ends_where_the_next_begins_and_the_last_has_no_end(self):
+		got = ps.rules_of("SAMPLE-1", "Everyone", self.steps)
+		self.assertEqual([(rule["min_qty"], rule["max_qty"], rule["rate"]) for rule in got.values()], [(10, 49, 90.0), (50, 0, 85.0)])
+		self.assertEqual(ps.rules_of("SAMPLE-1", "Everyone", self.steps[:1]), {})
+
+	def test_erpnext_is_asked_at_each_step_below_it_and_far_above_the_last(self):
+		self.assertEqual(ps.questions(self.steps), [(1, D(95)), (9, D(95)), (10, D(90)), (49, D(90)), (50, D(85)), (507, D(85))])
+
+	def test_a_step_that_begins_at_two_does_not_ask_for_one_twice(self):
+		self.assertEqual(ps.questions([(1, D(5)), (2, D(4))]), [(1, D(5)), (2, D(4)), (27, D(4))])
+
+	def test_the_shop_gets_a_groups_prices_with_the_vat(self):
+		products = {"SAMPLE-1": {"name": "Tiles", "buyers": {"Everyone": self.steps, "Wholesaler": [(1, D(68))]}}}
+		got = ps.for_the_shop(products, "20")[0]
+		self.assertEqual((got["everyone"][0], got["groups"]), ([1, "95.00"], {"Wholesaler": [[1, "81.60"]]}))
+
+
+class TheSamples(unittest.TestCase):
+	def test_both_companies_samples_can_be_read(self):
+		for name, count in (("samples_cetech_ghana.csv", 5), ("samples_flairoc.csv", 8)):
+			self.assertEqual(len(ps.read_rows(ps.read_sheet(os.path.join(HERE, name)), True)), count)
+
+
+if __name__ == "__main__":
+	unittest.main()
