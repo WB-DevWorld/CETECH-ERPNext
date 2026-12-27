@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 07:49 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 27 Dec 2026, 08:02 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 08:02.** The image with PIM 0.42.1 and Bridge 0.36.1 passed everything: 3,869 tests, none failed, and the pages in a browser; 43 KB of ours on every page (limit 60). It is ready for staging and is our candidate now. The last two pull requests of 0.43.0 with 0.37.0 are in their tests. Other teams' repositories read: nothing asked of us. Staging and production unchanged.
 - **27 Dec, 07:49.** The candidate's image (0.42.1 with 0.36.1) is still in its full tests. One pair more is being finished for the owner's walk (0.43.0 with 0.37.0): on a long step the next button is named at the foot of the screen. It takes the candidate's place only if its image is green. Staging and production unchanged.
 - **27 Dec, 07:32.** The candidate's image (0.42.1 with 0.36.1) is in its full tests. Other teams' repositories read: the Delivery Engine merged its lessons of 27 December; nothing asked of us. Staging and production unchanged.
 - **27 Dec, 07:19.** The image with PIM 0.42.0 and Bridge 0.36.0 passed everything: 3,863 tests, none failed, and the pages in a browser; our files on every page weigh 42 KB (limit 60). The image of our candidate, 0.42.1 with 0.36.1 (two small repairs more), is built and in the same full tests; its staging pull request is 252, a draft. Staging and production unchanged.
