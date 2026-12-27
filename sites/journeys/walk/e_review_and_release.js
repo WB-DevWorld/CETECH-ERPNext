@@ -16,7 +16,7 @@
 // Not walked here yet: correcting the thing asked for and sending it again, a reason about one shop's
 // words in one language, a second approver, and what the shop itself shows after the store app's round.
 const { Staff } = require('./staff');
-const { Lines, WORDS, REVIEW, TOLD, placeNow, addressOf, between, stateOf, openByName } = require('./checks');
+const { Lines, WORDS, REVIEW, TOLD, placeNow, addressOf, between, stateOf, openByName, inGroup } = require('./checks');
 
 const SET = (process.env.WALK_SET || '').trim();
 const FIRST = `Journeys toothbrush Sensitive ${SET}`;
@@ -94,6 +94,8 @@ const names = (text) => (text || '').replace(/\.$/, '').trim();
     const reviewer = await open('reviewer');
     const reviewerHome = lines.step(await reviewer.signIn());
     last = reviewerHome;
+    await reviewer.waitFor(/Waiting for you to check/i, { kind: 'text' });
+    await inGroup(reviewer, lines, /Waiting for you to check/i, [FIRST, SECOND]);
     lines.check((await reviewer.sees(/Waiting for you to check/i, { kind: 'text' })) && (await reviewer.sees(FIRST, { kind: 'link' })) && (await reviewer.sees(SECOND, { kind: 'link' })), 'The Reviewer finds both products in My Work, under what waits to be checked, without searching', reviewerHome.headings.join(' | '), reviewerHome);
     const before = reviewer.presses;
     lines.step(await reviewer.press(FIRST, { kind: 'link' }));
@@ -160,6 +162,8 @@ const names = (text) => (text || '').replace(/\.$/, '').trim();
     const manager = await open('manager');
     const managerHome = lines.step(await manager.signIn());
     last = managerHome;
+    await manager.waitFor(/Waiting for you to approve/i, { kind: 'text' });
+    await inGroup(manager, lines, /Waiting for you to approve/i, [FIRST]);
     lines.check((await manager.sees(/Waiting for you to approve/i, { kind: 'text' })) && (await manager.sees(FIRST, { kind: 'link' })), 'The Manager finds it in My Work, under what waits for approval, without searching', managerHome.headings.join(' | '), managerHome);
     lines.step(await manager.press(FIRST, { kind: 'link' }));
     await manager.waitFor(WORDS.place, { kind: 'text', ms: 8000 });
