@@ -210,4 +210,6 @@ Frank, 20 Dec 2026: every order must say clearly which storefront and which comm
 
 The storefront is the Sales Channel (`sales_channels.py`, above): one per storefront, so each Medusa sales channel and each WooCommerce connection names its own. The store app fills the platform and the number on the orders it makes, and ERPNext copies them to the documents made from them. Ticking "Supplies the shop per online order" on a supplying business makes the store app order that business's goods of each online order from it (a Purchase Order in the shop, the matching Sales Order in the business); not ticked, the shop sells from its shelf and the business reads its sales in the report "Shop sales of our goods". Both need the store app after 0.15.3.
 
+On the three buying documents the two fields show only where the goods are for an order of an online shop (since 27 Dec 2026). Before, a buyer met two empty boxes between the supplier and the goods on every Purchase Order, with nothing to write in them. They are still filled in, so lists and reports find them as before. A site that has the fields gets this by running the script once more.
+
 Tried on the throwaway ERPNext 16 site, 20 Dec 2026: dry run 17 changes, `--apply`, a second dry run 0 changes and 17 right. Tests: `python -m unittest erpnext/bridge/test_order_tags.py`.

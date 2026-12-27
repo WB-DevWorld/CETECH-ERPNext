@@ -1358,26 +1358,34 @@ def the_pim_tells_erpnext_how_many_are_in_a_carton():
 @journey
 @walk()
 def a_customer_asks_for_a_product_new_to_us():
-    """A customer asks for a lantern we have never sold. The request waits for the product. An Editor adds it, the
-    PIM makes its stock item, the general details are done, and the request joins a Material Request. The buyer
-    takes four more for the shelf, the goods are bought at the market for cash, and the customer is told."""
-    from cetech_commerce_bridge import customer_requests
+    """Two customers ask for a lantern we have never sold, in the same words. An Editor finds the words on My Work
+    and adds one product for both, the PIM makes its stock item, and both requests join a Material Request by
+    themselves. The buyer takes three more for the shelf, the goods are bought at the market for cash, and the
+    customer is told. Needs the PIM and the store app of 27 December 2026 (D81 point 17)."""
+    from cetech_commerce_bridge import customer_requests, new_products
     from cetech_pim import api
-    from cetech_pim.services import details_done, simple
+    from cetech_pim.services import asked_for, details_done, simple
     from cetech_pim.services import till as till_question
 
     title = f"Journeys lantern {frappe.generate_hash(length=5)}"
-    request = asks(asked_for="A solar lantern that also charges a phone", quantity=2, customer_name="Abena Test")
-    seen = (request.status, request.material_request)
-    check(seen == (WAITS_FOR_PRODUCT, None), "a customer asks for a lantern we have never sold: written down in her words, the request waits for the product to be added", seen)
+    words = f"A solar lantern that also charges a phone, {title[-5:]}"
+    request = asks(asked_for=words, quantity=2, customer_name="Abena Test")
+    second = asks(asked_for="  " + words.upper(), quantity=1, customer_name="Yaw Test", phone="0200000001")
+    seen = (request.status, request.material_request, second.status)
+    check(seen == (WAITS_FOR_PRODUCT, None, WAITS_FOR_PRODUCT), "two customers ask for a lantern we have never sold: written down in their words, both requests wait for the product to be added", seen)
     told = refused_to("sales", lambda: simple.add_product(title, "j_tool"))
     check("may not add products" in told, "the sales person may not add the product herself", told[:80])
 
     had = frappe.db.count("PIM Product Model")
     with as_the("editor"):
-        product = simple.add_product(title, "j_tool")["name"]
+        listed = [row for row in asked_for.waiting() if row["words"] == words]
+        product = simple.add_product(title, "j_tool", asked=request.name)["name"]
+        left = [row for row in asked_for.waiting() if row["words"] == words]
         again = simple.add_product(title.upper().replace(" ", "-"), "j_tool")
         keep()
+    line = f"{listed[0]['line']} {listed[0].get('mark') or ''}" if listed else ""
+    seen = ([row["key"] for row in listed], "2 customers want 3 in all" in line, "Abena" in line, left, asked_for.of_product(product)["state"])
+    check(seen == ([request.name], True, False, [], "needs_item"), "My Work of the Editor shows the words once, for both customers and with nobody's name. The product is made for them: it leaves the list, and its page says that they wait for its stock item", (line, seen))
     seen = (again["name"], [(row["product"], row["why"]) for row in again["twins"]], frappe.db.count("PIM Product Model") - had)
     check(seen == (None, [(product, "Same name")], 1), "an Editor adds it from its name and its kind. Typed again in capitals and with hyphens, the first one is shown and nothing is made", seen)
     told = refused_to("editor", lambda: simple.add_product(title, "j_tool", different=1))
@@ -1400,6 +1408,11 @@ def a_customer_asks_for_a_product_new_to_us():
     seen = (failed, code == sku(code), item, bare, frappe.db.get_single_value("PIM Settings", "make_erp_items", cache=False))
     right = ([], True, (1, SHOP, "Products", "Nos"), True, 0)
     check(seen == right, "a PIM Manager lets the PIM make stock items, for Editors too: the Editor's product gets an Item named by its PIM code, with no price and no stock", (code, seen))
+    took = new_products.look_at_all()
+    request.reload()
+    second.reload()
+    seen = (took, request.status, second.status, second.material_request == request.material_request, asked_on(request.material_request))
+    check(seen == ([request.name, second.name], ON_A_REQUEST, ON_A_REQUEST, True, (True, [(code, 3)])), "within the minute both requests take the new Item by themselves and join one draft Material Request, three pieces on one line: nobody chose anything on a request", seen)
 
     with as_the("editor"):
         nothing = till_question.read(product)
@@ -1412,21 +1425,13 @@ def a_customer_asks_for_a_product_new_to_us():
     seen = (answer["answer"], [line["key"] for line in answer["missing"]])
     check(seen == (False, ["price", "stock", "barcode"]), "Can the till sell it? Not yet: it says no selling price, no stock, and no barcode to scan", [line["text"] for line in answer["missing"]])
 
-    with as_the("sales"):
-        asked = frappe.get_doc(ASK, request.name)
-        asked.item = code
-        asked.save()
-        keep()
-    request.reload()
-    seen = (request.status, asked_on(request.material_request))
-    check(seen == (ON_A_REQUEST, (True, [(code, 2)])), "the sales person chooses the new Item on the request: it joins a draft Material Request by itself", seen)
     with as_the("buyer"):
         wanted = frappe.get_doc("Material Request", request.material_request)
         wanted.items[0].qty = 6
         wanted.save()
         wanted.submit()
         keep()
-    check(asked_on(wanted.name) == (False, [(code, 6)]), "the buyer makes it six, four of them for the shelf, and submits the Material Request", asked_on(wanted.name))
+    check(asked_on(wanted.name) == (False, [(code, 6)]), "the buyer makes it six, three of them for the shelf, and submits the Material Request", asked_on(wanted.name))
     with orders_and_receipts_first():
         with as_the("accounts"):
             bill = submitted(cash_bill(MARKET, code, 6, 35))
@@ -1439,11 +1444,14 @@ def a_customer_asks_for_a_product_new_to_us():
     seen = (wanted.status, customer_requests.coming_pieces(code, SHOP))
     check(seen == ("Stopped", 0), "so the buyer stops the Material Request by hand: nothing more is expected, and the next customer's request is not taken as covered", seen)
     seen = (round_of_the_minute(), stands(request))
-    check(seen == ([request.name], ARRIVED), "the goods went straight onto the shop's shelf: within the minute the request says Arrived, tell the customer", seen)
+    check(seen == ([request.name, second.name], ARRIVED), "the goods went straight onto the shop's shelf: within the minute both requests say Arrived, tell the customer, and the product's page asks for its photos", seen)
+    check(asked_for.of_product(product)["state"] == "goods_here", "the same product goes on at Step 1, where its photos are taken", asked_for.of_product(product))
     with as_the("sales"):
         customer_requests.customer_told(request.name)
+        customer_requests.customer_told(second.name)
         keep()
-    check(stands(request) == TOLD, "the sales person tells her, and presses Customer Told", stands(request))
+    seen = (stands(request), stands(second), asked_for.of_product(product))
+    check(seen == (TOLD, TOLD, None), "the sales person tells them both, and presses Customer Told: nobody waits for the product any more", seen)
     WALK.update(product=product, code=code, title=title)
 
 
