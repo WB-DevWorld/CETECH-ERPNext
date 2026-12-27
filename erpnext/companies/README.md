@@ -11,7 +11,7 @@ groups, one internal Customer for the shop allowed to trade with every business,
 Supplier per business (and one for CETECH Ghana, which exists and keeps its own till) allowed to
 trade with the shop. Dry run unless `--apply`; a second run changes
 nothing; it never renames or removes. It also adds "Shop commission %" to the Company form and puts 3
-on each supplying company that has none (Frank, 20 Dec 2026); staff change it there later. The docstring has the commands and options.
+on each supplying company that has none (Frank, 20 Dec 2026); staff change it there later. A new company's default bank and cash account is the shop's own choice, never one that somebody else holds ("... held by ..."), which ERPNext alone may take. `--no-tax-id` leaves the placeholder Tax ID out: use it on production. The docstring has the commands and options.
 
 Abbreviations (Frank, 20 Dec 2026): KingSales KINGSALES, FLAIROC FLAIROC, Matlao Supplier MATSUP,
 Majestic Mane MAJESTIC, DesignJenius DESIGNJ, Fullfix FULLFIX, Cosmic Electronics COSMIC. They become

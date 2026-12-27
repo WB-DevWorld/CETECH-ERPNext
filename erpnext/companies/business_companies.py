@@ -16,12 +16,15 @@ Run from the bench's `sites` folder, as plain Python (never with bench console),
 Options: --shop "<name>" (default Consolidated Businesses); --businesses "Name=ABBR,Name=ABBR" (default
 the seven below with their abbreviations; "none" makes no company and links only those that exist, see
 --also: for goods CETECH Ghana sells to the shop before the seven are made); --chart standard (the companies get ERPNext's Standard chart
-of accounts instead of a copy of the shop's chart, the default).
+of accounts instead of a copy of the shop's chart, the default); --no-tax-id (no placeholder Tax ID,
+step 7: for production, where a receipt would print it; the company then has none until a person types it).
 
 What it makes, when missing (it never renames, moves or removes anything; a second run changes nothing):
   1. one Company per business: currency GHS, country Ghana, chart of accounts copied from the shop's
      company (or ERPNext's Standard). ERPNext makes the company's warehouses, cost centre and default
-     accounts itself;
+     accounts itself. It takes any account of the kind Bank or Cash as the default, also one for money
+     that somebody else holds ("... held by ..."), so the script then gives the new company the same
+     default as the shop, or another account of its own, and never a "held by" one;
   2. the price list "Shop transfer (before VAT)", for buying and selling, in GHS: the price each
      business charges the shop, one Item Price per item (items belong to one business each);
   3. the groups "Internal" under All Customer Groups and All Supplier Groups;
@@ -120,6 +123,20 @@ def company_plan(wanted, existing):
 	return make, right, differs
 
 
+def held_by_somebody_else(account_name):
+	return " held by " in f" {account_name} ".lower()
+
+
+def own_default(names, at_the_shop):
+	"""The default Bank or Cash account of a new company, by account name without the abbreviation.
+
+	names: its accounts of that kind, in the chart's order; at_the_shop: the shop's own default. The same
+	one as at the shop where it is there, else the first of its own; never one that somebody else holds.
+	None when it has only such accounts: then a person chooses."""
+	own = [n for n in names if not held_by_somebody_else(n)]
+	return at_the_shop if at_the_shop in own else (own[0] if own else None)
+
+
 def missing_rows(have, want):
 	"""Companies in want that the Allowed To Transact With rows (have) do not list yet, in want's order."""
 	have = set(have)
@@ -190,10 +207,32 @@ def ensure_companies(frappe, run, shop, wanted, chart):
 			else:
 				doc.update({"create_chart_of_accounts_based_on": "Existing Company", "existing_company": shop})
 			frappe.get_doc(doc).insert()
+			own_defaults(frappe, name, shop)
 	# the companies the parties are set up for: those there (right, or with another abbreviation) and
 	# those made now (or, in a dry run, that would be)
 	made = {n for n, _ in make}
 	return [n for n, _ in wanted if n in existing or n in made]
+
+
+def own_defaults(frappe, company, shop):
+	"""Give a company made just now a default bank and cash account of its own (own_default)."""
+	for field, kind in (("default_bank_account", "Bank"), ("default_cash_account", "Cash")):
+		accounts = frappe.get_all(
+			"Account",
+			filters={"company": company, "account_type": kind, "is_group": 0, "disabled": 0},
+			fields=["name", "account_name"],
+			order_by="lft",
+		)
+		by_name = {a.account_name: a.name for a in accounts}
+		shops = frappe.db.get_value("Company", shop, field)
+		chosen = own_default(list(by_name), frappe.db.get_value("Account", shops, "account_name") if shops else None)
+		given, wanted = frappe.db.get_value("Company", company, field), by_name.get(chosen)
+		if given != wanted:
+			frappe.db.set_value("Company", company, field, wanted)
+			# ERPNext has also put its choice on the way of paying "Cash" for this company
+			if given and wanted:
+				frappe.db.set_value("Mode of Payment Account", {"company": company, "default_account": given}, "default_account", wanted)
+		say(f"  {company}: {field.replace('_', ' ')} {wanted or 'none, a person chooses'}")
 
 
 def ensure_price_list(frappe, run):
@@ -362,7 +401,7 @@ def ensure_commission(frappe, run, companies):
 			frappe.db.set_value("Company", name, COMMISSION_FIELD, COMMISSION_DEFAULT)
 
 
-def run_all(frappe, run, shop, wanted, chart, also=ALSO_SUPPLY):
+def run_all(frappe, run, shop, wanted, chart, also=ALSO_SUPPLY, tax_ids=True):
 	if not frappe.db.exists("Company", shop):
 		raise SystemExit(f"FAILED: no shop company {shop} on this site; nothing done")
 	shop_currency = frappe.get_cached_value("Company", shop, "default_currency")
@@ -383,20 +422,23 @@ def run_all(frappe, run, shop, wanted, chart, also=ALSO_SUPPLY):
 		ensure_party(frappe, run, "Customer", shop, companies)
 	for name in companies:
 		ensure_party(frappe, run, "Supplier", name, [shop])
-	ensure_tins(frappe, run, [n for n, _ in wanted if n in companies])
+	if tax_ids:
+		ensure_tins(frappe, run, [n for n, _ in wanted if n in companies])
 	ensure_commission(frappe, run, companies)
 	say("Next, for each company: company_tax.py <site> --company \"<name>\" --apply (VAT on; --vat off/on switches).")
 
 
 def parse(argv):
 	site, apply, shop, wanted, chart, also = None, False, SHOP, list(BUSINESSES), "existing", list(ALSO_SUPPLY)
-	adopt = False
+	adopt, tax_ids = False, True
 	it = iter(argv)
 	for a in it:
 		if a == "--apply":
 			apply = True
 		elif a == "--adopt":
 			adopt = True
+		elif a == "--no-tax-id":
+			tax_ids = False
 		elif a == "--shop":
 			shop = next(it, "") or SHOP
 		elif a == "--businesses":
@@ -418,11 +460,11 @@ def parse(argv):
 	if shop in [n for n, _ in wanted] or shop in also:
 		raise SystemExit("the shop cannot be one of the businesses")
 	also = [n for n in also if n not in dict(wanted)]
-	return site, apply, shop, wanted, chart, also, adopt
+	return site, apply, shop, wanted, chart, also, adopt, tax_ids
 
 
 def main(argv):
-	site, apply, shop, wanted, chart, also, adopt = parse(argv)
+	site, apply, shop, wanted, chart, also, adopt, tax_ids = parse(argv)
 	import frappe
 
 	frappe.init(site=site, sites_path=".")
@@ -432,7 +474,7 @@ def main(argv):
 	try:
 		say(f"site {site}, shop {shop}: {'APPLY' if apply else 'DRY RUN (reading only)'}")
 		try:
-			run_all(frappe, run, shop, wanted, chart, also)
+			run_all(frappe, run, shop, wanted, chart, also, tax_ids)
 		except SystemExit as exc:
 			frappe.db.rollback()
 			say(str(exc))
