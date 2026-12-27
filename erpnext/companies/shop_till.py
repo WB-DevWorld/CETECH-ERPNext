@@ -18,8 +18,9 @@ The till gets: the company, its warehouse, its main cost centre and write-off ac
 <abbr>), the price list "Standard Selling (incl. VAT)", the company's "Inclusive - Ghana Standard Sales
 2026" template (tax inside the shelf price; left empty when that template is disabled, i.e. VAT off),
 the payment methods of the --copy-from till with the same default, the print format "Shop receipt" when
-it exists (erpnext/receipts), and Sales Channel "Shop till" when that field exists
-(erpnext/bridge/sales_channels.py). A payment method needs an account for the company (Mode of
+it exists (erpnext/receipts), Sales Channel "Shop till" when that field exists
+(erpnext/bridge/sales_channels.py), and the account its Cash goes to as Account for Change Amount
+(till_change.py says why). A payment method needs an account for the company (Mode of
 Payment Account): one missing gets the company's account of the same name as the copied till's
 company uses (MTN Mobile Money - CETECH -> MTN Mobile Money - CB; make them first with
 copy_accounts.py), else, for Cash, the company's default cash account; any other missing one stops
@@ -30,7 +31,11 @@ Cashiers are not added: staff add them under "Applicable for Users" on the till.
 Nothing here prints a password, a key, an account number or a customer's details.
 """
 
+import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import till_change  # noqa: E402 - the folder comes first
 
 COMPANY = "Consolidated Businesses"
 COPY_FROM = "Nmai Dzorn Branch"
@@ -116,6 +121,10 @@ def check_existing(run, name, company, inclusive):
         )
     if p.selling_price_list != PRICE_LIST:
         run.note(f"till {name}, price list {p.selling_price_list}", "left as it is")
+    if p.account_for_change_amount:
+        run.ok(f"till {name}, Account for Change Amount")
+    else:
+        run.note(f"till {name}, Account for Change Amount: (empty)", "fill it with till_change.py")
 
 
 def make(run, name, company, abbr, copy_from, warehouse):
@@ -195,6 +204,15 @@ def make(run, name, company, abbr, copy_from, warehouse):
         "selling_price_list": PRICE_LIST,
         "taxes_and_charges": inc if inc_on else "",
         "payments": rows,
+        # Without it, ERPNext's screen takes the cash of the login's default company (till_change.py).
+        "account_for_change_amount": till_change.cash_account(
+            [
+                (r["mode_of_payment"], frappe.db.get_value("Mode of Payment", r["mode_of_payment"], "type"), r["default"])
+                for r in rows
+            ],
+            {**accounts, **dict(add)},
+            comp.default_cash_account,
+        ),
     }
     if frappe.db.exists("Print Format", PRINT_FORMAT):
         doc["print_format"] = PRINT_FORMAT
@@ -207,7 +225,7 @@ def make(run, name, company, abbr, copy_from, warehouse):
         doc[channel_field] = CHANNEL
     summary = (
         f"warehouse {warehouse}, cost centre {comp.cost_center}, price list {PRICE_LIST}, "
-        f"tax {doc['taxes_and_charges'] or '(none: VAT off)'}, payments "
+        f"tax {doc['taxes_and_charges'] or '(none: VAT off)'}, change from {doc['account_for_change_amount'] or '(none)'}, payments "
         + ", ".join(f"{r['mode_of_payment']}{' (default)' if r['default'] else ''}" for r in rows)
         + (f", print format {PRINT_FORMAT}" if "print_format" in doc else "")
         + (f", channel {CHANNEL}" if channel_field and channel_field in doc else "")

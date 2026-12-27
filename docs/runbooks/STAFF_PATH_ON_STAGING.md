@@ -166,6 +166,26 @@ docker exec -u root $B rm -rf /tmp/suite            # when done
 
 **How to check.** As the test login that holds only Stock User: Orders and Shops, an order under Orders to pack, **Make its Delivery Note**. Before the rule: ERPNext's refusal, which names the Address. After it: a new Delivery Note with **Save the draft Delivery Note**, then **Send it out**, which asks "Send it out? After this, Delivery Note ... cannot be changed, only cancelled." and ends at "Nothing more needs doing". Write down which of the two the login met.
 
+### The tills: change from the right cash
+
+Needed before the early sale at the till (test B) is read in the books. [`erpnext/companies/till_change.py`](../../erpnext/companies/README.md) fills the empty **Account for Change Amount** of each till in use, and counts the till sales whose change was booked to another company's cash. It changes no sale.
+
+```bash
+B=<backend container>; SITE=<site>
+docker exec $B mkdir -p /tmp/suite/companies
+docker cp erpnext/companies/till_change.py $B:/tmp/suite/companies/till_change.py
+RUN="cd /home/frappe/frappe-bench/sites && ../env/bin/python /tmp/suite/companies/till_change.py $SITE"
+
+docker exec $B bash -c "$RUN"            # 1. dry run: reads only. How many tills, how many sales
+docker exec $B bash -c "$RUN --apply"    # 2. after a backup: fills the empty field of each till
+docker exec $B bash -c "$RUN"            # 3. once more: nothing is left to fill
+docker exec -u root $B rm -rf /tmp/suite # when done
+```
+
+`--sales` names the sales for accounts: private, never in a repository. **The dry run may be run on production at any time; `--apply` there is the owner's decision.** The way back is to empty the field on the POS Profile again.
+
+**A pack scanned at the till.** With a store app of 0.34.0 or older ERPNext's screen sells one piece at the price of one piece when a pack's barcode is scanned. To see whether that has happened, count the Items with a barcode whose unit is not the Item's stock unit (Item Barcode, UOM), and whether the till has sold any of them. Nothing has to be changed on the site.
+
 ## 3. The first walk: the hand-off from Step 2 into Step 3, and back
 
 The owner asked for this first. Give the person the goal and nothing else. At 1280 wide, then again on a phone.
@@ -189,7 +209,7 @@ Each is the owner's test, shortened. The roles change as the work moves: a wareh
 | Test | The goals to give | Evidence that it passed |
 |---|---|---|
 | **A · New and existing demand** | Two customers ask for the toothbrush, and its stock runs under its re-order level. Then the carton comes late, in part, or damaged | The same shortage is bought once. The new demand hangs on one product, not two. Goods we already stock skip the product's set-up. What is still owed, and by whom, is right |
-| **B · Receipt and early sale** | Receive the one good carton of 12 packs of 6 into the empty warehouse. Sell one pack at the till before any words or pictures for the web are done | 72 pieces came in and 66 remain. Shown apart: a toothbrush without a price, one without stock, and a till check that failed |
+| **B · Receipt and early sale** | Receive the one good carton of 12 packs of 6 into the empty warehouse, check the goods and put them on the shelf. Sell one pack by its own barcode at the till before any words or pictures for the web are done | 72 pieces came in and 66 remain; the sale holds 1 Pack at the pack's price, not one piece. Shown apart: a toothbrush without a price, one without stock, and a till check that failed |
 | **C · Safe movement** | Save part of the evidence, leave, come back. Go from Step 2 to 3, to 2, to 3. Refresh. Submit twice. Two people change one field. A save is refused. An AI answer arrives after the market was changed | The same product, company SKU, receipt and market draft throughout. Nobody's work is overwritten or lost |
 | **D · Two companies and markets** | Add the second business as a seller in the same shop. Copy the words for Ghana in English to Togo in French, with no location. Try 9 search phrases, then 10. Give the product its own delivery wish. Have one picture made again. Leave Togo without a delivery set-up | Each business has its own codes, prices, stock, language and rights. The page says truly whether the missing set-up holds the listing, with the switch as it really is |
 | **E · Review and release** | The Reviewer sends one French description back with an exact reason. The Editor opens it from the list, corrects it and sends it again. Another person approves. A listing whose approval is out of date. A send that fails, tried again for that shop alone. A change after publishing | The Editor lands on that field with the reason in view. Ghana in English is untouched. Nobody approves their own work. Nothing is sent twice |

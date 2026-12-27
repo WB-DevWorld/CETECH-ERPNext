@@ -4,8 +4,12 @@ import base64
 import json
 import re
 import time
+import uuid
+from contextlib import contextmanager
 
 import requests
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec, utils
 
 ADDRESS = "http://localhost:9000"
 SHOPPER = "shopper@example.test"
@@ -25,8 +29,34 @@ def call(path, method="GET", body=None, headers=None, params=None):
     return answer.json() if answer.text else {}
 
 
-def shop(path, method="GET", body=None, params=None, at="matlao"):
-    return call("/store/" + path, method, body, {"x-publishable-api-key": KEYS[at]}, params)
+def shop(path, method="GET", body=None, params=None, at="matlao", who=None):
+    """What a shop asks Medusa; ``who``: for a signed-in customer (``sign_in``), else for a guest."""
+    headers = {"x-publishable-api-key": KEYS[at], **({"authorization": f"Bearer {who}"} if who else {})}
+    return call("/store/" + path, method, body, headers, params)
+
+
+def sign_in(person, email):
+    """A customer signs in at the shop, whose server signs a note for Medusa. Returns ``(token, customer's id)``;
+    the first time the customer is made. ``person``: a UUID, as AccessLobby numbers people."""
+
+    def visit():
+        with open("/tmp/shop-key.pem", "rb") as f:
+            key = serialization.load_pem_private_key(f.read(), password=None)
+        at = int(time.time())
+        head = {"alg": "ES256", "kid": "journeys-shop", "typ": "JWT"}
+        says = {"iss": "journeys-shop", "aud": "medusa-customer", "sub": person, "iat": at, "exp": at + 60, "jti": str(uuid.uuid4())}
+        part = lambda raw: base64.urlsafe_b64encode(raw).decode().rstrip("=")  # noqa: E731
+        text = ".".join(part(json.dumps(piece).encode()) for piece in (head, says))
+        r, s = utils.decode_dss_signature(key.sign(text.encode(), ec.ECDSA(hashes.SHA256())))
+        note = f"{text}.{part(r.to_bytes(32, 'big') + s.to_bytes(32, 'big'))}"
+        return call("/auth/customer/shop", "POST", {"note": note})["token"]
+
+    token = visit()
+    known = requests.get(ADDRESS + "/store/customers/me", headers={"x-publishable-api-key": KEYS["matlao"], "authorization": f"Bearer {token}"}, timeout=60)
+    if known.status_code == 401:
+        shop("customers", "POST", {"email": email, "first_name": "Ama"}, who=token)
+        token = visit()
+    return token, shop("customers/me", who=token)["customer"]["id"]
 
 
 _signed_in = {}
@@ -96,9 +126,25 @@ def parcels(order_id):
 # ------
 
 
-def basket(lines, delivery="Pick up", at="matlao"):
+@contextmanager
+def prices_put_in_by_hand(name, prices, customers):
+    """What a person does in Medusa's own admin while the store app's key may not: a customer group with a price
+    list for it alone, and these customers in the group. Afterwards the list and the group are gone."""
+    group = staff("customer-groups", "POST", {"name": name})["customer_group"]["id"]
+    lines = [{key: value for key, value in line.items() if value is not None} for line in prices]
+    body = {"title": name, "description": name, "type": "override", "status": "active", "rules": {"customer.groups.id": [group]}, "prices": lines}
+    kept = staff("price-lists", "POST", body)["price_list"]["id"]
+    try:
+        staff(f"customer-groups/{group}/customers", "POST", {"add": customers})
+        yield
+    finally:
+        staff(f"price-lists/{kept}", "DELETE")
+        staff(f"customer-groups/{group}", "DELETE")
+
+
+def basket(lines, delivery="Pick up", at="matlao", who=None):
     region = shop("regions", at=at)["regions"][0]["id"]
-    cart = shop("carts", "POST", {"region_id": region}, at=at)["cart"]
+    cart = shop("carts", "POST", {"region_id": region}, at=at, who=who)["cart"]
     for sku, quantity in lines:
         shop(f"carts/{cart['id']}/line-items", "POST", {"variant_id": variant(sku)["id"], "quantity": quantity}, at=at)
     address = {

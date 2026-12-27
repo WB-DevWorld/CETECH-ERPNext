@@ -61,11 +61,11 @@
 
 ## What staff must do until the repairs are out
 
-Rules 3, 4, 9 and 10 of the [opening day page](../runbooks/OPENING_DAY_2026-12-28.md).
+What the [rules for the people at the shop](../runbooks/OPENING_DAY_2026-12-28.md) name after *Older version* (rules 3, 4, 11 and 12 above all), while a site runs an older version; and its rule 10 in every version.
 
 ## Risks we carry into the opening
 
 1. The version meets staging for the first time a day before production. The rehearsal on a copy lowers this.
-2. A cashier sells a piece that an online customer has paid for. Two pieces are kept back; rule 4.
-3. A part of an order is invoiced by itself. Rule 9.
+2. A cashier sells a piece that an online customer has paid for. Two pieces are kept back; rule 5.
+3. A part of an order is invoiced by itself. Rule 11; repaired in store app 0.30.0.
 4. Real Paystack has not been used with real money.

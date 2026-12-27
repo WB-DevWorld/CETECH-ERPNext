@@ -40,7 +40,14 @@ Order on a site, after a backup:
    (incl. VAT)", the shop's Inclusive tax template, the payment methods of "Nmai Dzorn Branch", the
    "Shop receipt" print format and Sales Channel "Shop till" where they exist. A payment method with no
    account for the shop gets the shop's account of the same name (from step 7), else stops the run. Staff add the
-   cashiers on the till. Tests: `python -m unittest erpnext/companies/test_shop_till.py`.
+   cashiers on the till. Copy `till_change.py` beside it: it takes the till's cash account from there. Tests: `python -m unittest erpnext/companies/test_shop_till.py`.
+9. `till_change.py <site>` (dry run), then `--apply`: fills the empty Account for Change Amount of each till in use with
+   the account its Cash goes to. Without it ERPNext's till screen starts from the cash account of the login's default
+   company: at a till of another company the change is then never taken out of cash in the books (25 paid with a note of 30
+   stands as 30 in cash; found by selling on the screen, 27 Dec 2026), and the cashier reads "Account for Change Amount: ...
+   did not match any results" on every new sale. It also counts the submitted till sales whose change was booked that way,
+   and changes none of them; `--sales` names them, for accounts only. The drawer and the count at closing are right in any
+   case. The store app after 0.34.0 puts such a sale right by itself. Tests: `test_till_change.py`.
 
 ## Item owners and defaults
 

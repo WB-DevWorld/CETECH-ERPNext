@@ -17,7 +17,7 @@ sites/journeys/start.sh --stop                                                  
 
 Name one or more journeys after the site to run only those. A run ends with 1 when a line is not as it should be. They may be run again on the same system.
 
-The till's own screen, in a browser, after a run of the journeys, which leave a shift open (needs Playwright with Chromium):
+The till's own screen, in a browser: a bulb, and a pack of toothbrushes scanned by the pack's barcode, after a run of the journeys, which leave a shift open and the goods on the shelf (needs Playwright with Chromium):
 
 ```bash
 node sites/journeys/till_screen.js "$(docker inspect journeys-bench --format '{{.NetworkSettings.Networks.journeys.IPAddress}}')"
@@ -41,13 +41,14 @@ docker exec journeys-bench bash -c 'kill -HUP "$(cat /tmp/journeys-web.pid)"'
 | `refunds_and_cancelled_orders_reach_a_person` | Before and after the Sales Order is submitted, in part and in full |
 | `a_basket_of_two_companies` | One payment, a person's word, an order for each company |
 | `a_plan_is_sold_by_its_own_company` | A Matlao plan to an invoice without VAT |
-| `a_day_at_the_till` | Shift, scan, cash, Mobile Money, a return, closing, the Sales Channel in the books |
+| `a_day_at_the_till` | Shift, scan, cash, a note larger than the total with its change in the books, Mobile Money, a return, closing, the Sales Channel in the books |
 | `the_last_piece` | Sold online and at the till at once |
 | `wholesale` | Quotation, order, 30 days to pay, credit limit, the price for ten in two parts |
 | `goods_are_bought_for_a_request` | Shop staff ask for goods we have none of; two suppliers are asked, the cheaper gets the order; the goods come in two parts, two of them damaged, are checked, wait, and reach the shelf, the till and Medusa; the bill, the return and the books |
 | `bought_at_the_market_for_cash` | With the rule that a bill needs an order and a receipt: what is refused, and the one bill that takes the goods in and is paid from the cash box |
 | `stock_that_runs_low_asks_for_more` | A sale at the till takes an Item under its re-order level; ERPNext's daily look asks for more, once |
-| `a_carton_is_twelve_packs` | Bought by the carton, kept in pieces, sold at the till by the piece and by the pack, each with its barcode and price |
+| `a_carton_is_twelve_packs` | Bought by the carton, kept in pieces, led from where goods wait to the shelf, sold at the till by the piece and by the pack, each with its barcode and price |
+| `thirty_and_thirty_one_pieces` | The last bulk step ends at 30 and goes on for whoever buys more: at the till, for a guest at Medusa and for a business customer who is signed in there |
 | `the_pim_tells_erpnext_how_many_are_in_a_carton` | PIM D77, the second part: a pack saved in the PIM while the box The PIM Also Writes the Units of Its Items is unticked, and an order by the carton that ERPNext refuses; who may tick the box and who may tell ERPNext; the carton on the stock item, with a line saying where it came from; a second number for one unit refused; a number ERPNext already holds left alone, and a unit it does not have not made; two cartons ordered and 48 pieces received; the box unticked again, and nothing taken back |
 | `the_price_follows_the_landed_cost` | Freight and duty raise the cost, and the selling price follows (PIM D71): cost, 30% and tax |
 | `a_customer_asks_for_goods_we_have_none_of` | A sales person writes down what two customers asked for; one draft Material Request; one request closed without goods; the buyer orders; one piece comes broken, goes back and is replaced; the customer is told only when all of hers are on the shop's shelf, and buys them at the till |
@@ -122,7 +123,7 @@ Two more things the second walk met, which were no faults of a journey. ERPNext 
 
 The lesson is about the practice system as much as the code: its store named two companies under its sales surfaces and had one shop at the door, so it could not meet what staging met in its first minutes. A practice set-up proves only the shapes it has.
 
-**Not walked:** anything an AI provider does (the practice system has no key and no stand-in: reading photos and papers, suggestions, words written by AI), the note under the bell for whoever wrote a request down (no worker runs here), the screens of both apps in a browser, the hourly rounds by the clock (the journeys call them), a pack of several pieces or a product with versions through this cycle, WooCommerce shops, the storefronts themselves, real Paystack, printing, email leaving the system (one journey sees ERPNext's email to the person who asked for goods waiting in the queue), a Request for Quotation sent to a supplier, goods bought in another currency, the daily jobs by the clock (the journey calls the re-order job itself), and rights as they stand on production.
+**Not walked:** anything an AI provider does (the practice system has no key and no stand-in: reading photos and papers, suggestions, words written by AI), the note under the bell for whoever wrote a request down (no worker runs here, on purpose: the journeys run the store app's rounds themselves and a worker beside them would send on its own; to see such a note once, run `docker exec -w /home/frappe/frappe-bench journeys-bench bench worker --queue default --burst`, which does what waits and ends), the screens of both apps in a browser, the hourly rounds by the clock (the journeys call them), a pack of several pieces or a product with versions through this cycle, WooCommerce shops, the storefronts themselves, real Paystack, printing, email leaving the system (one journey sees ERPNext's email to the person who asked for goods waiting in the queue), a Request for Quotation sent to a supplier, goods bought in another currency, the daily jobs by the clock (the journey calls the re-order job itself), and rights as they stand on production.
 
 **Not walked of the second round:**
 
@@ -193,7 +194,8 @@ The scripts that write refuse a site without `allow_tests`. The keys in these fi
 - ERPNext adds the Sales Channel to its documents in the background. Without a worker nothing can be booked, so `prepare.py` runs one until the work is done.
 - A Medusa shop sells every product of the companies it sells for. The PIM's list of places does not take one out; **Not Sold On** does.
 - At the till's screen a cashier must be able to read Customer Group, once the customer has one.
-- A customer without a Customer Group is charged tax on top of the shelf price at the till.
+- A customer without a Customer Group, or whose group has a price list of its own, was charged tax on top of the shelf price at the till's screen until 27 December 2026 (store app `tills.party_details`). A sale made by a journey never showed it: the screen chooses the tax itself.
+- What the till's screen puts in the cart is not what a sale made in Python holds. Three money faults of the till were found by selling on the screen and reading the cart's line and the books: the wrong company's cash for the change, tax on top of tax, and one piece for a scanned pack. Sell on the screen before saying that the till is right.
 - A web server that started before the apps changed answers 500 with `ImportError` for what is new in them, while the same call made by a journey itself works. Have it read the code again, as above.
 - A journey that needs a record another journey left makes it itself when run alone. The journeys of the one product do so by walking those before them.
 - The journeys sell more than they take in, and leave orders that hold goods. After a few runs on one system Medusa refuses the first basket ("insufficient_inventory", HTTP 400) and four journeys stop there. A run now fills the shelves first, where a shopper can buy fewer than half of what the goods began with, and says so in its first line.
