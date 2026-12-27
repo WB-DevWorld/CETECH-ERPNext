@@ -114,6 +114,12 @@ for _ in $(seq 1 60); do docker exec woo-shop test -f /var/www/html/wp-includes/
   wp core install --url="https://$SHOP_HOST" --title="Practice shop" --admin_user=shopadmin \
     --admin_password=practice-only-0001 --admin_email=shopadmin@example.test --skip-email
   docker exec woo-shop sh -c "mkdir -p /var/www/html/wp-content/mu-plugins && cp /practice-only.php /var/www/html/wp-content/mu-plugins/ && chown -R www-data:www-data /var/www/html/wp-content/mu-plugins"
+  # The store app's helper for shops that take cards through Paystack's plugin; an older store app has none.
+  helper=cetech-one-payment-at-a-time.php
+  if [ -f "$BRIDGE/shop_helpers/$helper" ]; then
+    docker cp "$BRIDGE/shop_helpers/$helper" woo-shop:/var/www/html/wp-content/mu-plugins/
+    docker exec woo-shop chown www-data:www-data "/var/www/html/wp-content/mu-plugins/$helper"
+  fi
   wp rewrite structure '/%postname%/' --hard
   wp plugin install /zips/woocommerce.zip --activate
   for extra in acf rankmath paystack; do [ -f "$ZIPS/$extra.zip" ] && wp plugin install "/zips/$extra.zip" --activate; done

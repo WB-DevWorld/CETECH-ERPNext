@@ -13,6 +13,7 @@ import hashlib
 import hmac
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 
@@ -217,6 +218,11 @@ def payment_opened(number):
     return hidden_field(order(number), "_paystack_txn_ref")
 
 
+def notes(number):
+    """The notes on an order, the newest first."""
+    return [row["note"] for row in api("GET", f"orders/{number}/notes")]
+
+
 def pay_again(number, method="paystack"):
     """The customer whose payment failed opens the order's own pay page, from the shop's mail or their account,
     and pays once more. Returns the status of the answer and where the shop sends them."""
@@ -234,7 +240,8 @@ def pay_again(number, method="paystack"):
 
 
 def at_paystack(reference, **what):
-    """What Paystack holds of a payment from now on: `status`, `amount` (in pesewas), `currency`."""
+    """What Paystack holds of a payment from now on: `status`, `amount` (in pesewas), `currency`. With `together`, all
+    who ask in the next so many seconds get their answer at the same moment."""
     answer = requests.post(f"{ADDRESS}/wp-json/wc-practice/v1/paystack", json={"reference": reference, **what}, auth=key(), timeout=60)
     if answer.status_code >= 400:
         raise AssertionError(f"the practice shop knows no such payment: {answer.status_code} {answer.text[:200]}")
@@ -253,6 +260,20 @@ def paystack_tells(reference, key_used=PAYSTACK_KEY):
     signature = hmac.new(key_used.encode(), body, hashlib.sha512).hexdigest()
     headers = {"X-Paystack-Signature": signature, "Content-Type": "application/json"}
     return requests.post(f"{ADDRESS}/wc-api/Tbz_WC_Paystack_Webhook/", data=body, headers=headers, timeout=60).status_code
+
+
+def one_payment_at_a_time():
+    """Whether the store app's helper of that name is on the practice shop (start.sh puts it there, when the store app has it)."""
+    return requests.get(f"{ADDRESS}/wp-json/wc-practice/v1/paystack", auth=key(), timeout=60).json()["one_at_a_time"]
+
+
+def both_at_once(reference):
+    """The customer comes back in the very second in which Paystack's message comes in. Both ask Paystack about the
+    payment, and practice-only.php holds back both answers until the same moment. Returns the shop's two answers."""
+    at_paystack(reference, status="success", together=2)
+    with ThreadPoolExecutor(2) as two:
+        told, back = two.submit(paystack_tells, reference), two.submit(customer_comes_back, reference)
+        return told.result(), back.result()[0]
 
 
 def refund(number, amount, why="Practice refund"):
