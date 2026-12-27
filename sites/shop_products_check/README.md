@@ -18,7 +18,9 @@ It counts the products and choices that a visitor can buy (published, with a pri
 | the Item is switched off | A person decides: switch it on, or take the product off sale at the shop |
 | the Item is a template | Give the choice its own SKU at the shop |
 | the Item is not for selling | Tick Is Sales Item, or take the product off sale |
-| the Item with this code is another product | **The one to settle first.** When a shop's products were loaded, a code that another product had already was given an ending (`-WEB`). An order carries the code without the ending and would book the wrong goods without stopping. Give the product another SKU at the shop, or watch for it by hand |
+| the Item with this code is another product | **The one to settle first.** When a shop's products were loaded, a code that another product had already was given an ending (`-WEB`). An order carries the code without the ending and would book the wrong goods without stopping. Match the shop's product number to a PIM product that has the right Item (below), give the product another SKU at the shop, or watch for it by hand |
+
+**A code that means another product, put right without touching the shop.** The store app asks first which PIM product the shop's product number is matched to, and looks at the SKU only when there is none. So: switch on the Item that is the shop's product (the `-WEB` one), add a PIM product with one version on that Item (it can stay a draft), and make a PIM External Entity Mapping for the shop: type product, External ID the shop's product **number**, Internal Name that PIM product. Tried on 27 December 2026 on the practice system: without the match the draft Sales Order booked the other goods, with it the right ones.
 
 The export and the list hold the shop's products, prices and often its costs: they stay in a private folder.
 

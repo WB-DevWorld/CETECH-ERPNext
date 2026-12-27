@@ -1,0 +1,59 @@
+# Shop, quantity and wholesale prices from one plain sheet
+
+Staff write one line for each price; `price_sheet.py` puts them into ERPNext, and every shop follows ERPNext. On 27 December 2026 the owner asked for five sample products of CETECH Ghana and five of FLAIROC, for staff to copy: they are the two sheets here.
+
+## The sheet
+
+| Product code | Product name | Who buys | From how many | Price for one |
+| --- | --- | --- | --- | --- |
+| SAMPLE-CETECH-3 | Sample 3: wall tiles | Everyone | 1 | 95.00 |
+| SAMPLE-CETECH-3 | | Everyone | 10 | 90.00 |
+| SAMPLE-CETECH-3 | | Everyone | 50 | 85.00 |
+| SAMPLE-CETECH-3 | | Wholesaler | 1 | 68.00 |
+| SAMPLE-CETECH-3 | | Wholesaler | 50 | 64.00 |
+
+- **Everyone** is the shop's own price, with the VAT in it. Any other buyer is a Customer Group of ERPNext, and its prices are **before VAT**, in that group's own price list.
+- **From 1** becomes the Item Price in the list. **From more** becomes a Pricing Rule that names the list, ends where the next one begins, and has no end when it is the last: whoever buys more pays that price too.
+- The price is always for **one** piece, also from 144 pieces.
+- More pieces have to cost less for each one. One wrong line refuses the whole sheet and says which.
+
+Staff get it as a workbook (its sheet **Prices** is read, the headings may be the words above). The program reads `.xlsx` and `.csv`.
+
+## Run it
+
+On staging first, after a backup, in the bench's `sites` folder:
+
+```bash
+P="../env/bin/python -W ignore /path/to/erpnext/prices/price_sheet.py <site>"
+$P samples_cetech_ghana.csv --samples --back <private folder>/samples_cetech.json                  # dry run
+$P samples_cetech_ghana.csv --samples --back <private folder>/samples_cetech.json --apply \
+   --for-shop <private folder>/samples_cetech_shop.json
+$P samples_flairoc.csv --samples --company FLAIROC --price-list "FLAIROC Retail (USD)" --back <private folder>/samples_flairoc.json --apply
+$P --undo <private folder>/samples_cetech.json --apply                                             # takes them away again
+```
+
+A list of real products is the same without `--samples`. Then nothing is made but prices: a code that is no Item, a switched-off Item, one with two prices in a list, and one with price rules that this program did not make are left out and named. A price that changes is shown with its old amount before anything is kept.
+
+Before anything is kept, ERPNext itself is asked what one piece costs at every step, one piece below it, and far above the last. If one answer is not the sheet's, nothing is kept.
+
+## The samples stay samples
+
+Their codes begin with `SAMPLE-`, their Item Group is Samples for Staff, they have no stock, and no PIM product stands behind them, so no shop gets them from the store app. The two kinds never share a sheet: `--samples` refuses a real code, and without it a sample is refused.
+
+## What a customer sees: the staging shop
+
+`at_the_shop.php` puts CETECH Ghana's five samples on a WooCommerce shop with WoodMart and B2BKing. They are private unless `visible` is said, and `visible` is for a staging shop only.
+
+```bash
+wp eval-file at_the_shop.php look samples_cetech_shop.json
+wp eval-file at_the_shop.php put  samples_cetech_shop.json way_back.json visible
+wp eval-file at_the_shop.php undo way_back.json
+```
+
+**One product never gets two discounts.** A product without a wholesale price gets one WoodMart Dynamic Discount, on that product only. A product with one gets its steps from B2BKing, for everybody and for the group, and no WoodMart rule: WoodMart gives its discount to everybody and would take it off the wholesale price again. A shop without B2BKing (FLAIROC's) uses WoodMart alone, in percent, and its wholesale prices stay in ERPNext.
+
+## What was tried
+
+27 December 2026, on the practice system (ERPNext 16, WooCommerce 11.4): both ways of reading, making, reading again (nothing is made twice), a changed sheet, taking it back; 38 prices asked of ERPNext, each the sheet's. `test_price_sheet.py` holds the rules of the sheet, `try_at_the_shop.php` what is written at the shop and taken back.
+
+**Not tried yet**: what WoodMart and B2BKing then show and charge. Both are paid and not on the practice shop. On the staging shop, look at samples 1, 3 and 5 as a guest, and at 2, 3 and 4 as a customer in the group Wholesaler, with the basket at one piece below each step and at the step.
