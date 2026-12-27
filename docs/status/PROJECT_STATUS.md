@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 09:32 Ghana time (UTC).** Other teams' repositories last read: 09:23.
+**Last update: 27 Dec 2026, 09:39 Ghana time (UTC).** Other teams' repositories last read: 09:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 27 Dec, 09:32 |
+| Work | State, 27 Dec, 09:39 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
 | The candidate for production: PIM 0.43.0, Bridge 0.37.0 | Released; the image passed its full run on 27 Dec (3,881 tests, none failed). Still to come: staging, a rehearsal on a copy of production, the owner's walk and yes. From then on only repairs that a first sale needs go in. The last pair rehearsed on a copy of production was PIM 0.38.0 with Bridge 0.32.0 (26 Dec) |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **27 Dec, 09:39.** Staging gets PIM 0.43.0 with Bridge 0.37.0 from 10:15 to about 10:30 UTC (notice on AccessLobby issue 367). The pickup walk with the WooCommerce staging shop at 14:00 UTC holds; the walk with the CETECH shop at 16:00 UTC holds as far as we can see.
 - **27 Dec, 09:32.** The candidate for production is now PIM 0.43.0 with Bridge 0.37.0: its full run is green, 3,881 tests, none failed. It is the last planned change to the candidate; from here only faults and what the owner's walk finds go in. The CETECH shop's team (issue 206) and Matlao (issue 202) know, with the one small change they can read: the day goods are expected follows the supplier's order.
 - **27 Dec, 09:23.** The image with PIM 0.43.0 and Bridge 0.37.0 is built and in its full tests (staging pull request CETECH-ERPNext 256, a draft). Pull request 252 with 0.42.1 and 0.36.1, all tests passed, stays the one to use if 256 fails.
 - **27 Dec, 08:53.** PIM 0.43.0 and Bridge 0.37.0 are released; their image is being built. The guided staff path was walked on them on our practice system, 135 of 135 steps (CETECH-ERPNext pull request 255). Until their full run is green, PIM 0.42.1 with Bridge 0.36.1 stays the candidate.
