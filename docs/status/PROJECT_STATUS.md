@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 02:53 Ghana time (UTC).** Other teams' repositories last read: 02:53.
+**Last update: 27 Dec 2026, 03:28 Ghana time (UTC).** Other teams' repositories last read: 03:28.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 27 Dec, 02:53 |
+| Work | State, 27 Dec, 03:28 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
 | The opening version: PIM 0.38.0, Bridge 0.32.0 | Released 26 Dec, after the owner decided that the shops open with our latest version. Rehearsed clean on a copy of production. Ran on staging 26 Dec, 15:24 to 23:00; not on production. A newer pair, PIM 0.39.1 with Bridge 0.33.0, is on staging now |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **27 Dec, 03:28.** Bridge pull request 178 (a scanned pack stays a pack at the till, received goods are led to the shelf) is merged, and the release Bridge 0.35.0 is in its tests. AccessLobby's account switch is on staging and works with the CETECH shop, as both teams write.
 - **27 Dec, 02:53.** The image with PIM 0.40.0 and Bridge 0.34.0 passed everything: 3,738 tests, none failed, and our page weight is under its limit again. The next one, PIM 0.41.0 with Bridge 0.35.0, replaces it for staging and waits for one more till repair (Bridge pull request 178); 176 is merged. We told the teams on the shared server not to wait for us before 04:30 UTC.
 - **27 Dec, 02:23.** PIM 0.41.0 is released. Bridge pull request 177 (three money faults at ERPNext's own till) is merged; 176 (a payment that was too small waits for a person) runs its tests again, then Bridge 0.35.0 is cut and one image is built from both. AccessLobby and the Delivery Engine team agreed on the steps for tonight's restart of the WooCommerce staging shop.
 - **27 Dec, 01:53.** Staging gets PIM 0.41.0 with Bridge 0.35.0 in one step instead of the pair 0.40.0 with 0.34.0: at about 04:00 UTC at the earliest, after Tool Tracker, the CETECH shop and AccessLobby. Merged since: one main button in every step of a product (PIM pull request 147) and on ERPNext's own forms (Bridge pull request 175). AccessLobby practised tonight's restart of the WooCommerce staging shop once more on a practice database, and it passed; Paystack payment with the browser closed is tried there next.
