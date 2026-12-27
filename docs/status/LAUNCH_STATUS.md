@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 23:32 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 27 Dec): the WooCommerce shops of CETECH Ghana and FLAIROC, Monday 28 December 2026, 11:00. Production ERPNext is updated to PIM 0.43.0 and Bridge 0.37.3 that morning from 06:00; from that day it reads the orders of CETECH Ghana's shop and sends nothing to it. FLAIROC's orders are read on staging only for now. The Medusa shops (Matlao) have no launch date from us.
+**Last update: 27 Dec 2026, 23:46 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 27 Dec): the WooCommerce shops of CETECH Ghana and FLAIROC, Monday 28 December 2026, 15:00 (moved from 11:00 on 27 Dec; the working deadline stays 11:00). Production ERPNext is updated to PIM 0.43.0 and Bridge 0.37.3 that morning from 06:00; from that day it reads the orders of CETECH Ghana's shop and sends nothing to it. FLAIROC's orders are read on staging only for now. The Medusa shops (Matlao) have no launch date from us.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 23:46.** The launch moves to 15:00 on Monday 28 December; our own deadline stays 11:00. The production update still starts at 06:00 and its checks should be done before 08:00. Nothing of ours runs on the CETECH staging shop, so the Delivery Engine has it from 00:10.
 - **27 Dec, 23:32.** No change since 23:19. Production update starts Monday 06:00 UTC.
 - **27 Dec, 23:19.** Staging healthy; every test order so far (two cards, one card by message alone, one Mobile Money) stands once in staging ERPNext with its draft payment. Production unchanged; its update starts Monday 06:00 UTC.
 - **27 Dec, 23:02.** A test card payment was marked paid at the staging shop by the payment service's message alone, the stock went down once, and staging ERPNext made one draft Sales Order and one draft payment of the same amount. Production unchanged.
