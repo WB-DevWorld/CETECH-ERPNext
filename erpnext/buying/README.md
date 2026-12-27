@@ -48,12 +48,12 @@ As ERPNext 16 gives its rights, and as the journeys act. Which person gets which
 
 ## What ERPNext does, and what it refuses
 
-Walked by the journeys on the practice system unless a line says otherwise.
+Walked by the journeys on the practice system unless a line says otherwise. Lines 3, 4 and 17 are about ERPNext's own one-step bill. Since 27 December 2026 the store app has a guided way for the market in which the storekeeper counts and the Material Request is met: [Goods bought at the market, step by step](#goods-bought-at-the-market-step-by-step).
 
 1. With the order-and-receipt rule on, an ordinary supplier's bill without a Purchase Order is refused ("Purchase Order Required for item ...").
 2. A Purchase Receipt without an order is refused for every supplier, the market supplier too: the supplier's two ticks are read only on a Purchase Invoice.
-3. A cash purchase at the market is therefore booked as one Purchase Invoice for "Market purchase (cash)", with Update Stock ticked and paid from the cash account. Twelve pieces at 4.00: twelve more on the shelf, 48.00 less in cash, nothing owed.
-4. The screen puts the company's usual purchase tax on a new bill (read in ERPNext's code, not tried on screen). For a market purchase without a VAT invoice the tax lines must be taken off, or VAT is claimed that nobody charged.
+3. In ERPNext's own way a cash purchase at the market is therefore booked as one Purchase Invoice for "Market purchase (cash)", with Update Stock ticked and paid from the cash account. Twelve pieces at 4.00: twelve more on the shelf, 48.00 less in cash, nothing owed.
+4. The screen puts the company's usual purchase tax on a new bill, and also on a new order or receipt that a script made without tax lines on purpose (seen on the screen, 27 December 2026). For a market purchase without a VAT invoice the tax lines must be taken off, or VAT is claimed that nobody charged.
 5. The buyer may write a Request for Quotation and may not send it; that takes Purchase Manager. The buyer may not book a bill; that takes Accounts User. The storekeeper may not add freight and duty; that takes Stock Manager.
 6. A receipt of an Item that must be inspected is refused until the inspection is submitted ("Quality Inspection is required"). A rejected inspection also stops the receipt (tried once, not in a journey).
 7. Goods in "Goods Received, To Check" are not on offer at Medusa, and the till refuses to sell them. After the move to the shelf they are.
@@ -69,6 +69,18 @@ Walked by the journeys on the practice system unless a line says otherwise.
 17. A cash bill from the market cannot name a Material Request: that box on the bill's row is read-only. So a request whose goods were bought at the market stays "Pending", and ERPNext goes on counting its pieces as asked for, the re-order job and the Bridge's customer requests with it. The buyer stops the Material Request once the goods are in.
 18. An order in cartons is received in cartons. A receipt row changed to pieces is refused ("UOM must be equal to 'Carton'"), and so is part of a carton ("Quantity (1.931) cannot be a fraction"). The order counts whole cartons: one of two is 50%. When part of a carton comes broken, the whole carton is received, and the broken pieces are then moved aside in pieces with a Material Transfer. A return of five pieces against the receipt is refused too, so only whole cartons go back on a purchase return. The journey walks the first refusal; the rest was tried once.
 19. An Item without a price: the till's screen refuses it ("Price is not set for the item", read in ERPNext's code), and the till's search shows it at 0. ERPNext itself takes a till sale booked at 0.00 without the screen (tried once), so the screen is the only guard.
+
+## Goods bought at the market, step by step
+
+Store app, the version after 0.37.0 (`guided/market.py`, `guided/bills.py`). Walked in a browser on the practice system on 27 December 2026 as buyer, storekeeper and accounts. It needs the supplier that the step `market` makes, and exactly one of that kind.
+
+1. **The buyer** presses **Bought at the market with cash** on the submitted Material Request, or **I bought goods at the market with cash** on Orders and Shops where nobody had asked for the goods, and writes what was paid. It is an ordinary Purchase Order for "Market purchase (cash)", without tax lines.
+2. **The storekeeper** counts the goods and makes the Purchase Receipt. The Material Request then says Received, which the one-step bill never brings about (line 17).
+3. **Accounts** write the bill from that receipt. It opens as paid from the company's cash account: the account of the Mode of Payment "Cash", else the company's Default Cash Account.
+
+Read back afterwards: the pieces on the shelf, the cash account lower by what was paid, no VAT claimed, nothing asked for or on order any more, nothing owed.
+
+ERPNext takes no more pieces on a row than its Material Request asks for, while "Over Order Allowance" in Buying Settings is 0. A full carton where six pieces were asked for goes on the order as a second row for the rest.
 
 ## Tried
 

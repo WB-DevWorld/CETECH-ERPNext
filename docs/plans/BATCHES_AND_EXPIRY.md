@@ -50,3 +50,5 @@
 - [ ] What law asks for each group in Ghana: ask the authority or a lawyer. Nobody of us has checked it
 
 **Built, 25 December 2026** (PIM D70, off until **Batches for Goods That Expire** is ticked in PIM Settings): the marks on the ready-made kinds, a line on the product's page, the report **Items Without Batches**, and a part of the PIM's staff guide for the people who receive goods. **Not built:** the loader for the opening stock still refuses Items with batches.
+
+**Built, 27 December 2026** (store app, the version after 0.37.0; walked on the practice system, not on staging): the line over a draft Purchase Receipt asks for the batch and its expiry date before the goods can go into stock, and refuses expired goods as good ones (`guided/numbers.py`). ERPNext's own window for new batches keeps no expiry date, so do not use that one. The move to the shelf and the return to the supplier name the batches that stand there. On a shop's order the Delivery Note says which batch to pack, in the order that point 3 sets, and the till sells and takes back such goods. A pack without a number gets one from the receipt, which a person writes on the goods.
