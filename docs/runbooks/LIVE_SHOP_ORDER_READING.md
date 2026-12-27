@@ -21,6 +21,7 @@ What is proven, and where: every step below is walked on a practice system with 
 3. If the shop is to be restarted with its orders removed, reading begins after the restart. See "If the shop is restarted" below.
 4. A person with the role Sales Manager is there to do the daily check from the first day.
 5. The shop's own till is known. A WooCommerce shop can sell at a till of its own, and a till writes each such sale among the shop's orders. From the store app with [pull request 167](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/167), a sale at WooCommerce's own Point of Sale (an order made by `pos-rest-api`) and a sale at the till plugin Vitepos (an order with the hidden field `_is_vitepos` = Y) are left out when orders are read, and **What the Last Reading Found** says how many were. The box **Make Draft Sales Orders for Till Sales Too** on the connection stays unticked in step 0. Two things are read before step 4, and the answers go into the project's private notes, not here. First, whether the shop has such sales: at the shop, WooCommerce > Orders, the box **All sales channels**, choose **Point of Sale**; `SUMMARY.json` of [a copy of the shop's orders](../../sites/shop_orders_copy/README.md) counts the same under `by_how_it_was_made`, and both kinds of till under `sold_at_the_shops_own_till`. Second, which till the shop uses: a till the store app does not know marks its sales in a way of its own, and until that mark is in the store app its sales are read like web orders, each with a draft Sales Order for goods the customer has carried home. Whether a shop's till sales are booked in ERPNext is the owner's decision; the box is there for it, and it is ticked before the shop's stock figures come from ERPNext. Step 4 waits for a store app with pull request 167 on production.
+6. The shop's payment methods are known. An order paid by a method that a person confirms (Mobile Money confirmed by hand, a transfer) is **On hold** at the shop until its staff have seen the money. From the store app with [pull request 167](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/167) such an order is read and gets **no** draft Sales Order until the shop says it is paid: it shows as **Not paid yet**, in nobody's list, and its pieces count as taken. On an older store app it gets a draft at once, which looks like any other draft and could be packed. So order reading is not ticked on an older one, and somebody is named who confirms payments at the shop (the daily check, point 1).
 
 ## Step 0: the connection record, everything off
 
@@ -67,13 +68,14 @@ The buttons on a store order are a **Sales Manager's**. A Sales User may read st
 
 Twice a day at first, about fifteen minutes:
 
-1. Open the tile **CETECH Commerce Bridge**. **Orders and Shops** lists what waits, most urgent first.
-2. **Payments to check.** Compare with the payment company's or the bank's own record. If the money is there: **The payment is right**. If not, leave it and tell the manager.
-3. **Orders that need help.** The page says why. Put it right, then **Make its draft Sales Order**; or, where it was handled outside ERPNext, **Dealt With by Hand** with what was done.
-4. **Sales Orders to check.** Compare customer, lines and total with the store order, then submit. Submitting reserves the goods; until then the last piece can be sold a second time.
-5. **Orders to deliver.** When the goods are packed, make the Delivery Note from the Sales Order and submit it.
-6. Mark the order completed at the shop, as before, until ERPNext is allowed to tell the shop.
-7. At the end of the day the page is empty, or each order left has a note that says why.
+1. **At the shop first: orders that wait for their money.** In the shop's admin, the orders that are **On hold**. For each one paid by Mobile Money or a transfer, whoever is named to confirm payments looks for the money where it comes in, with the right amount and the right reference. A picture the customer sent is not enough. If the money is there, they confirm it at the shop, which makes the order Processing; its draft Sales Order comes with the next reading. If it has not come after the time the owner has chosen, they cancel the order at the shop, which frees its pieces. In ERPNext such an order says "The shop is waiting for this order's money ... Pack nothing for it yet", shows as Not paid yet and is in no list: there is nothing to do for it here.
+2. Open the tile **CETECH Commerce Bridge**. **Orders and Shops** lists what waits, most urgent first.
+3. **Payments to check.** Compare with the payment company's or the bank's own record. If the money is there: **The payment is right**. If not, leave it and tell the manager.
+4. **Orders that need help.** The page says why. Put it right, then **Make its draft Sales Order**; or, where it was handled outside ERPNext, **Dealt With by Hand** with what was done.
+5. **Sales Orders to check.** Compare customer, lines and total with the store order, then submit. Submitting reserves the goods; until then the last piece can be sold a second time.
+6. **Orders to deliver.** When the goods are packed, make the Delivery Note from the Sales Order and submit it.
+7. Mark the order completed at the shop, as before, until ERPNext is allowed to tell the shop.
+8. At the end of the day the page is empty, or each order left has a note that says why.
 
 No order leaves the shop without a submitted Sales Order, or the mark Dealt With by Hand.
 

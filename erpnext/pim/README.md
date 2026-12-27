@@ -170,7 +170,8 @@ For products whose words and facts were prepared outside the PIM, first used for
 | `categories` | `code`, `name`, `parent`, `is_group` |
 | `products` | `item` (Item code), `name`, `title`, `short_description`, `long_description` (HTML), `key_features` (optional: plain lines, in their order, which become the PIM's Benefits), `family`, `category`, `brand`, `manufacturer_model`, `offer`, `details`, `pictures` (https addresses, the first is the main one), `verdict` (`ready` or anything else), `note` (the open question); for a product in sizes or kinds also `versions` |
 
-- An Item that already has a product is left alone, so a second run makes nothing twice. To change a loaded product, use the PIM.
+- An Item that already has a product is left alone, so a second run makes nothing twice.
+- `--refresh` (without `--surface` or `--send`) brings products that are loaded already up to date with a changed content file: name, title, descriptions, key features and details. It makes no product. It leaves alone, and names, a product that is approved, one in sizes or kinds, one a person has changed since it was loaded, and one not marked `ready`. A product that waits for review is taken back, changed and sent for review again, so it stays unapproved. Dry run unless `--apply`; a second run changes nothing.
 - `versions` is one `{item, values}` for each Item of a product in sizes or kinds, and `values` says everything its family differs by. The product's own `item` is then only its name in the file. If one version can't be loaded, or some are in the PIM already, the whole product is left out and the run says why.
 - `required` details hold a product back: with `--send`, one that lacks a required detail, or whose `verdict` is not `ready`, stays a draft and the run says why (its `note`).
 - The run also names an Item with no price in its own unit, no shop or no Owning business, because a shop would get no price or the sale would land on no shop.
@@ -179,6 +180,12 @@ For products whose words and facts were prepared outside the PIM, first used for
 Tried on 23 Dec 2026 on a throwaway site (ERPNext 16.60.0, PIM 0.28.0) with made-up Items: 28 products loaded and sent, a second run made nothing, products lacking a required detail stayed drafts, and a second person could approve everything that was sent and prepare it for a shop.
 
 Tried again on 24 Dec 2026 with PIM 0.30.0 and versions: 4 products with 14 Items between them loaded and sent for review, each version with its own label, offer and listing; a second run made nothing. Tests: `python -m unittest erpnext/pim/test_launch_products.py`.
+
+Tried on 26 Dec 2026 with PIM 0.39.1 on a throwaway site: `--refresh` brought 29 waiting products up to date and a second run changed nothing; an approved product and one changed by a person were left alone; a detail taken out of the file was taken off the product. Then 38 products, 4 of them in sizes, were loaded, approved by a second person and prepared for a shop. No store app was on that site.
+
+## Pictures from our own files instead of a server that is gone (`item_pictures.py`)
+
+`item_pictures.py <site> <list.csv> <folder> --instead-of <text>` (dry run unless `--apply --kept <old.csv>`) gives Items a picture from the site's own public files. The list has `item_code` and `file`; the pictures were fetched and matched beforehand, and neither the list nor the pictures are kept in this repository. Only an Item with no picture, or with one at the address named by `--instead-of`, is changed; a file that several Items share is kept once; no Item is saved, so nothing goes to a shop. `--take-back <old.csv>` gives each Item its old address again. Take a backup first. Tests: `python -m unittest erpnext/pim/test_item_pictures.py`.
 
 ## Tidying Items brought in from elsewhere (`item_corrections.py`)
 

@@ -19,9 +19,14 @@ ever sent to the address given as --live.
 
 The copy is read as a visitor too, and then with a key made ON THE COPY (WOO_KEY and WOO_SECRET, or asked for
 without showing them; --no-key leaves that part out). The key is sent only when the shop that answers at --copy
-says that this is its own address. It is never an argument and is written nowhere.
+says that this is its own address. Where the shop's index is closed to visitors, that is the first and only thing
+asked with the key until the answer is yes. The key is never an argument and is written nowhere.
 
-A copy that is closed to visitors shows this program its closed page only. The pages behind it are walked by a
+Where the web server in front of the copy asks for a name and a password, --let-in asks for them without showing
+them (or reads COPY_NAME and COPY_PASSWORD) and the program reads the pages as a person who was let in. They go
+to the copy's address only, never together with the key, and are written nowhere.
+
+A copy that is closed to visitors in another way shows this program its closed page only. The pages behind it are walked by a
 person who is signed in, and --called reads what their browser called on that walk: a file the browser saved (HAR),
 or a list with one address on a line. With --called neither shop is asked anything.
 
@@ -152,13 +157,19 @@ class Door:
         if parts.scheme == "https":
             handlers.append(urllib.request.HTTPSHandler(context=ssl.create_default_context(cafile=ca)))
         self.opener = urllib.request.build_opener(*handlers)
-        self.pause, self.waits, self.asked, self.auth = pause, waits, 0, None
+        self.pause, self.waits, self.asked, self.auth, self.pass_ = pause, waits, 0, None, None
         self.slow, self.patience, self.left_alone = slow, patience, False
 
     def give_key(self, key, secret):
         if not key or not secret:
             raise Refused("No key: set WOO_KEY and WOO_SECRET, type them when asked, or pass --no-key.")
         self.auth = "Basic " + base64.b64encode(f"{key}:{secret}".encode()).decode()
+
+    def let_in(self, name, password):
+        """The name and password a web server in front of the shop asks of everybody, before anything of the shop."""
+        if not name or not password:
+            raise Refused("No name and password: set COPY_NAME and COPY_PASSWORD, type them when asked, or leave --let-in out.")
+        self.pass_ = "Basic " + base64.b64encode(f"{name}:{password}".encode()).decode()
 
     def same_place(self, url):
         """Does this address belong to this shop? `https://shop.example/gh/x` does, `https://shop.example/x` does not."""
@@ -174,6 +185,8 @@ class Door:
             if not self.auth:
                 raise Refused("No key was given for this shop.")
             headers["Authorization"] = self.auth
+        elif self.pass_:
+            headers["Authorization"] = self.pass_
         if self.left_alone:
             return Answer(0, {}, b"", left_alone=True)
         request = urllib.request.Request(url, method="GET", headers=headers)
@@ -252,13 +265,45 @@ def _why_not(answer):
 # ---------------------------------------------------------------- A. it is the copy, and it stands alone
 
 
-def stands_alone(copy, live, report):
-    """Returns (may the key be sent, the copy's index, the first products the copy shows a visitor)."""
+NO_SUCH_PAGE = "/shop-copy-check-no-such-page/"
+ASKS_PASSWORD = re.compile(r"""<input[^>]+type=["']?password""", re.I)
+OWN_ADDRESSES = "environment.home_url,environment.site_url"
+
+
+def stands_alone(copy, live, report, key=None, let_in=None):
+    """Returns (may the key be sent, the copy's index, the first products the copy shows a visitor).
+
+    `key` is (key, secret) or None. It is used here only where the shop's index is closed to visitors: the shop is
+    then asked with its key which address it calls its own, and nothing else. `let_in` is (name, password) or None,
+    for a web server that asks them of everybody; a stranger's answer is read first, without them.
+    """
     report.part("A. It is the copy that answers, and it stands alone")
     front = copy.get("/")
-    gate = (front.status in (401, 403) and not front.challenge) or "wp-login.php" in front.url
-    if "wp-login.php" in front.url:
+    asks_name = front.status == 401 and "basic" in str(front.headers.get("WWW-Authenticate", "")).lower()
+    stranger = None
+    if asks_name and let_in:
+        copy.let_in(*let_in)
+        stranger, front = front, copy.get("/")
+        if front.status == 401:
+            copy.pass_ = None
+    # An open shop says "not found" to a page that cannot exist. A shop closed to visitors gives them its one page.
+    nowhere = copy.get(NO_SUCH_PAGE)
+    password_page = front.status == 200 and nowhere.status == 200 and bool(ASKS_PASSWORD.search(front.text)) \
+        and "wp-login.php" not in front.url
+    gate = (front.status in (401, 403) and not front.challenge) or "wp-login.php" in front.url or password_page or stranger is not None
+    if stranger is not None and front.status == 401:
+        report.not_run("A1", "The web server in front of the shop asks for a name and a password, and refused the ones given. The pages were not read.")
+    elif stranger is not None and front.status == 200 and not password_page and "wp-login.php" not in front.url:
+        report.fine("A1", "A stranger is refused: the web server asks for a name and a password (HTTP 401). With them the front page "
+                    f"answers ({len(front.body) // 1000} kB).")  # fmt: skip
+    elif asks_name:
+        report.look("A1", "The web server asks for a name and a password before anything of the shop (HTTP 401). With --let-in the program "
+                    "is given them and reads the pages; otherwise a person who is let in looks at them.")  # fmt: skip
+    elif "wp-login.php" in front.url:
         report.look("A1", "A visitor is sent to the shop's sign-in page. The pages are then looked at by a person who is let in.")
+    elif password_page:
+        report.look("A1", "A visitor gets a page that asks for a password, whatever is asked for. The pages are then looked at by a "
+                    "person who is let in.")  # fmt: skip
     elif front.status == 200:
         report.fine("A1", f"The front page answers ({len(front.body) // 1000} kB).")
     elif front.sent_on:
@@ -276,8 +321,29 @@ def stands_alone(copy, live, report):
     index = index_answer.json() if index_answer.status == 200 else None
     key_may_go = False
     if not isinstance(index, dict) or "namespaces" not in index:
-        report.not_run("A2", f"The shop's own index did not come: {_why_not(index_answer)}. No key is sent.")
         index = None
+        closed = (index_answer.status in (401, 403) and not index_answer.challenge) or (index_answer.status == 200 and gate)
+        if closed and key:
+            # The index is closed to visitors. The shop is asked with its key which address is its own, and nothing else.
+            copy.give_key(*key)
+            own = copy.get(API + "system_status", keyed=True, _fields=OWN_ADDRESSES)
+            said = (own.json() or {}).get("environment") if own.status == 200 and isinstance(own.json(), dict) else None
+            if not isinstance(said, dict):
+                copy.auth = None
+                why = "the shop refused the key" if own.status in (401, 403) and not own.challenge else _why_not(own)
+                report.not_run("A2", f"The shop's index is closed to visitors, and asked with its key it did not say which address is its own: {why}. "
+                               "Nothing more is asked with the key.")  # fmt: skip
+            elif copy.same_place(said.get("home_url")) and copy.same_place(said.get("site_url")):
+                key_may_go = True
+                report.fine("A2", "The shop's index is closed to visitors. Asked with its key, the shop says this is its own address.")
+            else:
+                copy.auth = None
+                whose = "the LIVE shop's" if live and any(live.same_place(said.get(name)) for name in ("home_url", "site_url")) else "another one"
+                report.wrong("A2", f"Asked with its key, the shop that answers says its address is {whose}. Nothing more is asked with the key.")
+        elif closed:
+            report.not_run("A2", f"The shop's index is closed to visitors (HTTP {index_answer.status}). With a key the shop itself is asked which address is its own.")
+        else:
+            report.not_run("A2", f"The shop's own index did not come: {_why_not(index_answer)}. No key is sent.")
     else:
         said = [str(index.get("home") or ""), str(index.get("url") or "")]
         if all(copy.same_place(address) for address in said):
@@ -298,12 +364,12 @@ def stands_alone(copy, live, report):
     if robots.status == 200 and re.search(r"(?im)^user-agent:\s*\*\s*\n(?:.*\n)*?disallow:\s*/\s*$", robots.text):
         told.append("robots.txt")
     if told and gate:
-        report.fine("A3", f"Search engines are told to stay away ({_some(told)}), and a sign-in stands in front for the robots that do not listen.")
+        report.fine("A3", f"Search engines are told to stay away ({_some(told)}), and a sign-in or a password stands in front for the robots that do not listen.")
     elif told:
         report.fine("A3", f"Search engines are told to stay away ({_some(told)}).")
         report.note("A robot that does not listen is kept out only by a sign-in or an allow-list in front.")
     elif gate:
-        report.fine("A3", "Search engines cannot get in: the sign-in stands in front.")
+        report.fine("A3", "Search engines cannot get in: a sign-in or a password stands in front.")
     elif front.status == 200:
         report.wrong("A3", "Nothing tells search engines to stay away, and the page is open to them.")
     else:
@@ -319,6 +385,8 @@ def stands_alone(copy, live, report):
     only = None
     if "wp-login.php" in front.url:
         only = "sign-in page"
+    elif password_page:
+        only = "password page"
     elif read and all("woocommerce-coming-soon" in p for p in read):
         only = '"Coming soon" page'
     if read:
@@ -335,9 +403,15 @@ def stands_alone(copy, live, report):
     else:
         report.not_run("A4", "No page came, so its counters and advertisers were not read.")
     leans_on_live(copy, live, pages, report, only)
-    if only or gate:
+    if only or (gate and not read):
         report.note("The pages behind are walked by a person who is signed in; --called then reads what their browser called.")
     return key_may_go, index, shown if isinstance(shown, list) else []
+
+
+def _live_place(live):
+    """The live shop's address as it is written in a page or in data: with or without www, its slashes escaped or not."""
+    slash = r"\\?/"
+    return re.compile(slash + slash + r"(?:www\.)?" + re.escape(live.host) + re.escape(live.path).replace("/", slash) + r"(?![\w.-])")
 
 
 def leans_on_live(copy, live, pages, report, only=None):
@@ -347,11 +421,10 @@ def leans_on_live(copy, live, pages, report, only=None):
     if not any(pages):
         report.not_run("A5", "No page of the copy came, so none was searched for the live shop's address.")
         return
-    slash = r"\\?/"
-    place = slash + slash + r"(?:www\.)?" + re.escape(live.host) + re.escape(live.path).replace("/", slash) + r"(?![\w.-])"
+    place = _live_place(live)
     forms = scripts = pictures = links = other = 0
     for page in pages:
-        for found in re.finditer(place, page):
+        for found in place.finditer(page):
             before = page[max(0, found.start() - 400): found.start()]
             tag = before[before.rfind("<"):] if "<" in before else ""
             if found.group(0).startswith("\\") or re.match(r"<script\b[^>]*$", tag, re.I | re.S):
@@ -521,7 +594,7 @@ def pictures(copy, live, products, most, report):
     if not with_picture:
         report.look("B5", f"None of the {len(products)} products read has a picture, so none was fetched. If the live shop shows pictures for them, they were not copied.")
         return
-    from_live, elsewhere, through, failed, good = [], {}, {}, [], 0
+    from_live, elsewhere, through, failed, behind, good = [], {}, {}, [], [], 0
     live_place = (live.host + live.path).rstrip("/") + "/" if live else None
     for product in with_picture:
         source = urllib.parse.urlsplit(str(product["images"][0].get("src") or ""))
@@ -530,8 +603,11 @@ def pictures(copy, live, products, most, report):
             from_live.append(product["id"])
         elif host == copy.host:
             answer = copy.get(source.geturl(), whole=True)
-            if answer.status == 200 and str(answer.headers.get("Content-Type", "")).startswith("image/") and answer.body:
+            kind = str(answer.headers.get("Content-Type", ""))
+            if answer.status == 200 and kind.startswith("image/") and answer.body:
                 good += 1
+            elif (answer.status in (401, 403) and not answer.challenge) or (answer.status == 200 and kind.startswith("text/html")):
+                behind.append(product["id"])  # the shop's door answered in place of the file
             else:
                 failed.append(product["id"])
         elif live_place and inside_path.startswith((live_place, "www." + live_place)):
@@ -550,8 +626,63 @@ def pictures(copy, live, products, most, report):
     for host, numbers in sorted(elsewhere.items()):
         report.look("B5", f"The first picture of {len(numbers)} products is served by another host, {host}. If that is the "
                     "live shop's picture store, the copy leans on it.")  # fmt: skip
+    if behind:
+        report.look("B5", f"The first picture of {len(behind)} products is the copy's own file, but a visitor is not given it: the sign-in or "
+                    "password in front of the shop answers instead. A person who is let in sees whether the pictures load.")  # fmt: skip
     if good and not from_live and not failed:
         report.fine("B5", f"The first picture of {good} products loads from the copy itself.{bare}")
+
+
+def _named_in(value, place):
+    if isinstance(value, str):
+        return bool(place.search(value))
+    if isinstance(value, dict):
+        return any(_named_in(inner, place) for inner in value.values())
+    if isinstance(value, list):
+        return any(_named_in(inner, place) for inner in value)
+    return False
+
+
+def in_the_data(copy, live, numbers, sample, report):
+    """Is the live shop's address still written in what the copy itself holds of its products?
+
+    A page is made from this data, so what is wrong here is wrong on every page behind a sign-in too. It is read
+    with the key: the products compared with the live shop, or the copy's own first ones where none were compared.
+    """
+    if not live:
+        report.not_run("B6", "No --live address was given, so the products' own data was not searched for it.")
+        return
+    if not copy.auth:
+        report.not_run("B6", "Without a key the products' own data was not searched for the live shop's address.")
+        return
+    asks = [{"include": ",".join(str(n) for n in numbers[start: start + 10])} for start in range(0, len(numbers), 10)] \
+        or [{"page": page, "orderby": "id", "order": "asc"} for page in range(1, max(1, sample) + 1)]
+    rows = []
+    for ask in asks:
+        answer = copy.get(API + "products", keyed=True, per_page=10, **ask)
+        if answer.status != 200 or not isinstance(answer.json(), list):
+            report.not_run("B6", f"The copy did not give its products' data with the key ({_why_not(answer)}), so it was not searched.")
+            return
+        rows += [row for row in answer.json() if isinstance(row, dict)]
+    if not rows:
+        report.not_run("B6", "The copy gave no product with the key, so no data was searched for the live shop's address.")
+        return
+    place, leads, written, where = _live_place(live), [], [], set()
+    for row in rows:
+        fields = {str(name) for name, value in row.items() if _named_in(value, place)}
+        if fields & {"permalink", "images"}:
+            leads.append(row.get("id"))
+        elif fields:
+            written.append(row.get("id"))
+            where |= fields
+    if leads:
+        report.wrong("B6", f"In the copy's own data {len(leads)} of {len(rows)} products have their page or their pictures at the LIVE shop's "
+                     f"address: products {_some(leads)}.")  # fmt: skip
+    if written:
+        report.look("B6", f"The live shop's address is still written in the data of {len(written)} of {len(rows)} products (in: {_some(sorted(where))}): "
+                    f"products {_some(written)}. A link there takes a tester to the live shop.")  # fmt: skip
+    if not leads and not written:
+        report.fine("B6", f"The live shop's address is nowhere in the data the copy holds of {len(rows)} products: texts, fields, page and picture addresses.")
 
 
 # ---------------------------------------------------------------- C. inside, with a key made on the copy
@@ -842,7 +973,7 @@ def called(copy, live, files, report):
 # ---------------------------------------------------------------- the run
 
 
-def run(args, out=sys.stdout, key=None, secret=None):
+def run(args, out=sys.stdout, key=None, secret=None, let_in=None):
     if args.compare:
         compare(*args.compare, out)
         return 0
@@ -874,11 +1005,12 @@ def run(args, out=sys.stdout, key=None, secret=None):
         return 1 if c["WRONG"] else 0
     print(f"Checking the copy at {copy.address}" + (f" against the live shop at {live.address}" if live else ""), file=out)
 
-    key_may_go, index, shown = stands_alone(copy, live, report)
+    key_may_go, index, shown = stands_alone(copy, live, report, key=None if args.no_key else (key, secret), let_in=let_in)
     if key_may_go and not args.no_key:
         copy.give_key(key, secret)
     compared = same_as_live(copy, live, index, args.sample, report)
     pictures(copy, live, compared or shown, 20, report)
+    in_the_data(copy, live, [p["id"] for p in compared if p.get("id")], args.sample, report)
 
     facts = None
     if args.no_key:
@@ -911,6 +1043,9 @@ def arguments(argv=None):
     parser.add_argument("--above", type=int, help="the highest order number ERPNext already holds for this connection: a new order must get a higher one")
     parser.add_argument("--sample", type=int, default=3, help="pages of ten products compared one by one (default 3)")
     parser.add_argument("--no-key", action="store_true", help="only what a visitor can read")
+    parser.add_argument("--let-in", action="store_true",
+                        help="the web server in front of the copy asks for a name and a password: they are asked for without showing "
+                             "them, or read from COPY_NAME and COPY_PASSWORD")
     parser.add_argument("--facts", help="a private folder for the list of what runs on the shop")
     parser.add_argument("--name", help="the file's name in --facts")
     parser.add_argument("--facts-of", help="keep the facts of one shop, with a Read key typed by its owner; nothing else is read")
@@ -929,11 +1064,14 @@ def arguments(argv=None):
 def main(argv=None):
     args = arguments(argv)
     try:
-        key = secret = None
+        key = secret = let_in = None
+        if args.let_in and args.copy and not args.compare and not args.called:
+            let_in = (os.environ.get("COPY_NAME") or getpass.getpass("Name that lets a person in to the copy (not shown): "),
+                      os.environ.get("COPY_PASSWORD") or getpass.getpass("Its password (not shown): "))  # fmt: skip
         if not args.compare and not args.called and not args.no_key and (args.copy or args.facts_of):
             key = os.environ.get("WOO_KEY") or getpass.getpass("Consumer key (made on the shop that is asked; not shown): ")
             secret = os.environ.get("WOO_SECRET") or getpass.getpass("Consumer secret (not shown): ")
-        return run(args, key=key, secret=secret)
+        return run(args, key=key, secret=secret, let_in=let_in)
     except Refused as refused:
         print(f"Refused: {refused}", file=sys.stderr)
         return 2

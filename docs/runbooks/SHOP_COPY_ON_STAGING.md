@@ -4,7 +4,7 @@ The owner asked on 26 December 2026 for a fresh, complete copy of the live WooCo
 
 **State of this page.** RECOMMENDED, not yet done. The program it uses, [`sites/shop_copy_check`](../../sites/shop_copy_check/README.md), is tried against stand-in shops, a practice shop with a real WooCommerce, and once as a visitor against real shops. It has not yet read a copy.
 
-**The order of the work.** The copy has no address of its own before it is switched in, so nothing of this page can be run earlier. The copy's maker checks it and switches it in. Each team that puts its own work on the copy does so and says when it is ready. Then this page begins: the owner's key, the program, the walk. The copy is closed to visitors who are not signed in, so its pages are read by a person who is signed in, and the program reads what their browser called (part D).
+**The order of the work.** The copy has no address of its own before it is switched in, so nothing of this page can be run earlier. The copy's maker checks it and switches it in. Each team that puts its own work on the copy does so and says when it is ready. Then this page begins: the owner's key, the program, the walk. The copy is closed to visitors. How a copy is closed is not written here; [the program's page](../../sites/shop_copy_check/README.md#a-copy-that-is-closed-to-visitors) says what it does in each case. The walk of point 5 is done by a person who was let in, and the program reads what their browser called (part D).
 
 **What is not on this page.** Where a shop runs, how it is reached, its backups, its plugins and what another team told us are not written on GitHub. Such details, the hours agreed with the other teams and every result of this check are in the project's private notes. Whoever runs a check is given what it needs with the instruction.
 
@@ -40,7 +40,7 @@ ERPNext's own steps at the switch (the connection, the owner's new key, the day 
 | Asked for | How it is checked | Right when |
 |---|---|---|
 | Nothing written to the live shop, its data as it was | The copy's maker says how the copy was taken, and that nothing was installed or changed at the live shop for it. From outside we can see only that the live shop still answers and shows the number of products it showed before | The statement is there. The live shop answers as before |
-| The copy does not lean on the live shop | A2 and A5: the copy does not say it is the live shop, and none of its pages uses the live shop's address. On a copy closed to visitors A5 reads only the closed page, and D2 answers instead: on the walk of point 5 the browser called the live shop not once. The copy's maker confirms that no connection of the copy leads to the live shop or to an account the live shop uses | A2 fine, A5 or D2 fine, and the confirmation |
+| The copy does not lean on the live shop | A2 and A5: the copy does not say it is the live shop, and none of its pages uses the live shop's address. On a copy closed to visitors A5 reads only the closed page, and two checks answer instead. B6: the live shop's address is nowhere in the data the copy holds of its products, from which its pages are made. D2: on the walk of point 5 the browser called the live shop not once. The copy's maker confirms that no connection of the copy leads to the live shop or to an account the live shop uses | A2 fine, A5 or B6 and D2 fine, and the confirmation |
 
 ### 3. Staging stands alone
 
@@ -96,6 +96,10 @@ The staging address. What was copied, with the counts that agree. What was check
 ```bash
 # what a visitor can read. On a closed copy this shows that a stranger gets the closed page and nothing else
 python sites/shop_copy_check/check_copy.py --copy https://<the copy> --live https://<the live shop> --no-key
+
+# where the web server asks everybody for a name and a password: add --let-in to this one and to the next.
+# The program asks for them at a prompt and reads the pages as a person who was let in
+python sites/shop_copy_check/check_copy.py --copy https://<the copy> --live https://<the live shop> --no-key --let-in
 
 # with the owner's key, typed by him at the prompt
 python sites/shop_copy_check/check_copy.py --copy https://<the copy> --live https://<the live shop> \
