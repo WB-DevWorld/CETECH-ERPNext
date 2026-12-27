@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 03:02 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 27 Dec 2026, 03:19 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 03:19.** Bridge pull request 178 merged after its tests. The release Bridge 0.35.0 (175 to 178) is open and in its tests; it goes with PIM 0.41.0.
 - **27 Dec, 03:02.** Bridge pull request 178 (a scanned pack stays a pack at the till; received goods are led to the shelf) is in its full tests; Bridge 0.35.0 is cut right after it. Read the other teams: nothing new asked of us.
 - **27 Dec, 02:49.** Bridge pull request 176 merged after its tests. Bridge 0.35.0 waits for one more till repair (a scanned pack was sold as a single piece), then the image and staging. Staging and production unchanged.
 - **27 Dec, 02:32.** The image with PIM 0.40.0 and Bridge 0.34.0 passed everything: 3,738 tests, 0 failed, and the page check (59 KB of ours, limit 60). It is the first image that passes this check since 0.39.1. The next image, with PIM 0.41.0 and Bridge 0.35.0, replaces it for staging if it is as clean. Staging and production unchanged.
