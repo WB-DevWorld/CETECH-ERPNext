@@ -44,17 +44,17 @@ const { Lines, WORDS, placeNow, addressOf } = require('./checks');
     lines.check(WORDS.address(1).test(addressOf(opened)), "The browser's address names the step: .../product/<name>/step-1", addressOf(opened), opened);
 
     // Part of step 1: the text of the pack, typed and saved, not checked.
-    let waited = await editor.waitFor(/Write it yourself|Read the photos|Put together/i, { kind: 'button', ms: 6000 });
+    let waited = await editor.waitFor(/Type what the pack says|Write it yourself|Read the photos|Put together/i, { kind: 'button', ms: 6000 });
     lines.check(waited, 'Step 1 offers the text of the pack within six seconds of opening', waited ? '' : await editor.read(/Loading/), await editor.look('pack-text-offered'));
     if (!waited) {
       // What a person tries next: another step and back.
       lines.step(await editor.press(WORDS.stepButton(2), { kind: 'button' }));
       lines.step(await editor.press(WORDS.stepButton(1), { kind: 'button' }));
-      waited = await editor.waitFor(/Write it yourself/i, { kind: 'button', ms: 6000 });
+      waited = await editor.waitFor(/Type what the pack says|Write it yourself/i, { kind: 'button', ms: 6000 });
       lines.note(waited ? 'It came after another step was opened and step 1 again: two presses a person has to think of.' : 'It did not come after another step and back either.');
     }
     if (waited) {
-      lines.step(await editor.press(/Write it yourself/i, { kind: 'button' }));
+      lines.step(await editor.press(/Type what the pack says|Write it yourself/i, { kind: 'button' }));
       lines.step(await editor.type('What the pack and papers say', said));
       const saved = lines.step(await editor.press('Save', { kind: 'button', exact: true }));
       lines.check(await editor.sees(said, { kind: 'text' }), 'The typed text stands on the page after Save', saved.says.join(' | '), saved);
@@ -138,7 +138,8 @@ const { Lines, WORDS, placeNow, addressOf } = require('./checks');
     lines.step(await editor.press(WORDS.stepButton(2), { kind: 'button' }));
     lines.check(await editor.sees('Draft', { kind: 'text' }), 'After all of this the product is still a Draft', '', await editor.look('still-draft'));
     lines.check(!(await editor.sees(/company SKU [A-Z0-9-]+/i, { kind: 'text' })), 'No company SKU was given by looking and moving', await editor.read(/company SKU [A-Z0-9-]+/i));
-    lines.check(await editor.sees(WORDS.finish, { kind: 'button' }), 'Step 2 still offers its finishing button, or says what is missing before it can', await editor.read(/Still to do here[^\n]*|Before you go on[^\n]*/i));
+    const missing = await editor.read(/^Next: [^\n]+|Before you go on[^\n]*/i);
+    lines.check(Boolean(missing) || (await editor.sees(WORDS.finish, { kind: 'button' })), 'Step 2 offers its finishing button, or names what is missing before it can', missing);
 
     // Twice on the finishing button, on a draft somebody prepared for it.
     if (process.env.WALK_READY) {

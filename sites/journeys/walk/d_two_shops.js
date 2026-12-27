@@ -112,7 +112,7 @@ const shopButton = (shop) => new RegExp(`^(Prepare|Carry on with) ${escaped(shop
     lines.check(Boolean(from), 'The copy says where its words came from and asks for the ones of this place', from || 'nothing about where the words came from', second);
     const besideTwo = await beside();
     lines.check(besideTwo.includes(ONE) && /10 of 10 search phrases/.test(besideTwo), 'The first shop stands beside it with its own progress', besideTwo.slice(0, 260) || 'no list of what else is prepared', second);
-    const delivery = await between(editor, /heading "How .* delivers it"/, /heading "The check of these words"/);
+    const delivery = await between(editor, /heading "How .* delivers it/, /heading "The check of these words"/);
     const country = MARKET_TWO.split(',')[0].trim();
     lines.check(new RegExp(escaped(country), 'i').test(delivery.replace(/^[^·]*·/, '')), `The delivery part speaks about ${country}, the market being prepared`, delivery.slice(0, 420) || 'no delivery part', second);
 
