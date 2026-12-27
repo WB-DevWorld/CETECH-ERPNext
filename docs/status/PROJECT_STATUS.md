@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 14:24 Ghana time (UTC).** Other teams' repositories last read: 14:24.
+**Last update: 27 Dec 2026, 14:43 Ghana time (UTC).** Other teams' repositories last read: 14:24.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 27 Dec, 14:24 |
+| Work | State, 27 Dec, 14:43 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
 | The candidate for production: PIM 0.43.0, Bridge 0.37.0 | Released; the image passed its full run on 27 Dec (3,881 tests, none failed). It stands on staging since 27 Dec, 10:18. Still to come: a rehearsal on a copy of production, the owner's walk and yes. From then on only repairs that a first sale needs go in. The last pair rehearsed on a copy of production was PIM 0.38.0 with Bridge 0.32.0 (26 Dec) |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **27 Dec, 14:43.** The pickup walk moves to Monday 28 December, 08:30 UTC, with a fresh order; the owner's yes for our bookings isn't there yet. Our connection to the WooCommerce staging shop is paused (read back at 14:07 UTC) and stays so through AccessLobby's step tonight. Bridge 0.37.2 is released; its image is in its full tests.
 - **27 Dec, 14:24.** The pickup walk of 14:00 UTC has not started: our bookings for it wait for the owner's yes. If it isn't there by 14:45 UTC, the walk moves to Monday 28 December, 08:30 UTC, with a fresh order; the Delivery Engine and AccessLobby teams agree. Bridge 0.37.2, three repairs on 0.37.0, passed its release tests; its image with PIM 0.43.0 is being built and tested. Merged for the version after: the customer's invoice has an owner (Bridge 197).
 - **27 Dec, 13:30.** Correction: Bridge 0.37.1 does not become the candidate. One more repair was found (a button on the staff's order page that did nothing), so it becomes 0.37.2, tested in full before we name it. Staging stays on 0.37.0 for today's walks.
 - **27 Dec, 13:23.** Bridge 0.37.1 is released: 0.37.0 with two repairs and nothing else (goods a customer brought back are not packed twice; two rounds at one shop at the same moment no longer lose each other's work). Its image with PIM 0.43.0 is being built and then fully tested; it takes the candidate's place only if that run is green. The pickup walk starts at 14:00 UTC.
