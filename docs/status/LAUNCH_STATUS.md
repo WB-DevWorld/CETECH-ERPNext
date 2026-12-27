@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 12:43 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 27 Dec 2026, 12:49 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 12:49.** The repair on its own branch (goods brought back are not packed twice) passed its full checks. Pickup test with the Delivery Engine's team starts at 14:00 UTC. Production unchanged.
 - **27 Dec, 12:43.** Staging: all 35 product pages of the first 50 are in the PIM (34 Ready for Review, none of them approved yet); the test product for the 16:00 UTC walk is on sale at the staging shop. Production unchanged.
 - **27 Dec, 12:32.** Staging: the fields for online orders on buying documents are set and read back. Other teams' repositories read. Production unchanged.
 - **27 Dec, 12:19.** A repair for the version meant for production is prepared on a branch of its own and in its tests: goods a customer brought back are no longer offered for packing again. Production unchanged.
