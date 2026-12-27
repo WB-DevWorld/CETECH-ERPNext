@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 01:33 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 27 Dec 2026, 01:49 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 01:49.** In their full tests: PIM 0.41.0, Bridge pull requests 176 (a payment that was too small waits for a person) and 177 (three money faults at ERPNext's own till), and the image with PIM 0.40.0 and Bridge 0.34.0. Bridge 0.35.0 is cut once 176 and 177 are merged. Staging and production unchanged.
 - **27 Dec, 01:33.** Merged after their tests: PIM pull request 147 (one main button in every step of a product, who checks and who approves) and Bridge pull request 175 (one main button on ERPNext's forms, courier deliveries to the end, orders that wait for their money). The release PIM 0.41.0 is open; Bridge 0.35.0 follows after pull request 176. Staging then gets this newer pair in one step instead of two.
 - **27 Dec, 01:19.** The image with PIM 0.40.0 and Bridge 0.34.0 is built; its full tests and page check are running. The live WooCommerce shop now answers our program's address again (read by our WooCommerce thread at 01:15 UTC); order reading there still waits for the production update and the owner's key.
 - **27 Dec, 01:02.** Bridge 0.34.0 is released (tagged from main after its full tests passed). The image with PIM 0.40.0 and Bridge 0.34.0 is being built and tested; staging gets it only when that run is green and the shared server has a free gap. The staging shop is free again since 00:29 UTC for the pickup walk at 14:00 UTC.
