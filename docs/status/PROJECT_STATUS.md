@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 10:19 Ghana time (UTC).** Other teams' repositories last read: 09:53.
+**Last update: 27 Dec 2026, 10:32 Ghana time (UTC).** Other teams' repositories last read: 09:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 27 Dec, 10:19 |
+| Work | State, 27 Dec, 10:32 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
 | The candidate for production: PIM 0.43.0, Bridge 0.37.0 | Released; the image passed its full run on 27 Dec (3,881 tests, none failed). It stands on staging since 27 Dec, 10:18. Still to come: a rehearsal on a copy of production, the owner's walk and yes. From then on only repairs that a first sale needs go in. The last pair rehearsed on a copy of production was PIM 0.38.0 with Bridge 0.32.0 (26 Dec) |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **27 Dec, 10:32.** Our staging reads the Delivery Engine's records on the WooCommerce staging shop: status 200 for one shipment and for one order's delivery. The shipment of today's walk (order 55302, 14:00 UTC) awaits fulfilment, as it should.
 - **27 Dec, 10:19.** Our staging runs the candidate, PIM 0.43.0 with Bridge 0.37.0, since 10:18 UTC. Both walks of today hold: the pickup order with the WooCommerce staging shop at 14:00 UTC, and the CETECH shop at 16:00 UTC. The test product for the second one is being set up.
 - **27 Dec, 09:53.** The CETECH shop's team walked the whole cycle again on their practice system with our candidate, PIM 0.43.0 and Bridge 0.37.0: 12 of 12 steps from buying to collecting and returning, and 3 of 3 customers' requests (their word, issue 206). They confirm the walk today at 16:00 UTC. A cashier can now sell goods with a serial number or a batch and take back the right piece (Bridge pull request 189, merged for the version after the candidate).
 - **27 Dec, 09:39.** Staging gets PIM 0.43.0 with Bridge 0.37.0 from 10:15 to about 10:30 UTC (notice on AccessLobby issue 367). The pickup walk with the WooCommerce staging shop at 14:00 UTC holds; the walk with the CETECH shop at 16:00 UTC holds as far as we can see.
