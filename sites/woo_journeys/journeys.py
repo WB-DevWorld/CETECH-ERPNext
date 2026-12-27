@@ -1047,6 +1047,39 @@ def a_payment_through_paystacks_own_plugin():
     read_orders()
     kept = store_order(late)
     check(shop.order(late)["status"] == "processing" and kept.intake_state == "Made" and len(drafts_for(late)) == 1, "Paid after all, later than that: the shop takes the order up again, and so does ERPNext, with one draft", f"{shop.order(late)['status']}, {kept.intake_state}")
+
+    lost = buy([(number, 1)], method="paystack")
+    read_orders()
+    shop.at_paystack(shop.payment_opened(lost), status="success")  # paid, the browser closed, and Paystack's message never came
+    shop.set_status(lost, "cancelled")
+    read_orders()
+    check(store_order(lost).intake_state == "Not for ERPNext", "Paid, the browser closed and no message came: the shop cancels it after its hour, and ERPNext cannot know", store_order(lost).problem)
+    back, leads_to = shop.customer_comes_back(shop.payment_opened(lost))  # what a manager opens, with the reference from Paystack's own list
+    read_orders()
+    held, kept = shop.order(lost), store_order(lost)
+    check(back == 302 and "order-received" in leads_to and held["status"] == "processing" and held["transaction_id"] == shop.payment_opened(lost) and kept.intake_state == "Made" and len(drafts_for(lost)) == 1, "A manager opens the shop's return address with that payment's reference: the shop asks Paystack itself, the order is paid, and its draft comes", f"{held['status']}, {kept.problem}")
+
+    tabs = buy([(number, 1)], method="paystack")
+    good = shop.payment_opened(tabs)
+    time.sleep(1.1)
+    shop.pay_again(tabs)
+    bad = shop.payment_opened(tabs)
+    shop.at_paystack(good, status="success")
+    shop.paystack_tells(good)
+    read_orders()
+    shop.at_paystack(bad, status="failed")
+    shop.customer_comes_back(bad)
+    read_orders()
+    held, kept = shop.order(tabs), store_order(tabs)
+    check(held["status"] == "failed" and held["date_paid"] and held["transaction_id"] == good, "Paid on one page and refused on another that was still open: the plugin turns the paid order to failed", f"{held['status']}, {held['transaction_id']}")
+    check(kept.intake_state == PERSON and good in kept.problem and len(drafts_for(tabs)) == 1, "ERPNext keeps its draft and asks a person to look at Paystack before anything is sent", kept.problem)
+    shop.set_status(tabs, "processing")
+    read_orders()
+    with as_user("sales"):
+        accept_payment(kept.name, "Paystack shows the first payment as successful.")
+    keep()
+    check(store_order(tabs).intake_state == "Made" and len(drafts_for(tabs)) == 1, "Set right at the shop and checked by a person, the order goes on with the same draft", store_order(tabs).problem)
+
     stranger = shop.paystack_tells("cart_01PRACTICE_of_another_shop")
     check(stranger == 200, "A message about a payment of another shop on the same Paystack account is taken and changes nothing", stranger)
 
