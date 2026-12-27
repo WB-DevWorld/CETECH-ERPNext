@@ -380,6 +380,11 @@ def a_day_at_the_till():
     check([(row["item_code"], flt(row["price_list_rate"])) for row in found] == [("J-BULB", 25)], "the scanned barcode finds the goods and the price")
     cash = till_sale({"J-BULB": 2}, {"Cash": 60})
     check((flt(cash.grand_total), flt(cash.change_amount), cash.status) == (50, 10, "Paid"), "two bulbs for 50, 60 given, 10 back")
+    # ERPNext's screen starts from the cash account of the login's own company, here not the till's.
+    elsewhere = frappe.db.get_value("Company", OWNER, "default_cash_account")
+    kept = till_sale({"J-BULB": 1}, {"Cash": 30}, account_for_change_amount=elsewhere)
+    in_cash = sum(row.debit - row.credit for row in frappe.get_all("GL Entry", {"voucher_no": kept.name, "account": ("like", "Cash%")}, ["debit", "credit"]))
+    check((flt(kept.change_amount), in_cash) == (5, 25), "a note of 30 for 25: the books hold 25 in cash, although the screen named another company's cash for the change", (kept.account_for_change_amount, in_cash))
     both = till_sale({"J-GLOVE": 1, "J-BULB": 1}, {"Cash": 20, "Mobile Money": 17})
     check(both.status == "Paid" and flt(both.grand_total) == 37, "one sale paid in two ways")
     channels = set(frappe.get_all("GL Entry", filters={"voucher_no": cash.name}, pluck="sales_channel"))
@@ -389,9 +394,9 @@ def a_day_at_the_till():
     back.items[0].qty = back.items[0].stock_qty = -1
     back.set("payments", [{"mode_of_payment": "Cash", "amount": -25}])
     submitted(back)
-    check(flt(back.grand_total) == -25 and shelf("J-BULB") == before - 2, "one bulb brought back: cash returned, on the shelf again")
+    check(flt(back.grand_total) == -25 and shelf("J-BULB") == before - 3, "one bulb brought back: cash returned, on the shelf again")
     drawer = close_shift()
-    check(drawer == 100 + 50 + 20 - 25, "the shift closes, and the cash is what is in the drawer", drawer)
+    check(drawer == 100 + 50 + 25 + 20 - 25, "the shift closes, and the cash is what is in the drawer", drawer)
 
 
 def till():
@@ -428,7 +433,7 @@ def close_shift():
     return next(flt(row.expected_amount) for row in closing.payment_reconciliation if row.mode_of_payment == "Cash")
 
 
-def till_sale(goods, paid):
+def till_sale(goods, paid, **values):
     """{"J-BULB": 2} is two bulbs; {"J-BRUSH": (1, "Pack")} is one pack, in a unit the cashier chose or scanned."""
     frappe.set_user(login("cashier"))
     profile = frappe.get_cached_doc("POS Profile", till())
@@ -440,6 +445,7 @@ def till_sale(goods, paid):
         sale.append("items", {"item_code": code, "qty": quantity, "warehouse": profile.warehouse, **({"uom": unit} if unit else {})})
     sale.set_missing_values()
     sale.set("payments", [{"mode_of_payment": way, "amount": amount} for way, amount in paid.items()])
+    sale.update(values)
     submitted(sale)
     frappe.set_user("Administrator")
     return sale
@@ -699,6 +705,17 @@ def to_the_shelf(code, quantity):
         return submitted(frappe.get_doc({"doctype": "Stock Entry", "stock_entry_type": "Material Transfer", "company": SHOP, "items": [line]}))
 
 
+def to_the_shelf_as_led(receipt):
+    """The same move by the store app's one button on the submitted receipt: the form it opens is saved as it is filled in."""
+    from cetech_commerce_bridge.guided import checking, requests
+
+    with as_the("storekeeper"):
+        said = requests.banner("Purchase Receipt", receipt.name)["task"]["title"]
+        move = submitted(checking.to_the_shelf(receipt.name))
+        after = requests.banner("Stock Entry", move.name)["task"]
+    return said, move, " ".join(str(after.get(words) or "") for words in ("title", "why"))
+
+
 def billed(*receipts):
     """The accounts person books the supplier's bill from the receipts."""
     from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_invoice
@@ -930,7 +947,11 @@ def a_carton_is_twelve_packs():
     receipt = received(order, 2)
     seen = (shelf(code, RECEIVING), flt(receipt.items[0].valuation_rate), books(receipt).get("Stock In Hand"))
     check(seen == (144, 5, 720), "two cartons received: 144 pieces in stock, worth 5.00 each, 720 in the books", seen)
-    to_the_shelf(code, 144)
+    said, move, after = to_the_shelf_as_led(receipt)
+    seen = (said, [(flt(line.qty), line.uom, flt(line.transfer_qty), line.s_warehouse, line.t_warehouse) for line in move.items], shelf(code) - before)
+    right = ("Next: check the goods, then put them on the shelf", [(2, "Carton", 144, RECEIVING, "Stores - CB")], 144)
+    check(seen == right, "the receipt leads the storekeeper to the shelf: one press fills in both cartons, 144 pieces, from where they wait to the shop's Stores", seen)
+    check("The till can sell" in after, "the move ends by saying that the till can sell them now", after)
     open_shift()
     with as_the("cashier"):
         scans = {unit: point_of_sale.get_items(0, 20, PRICES, "All Item Groups", till(), barcode)["items"] for unit, barcode in barcodes(code).items()}
@@ -1867,6 +1888,120 @@ def each_shop_its_own_words_and_where_wholesale_begins():
     seen = (*words_at_medusa(on_sale), *reversed(medusa.prices(on_sale)))
     seen = (*seen[:3], seen[3].get("cetech_wholesale_from"))
     check(seen == ({}, [(True, None, None)], [(60, None, None)], None), "every box is unticked again: at the next round the row is as it was, the list of each shop's own words goes once more, empty, and the lantern has its one price", seen)
+
+
+TRADE = "Journeys trade"
+TRADE_PRICES = f"{TRADE} (before VAT)"
+
+
+def a_trade_group():
+    """Business customers with a price list of their own, written before VAT, as erpnext/bridge/ghana_setup.py makes
+    such groups: gloves at 9.00, and at 8.00 from 31 pairs. With the VAT that is 10.80 and 9.60."""
+
+    def there(doctype, name, **values):
+        if not frappe.db.exists(doctype, name):
+            frappe.get_doc({"doctype": doctype, **values}).insert()
+
+    there("Customer Group", "Wholesale", customer_group_name="Wholesale", parent_customer_group="All Customer Groups", is_group=1)
+    there("Price List", TRADE_PRICES, price_list_name=TRADE_PRICES, currency="GHS", selling=1, enabled=1)
+    there("Customer Group", TRADE, customer_group_name=TRADE, parent_customer_group="Wholesale", default_price_list=TRADE_PRICES)
+    there("Item Price", {"item_code": "J-GLOVE", "price_list": TRADE_PRICES}, item_code="J-GLOVE", price_list=TRADE_PRICES, price_list_rate=9)
+    keep()
+
+
+def bulk_price(code, start, end, **price):
+    """A price for more pieces, for everyone or for one Customer Group, on one price list."""
+    rule = {"apply_on": "Item Code", "items": [{"item_code": code}], "selling": 1, "company": SHOP, "currency": "GHS", "min_qty": start, "max_qty": end}
+    return frappe.get_doc({"doctype": "Pricing Rule", "title": f"Journeys, {code} from {start}", "price_or_product_discount": "Price", **rule, **price}).insert()
+
+
+@journey
+def thirty_and_thirty_one_pieces():
+    """The owner's test F: "With a test final bulk band of 21-30, compare 30 and 31 as guest and eligible trade
+    buyer." A guest's 31 cost what one of 30 does, and wholesale begins there; the trade buyer, signed in, pays the
+    trade price. Medusa does not let the store app's key write trade prices yet (CETECH_Medusa issue 64), so a
+    person puts the prices that the store app worked out into Medusa by hand; that step is not proven here."""
+    from cetech_commerce_bridge import bulk_prices
+    from cetech_commerce_bridge.medusa import trade_prices
+
+    a_trade_group()
+    shelves_are_filled()
+    code = "J-GLOVE"
+    on_sale = sku(code)
+    for old in frappe.get_all("Pricing Rule", {"disable": 0, "for_price_list": ("in", (PRICES, TRADE_PRICES))}, pluck="name"):
+        if code in frappe.get_all("Pricing Rule Item Code", {"parent": old}, pluck="item_code"):
+            frappe.db.set_value("Pricing Rule", old, "disable", 1)  # left by an earlier run that broke off
+    rules = []
+    try:
+        with as_the("sales"):
+            for start, end, off in ((11, 20, 5), (21, 30, 10)):
+                rules.append(bulk_price(code, start, end, rate_or_discount="Discount Percentage", discount_percentage=off, for_price_list=PRICES).name)
+            said = bulk_prices.above(rules[-1])
+            keep()
+        dearer = till_price("Walk in", code, 31)
+        check((till_price("Walk in", code, 30), dearer, said) == (324, 372, {"ends": 30, "start": 31, "may": True}), "10% off ends at 30 pairs: 30 cost 324 and 31 cost 372, and the price rule's page says so", (dearer, said))
+        with as_the("sales"):
+            rules.append(bulk_prices.go_on(rules[-1]))
+            rules.append(bulk_price(code, 31, 0, rate_or_discount="Rate", rate=8, for_price_list=TRADE_PRICES, applicable_for="Customer Group", customer_group=TRADE).name)
+            keep()
+        check(till_price("Walk in", code, 31) == 334.8, "a sales manager presses Let this price go on above 30: 31 pairs cost 334.80, 10.80 each like 30", till_price("Walk in", code, 31))
+
+        with quantity_prices_in_every_shop(), a_system_manager_sets(say_wholesale_from=1):
+            send_products()
+            facts, steps = medusa.prices(on_sale)
+            seen = (steps, facts.get("cetech_wholesale_from"))
+            check(seen == ([(12, None, None), (11.4, 11, 20), (10.8, 21, None)], 31), "Medusa has the last bulk price without an end, and says that wholesale begins at 31", seen)
+            guest = [medusa.basket([(on_sale, pairs)])["item_total"] for pairs in (30, 31)]
+            check(guest == [324, 334.8], "a guest's basket: 30 pairs 324.00, 31 pairs 334.80", guest)
+
+            row = {"customer_group": TRADE, "price_list": TRADE_PRICES, "prices_include_vat": 0}
+            with as_the("system"):
+                connection_set(trade_groups=[row], send_trade_prices=1)
+            trade_prices.queue_trade_prices(STORE)
+            keep()
+            note = frappe.get_doc("Bridge Store Connection", STORE).trade_groups[0].last_note or ""
+            check("no Company for Orders" in note, "prices before VAT, and nobody said for which company the shop sells: nothing is sent, because the VAT to add is not known", note[:120])
+            with a_system_manager_sets(order_company=SHOP, order_warehouse="Stores - CB"):
+                counts = trade_prices.queue_trade_prices(STORE)
+                keep()
+                send()
+                change = frappe.get_last_doc("Bridge Outgoing Change", {"operation": trade_prices.TRADE_PRICES})
+                prices = json.loads(change.payload)["prices"]
+                seen = (counts.prices, sorted((line["min_quantity"] or 1, line["amount"]) for line in prices))
+                check(seen == (2, [(1, 10.8), (31, 9.6)]), "with the company known the trade prices are worked out with their VAT: 10.80, and 9.60 from 31 pairs", seen)
+                check((change.status, "403" in (change.last_error or "")) == ("Needs Attention", True), "this Medusa does not let the store app write them yet: the change waits for a person", change.last_error)
+                buyer, number = medusa.sign_in(str(uuid.uuid4()), f"kiosk-{frappe.generate_hash(length=8)}@example.test")
+                with medusa.prices_put_in_by_hand(f"{TRADE} {frappe.generate_hash(length=5)}", prices, [number]):
+                    theirs = [medusa.basket([(on_sale, pairs)], who=buyer)["item_total"] for pairs in (30, 31)]
+                    check(theirs == [324, 297.6], "a person puts them into Medusa's own admin: the trade buyer, signed in, pays 324.00 for 30 pairs and 297.60 for 31", theirs)
+                    guest = medusa.basket([(on_sale, 31)])["item_total"]
+                    check(guest == 334.8, "a guest still pays 334.80 for 31, and sees no trade price", guest)
+                    order = medusa.order([(on_sale, 31)], who=buyer)
+                    read_orders()
+                    sale = draft(order["id"])
+                    seen = (sale.docstatus, flt(sale.items[0].qty), flt(sale.grand_total))
+                    check(seen == (0, 31, 297.6), "the trade buyer orders 31 pairs: the draft Sales Order says 297.60 too, tax included", seen)
+                    medusa.staff(f"orders/{order['id']}/cancel", "POST")
+    finally:
+        frappe.db.rollback()
+        frappe.set_user("Administrator")
+        connection_set(trade_groups=[], send_trade_prices=0)
+        for rule in rules:
+            frappe.db.set_value("Pricing Rule", rule, "disable", 1)
+        frappe.clear_cache(doctype="Pricing Rule")
+        keep()
+        send_products()
+
+
+def till_price(customer, code, pieces):
+    """What the till would ask for so many pieces. Nothing is saved."""
+    profile = frappe.get_cached_doc("POS Profile", till())
+    sale = frappe.new_doc("Sales Invoice")
+    sale.update({"is_pos": 1, "is_created_using_pos": 1, "pos_profile": profile.name, "company": SHOP, "customer": customer})
+    sale.append("items", {"item_code": code, "qty": pieces, "warehouse": profile.warehouse})
+    sale.set_missing_values()
+    sale.calculate_taxes_and_totals()
+    return flt(sale.grand_total, 2)
 
 
 DOOR_KEYS = {}

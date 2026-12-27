@@ -86,6 +86,11 @@ assert bridge and matlao and cetech, "a key is missing: see medusa-setup.log"
 print(json.dumps({"bridge": bridge, "matlao": matlao, "cetech": cetech, "gateway": gateway}))
 PY
 rm "$WORK/bridge-access.log"
+# Customers sign in at Medusa with a note signed by their shop's server; the journeys sign as that shop.
+rm -f "$WORK/shop-key.pem"
+echo "export SHOP_SIGN_IN_KEYS='$(node scripts/smoke-sign-in.mjs keys journeys-shop "$WORK/shop-key.pem")'" >> "$WORK/medusa.env"
+# shellcheck disable=SC1091
+. "$WORK/medusa.env"
 setsid nohup python3 "$HERE/pretend.py" "$GATEWAY" > "$WORK/pretend.log" 2>&1 &
 echo $! > "$WORK/pretend.pid"
 NODE_OPTIONS="--require $MEDUSA/scripts/fake-paystack.cjs" setsid nohup pnpm dev > "$WORK/medusa.log" 2>&1 &
@@ -108,6 +113,7 @@ in_bench "
   bench --site $SITE set-config allow_tests true
 " > "$WORK/bench.log" 2>&1 || { tail -30 "$WORK/bench.log"; exit 1; }
 docker cp -q "$WORK/journeys.json" journeys-bench:/tmp/journeys.json
+docker exec -i journeys-bench sh -c 'cat > /tmp/shop-key.pem' < "$WORK/shop-key.pem"
 docker exec -d journeys-bench python3 /suite/sites/journeys/store_line.py "$GATEWAY"
 
 say "Waiting for Medusa"

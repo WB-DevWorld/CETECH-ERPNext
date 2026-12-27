@@ -23,6 +23,17 @@ PRICES = "Standard Selling (incl. VAT)"
 STORE = "medusa_journeys"
 WAREHOUSES = {SHOP: ("Stores - CB", "Main - CB"), OWNER: ("Stores - CETECH", "Main - CETECH")}
 PASSWORD = "journeys-0001"
+# A role of the CETECH sites' own, which their stock and buying staff hold: it changes Items, Item Groups
+# and Addresses and submits the three buying documents. Made here so that a walk is made as real staff.
+OWN_BUYER = "Purchase User CETECH"
+OWN_BUYER_MAY = {
+    "Item": "write create",
+    "Item Group": "write create",
+    "Address": "write create",
+    "Material Request": "write create submit",
+    "Purchase Order": "write create submit",
+    "Purchase Receipt": "write create submit",
+}
 PEOPLE = {
     "editor": ["PIM Editor"],
     "reviewer": ["PIM Reviewer"],
@@ -37,6 +48,13 @@ PEOPLE = {
     "buying_manager": ["Purchase User", "Purchase Manager"],
     "storekeeper": ["Stock User", "Quality Manager"],
     "accounts": ["Accounts User", "Stock Manager"],
+    # A courier's Shipment: ERPNext lets only a Stock Manager make one and say how it ended.
+    "stores_head": ["Stock User", "Stock Manager"],
+    # What real stock staff hold on the CETECH sites (read there on 26 Dec 2026, counts only): one person is
+    # storekeeper, buyer and approver of buying, with a role of the sites' own beside the standard ones, and
+    # no selling or accounts role. The second is limited to the company that owns the goods, as several are.
+    "stock_and_buying": ["Stock User", "Stock Manager", "Purchase Manager", OWN_BUYER],
+    "stock_of_owner": ["Stock User", "Stock Manager", "Purchase Manager", OWN_BUYER],
     # The product cycle. ERPNext lets only a Sales Master Manager set a selling price, and the store app
     # only a System Manager tick a switch on a shop's connection.
     "prices": ["Sales Master Manager"],
@@ -212,11 +230,33 @@ def people():
         add_permission(doctype, "Journeys Cashier", 0)
         for right in CASHIER_MAY.get(doctype, "").split():
             update_permission_property(doctype, "Journeys Cashier", 0, right, 1)
+    own_roles()
     logins()
     make("User Permission", user=login("owner_staff"), allow="Company", for_value=OWNER, apply_to_all_doctypes=1)
+    one_company("stock_of_owner", OWNER)
     # The owner's yes of 26 Dec 2026: stock staff read an address, so that the storekeeper, who holds
     # Stock User and no selling role, can make the Delivery Note of an order (erpnext/staff/README.md).
     suite("staff/read_addresses.py", "--apply")
+
+
+def own_roles():
+    """The sites' own role of stock and buying staff, with what it may do there. A second run changes nothing."""
+    from frappe.permissions import add_permission, update_permission_property
+
+    if frappe.db.exists("Role", OWN_BUYER):
+        return
+    make("Role", role_name=OWN_BUYER, desk_access=1)
+    for doctype, rights in OWN_BUYER_MAY.items():
+        add_permission(doctype, OWN_BUYER, 0)
+        for right in rights.split():
+            update_permission_property(doctype, OWN_BUYER, 0, right, 1)
+
+
+def one_company(name, company):
+    """This login works for one company: ERPNext then shows it that company's documents only."""
+    wanted = {"user": login(name), "allow": "Company", "for_value": company}
+    if not frappe.db.exists("User Permission", wanted):
+        make("User Permission", apply_to_all_doctypes=1, **wanted)
 
 
 def logins(people=PEOPLE, user_type="System User"):
@@ -412,8 +452,11 @@ def product_cycle():
     """
     from cetech_pim.tests import factories as pim
 
+    own_roles()
     logins()
+    one_company("stock_of_owner", OWNER)
     logins(DOOR, user_type="Website User")
+    company_addresses()
     if not frappe.db.exists("PIM External Instance", SECOND_STORE):
         system = pim.make_system("journeys_shop", "Journeys second shop")
         pim.make_instance(SECOND_STORE, "Second shop of the journeys", system.name, base_url="https://second-shop.example.test")
@@ -434,6 +477,25 @@ def product_cycle():
     for company in (OWNER, SHOP):
         suite("tax/company_tax.py", "--company", company, "--apply")
     suite("companies/transfer_prices.py", "--apply", allowed=(0, 2))
+
+
+def company_addresses():
+    """A made-up address for each company that has none. ERPNext refuses a courier's Shipment for a company
+    without an address, which staging's first delivery trial met and the practice system could not."""
+    for company in (OWNER, SHOP):
+        linked = {"link_doctype": "Company", "link_name": company, "parenttype": "Address"}
+        if frappe.get_all("Dynamic Link", filters=linked, limit=1):
+            continue
+        make(
+            "Address",
+            address_title=company,
+            address_type="Office",
+            address_line1="1 Practice Street",
+            city="Accra",
+            country="Ghana",
+            is_your_company_address=1,
+            links=[{"link_doctype": "Company", "link_name": company}],
+        )
 
 
 def main():
