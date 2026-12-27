@@ -30,7 +30,7 @@ $P samples_cetech_ghana.csv --samples --cost-center "Hardware Shop - CETECH" \
 $P samples_cetech_ghana.csv --samples --cost-center "Hardware Shop - CETECH" \
    --back <private folder>/samples_cetech.json --for-shop <private folder>/samples_cetech_shop.json --apply
 $P samples_flairoc.csv --samples --company FLAIROC --price-list "FLAIROC Retail (USD)" \
-   --cost-center "<FLAIROC's own default cost centre>" --back <private folder>/samples_flairoc.json --apply
+   --cost-center "<FLAIROC's own default cost centre>" --percent --back <private folder>/samples_flairoc.json --apply
 $P --undo <private folder>/samples_cetech.json --apply                                             # takes them away again
 ```
 
@@ -56,14 +56,14 @@ wp eval-file at_the_shop.php undo way_back.json
 
 **One product never gets two discounts.** A product without a wholesale price gets one WoodMart Dynamic Discount, on that product only. A product with one gets its steps from B2BKing, for everybody and for the group, and no WoodMart rule: WoodMart gives its discount to everybody and would take it off the wholesale price again. A shop without B2BKing (FLAIROC's) uses WoodMart alone, in percent, and its wholesale prices stay in ERPNext.
 
-## Sales Orders by hand in another currency
+## A list in another currency than the company's
 
-Write an order in the price list's own currency. FLAIROC's list is in dollars: in a cedi Sales Order that a person writes from it, ERPNext gives the full price at every quantity and still names the Pricing Rule on the line (tried by FLAIROC's set-up on 27 December 2026). An order from a shop is not touched by this, because it takes the price the customer paid.
+FLAIROC sells from a list in dollars, keeps its books in cedis, and since 27 December 2026 every one of its orders is paid and written in cedis. A quantity price written as an amount holds only for an order in the list's own money: in a cedi order ERPNext gives the full price at every quantity, and still names the Pricing Rule on the line. So such a sheet is run with `--percent`: each rule then says how much comes off the price of one, and holds in both. ERPNext is asked for each price twice, in the list's money and in the company's at the day's rate, which it needs (Currency Exchange); without a rate the sheet is refused.
 
-The program asks ERPNext in the list's own money too, at the day's rate. Where the list is in another currency than the company's, ERPNext needs that rate (Currency Exchange); without one the program refuses the sheet.
+A run with `--percent` over rules that were written as amounts changes them, and the way back changes them again. An order from a shop takes the price the customer paid, whatever the rules say.
 
 ## What was tried
 
-27 December 2026, on the practice system (ERPNext 16, WooCommerce 11.4): both ways of reading, making, reading again (nothing is made twice), a changed sheet, taking it back; 38 prices asked of ERPNext, each the sheet's; the samples made again with the PIM's rule on cost centres switched on, which staging had and the practice site did not. `test_price_sheet.py` holds the rules of the sheet, `try_at_the_shop.php` what is written at the shop and taken back.
+27 December 2026, on the practice system (ERPNext 16, WooCommerce 11.4): both ways of reading, making, reading again (nothing is made twice), a changed sheet, taking it back; 38 prices asked of ERPNext, each the sheet's; FLAIROC's eight codes for a company in cedis with a list in dollars at a rate of 11.92, as a percent: 96 prices, half of them in cedis, and real Sales Orders in both currencies; the samples made again with the PIM's rule on cost centres switched on, which staging had and the practice site did not. `test_price_sheet.py` holds the rules of the sheet, `try_at_the_shop.php` what is written at the shop and taken back.
 
 **Not tried yet**: what WoodMart and B2BKing then show and charge. Both are paid and not on the practice shop. On the staging shop, look at samples 1, 3 and 5 as a guest, and at 2, 3 and 4 as a customer in the group Wholesaler, with the basket at one piece below each step and at the step.

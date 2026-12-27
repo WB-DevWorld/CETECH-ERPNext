@@ -81,6 +81,25 @@ class WhatIsMade(unittest.TestCase):
 		self.assertEqual([(rule["min_qty"], rule["max_qty"], rule["rate"]) for rule in got.values()], [(10, 49, 90.0), (50, 0, 85.0)])
 		self.assertEqual(ps.rules_of("SAMPLE-1", "Everyone", self.steps[:1]), {})
 
+	def test_as_a_percent_each_rule_says_what_comes_off_the_first_price(self):
+		rules = ps.rules_of("SAMPLE-1", "Everyone", [(1, D(95)), (10, D(90)), (50, D("47.50"))], percent=True)
+		self.assertEqual([rule["discount_percentage"] for rule in rules.values()], [5.263158, 50.0])
+		self.assertEqual({(rule["rate_or_discount"], rule["rate"]) for rule in rules.values()}, {("Discount Percentage", 0.0)})
+		self.assertEqual([(rule["min_qty"], rule["max_qty"]) for rule in rules.values()], [(10, 49), (50, 0)])
+		for rule, price in zip(rules.values(), (90, 47.5), strict=True):
+			self.assertEqual(round(95 * (1 - rule["discount_percentage"] / 100), 2), price)
+
+	def test_a_rule_of_the_other_kind_is_not_the_same_rule(self):
+		class Row(dict):
+			__getattr__ = dict.get
+
+		steps = [(1, D(95)), (10, D(90))]
+		amount, percent = (ps.rules_of("SAMPLE-1", "Everyone", steps, percent=way)[10] for way in (False, True))
+		self.assertTrue(ps.same_rule(Row(amount), amount))
+		self.assertTrue(ps.same_rule(Row(percent, rate=90.0), percent))
+		self.assertFalse(ps.same_rule(Row(amount), percent))
+		self.assertFalse(ps.same_rule(Row(percent, discount_percentage=5.3), percent))
+
 	def test_erpnext_is_asked_at_each_step_below_it_and_far_above_the_last(self):
 		self.assertEqual(ps.questions(self.steps), [(1, D(95)), (9, D(95)), (10, D(90)), (49, D(90)), (50, D(85)), (507, D(85))])
 
@@ -120,7 +139,7 @@ class TheCostCentre(unittest.TestCase):
 class AListInAnotherMoney(unittest.TestCase):
 	"""A company that keeps its books in cedis and sells from a list in dollars, as FLAIROC does."""
 
-	def asked(self, day_rate, listed="USD"):
+	def asked(self, day_rate, listed="USD", order_in=None):
 		sent = {}
 
 		def get_item_details(ctx):
@@ -140,12 +159,17 @@ class AListInAnotherMoney(unittest.TestCase):
 		modules |= {"erpnext.setup.utils": rates, "erpnext.stock.get_item_details": details}
 		run = types.SimpleNamespace(frappe=site, company="FLAIROC")
 		with unittest.mock.patch.dict(sys.modules, modules):
-			answer = ps.asked_of_erpnext(run, "SAMPLE-MACHINE", ps.EVERYONE, 1, {ps.EVERYONE: (None, "A list", listed)})
+			answer = ps.asked_of_erpnext(run, "SAMPLE-MACHINE", ps.EVERYONE, 1, {ps.EVERYONE: (None, "A list", listed)}, order_in)
 		return answer, sent
 
 	def test_the_days_rate_is_sent_for_both_so_the_price_stays_the_lists(self):
 		answer, sent = self.asked(11.92)
 		self.assertEqual((answer, sent["conversion_rate"], sent["plc_conversion_rate"]), (100.0, 11.92, 11.92))
+
+	def test_an_order_in_the_companys_money_has_a_rate_of_one(self):
+		_answer, sent = self.asked(11.92, order_in="GHS")
+		self.assertEqual((sent["currency"], sent["price_list_currency"]), ("GHS", "USD"))
+		self.assertEqual((sent["conversion_rate"], sent["plc_conversion_rate"]), (1, 11.92))
 
 	def test_a_list_in_the_companys_own_money_asks_for_no_rate(self):
 		answer, sent = self.asked(0, listed="GHS")

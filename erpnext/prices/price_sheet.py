@@ -22,6 +22,9 @@ Run from the bench's `sites` folder, as plain Python (never with bench console),
 --samples: every product code begins with SAMPLE-, and the Items are made, in the Item Group Samples for Staff.
 With --cost-center each of them gets that Selling Cost Center for the company, which the PIM asks of every Item
 where Every Item Needs a Shop or Business Cost Centre is ticked: a shop, or the company's own where it has none.
+With --percent the quantity prices become a discount in percent and not an amount. For a list in another
+currency than the company's: ERPNext takes an amount only for an order in the list's own money, and gives the
+full price at every quantity in any other. ERPNext is then asked in both.
 Without --samples no code may begin so, and every product must exist: nothing is ever made for a real product but its
 prices. A .csv or an .xlsx (its sheet named Prices) is read. One wrong line refuses the whole sheet.
 
@@ -64,6 +67,7 @@ OPTIONS = {
 	"--cost-center": "",
 }
 RULE, PRICE, ITEM = "Pricing Rule", "Item Price", "Item"
+PRICED_BY = ("rate_or_discount", "rate", "discount_percentage")
 
 
 def say(text):
@@ -152,16 +156,22 @@ def read_sheet(path):
 	return [dict(zip(names, line, strict=False)) for line in lines[top + 1 :]]
 
 
-def rules_of(code, who, steps):
-	"""The Pricing Rules for the steps above one piece: {from: {"title", "min_qty", "max_qty", "rate"}}.
-	A max_qty of 0 is no end."""
-	above = steps[1:]
+def rules_of(code, who, steps, percent=False):
+	"""The Pricing Rules for the steps above one piece: {from: the rule's own fields}. A max_qty of 0 is no end.
+	With percent, each says how much comes off the price of one, and holds in any currency."""
+	above, first = steps[1:], steps[0][1]
+
+	def off(price):
+		if not percent:
+			return {"rate_or_discount": "Rate", "rate": float(price), "discount_percentage": 0.0}
+		return {"rate_or_discount": "Discount Percentage", "rate": 0.0, "discount_percentage": float(round((first - price) / first * 100, 6))}
+
 	return {
 		start: {
 			"title": f"{OURS}{code}, {who}, from {start}"[:140],
 			"min_qty": start,
 			"max_qty": above[at + 1][0] - 1 if at + 1 < len(above) else 0,
-			"rate": float(price),
+			**off(price),
 		}
 		for at, (start, price) in enumerate(above)
 	}
@@ -200,9 +210,9 @@ def for_the_shop(products, tax):
 
 
 class Run:
-	def __init__(self, frappe, company, price_list, samples, cost_center=""):
+	def __init__(self, frappe, company, price_list, samples, cost_center="", percent=False):
 		self.frappe, self.company, self.price_list, self.samples = frappe, company, price_list, samples
-		self.cost_center = cost_center
+		self.cost_center, self.percent = cost_center, percent
 		self.made, self.changed, self.left_out, self.right = [], [], [], 0
 
 	def make(self, doctype, values):
@@ -283,8 +293,17 @@ def item_of(run, code, name):
 def rules_there(frappe, code):
 	"""The selling Pricing Rules in use that name this Item."""
 	parents = frappe.get_all("Pricing Rule Item Code", filters={"item_code": code, "parenttype": RULE}, pluck="parent")
-	fields = ["name", "title", "disable", "min_qty", "max_qty", "rate", "for_price_list", "customer_group", "company"]
+	fields = ["name", "title", "disable", "min_qty", "max_qty", "for_price_list", "customer_group", *PRICED_BY]
 	return frappe.get_all(RULE, filters={"name": ("in", parents or [""]), "selling": 1}, fields=fields)
+
+
+def same_rule(have, rule):
+	"""Whether a rule that is there says what the sheet says. The box of the other way of pricing doesn't count."""
+	box = "rate" if rule["rate_or_discount"] == "Rate" else "discount_percentage"
+	return (
+		(have.min_qty, have.max_qty, have.rate_or_discount) == (rule["min_qty"], rule["max_qty"], rule["rate_or_discount"])
+		and abs(have.get(box) - rule[box]) < 0.00001
+	)
 
 
 def one_product(run, code, product, lists):
@@ -321,18 +340,19 @@ def one_product(run, code, product, lists):
 			run.change(PRICE, rows[who][0].name, {"price_list_rate": first})
 		else:
 			run.right += 1
-		wanted = rules_of(code, who, steps)
+		wanted = rules_of(code, who, steps, run.percent)
 		ours = {rule.title: rule for rule in there if (rule.for_price_list, rule.customer_group or None) == (listed, group)}
 		for start, rule in wanted.items():
 			until = f"to {rule['max_qty']}" if rule["max_qty"] else "and more"
 			have = ours.pop(rule["title"], None)
-			if have and (have.min_qty, have.max_qty, round(have.rate, 2), have.disable) == (start, rule["max_qty"], round(rule["rate"], 2), 0):
+			price = f"{rule['discount_percentage']:.2f}% off" if run.percent else f"{rule['rate']:.2f} {currency}"
+			if have and not have.disable and same_rule(have, rule):
 				run.right += 1
 			elif have:
-				say(f"  ~ {code}: {who}, from {start} {until}: {rule['rate']:.2f} {currency}")
-				run.change(RULE, have.name, {"max_qty": rule["max_qty"], "rate": rule["rate"], "disable": 0})
+				say(f"  ~ {code}: {who}, from {start} {until}: {price}")
+				run.change(RULE, have.name, {"max_qty": rule["max_qty"], "disable": 0, **{field: rule[field] for field in PRICED_BY}})
 			else:
-				say(f"  + {code}: {who}, from {start} {until}: {rule['rate']:.2f} {currency}")
+				say(f"  + {code}: {who}, from {start} {until}: {price}")
 				run.make(
 					RULE,
 					{
@@ -340,7 +360,6 @@ def one_product(run, code, product, lists):
 						"apply_on": "Item Code",
 						"items": [{"item_code": code, "uom": uom}],
 						"price_or_product_discount": "Price",
-						"rate_or_discount": "Rate",
 						"selling": 1,
 						"applicable_for": "Customer Group" if group else "",
 						"customer_group": group,
@@ -369,8 +388,9 @@ def rate_of(run, currency):
 	return rate
 
 
-def asked_of_erpnext(run, code, who, how_many, lists):
-	"""The price of one piece that ERPNext gives on a Sales Order for this many, in the list's own money."""
+def asked_of_erpnext(run, code, who, how_many, lists, order_in=None):
+	"""The price of one piece that ERPNext gives on a Sales Order for this many: in the list's own money, or
+	with order_in on an order in the company's."""
 	from erpnext.stock.get_item_details import get_item_details
 
 	frappe = run.frappe
@@ -387,24 +407,35 @@ def asked_of_erpnext(run, code, who, how_many, lists):
 		"territory": "All Territories",
 		"selling_price_list": listed,
 		"price_list": listed,
-		"currency": currency,
+		"currency": order_in or currency,
 		"price_list_currency": currency,
-		"conversion_rate": rate,
+		"conversion_rate": 1 if order_in else rate,
 		"plc_conversion_rate": rate,
 		"transaction_date": frappe.utils.nowdate(),
 		"transaction_type": "selling",
 	}
 	out = get_item_details(frappe._dict(ctx))
-	price = frappe.utils.flt(out.get("price_list_rate"))
-	price = price * (1 - frappe.utils.flt(out.get("discount_percentage")) / 100) - frappe.utils.flt(out.get("discount_amount"))
-	return round(price, 2)
+	flt = frappe.utils.flt
+	price = flt(out.get("price_list_rate"))
+	# A percent rule comes back as both, the percent and the amount that it makes.
+	off = flt(out.get("discount_amount")) or price * flt(out.get("discount_percentage")) / 100
+	return round(price - off, 2)
 
 
 def check_with_erpnext(run, products, lists):
 	wrong, asked = [], 0
+	home = run.frappe.get_cached_value("Company", run.company, "default_currency")
+	abroad = lists[EVERYONE][2] != home
+	if abroad and not run.percent:
+		say(f"  ! An order in {home} gets the full price of this list at every quantity. --percent holds in both.")
 	for code, product in products.items():
 		for who, steps in product["buyers"].items():
 			for how_many, price in questions(steps):
+				if abroad and run.percent:
+					answer, expected = asked_of_erpnext(run, code, who, how_many, lists, home), float(price) * rate_of(run, lists[who][2])
+					asked += 1
+					if abs(answer - expected) > 0.01:
+						wrong.append(f"{code}, {who}, {how_many} pieces: ERPNext says {answer:.2f} {home}, the sheet {expected:.2f}")
 				answer = asked_of_erpnext(run, code, who, how_many, lists)
 				asked += 1
 				if abs(answer - float(price)) > 0.004:
@@ -443,7 +474,7 @@ def parse(argv):
 	options, words, on = dict(OPTIONS), [], set()
 	rest = iter(argv)
 	for word in rest:
-		if word in ("--apply", "--samples"):
+		if word in ("--apply", "--samples", "--percent"):
 			on.add(word)
 		elif word in options:
 			options[word] = next(rest, "").strip()
@@ -467,7 +498,7 @@ def put_in(frappe, sheet, options, on):
 	lists = lists_of(frappe, products, company, price_list)
 	if options["--cost-center"]:
 		right_cost_center(frappe, options["--cost-center"], company)
-	run = Run(frappe, company, price_list, samples, options["--cost-center"])
+	run = Run(frappe, company, price_list, samples, options["--cost-center"], "--percent" in on)
 	for code, product in list(products.items()):
 		if why := one_product(run, code, product, lists):
 			run.left_out.append(f"{code} {why}")
