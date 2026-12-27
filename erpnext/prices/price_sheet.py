@@ -20,7 +20,9 @@ Run from the bench's `sites` folder, as plain Python (never with bench console),
         ../env/bin/python /path/to/price_sheet.py <site> --undo /private/back.json [--apply]
 
 --samples: every product code begins with SAMPLE-, and the Items are made, in the Item Group Samples for Staff.
-Without it no code may begin so, and every product must exist: nothing is ever made for a real product but its
+With --cost-center each of them gets that Selling Cost Center for the company, which the PIM asks of every Item
+where Every Item Needs a Shop or Business Cost Centre is ticked: a shop, or the company's own where it has none.
+Without --samples no code may begin so, and every product must exist: nothing is ever made for a real product but its
 prices. A .csv or an .xlsx (its sheet named Prices) is read. One wrong line refuses the whole sheet.
 
 Before anything is kept, ERPNext itself is asked for the price at every step, one piece below it and far above
@@ -59,6 +61,7 @@ OPTIONS = {
 	"--back": "",
 	"--undo": "",
 	"--for-shop": "",
+	"--cost-center": "",
 }
 RULE, PRICE, ITEM = "Pricing Rule", "Item Price", "Item"
 
@@ -197,8 +200,9 @@ def for_the_shop(products, tax):
 
 
 class Run:
-	def __init__(self, frappe, company, price_list, samples):
+	def __init__(self, frappe, company, price_list, samples, cost_center=""):
 		self.frappe, self.company, self.price_list, self.samples = frappe, company, price_list, samples
+		self.cost_center = cost_center
 		self.made, self.changed, self.left_out, self.right = [], [], [], 0
 
 	def make(self, doctype, values):
@@ -242,6 +246,12 @@ def lists_of(frappe, products, company, price_list):
 	return {who: (group, listed, frappe.db.get_value("Price List", listed, "currency")) for who, (group, listed) in found.items()}
 
 
+def right_cost_center(frappe, name, company):
+	have = frappe.db.get_value("Cost Center", name, ["name", "company", "is_group", "disabled"], as_dict=True)
+	if not have or have.name != name or have.company != company or have.is_group or have.disabled:
+		raise Refused(f"{name} is no cost centre of {company} that a sale can stand on")
+
+
 def sample_group(run):
 	frappe = run.frappe
 	if not frappe.db.exists("Item Group", SAMPLE_GROUP):
@@ -257,6 +267,8 @@ def item_of(run, code, name):
 	if not have and run.samples:
 		sample_group(run)
 		values = {"item_code": code, "item_name": name or code, "item_group": SAMPLE_GROUP, "stock_uom": "Nos"}
+		if run.cost_center:
+			values["item_defaults"] = [{"company": run.company, "selling_cost_center": run.cost_center}]
 		run.make(ITEM, {**values, "is_stock_item": 1, "description": SAMPLE_WORDS})
 		return "Nos", None
 	if not have or have.name != code:
@@ -426,6 +438,8 @@ def parse(argv):
 			words.append(word)
 	if len(words) != (1 if options["--undo"] else 2) or not (options["--undo"] or options["--back"]):
 		raise SystemExit(__doc__)
+	if options["--cost-center"] and "--samples" not in on:
+		raise SystemExit("REFUSED: --cost-center is for --samples only. A real Item keeps its own defaults. Nothing done")
 	if "--apply" in on and options["--back"] and os.path.exists(options["--back"]):
 		raise SystemExit(f"REFUSED: {options['--back']} is there already, and it is an earlier run's way back. Nothing done")
 	return words, options, on
@@ -436,7 +450,9 @@ def put_in(frappe, sheet, options, on):
 	products = read_rows(read_sheet(sheet), samples)
 	company, price_list = options["--company"], options["--price-list"]
 	lists = lists_of(frappe, products, company, price_list)
-	run = Run(frappe, company, price_list, samples)
+	if options["--cost-center"]:
+		right_cost_center(frappe, options["--cost-center"], company)
+	run = Run(frappe, company, price_list, samples, options["--cost-center"])
 	for code, product in list(products.items()):
 		if why := one_product(run, code, product, lists):
 			run.left_out.append(f"{code} {why}")

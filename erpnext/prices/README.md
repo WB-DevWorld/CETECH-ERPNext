@@ -25,14 +25,18 @@ On staging first, after a backup, in the bench's `sites` folder:
 
 ```bash
 P="../env/bin/python -W ignore /path/to/erpnext/prices/price_sheet.py <site>"
-$P samples_cetech_ghana.csv --samples --back <private folder>/samples_cetech.json                  # dry run
-$P samples_cetech_ghana.csv --samples --back <private folder>/samples_cetech.json --apply \
-   --for-shop <private folder>/samples_cetech_shop.json
-$P samples_flairoc.csv --samples --company FLAIROC --price-list "FLAIROC Retail (USD)" --back <private folder>/samples_flairoc.json --apply
+$P samples_cetech_ghana.csv --samples --cost-center "Hardware Shop - CETECH" \
+   --back <private folder>/samples_cetech.json --for-shop <private folder>/samples_cetech_shop.json          # dry run
+$P samples_cetech_ghana.csv --samples --cost-center "Hardware Shop - CETECH" \
+   --back <private folder>/samples_cetech.json --for-shop <private folder>/samples_cetech_shop.json --apply
+$P samples_flairoc.csv --samples --company FLAIROC --price-list "FLAIROC Retail (USD)" \
+   --cost-center "<FLAIROC's own default cost centre>" --back <private folder>/samples_flairoc.json --apply
 $P --undo <private folder>/samples_cetech.json --apply                                             # takes them away again
 ```
 
-A list of real products is the same without `--samples`. Then nothing is made but prices: a code that is no Item, a switched-off Item, one with two prices in a list, and one with price rules that this program did not make are left out and named. A price that changes is shown with its old amount before anything is kept.
+`--cost-center` is for the samples only. The PIM refuses an Item without the cost centre of a shop or business where **Every Item Needs a Shop or Business Cost Centre** is ticked in PIM Settings, as on the owner's sites: give a shop of the company, or the company's own default where it has no shops. A real Item keeps its own defaults.
+
+A list of real products is the same without `--samples` and `--cost-center`. Then nothing is made but prices: a code that is no Item, a switched-off Item, one with two prices in a list, and one with price rules that this program did not make are left out and named. A price that changes is shown with its old amount before anything is kept.
 
 Before anything is kept, ERPNext itself is asked what one piece costs at every step, one piece below it, and far above the last. If one answer is not the sheet's, nothing is kept.
 
@@ -58,6 +62,6 @@ Write an order in the price list's own currency. FLAIROC's list is in dollars: i
 
 ## What was tried
 
-27 December 2026, on the practice system (ERPNext 16, WooCommerce 11.4): both ways of reading, making, reading again (nothing is made twice), a changed sheet, taking it back; 38 prices asked of ERPNext, each the sheet's. `test_price_sheet.py` holds the rules of the sheet, `try_at_the_shop.php` what is written at the shop and taken back.
+27 December 2026, on the practice system (ERPNext 16, WooCommerce 11.4): both ways of reading, making, reading again (nothing is made twice), a changed sheet, taking it back; 38 prices asked of ERPNext, each the sheet's; the samples made again with the PIM's rule on cost centres switched on, which staging had and the practice site did not. `test_price_sheet.py` holds the rules of the sheet, `try_at_the_shop.php` what is written at the shop and taken back.
 
 **Not tried yet**: what WoodMart and B2BKing then show and charge. Both are paid and not on the practice shop. On the staging shop, look at samples 1, 3 and 5 as a guest, and at 2, 3 and 4 as a customer in the group Wholesaler, with the basket at one piece below each step and at the step.

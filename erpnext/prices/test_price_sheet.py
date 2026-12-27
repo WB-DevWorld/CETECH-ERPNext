@@ -4,6 +4,7 @@ import csv
 import os
 import sys
 import tempfile
+import types
 import unittest
 from decimal import Decimal as D
 
@@ -89,6 +90,30 @@ class WhatIsMade(unittest.TestCase):
 		products = {"SAMPLE-1": {"name": "Tiles", "buyers": {"Everyone": self.steps, "Wholesaler": [(1, D(68))]}}}
 		got = ps.for_the_shop(products, "20")[0]
 		self.assertEqual((got["everyone"][0], got["groups"]), ([1, "95.00"], {"Wholesaler": [[1, "81.60"]]}))
+
+
+class TheCostCentre(unittest.TestCase):
+	def run_with(self, *words):
+		return ps.parse(["site", "sheet.csv", "--back", "/nowhere/back.json", *words])
+
+	def test_the_samples_may_name_one(self):
+		_words, options, _on = self.run_with("--samples", "--cost-center", "Hardware Shop - CETECH")
+		self.assertEqual(options["--cost-center"], "Hardware Shop - CETECH")
+
+	def test_real_products_keep_their_own(self):
+		with self.assertRaisesRegex(SystemExit, "for --samples only"):
+			self.run_with("--cost-center", "Hardware Shop - CETECH")
+
+	def test_only_one_that_a_sale_of_this_company_can_stand_on(self):
+		right = {"name": "Hardware Shop - C", "company": "CETECH Ghana", "is_group": 0, "disabled": 0}
+		for wrong in ({}, {"company": "Another"}, {"is_group": 1}, {"disabled": 1}, {"name": "hardware shop - c"}, None):
+			have = None if wrong is None else types.SimpleNamespace(**{**right, **wrong})
+			site = types.SimpleNamespace(db=types.SimpleNamespace(get_value=lambda *_a, _have=have, **_k: _have))
+			if wrong == {}:
+				ps.right_cost_center(site, right["name"], "CETECH Ghana")
+			else:
+				with self.assertRaisesRegex(ps.Refused, "no cost centre of CETECH Ghana", msg=str(wrong)):
+					ps.right_cost_center(site, right["name"], "CETECH Ghana")
 
 
 class TheSamples(unittest.TestCase):
