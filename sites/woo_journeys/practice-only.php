@@ -49,6 +49,67 @@ add_action( 'rest_api_init', function () {
 		},
 	) );
 } );
+// Paystack is never asked. When the shop holds Paystack's own plugin (paystack.zip), every request the plugin
+// makes to Paystack's address is answered here, from what a journey says Paystack holds. The plugin itself is the
+// real one and does all the rest: the reference, the check of the payment, the order's state and its notes.
+function practice_paystack_says( $code, $data, $message = '' ) {
+	return array(
+		'headers'  => array(),
+		'body'     => wp_json_encode( array( 'status' => 200 === $code, 'message' => $message, 'data' => $data ) ),
+		'response' => array( 'code' => $code, 'message' => '' ),
+		'cookies'  => array(),
+		'filename' => null,
+	);
+}
+add_filter( 'pre_http_request', function ( $answer, $args, $url ) {
+	if ( 'api.paystack.co' !== wp_parse_url( $url, PHP_URL_HOST ) ) {
+		return $answer;
+	}
+	$held = (array) get_option( 'practice_paystack', array() );
+	$path = trim( (string) wp_parse_url( $url, PHP_URL_PATH ), '/' );
+	if ( 'transaction/initialize' === $path ) {
+		$asked = json_decode( $args['body'], true );
+		$name  = $asked['reference'];
+		$held[ $name ] = array(
+			'reference'        => $name,
+			'status'           => 'abandoned',
+			'amount'           => (int) $asked['amount'],
+			'requested_amount' => (int) $asked['amount'],
+			'currency'         => $asked['currency'],
+			'domain'           => 'test',
+		);
+		update_option( 'practice_paystack', $held, false );
+		return practice_paystack_says( 200, array( 'reference' => $name, 'authorization_url' => 'https://paystack.practice.invalid/' . $name ) );
+	}
+	$name = rawurldecode( substr( $path, strlen( 'transaction/verify/' ) ) );
+	if ( 0 === strpos( $path, 'transaction/verify/' ) && isset( $held[ $name ] ) ) {
+		return practice_paystack_says( 200, $held[ $name ] );
+	}
+	return practice_paystack_says( 400, null, 'Transaction reference not found.' );
+}, 10, 3 );
+// What a journey says happened at Paystack: the customer paid, paid less, or was refused.
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'wc-practice/v1', '/paystack', array(
+		'methods'             => 'POST',
+		'permission_callback' => function () {
+			return current_user_can( 'manage_woocommerce' );
+		},
+		'callback'            => function ( $request ) {
+			$held = (array) get_option( 'practice_paystack', array() );
+			$name = (string) $request['reference'];
+			if ( ! isset( $held[ $name ] ) ) {
+				return new WP_Error( 'practice_no_payment', 'The shop never opened a payment with this reference.', array( 'status' => 404 ) );
+			}
+			foreach ( array( 'status', 'amount', 'currency' ) as $what ) {
+				if ( null !== $request[ $what ] ) {
+					$held[ $name ][ $what ] = 'amount' === $what ? (int) $request[ $what ] : (string) $request[ $what ];
+				}
+			}
+			update_option( 'practice_paystack', $held, false );
+			return $held[ $name ];
+		},
+	) );
+} );
 add_filter( 'rest_pre_dispatch', function ( $result, $server, $request ) {
 	if ( time() < (int) get_option( 'practice_down_until' ) && 0 === strpos( $request->get_route(), '/wc/v3/' ) ) {
 		return new WP_Error( 'practice_down', 'The practice shop is down for a moment.', array( 'status' => 503 ) );
