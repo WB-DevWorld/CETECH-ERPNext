@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 08:33 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 27 Dec 2026, 08:49 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 08:49.** PIM 0.43.0 and Bridge 0.37.0 are merged and tagged; their image is being built, its full tests follow. Until they are green, 0.42.1 with 0.36.1 stays the candidate. Staging and production unchanged.
 - **27 Dec, 08:33.** PIM 0.43.0 and Bridge 0.37.0 are still in their release tests. Other teams' repositories read: nothing new asked of us. Staging and production unchanged.
 - **27 Dec, 08:19.** PIM 0.43.0 and Bridge 0.37.0, for the owner's walk, are cut from main and in their release tests; their image follows. Until it is green, 0.42.1 with 0.36.1 stays the candidate. Staging and production unchanged.
 - **27 Dec, 08:02.** The image with PIM 0.42.1 and Bridge 0.36.1 passed everything: 3,869 tests, none failed, and the pages in a browser; 43 KB of ours on every page (limit 60). It is ready for staging and is our candidate now. The last two pull requests of 0.43.0 with 0.37.0 are in their tests. Other teams' repositories read: nothing asked of us. Staging and production unchanged.
