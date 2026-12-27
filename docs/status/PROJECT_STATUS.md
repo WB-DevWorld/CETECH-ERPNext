@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 17:24 Ghana time (UTC).** Other teams' repositories last read: 17:24.
+**Last update: 27 Dec 2026, 17:54 Ghana time (UTC).** Other teams' repositories last read: 17:54.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 27 Dec, 17:24 |
+| Work | State, 27 Dec, 17:54 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
 | The candidate for production: PIM 0.43.0, Bridge 0.37.2 | Released; the image passed its full run on 27 Dec (3,891 tests, none failed). It is 0.37.0 with three repairs. It stands on staging since 27 Dec, 16:18. Still to come: the owner's walk and yes. From then on only repairs that a first sale needs go in. Rehearsed on a copy of production on 27 Dec, all 16 setup steps; the till's own screen is still to be tried |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **27 Dec, 17:54.** The CETECH storefront team writes that the owner decided today at 17:27 UTC: the new CETECH shop opens in January 2028 (issue 206). We asked it to confirm the year. It names no date for Matlao, for the present WooCommerce shop or for the update of our live system, and none is changed here. Monday's two walks stay at 08:30 and 10:00 UTC.
 - **27 Dec, 17:24.** The update of our live system is rehearsed on a copy with the candidate, PIM 0.43.0 and Bridge 0.37.2: all 16 setup steps in order, each repeatable without a further change, and one sale at the till with the right cash, change and stock. Not tried there yet: the till's own screen.
 - **27 Dec, 16:53.** The update of our live system is being rehearsed with the candidate on a copy: the setup steps ran in order and read back right, nothing was sent to a shop; the last three steps follow. Merged for the version after the candidate: our own riders' way from the shelf to the cash box (Bridge 200), a customer who comes back about an order (198), and a refund before the goods go (199).
 - **27 Dec, 16:19.** The candidate, PIM 0.43.0 with Bridge 0.37.2, runs on our staging since 16:18 UTC. Next: the two walks on Monday 28 December (08:30 and 10:00 UTC), the rehearsal on a copy of production, and the owner's walk. The shared staging server has 12 GB free; about 8 GB of ours there can go once the owner says yes.
