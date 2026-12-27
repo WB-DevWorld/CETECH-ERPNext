@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 18:56 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 27 Dec 2026, 19:00 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 19:00.** VERIFIED on staging: a pickup order went from the WooCommerce shop through ERPNext to collected; the Delivery Engine took all three steps at the first try. Production unchanged.
 - **27 Dec, 18:56.** The pickup test with the Delivery Engine runs on staging. Values for both WooCommerce shops are written down and go on a copy of production next. Production unchanged.
 - **27 Dec, 18:50.** DECIDED by the owner: the production update runs Monday 28 December, 06:00 UTC, with only what a first sale needs. Tonight: a walk through the staff screens on staging and the pickup test. Production unchanged.
 - **27 Dec, 18:49.** READ on production for the two WooCommerce shops, nothing changed: CETECH Ghana's company is ready for web orders except a payment method for Paystack; FLAIROC's company still has to be made. A trial of both is being made on a copy.
