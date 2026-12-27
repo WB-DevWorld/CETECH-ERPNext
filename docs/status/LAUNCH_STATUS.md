@@ -106,6 +106,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 ## Updates
 
 - **27 Dec, 19:56.** Bridge 0.37.3 is released: its full tests passed. The image with it is being built, then tested. Staging update planned for 22:45 UTC. Production unchanged.
+- **27 Dec, 19:56.** Bridge 0.37.3 is released: its full tests passed. The image with it is being built, then tested. Staging update planned for 22:45 UTC. Production unchanged.
 - **27 Dec, 19:32.** Bridge 0.37.3 is cut with three repairs; its full tests run now. Web orders were tried on a copy and book in the right company with the shop's own total. Production unchanged.
 - **27 Dec, 19:27.** Bridge 0.37.3 is cut with three repairs; its full tests run now. Web orders were tried on a copy and book in the right company with the shop's own total. Production unchanged.
 - **27 Dec, 19:19.** Bridge 0.37.3 is cut with three repairs; its full tests run now. Production unchanged.
