@@ -18,7 +18,7 @@ The version for the one production update before the opening is released. **Our 
 | Work | State, 27 Dec, 05:24 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
-| The opening version: PIM 0.38.0, Bridge 0.32.0 | Released 26 Dec, after the owner decided that the shops open with our latest version. Rehearsed clean on a copy of production. Ran on staging 26 Dec, 15:24 to 23:00; not on production. A newer pair, PIM 0.39.1 with Bridge 0.33.0, is on staging now |
+| The candidate for production: PIM 0.42.0, Bridge 0.36.0 | Not cut yet; its last pull request is in its tests. Then: a green full run, staging, a rehearsal on a copy of production, the owner's walk and yes. From then on only repairs that a first sale needs go in. The last pair rehearsed on a copy of production was PIM 0.38.0 with Bridge 0.32.0 (26 Dec) |
 | Trade prices for business customers | A read-only preview ([Bridge PR 122](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/122)), merged. The staging trial waits for Medusa: 29 December at the earliest ([its issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64)) |
 | Picture store: smaller pictures, the mark "made with AI", pictures of past orders | [Bridge PR 118](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/118), merged for the next version |
 | Private papers and size guides | [PIM PR 111](https://github.com/WB-DevWorld/cetech_pim/pull/111), merged for the next version |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **27 Dec, 05:24.** One pair is named as our candidate for production: PIM 0.42.0 with Bridge 0.36.0. What it still has to pass is in the table above; no day is set, and the owner may decide otherwise. The CETECH shop's team has the answer on issue 206.
 - **27 Dec, 05:24.** Merged with green checks: lighter pages (PIM pull request 150), goods that came damaged or wrong have an owner (Bridge 181), and a product that a shop did not take has an owner and a reason (Bridge 182). PIM 151 is in its tests; then PIM 0.42.0 and Bridge 0.36.0 are cut together. The CETECH shop's team asks us to name one pair as the candidate for production; our answer comes on issue 206.
 - **27 Dec, 04:54.** The image with PIM 0.41.0 and Bridge 0.35.0 passed all 3,785 tests, but its page check was just over our own size limit, so it is not used. The repair and three more pieces are in their tests; PIM 0.42.0 with Bridge 0.36.0 takes its place on staging. Our turn on the shared server this morning falls away, and the other teams know.
 - **27 Dec, 04:23.** The shared staging server is free, with 15 GB on the main disk at 03:58 UTC (Tool Tracker's reading). Our image with PIM 0.41.0 and Bridge 0.35.0 is still in its full tests. Bridge pull request 180 (a product that is new to us is added once, and the customer's request goes on by itself) is merged, for the release after 0.35.0.
