@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 11:54 Ghana time (UTC).** Other teams' repositories last read: 11:54.
+**Last update: 27 Dec 2026, 12:23 Ghana time (UTC).** Other teams' repositories last read: 12:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 27 Dec, 11:54 |
+| Work | State, 27 Dec, 12:23 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
 | The candidate for production: PIM 0.43.0, Bridge 0.37.0 | Released; the image passed its full run on 27 Dec (3,881 tests, none failed). It stands on staging since 27 Dec, 10:18. Still to come: a rehearsal on a copy of production, the owner's walk and yes. From then on only repairs that a first sale needs go in. The last pair rehearsed on a copy of production was PIM 0.38.0 with Bridge 0.32.0 (26 Dec) |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **27 Dec, 12:23.** In its tests: goods that are not new, or have a lowest age, stay off shops that can't show them (PIM pull request 157; Matlao counts on it). Also in tests, a repair for the candidate: goods a customer brought back are not offered for packing again (Bridge 194). Merged for the version after the candidate: goods that stand free in another store are brought from there, not bought (Bridge 193).
 - **27 Dec, 11:54.** The test product for today's 16:00 UTC walk is published on the staging Medusa (Medusa team). Still missing: its stock, and a person who pays with the test card; if either is missing at 15:00 UTC, the walk moves to Monday 28 December, 10:00 UTC. All four teams agree how new products become visible on the production Medusa: the first ones as drafts, published together at the owner's word, later ones at once after approval in the PIM (CETECH_Medusa issue 95); the owner's yes is still to come. Merged for the version after the candidate: goods with serial numbers, batches and expiry dates, guided from the delivery to the customer and back (Bridge 192).
 - **27 Dec, 11:24.** Nobody in the CETECH shop's team can sign in to the staging Medusa's admin, so the Medusa team is asked to publish the test product before 16:00 UTC (CETECH_Medusa issue 95). Merged for the version after the candidate, each walked in a browser on our practice system: suppliers' prices asked for, compared and ordered from (Bridge 190), and goods bought at the market with suppliers' bills (Bridge 191).
 - **27 Dec, 11:03.** The test product for today's 16:00 UTC walk is at the staging Medusa, as a draft; the CETECH shop's team is asked to publish it (issue 206). Its stock is still 0 and waits for the owner's yes; without it by 15:00 UTC the walk can't buy it.
