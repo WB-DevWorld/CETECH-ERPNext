@@ -180,6 +180,16 @@ Also: more typed than was sold, every count at 0, Edit Cart and back, **Stop: no
 
 **Two people with the same list open.** On that walk the second person's page was a few minutes old. It still showed the credit note for 15.00 that accounts had booked, and the press opened a credit note for the whole invoice of 75.00. Now the second press opens what the first person began, or says that it is done and reads the page again. Tried with two browsers for invoices; the same rule was then put behind bills, payments, receipts, orders, moves and Delivery Notes and is held by tests there. **Leave one browser open while the other works.**
 
+**When a customer comes back about an order**, as sales staff, storekeeper, accounts and a support login (Sales User with Maintenance User), the last one on a phone, with the store app's pull request 198 and real cancellations and refunds at Medusa. Walked:
+
+- a torn glove brought back, the same again sent, both invoices booked;
+- an order stopped while the customer was on the phone, and carried on when they wanted it after all;
+- a packed parcel stopped before it left: ERPNext itself refused to send it. Then the order was cancelled at Medusa, its Sales Order cancelled in one press, the parcel put back on the shelf, the payment and the money that went back booked and set against each other. Read back: nothing is open on either;
+- goods back for their money, and money back for goods the customer keeps;
+- two warranty claims from the order to their end and back; a complaint.
+
+What was changed because of it and is worth knowing for the next page: **every dark button was dead on one of the two places it stands.** The order's own page and the line over ERPNext's forms show the same buttons, and all walks before had pressed them on the forms; on the order's page three of them did nothing and left the page dead. **Ask what the person knows already**: with the goods back in stock and "wants the money back" written on the order, the page asked whether to send the goods again. **A window lost the first letters**: Frappe writes the boxes of a window afresh a tenth of a second after one was left, where the window uses `depends_on`, and a person who types on at once loses what was typed in that time. **A shop's cancellation has three ends**, the Sales Order, the parcel and the money, and only the first had anybody's name on it. **Do the steps in the other order too**: with the refund made before the invoice and not after it, nobody was asked for the credit note, and the invoice stood too high.
+
 Not walked: any of this on staging, any of it by real staff without help, a picture that the AI refines a second time (no key), and a trade price that the store app itself sent to Medusa.
 
 ## The same tasks counted on two versions
