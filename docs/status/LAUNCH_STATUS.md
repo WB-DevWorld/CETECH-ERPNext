@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 10:19.** VERIFIED: staging runs PIM 0.43.0 with Bridge 0.37.0 since 10:18 UTC: every container on the new image, migration finished, site answers, no errors logged, settings unchanged. Loading the first 50 products' stock and weights on staging has begun. Production unchanged.
 - **27 Dec, 10:19.** Pull request 256 merged at 10:15 UTC: staging is being updated to PIM 0.43.0 with Bridge 0.37.0; checks of the running site follow before anything is loaded. Production unchanged.
 - **27 Dec, 10:02.** Staging's update to PIM 0.43.0 with Bridge 0.37.0 is due at 10:15 UTC; the stock, weights and 35 product pages for it are checked and ready to load after it. Other teams' repositories read. Production unchanged.
 - **27 Dec, 09:49.** The staging update to PIM 0.43.0 with Bridge 0.37.0 is due at 10:15 UTC. The pictures for the shop's products are checked by sample and listed for loading on staging after it. Production unchanged.
