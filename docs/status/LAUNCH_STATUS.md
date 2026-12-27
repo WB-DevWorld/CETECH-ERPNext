@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 02:32 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 27 Dec 2026, 02:49 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 02:49.** Bridge pull request 176 merged after its tests. Bridge 0.35.0 waits for one more till repair (a scanned pack was sold as a single piece), then the image and staging. Staging and production unchanged.
 - **27 Dec, 02:32.** The image with PIM 0.40.0 and Bridge 0.34.0 passed everything: 3,738 tests, 0 failed, and the page check (59 KB of ours, limit 60). It is the first image that passes this check since 0.39.1. The next image, with PIM 0.41.0 and Bridge 0.35.0, replaces it for staging if it is as clean. Staging and production unchanged.
 - **27 Dec, 02:19.** PIM 0.41.0 is released (tagged from main after its full tests passed). Bridge pull request 177 (till money faults) merged after its tests; 176 runs its tests again with it. After that Bridge 0.35.0, the image, its tests, then staging.
 - **27 Dec, 02:02.** PIM 0.41.0, Bridge pull requests 176 and 177 and the image run are still in their tests, nothing red so far. Read the other teams: nothing new asked of us. Staging and production unchanged.
