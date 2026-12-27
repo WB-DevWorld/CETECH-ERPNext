@@ -139,6 +139,25 @@ $check( 'one with goods and with a choice that has no count of its own is named 
 $walk( 'undo', "$file.4" );
 $check( 'taken back: it counts 0 and says in stock', array( true, 0, 'instock', false ) === $state( $sound ) );
 
+// What staff count first: the best sellers that are sold out, those of a list made elsewhere before them.
+$walk( 'soldout', "$file.5" );
+foreach ( array( $zero => 12, $counted => 90, $mixed => 40, $shared => 3 ) as $id => $sold ) {
+	$product = wc_get_product( $id );
+	$product->set_total_sales( $sold );
+	$product->save();
+}
+$said  = WP_CLI::runcommand( 'eval-file ' . escapeshellarg( __DIR__ . '/zero_counts.php' ) . ' first 5000', array( 'return' => true ) );
+$place = function ( $id ) use ( &$said ) {
+	return strpos( $said, "\n$id;" );
+};
+$check( 'the best sellers that are sold out come first, one in stock is not named', $place( $mixed ) && $place( $mixed ) < $place( $zero ) && $place( $zero ) < $place( $shared ) && ! $place( $counted ) );
+$check( 'of one with choices only the sold-out ones are named', 1 === preg_match( "/^$mixed;.*ZERO-M/m", $said ) && 0 === preg_match( "/^$mixed;.*ZERO-L/m", $said ) );
+file_put_contents( "$file.list", "ZERO-H\n" . get_permalink( $zero ) . "\nZERO-B\nNO-SUCH-THING\n" );
+$said = WP_CLI::runcommand( 'eval-file ' . escapeshellarg( __DIR__ . '/zero_counts.php' ) . ' first 2 ' . escapeshellarg( "$file.list" ), array( 'return' => true ) );
+$check( 'a list of visited products goes before the sales, by SKU or by address', $place( $shared ) && $place( $shared ) < $place( $zero ) && ! $place( $mixed ) && ! $place( $counted ) && str_contains( $said, '1 lines of the list' ) );
+$walk( 'undo', "$file.5" );
+@unlink( "$file.list" );
+
 foreach ( $ours as $id ) {
 	wp_delete_post( $id, true );
 }

@@ -4,13 +4,14 @@
  * counted and the count is 0 while they still stand as in stock. README.md says when to use which word.
  *
  *   wp eval-file zero_counts.php look
+ *   wp eval-file zero_counts.php first [how many] [file with the most visited products]
  *   wp eval-file zero_counts.php soldout <file for the way back> [how many at most]
  *   wp eval-file zero_counts.php uncount <file for the way back> [how many at most]
  *   wp eval-file zero_counts.php reopen  <file for the way back> [how many at most]
  *   wp eval-file zero_counts.php free    <file for the way back> [how many at most]
  *   wp eval-file zero_counts.php undo    <the same file>
  *
- * "look" changes nothing. The others write each product's old values into the file before they change it.
+ * "look" and "first" change nothing. The others write each product's old values into the file before they change it.
  *
  * Copyright (c) 2026, CETECH Ghana. License: MIT.
  */
@@ -159,6 +160,53 @@ if ( ! function_exists( 'cetech_zero_counts' ) ) {
 		$wc_deferred_product_sync = array_values( array_diff( array_map( 'intval', (array) $wc_deferred_product_sync ), array( $main ) ) );
 	}
 
+	/** What of a product a customer finds sold out: "all of it", or the names of those choices. Empty: nothing. */
+	function cetech_sold_out_of( $product ) {
+		if ( ! $product->is_in_stock() && ! $product->is_type( 'variable' ) ) {
+			return 'all of it';
+		}
+		$out = array();
+		foreach ( $product->is_type( 'variable' ) ? $product->get_children() : array() as $id ) {
+			$choice = wc_get_product( $id );
+			if ( $choice && 'publish' === $choice->get_status() && ! ( $choice->is_in_stock() && $choice->has_enough_stock( 1 ) ) ) {
+				$out[] = $choice->get_sku( 'edit' ) . ' ' . wp_strip_all_tags( wc_get_formatted_variation( $choice, true, false ) );
+			}
+		}
+		return implode( ', ', $out );
+	}
+
+	/** Numbers of the published products sold out in whole or in part, the ones that sold most first. */
+	function cetech_sold_out_by_sales() {
+		global $wpdb;
+		return array_map(
+			'intval',
+			$wpdb->get_col(
+				"SELECT p.ID FROM {$wpdb->posts} p
+				JOIN {$wpdb->prefix}wc_product_meta_lookup seen ON seen.product_id = p.ID
+				WHERE p.post_type = 'product' AND p.post_status = 'publish' AND seen.total_sales > 0
+					AND ( seen.stock_status = 'outofstock' OR EXISTS (
+						SELECT 1 FROM {$wpdb->posts} choice
+						JOIN {$wpdb->prefix}wc_product_meta_lookup its ON its.product_id = choice.ID AND its.stock_status = 'outofstock'
+						WHERE choice.post_parent = p.ID AND choice.post_type = 'product_variation' AND choice.post_status = 'publish'
+					) )
+				ORDER BY seen.total_sales DESC, p.ID"
+			)
+		);
+	}
+
+	/** A line of a list made elsewhere, a product's number, SKU or address, as the number of its product here. */
+	function cetech_product_of( $line ) {
+		$line = trim( $line, " \t\r\n\"',;" );
+		if ( str_contains( $line, '://' ) ) {
+			$id = url_to_postid( home_url( (string) preg_replace( '#^' . preg_quote( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '#' ) . '(?=/)#', '', (string) wp_parse_url( $line, PHP_URL_PATH ) ) ) );
+		} else {
+			$id = wc_get_product_id_by_sku( $line );
+			$id = $id ? $id : absint( $line );
+		}
+		$product = $id ? wc_get_product( $id ) : null;
+		return $product ? ( $product->is_type( 'variation' ) ? $product->get_parent_id() : $product->get_id() ) : 0;
+	}
+
 	function cetech_change_zero_counts( $what, $file, $most ) {
 		if ( file_exists( $file ) ) {
 			WP_CLI::error( "$file is there already. Give a new name, so that an earlier way back is not lost." );
@@ -290,6 +338,33 @@ if ( 'look' === $what ) {
 	$list( $next, 'free: will say out of stock at the next sale of any choice' );
 	$list( $hand, 'by hand: give every choice a count of its own, then take the tick Manage stock off the product' );
 	WP_CLI::success( sprintf( '%d products and choices show Add to cart and cannot be bought (soldout). %d products say out of stock although one of their choices can be bought (reopen), %d will say so at their next sale (free), and %d of that kind need a person. Nothing was changed.', count( $found ), count( $shut ), count( $next ), count( $hand ) ) );
+} elseif ( 'first' === $what ) {
+	$most  = absint( $file ) ? absint( $file ) : 30;
+	$named = array();
+	$lost  = 0;
+	if ( ! empty( $words[2] ) ) {
+		if ( ! is_readable( $words[2] ) ) {
+			WP_CLI::error( $words[2] . ' cannot be read.' );
+		}
+		foreach ( file( $words[2], FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES ) as $line ) {
+			$id = cetech_product_of( $line );
+			$id ? $named[] = $id : ++$lost;
+		}
+	}
+	WP_CLI::log( 'number;SKU;sold so far;on the list;name;sold out now' );
+	$shown = 0;
+	foreach ( array_unique( array_merge( $named, cetech_sold_out_by_sales() ) ) as $id ) {
+		$product = wc_get_product( $id );
+		$out     = $product ? cetech_sold_out_of( $product ) : '';
+		if ( ! $out ) {
+			continue;
+		}
+		WP_CLI::log( sprintf( '%d;%s;%d;%s;%s;%s', $id, $product->get_sku( 'edit' ), $product->get_total_sales( 'edit' ), in_array( $id, $named, true ) ? 'yes' : '', str_replace( ';', ',', $product->get_name() ), str_replace( ';', ',', $out ) ) );
+		if ( ++$shown >= $most ) {
+			break;
+		}
+	}
+	WP_CLI::success( "$shown products to count first." . ( $lost ? " $lost lines of the list name no product here." : '' ) . ' Nothing was changed.' );
 } elseif ( in_array( $what, array( 'soldout', 'uncount', 'reopen', 'free' ), true ) && $file ) {
 	$changed = cetech_change_zero_counts( $what, $file, absint( $words[2] ?? 0 ) );
 	$said    = array(
@@ -303,5 +378,5 @@ if ( 'look' === $what ) {
 	list( $back, $left ) = cetech_undo_zero_counts( $file );
 	WP_CLI::success( "$back are as they were. $left were changed by somebody since and were left alone." );
 } else {
-	WP_CLI::error( 'Say look, or soldout, uncount, reopen, free or undo with a file name.' );
+	WP_CLI::error( 'Say look or first, or soldout, uncount, reopen, free or undo with a file name.' );
 }
