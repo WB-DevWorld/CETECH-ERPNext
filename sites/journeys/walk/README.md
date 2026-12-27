@@ -91,6 +91,18 @@ On the code of pull requests PIM 155 and store app 186 (and the one after it), s
 | A, demand | 27 of 27 | The menu called the store app's first page My Work, the page and its buttons Orders and Shops. The browser's tab kept the name of the form that was left. Both repaired in the store app, in the pull request after 186. |
 | D, two shops and markets | 18 of 18 | The list beside the first shop still gave the second shop 10 of 10 search phrases after seven were taken away: first seen on 26 December, repaired in PIM 155. |
 
+**On the version released for the launch**, PIM 0.42.1 with store app 0.36.1 as tagged, the same morning, sets 16 to 18: 127 of 135. No line that is not as it should be stops anybody or touches money, stock or an order, and each is repaired in PIM 155 or the store app's pull requests 186 and 187, which are for the version after it:
+
+| Walk | As they should be | Not, on the launch version |
+|---|---|---|
+| A, demand | 26 of 27 | The browser's tab keeps the name of the form that was left |
+| C, safe movement | 27 of 27 | |
+| D, two shops and markets | 17 of 18 | The list beside the first shop gives the second shop 10 search phrases where 3 are left |
+| E, review and release | 34 of 37 | Three lines of one thing: a Reviewer may send a product back without saying which step it is about, and the Editor then chooses from four |
+| G, real navigation | 23 of 26 | Whoever opens a page of the PIM they may not use reads ERPNext's own refusal and gets no way on; on a phone four of the five steps show a mark without a name |
+
+What no line of these scripts shows, because a script finds a button wherever it stands: on a long step the dark button may stand below the edge of the screen. PIM 155 names it at the foot of the screen.
+
 A script that looks for old words fails for the wrong reason, and once it did, every line after it failed too. Read the first failing line and its picture first.
 
 ## Tests B and F
