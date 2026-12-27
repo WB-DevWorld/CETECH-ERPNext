@@ -893,7 +893,7 @@ def mobile_money_that_the_shops_staff_confirm_by_hand():
         groups = {group["key"]: [row["name"] for row in group["rows"]] for group in simple.home()["groups"] if group.get("kind") == "orders"}
         step = simple.order(kept.name)["next"]
     everywhere = [name for names in groups.values() for name in names]
-    check(kept.name not in everywhere and step["title"] == "Not paid yet" and not step["buttons"], "On Orders and Shops it is in nobody's list of work, and its own page says Not paid yet and offers no button", f"{step['title']}, {len(step['buttons'])} buttons")
+    check(kept.name not in everywhere and step["title"] in ("Not paid yet", "Waits for its money") and not step["buttons"], "On Orders and Shops it is in nobody's list of work, and its own page says that it is not paid yet and offers no button", f"{step['title']}, {len(step['buttons'])} buttons")
     read_orders()
     check(store_order(first).intake_state == "Waiting" and not drafts_for(first), "Read again while it waits: still no draft")
 
@@ -944,6 +944,123 @@ def mobile_money_that_the_shops_staff_confirm_by_hand():
     read_orders()
     made = sales_order_of(paid["id"])
     check(made is not None and len(drafts_for(paid["id"])) == 1 and "payment method Paystack, payment reference PRACTICE-M" in said_on(made.name), "An order paid at once through a payment company gets its draft at the first reading, as before, and the draft names its reference", store_order(paid["id"]).problem)
+
+
+class PaystackHere:
+    """While it lasts, the store app's own question to Paystack is answered from what the practice shop's stand-in
+    holds (practice-only.php): its client, its key and its rules are the real ones, only the address is not reached."""
+
+    def __enter__(self):
+        from cetech_commerce_bridge.paystack import client
+
+        self.client, self.real = client, client._get
+        client._get = self.answer
+        return self
+
+    def __exit__(self, *_):
+        self.client._get = self.real
+
+    @staticmethod
+    def answer(url, key):
+        try:
+            held = shop.at_paystack(url.rsplit("/", 1)[1])
+        except AssertionError:
+            return 404, {"status": False, "message": "Transaction reference not found."}
+        return 200, {"status": True, "data": held}
+
+
+@journey
+def a_payment_through_paystacks_own_plugin():
+    """Test 9, with the real plugin: paid, told twice, forged, not finished, declined, too little, and what each becomes in ERPNext."""
+    if not shop.paystack():
+        print("  --    Paystack's plugin is not on this practice shop (paystack.zip): nothing walked", flush=True)
+        return
+    from cetech_commerce_bridge.woocommerce.orders import accept_payment, make_sales_orders
+
+    number = hammer_at_shop()
+    enough("W-HAMMER", 15)
+    send_stock()
+    switch(read_orders_hourly=1)
+
+    paid = buy([(number, 1)], method="paystack")
+    reference = shop.payment_opened(paid)
+    read_orders()
+    kept = store_order(paid)
+    check(kept.store_status == "pending" and kept.intake_state == "Waiting" and not kept.sales_order, "A guest who was sent to Paystack and has not paid yet: the order waits, no Sales Order", kept.problem)
+    forged = shop.paystack_tells(reference, key_used="somebody else's")
+    check(forged == 401 and shop.order(paid)["status"] == "pending", "A message that Paystack did not sign changes nothing at the shop", forged)
+    shop.at_paystack(reference, status="success")
+    told = shop.paystack_tells(reference)
+    held = shop.order(paid)
+    check(told == 200 and held["status"] == "processing" and held["date_paid"] and held["transaction_id"] == reference, "Paystack's signed message is enough, also when the customer closed the browser: Processing, a day paid, the reference", f"{held['status']}, {held['transaction_id']}")
+    read_orders()
+    made = sales_order_of(paid)
+    said = said_on(made.name) if made else ""
+    check(made and made.docstatus == 0 and reference in said and flt(made.grand_total) == flt(held["total"]), "One draft Sales Order of the shop's total, and it names the payment reference", said[-160:])
+    shop.paystack_tells(reference)
+    back, leads_to = shop.customer_comes_back(reference)
+    read_orders()
+    again = shop.order(paid)
+    check(back == 302 and "order-received" in leads_to and again["date_paid"] == held["date_paid"] and len(drafts_for(paid)) == 1, "The same message again, and the customer coming back later, change nothing: one payment, one draft", leads_to[:80])
+
+    declined = buy([(number, 1)], method="paystack")
+    shop.at_paystack(shop.payment_opened(declined), status="failed")
+    shop.customer_comes_back(shop.payment_opened(declined))
+    read_orders()
+    kept = store_order(declined)
+    check(shop.order(declined)["status"] == "failed" and kept.intake_state == "Waiting" and not kept.sales_order, "A declined card: the shop says failed, ERPNext makes nothing", kept.problem)
+
+    late = buy([(number, 1)], method="paystack")
+    read_orders()
+    shop.set_status(late, "cancelled")  # as the shop does by itself when nobody has paid after its hour of holding the stock
+    read_orders()
+    kept = store_order(late)
+    check(kept.intake_state == "Not for ERPNext" and not kept.sales_order, "Not paid in time, the shop cancels it: not for ERPNext", kept.problem)
+    shop.at_paystack(shop.payment_opened(late), status="success")
+    shop.paystack_tells(shop.payment_opened(late))
+    read_orders()
+    kept = store_order(late)
+    check(shop.order(late)["status"] == "processing" and kept.intake_state == "Made" and len(drafts_for(late)) == 1, "Paid after all, later than that: the shop takes the order up again, and so does ERPNext, with one draft", f"{shop.order(late)['status']}, {kept.intake_state}")
+    stranger = shop.paystack_tells("cart_01PRACTICE_of_another_shop")
+    check(stranger == 200, "A message about a payment of another shop on the same Paystack account is taken and changes nothing", stranger)
+
+    little = buy([(number, 1)], method="paystack")
+    small = shop.payment_opened(little)
+    shop.at_paystack(small, status="success", amount=1000)
+    shop.paystack_tells(small)
+    held = shop.order(little)
+    check(held["status"] == "on-hold" and not held["date_paid"] and held["transaction_id"] == small, "Too little arrived: the shop itself puts the order on hold, with the reference and no day paid", f"{held['status']}, {held['transaction_id']}")
+    read_orders()
+    kept = store_order(little)
+    check(kept.intake_state == "Waiting" and not kept.sales_order and "too little was paid" in (kept.problem or ""), "ERPNext makes nothing for it and says why", kept.problem)
+    shop.set_status(little, "processing")
+    read_orders()
+    kept = store_order(little)
+    check(kept.intake_state == PERSON and not kept.sales_order and kept.payment_problem, "Set to Processing at the shop all the same, it waits for a person to compare the money: no Sales Order for goods that are not paid", kept.problem)
+    with as_user("sales"):
+        accept_payment(kept.name, "The customer paid the rest by Mobile Money.")
+        make_sales_orders(names=[kept.name])
+    keep()
+    check(store_order(little).intake_state == "Made" and len(drafts_for(little)) == 1, "Once a person says the payment is right, its draft is made", store_order(little).problem)
+
+    # The store app's own check with Paystack (off unless ticked), on orders this plugin made.
+    from cetech_commerce_bridge.paystack import check as with_paystack
+
+    switch(check_paystack=1, paystack_secret_key=shop.PAYSTACK_KEY)
+    whole, short = buy([(number, 1)], method="paystack"), buy([(number, 1)], method="paystack")
+    for one in (whole, short):
+        shop.at_paystack(shop.payment_opened(one), status="success")
+        shop.paystack_tells(shop.payment_opened(one))
+    shop.at_paystack(shop.payment_opened(short), amount=1000)  # the shop took it as paid; Paystack holds less
+    read_orders()
+    with PaystackHere():
+        with_paystack.check_store(STORE)
+    keep()
+    first, second = store_order(whole), store_order(short)
+    check(first.paystack_result == "Agrees" and first.intake_state == "Made", "Check Payments with Paystack finds the plugin's payment by its reference and agrees", first.paystack_note)
+    check(second.paystack_result == "Does Not Agree" and second.intake_state == PERSON, "Where Paystack holds less than the shop says, the order waits for a person", second.problem)
+    switch(check_paystack=0)
+    shop.payment_method("paystack", "Debit/Credit Cards", on=False)
 
 
 @journey

@@ -24,7 +24,7 @@ Two walks on **staging**, with the staging shop: an order from the shop into ERP
 2. The timed jobs run on staging. Without them no order is read by itself.
 3. At the staging shop's admin, write down: the WooCommerce version; the payment methods switched on (WooCommerce, Settings, Payments); whether a guest may buy (Settings, Accounts and Privacy); the delivery choices the checkout offers.
 4. In ERPNext staging, Item **12093** has pieces in **Stores - CETECH**. The staging shop has the product with SKU 12093, published and in stock there. The live shop's products have this shape: the SKU is the Item code, and the PIM did not send them. If a fresh copy does not have 12093 on sale, choose another product that the copy sells and ERPNext staging has in Stores - CETECH, and write its code in the result.
-5. The shop's own till. A till writes each sale among the shop's orders. The till plugin Vitepos marks a sale with a hidden field of the order, `_is_vitepos` with the value Y (read in the plugin's own code), and leaves "how it was made" empty; WooCommerce's own till marks a sale as made by `pos-rest-api`. The store app with [pull request 167](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/167) leaves both kinds out when orders are read; an older store app reads them like web orders. Read two things and write them in the result, not here: which till the shop has, and how many till sales it holds. For the count: under WooCommerce > Orders, the box **All sales channels**, **Point of Sale**, for WooCommerce's own till; and `sold_at_the_shops_own_till` in `SUMMARY.json` of [a copy of the shop's orders](../../sites/shop_orders_copy/README.md), which counts both kinds. With **Only Orders Placed From** set to the day of the switch no old till sale is read, whatever the store app's version.
+5. The shop's own till. A till writes each sale among the shop's orders. The till plugin Vitepos marks a sale with a hidden field of the order, `_is_vitepos` with the value Y (read in the plugin's own code), and leaves "how it was made" empty; WooCommerce's own till marks a sale as made by `pos-rest-api`. The store app from 0.34.0 ([pull request 173](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/173)) leaves both kinds out when orders are read; an older store app reads them like web orders. Read two things and write them in the result, not here: which till the shop has, and how many till sales it holds. For the count: under WooCommerce > Orders, the box **All sales channels**, **Point of Sale**, for WooCommerce's own till; and `sold_at_the_shops_own_till` in `SUMMARY.json` of [a copy of the shop's orders](../../sites/shop_orders_copy/README.md), which counts both kinds. With **Only Orders Placed From** set to the day of the switch no old till sale is read, whatever the store app's version.
 6. Which store app version staging runs. Step B5 needs a version with [pull request 166](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/166).
 
 ## B. An order from the shop into ERPNext
@@ -52,23 +52,25 @@ This is what the live shop needs first.
 
 ### Mobile Money that a person confirms
 
-Walked once the staging shop has its payment method for Mobile Money confirmed by hand, with the store app that holds [pull request 167](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/167), and with the reading boxes of B1 ticked again for it.
+Walked once the staging shop has its payment method for Mobile Money confirmed by hand, with the store app 0.34.0 or newer ([pull request 173](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/173)), and with the reading boxes of B1 ticked again for it.
 
 | # | Who | Where | What |
 | --- | --- | --- | --- |
-| M1 | Anybody, as a guest | The staging shop | An order as in B2, paid by Mobile Money. No money is sent: it is a practice order |
+| M1 | Anybody, as a guest | The staging shop | An order as in B2, paid by Mobile Money, with a made-up transaction ID typed on the payment page. No money is sent: it is a practice order |
 | M2 | Sales Manager | ERPNext, **Orders and Shops** | After the next reading, search for the order's number and open it |
-| M3 | Whoever confirms payments at the shop | The staging shop's admin | Confirm the order's money, with a made-up reference |
+| M3 | Whoever confirms payments at the shop | The staging shop's admin, the list of the Mobile Money method | Confirm the order's money |
 | M4 | Sales Manager | ERPNext | After the next reading, open the order and its Sales Order |
-| M5 | Guest, then shop admin | The staging shop | A second order as in M1. When ERPNext has read it, cancel it at the shop |
+| M5 | Guest, then whoever confirms payments | The staging shop | A second order as in M1. When ERPNext has read it, refuse its payment with a reason |
+| M6 | Guest | The staging shop | A third order as in M1, without a transaction ID. Leave it alone until its time to pay is over |
 
 **You should see**
 
 - After M1, at the shop: the order is On hold.
-- After M2: the order is in none of the lists. Its page says **Not paid yet** and "The shop is waiting for this order's money ... Pack nothing for it yet", and has no button. No Sales Order exists for it.
+- After M2: the order is in none of the lists of work. Its page says **Not paid yet** (**Waits for its money** from the store app's pull request 175, which also counts it on the first page) and "The shop is waiting for this order's money ... Pack nothing for it yet", and has no button. No Sales Order exists for it.
 - After M3, at the shop: the order is Processing.
-- After M4: State **Made**, one draft Sales Order, and its comment "From the store: ..." ends with the payment method and the reference typed in M3. The draft is not submitted by itself.
-- After M5: the order says Cancelled at the shop, and there is no Sales Order to cancel.
+- After M4: State **Made**, one draft Sales Order, and its comment "From the store: ..." ends with the payment method and the transaction ID typed in M1. The draft is not submitted by itself.
+- After M5: the order is no longer On hold at the shop, the order in ERPNext says why it is over or that it is not paid, and there is no Sales Order to cancel.
+- After M6: the shop cancelled the order by itself, its pieces are free again, and ERPNext made nothing.
 
 Tried so far on the practice system only, with WooCommerce's own bank transfer under the name Mobile Money (journey `mobile_money_that_the_shops_staff_confirm_by_hand`).
 

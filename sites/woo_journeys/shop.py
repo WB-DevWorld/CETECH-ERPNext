@@ -9,6 +9,8 @@
 Nothing here reaches anything but the shop on this machine.
 """
 
+import hashlib
+import hmac
 import json
 import re
 
@@ -190,6 +192,50 @@ def money_seen(number, reference=""):
     if answer.status_code >= 400:
         raise AssertionError(f"the practice shop would not complete the payment: {answer.status_code} {answer.text[:200]}")
     return answer.json()
+
+
+# Paystack's own plugin, when the practice shop has it (paystack.zip). Paystack is never asked: practice-only.php
+# answers the plugin in its place, from what is said here. Keys of no account, put together so that no scanner
+# takes them for real ones.
+PAYSTACK_KEY = "_".join(("sk", "test", "practice" * 4))
+PAYSTACK_PUBLIC = "_".join(("pk", "test", "practice" * 4))
+
+
+def paystack():
+    """Shop staff switch Paystack on in its test mode, with the customer sent to Paystack's own page. Returns
+    whether the plugin is there."""
+    if not any(row["id"] == "paystack" for row in api("GET", "payment_gateways")):
+        return False
+    settings = {"testmode": "yes", "test_secret_key": PAYSTACK_KEY, "test_public_key": PAYSTACK_PUBLIC, "payment_page": "redirect"}
+    api("PUT", "payment_gateways/paystack", {"enabled": True, "settings": settings})
+    return True
+
+
+def payment_opened(number):
+    """The reference the plugin gave this order's newest payment at Paystack."""
+    return hidden_field(order(number), "_paystack_txn_ref")
+
+
+def at_paystack(reference, **what):
+    """What Paystack holds of a payment from now on: `status`, `amount` (in pesewas), `currency`."""
+    answer = requests.post(f"{ADDRESS}/wp-json/wc-practice/v1/paystack", json={"reference": reference, **what}, auth=key(), timeout=60)
+    if answer.status_code >= 400:
+        raise AssertionError(f"the practice shop knows no such payment: {answer.status_code} {answer.text[:200]}")
+    return answer.json()
+
+
+def customer_comes_back(reference):
+    """Paystack sends the customer's browser back to the shop after the payment. Returns where the shop leads them."""
+    answer = requests.get(f"{ADDRESS}/wc-api/WC_Gateway_Paystack/", params={"reference": reference}, timeout=60, allow_redirects=False)
+    return answer.status_code, answer.headers.get("Location", "")
+
+
+def paystack_tells(reference, key_used=PAYSTACK_KEY):
+    """Paystack's own signed message "this payment succeeded", to the address its plugin gives. Returns the shop's answer."""
+    body = json.dumps({"event": "charge.success", "data": {"reference": reference, "domain": "test"}}).encode()
+    signature = hmac.new(key_used.encode(), body, hashlib.sha512).hexdigest()
+    headers = {"X-Paystack-Signature": signature, "Content-Type": "application/json"}
+    return requests.post(f"{ADDRESS}/wc-api/Tbz_WC_Paystack_Webhook/", data=body, headers=headers, timeout=60).status_code
 
 
 def refund(number, amount, why="Practice refund"):
