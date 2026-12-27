@@ -66,7 +66,8 @@ if ( ! function_exists( 'cetech_samples_run' ) ) {
 		if ( ( $sheet['currency'] ?? '' ) !== get_option( 'woocommerce_currency' ) ) {
 			WP_CLI::error( 'The sheet is in ' . ( $sheet['currency'] ?? 'no currency' ) . ', this shop sells in ' . get_option( 'woocommerce_currency' ) . '. Nothing done.' );
 		}
-		$b2bking  = class_exists( 'B2bking' ) || post_type_exists( 'b2bking_group' );
+		// B2BKing names its groups to WordPress only in the admin pages, so its own class is asked for.
+		$b2bking  = class_exists( 'B2bking' ) || class_exists( 'B2bkingcore' ) || post_type_exists( 'b2bking_group' );
 		$woodmart = post_type_exists( 'wd_woo_discounts' );
 		$groups   = $b2bking ? cetech_samples_groups() : array();
 		$plan     = array();

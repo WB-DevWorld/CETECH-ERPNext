@@ -54,6 +54,16 @@ wp eval-file at_the_shop.php put  samples_cetech_shop.json way_back.json visible
 wp eval-file at_the_shop.php undo way_back.json
 ```
 
+`look` says what is missing. WoodMart's Dynamic Discounts start switched off, and B2BKing starts with one group, B2B Users. `ready_for_samples.php` switches the discounts on and makes the groups that the sheet names, each with the ways to pay and to deliver of the group that is there:
+
+```bash
+wp eval-file ready_for_samples.php look samples_cetech_shop.json
+wp eval-file ready_for_samples.php on   samples_cetech_shop.json ready_way_back.json
+wp eval-file ready_for_samples.php undo ready_way_back.json
+```
+
+A discount rule that is published already would start to work the moment the discounts are on, so `on` stops where there is one. After `on`, `look` has to say that WoodMart shows its rules; if it does not, switch Dynamic Discounts on by hand in the Theme Settings. `undo` comes after the samples are taken back, and leaves a group that has customers by then.
+
 **One product never gets two discounts.** A product without a wholesale price gets one WoodMart Dynamic Discount, on that product only. A product with one gets its steps from B2BKing, for everybody and for the group, and no WoodMart rule: WoodMart gives its discount to everybody and would take it off the wholesale price again. A shop without B2BKing (FLAIROC's) uses WoodMart alone, in percent, and its wholesale prices stay in ERPNext.
 
 ## A list in another currency than the company's
@@ -66,4 +76,6 @@ A run with `--percent` over rules that were written as amounts changes them, and
 
 27 December 2026, on the practice system (ERPNext 16, WooCommerce 11.4): both ways of reading, making, reading again (nothing is made twice), a changed sheet, taking it back; 38 prices asked of ERPNext, each the sheet's; FLAIROC's eight codes for a company in cedis with a list in dollars at a rate of 11.92, as a percent: 96 prices, half of them in cedis, and real Sales Orders in both currencies; the samples made again with the PIM's rule on cost centres switched on, which staging had and the practice site did not. `test_price_sheet.py` holds the rules of the sheet, `try_at_the_shop.php` what is written at the shop and taken back.
 
-**Not tried yet**: what WoodMart and B2BKing then show and charge. Both are paid and not on the practice shop. On the staging shop, look at samples 1, 3 and 5 as a guest, and at 2, 3 and 4 as a customer in the group Wholesaler, with the basket at one piece below each step and at the step.
+With B2BKing's free edition (5.2.90) on the practice shop, a guest and one buyer of each group saw and paid the sheet's price for one piece of samples 2, 3 and 4. The free edition has no quantity steps. `try_ready_for_samples.php` holds what is switched on, made and taken back.
+
+**Not tried yet**: what WoodMart shows and charges, and B2BKing's quantity steps. Both are paid and not on the practice shop. On the staging shop, look at samples 1, 3 and 5 as a guest, and at 2, 3 and 4 as a customer in the group Wholesaler, with the basket at one piece below each step and at the step.

@@ -9,11 +9,24 @@ WooCommerce refuses a product in the basket when its stock is counted and the co
 | `look` | Lists them: number, SKU, name. Changes nothing. Also what `wc/store/v1/products` shows any visitor as `low_stock_remaining` 0 beside `is_in_stock` true. |
 | `soldout <file> [how many]` | Shows them as sold out, which is what WooCommerce would say of them. Typing a count above 0 on a product opens it again. |
 | `uncount <file> [how many]` | Sells them without a count. Somebody may then order what is not there, so the owner decides this, never the program. |
+| `reopen <file> [how many]` | Puts right the products that say out of stock although one of their choices can be bought (below). |
+| `free <file> [how many]` | The same for those that will say so at their next sale. |
 | `undo <file>` | Back to what the file says, but only a product that is still as the program left it: one that somebody counted since keeps their count. |
 
 The old values are written into the file before each product is changed, so a run that is cut off can be taken back as far as it came. A file that is there already is never written over.
 
-Left alone: products with back orders allowed, products whose stock is not counted, drafts, and a main product that counts the stock of its choices (`look` names those; they are changed by hand).
+Left alone: products with back orders allowed, products whose stock is not counted, and drafts.
+
+## Products with choices
+
+A product with colours or sizes can have a count of its own (the tick **Manage stock** on its Inventory tab) beside those of its choices. A choice without a count goes by the product's; a choice with one goes by its own, for the basket. The product itself always goes by its own count, whatever its choices have.
+
+- **No choice has goods**: `soldout` sells out the product together with the choices that go by its count.
+- **One choice has goods of its own, another goes by the product's 0**: `soldout` sells out only the latter; the product stays in stock.
+- **Every choice counts for itself, and the product counts 0 too**: nothing is wrong for a buyer until anything about it is saved. The next sale of one size makes WooCommerce write "Out of stock" over the whole product, though the other sizes have goods. `free` takes the product's own count off beforehand, `reopen` afterwards; the counts of the choices stay as they are. `soldout` itself never lets this happen.
+- **Such a product with a choice that has no count**: `look` names it for a person, who gives that choice a count and then takes the tick off the product.
+
+`uncount` leaves every product with a count of its own alone, and its choices too: without a count they would go by the product's 0.
 
 ## Order of steps on a real shop
 
@@ -26,7 +39,7 @@ Each product is saved the way WooCommerce does it, so that its lists and filters
 
 ## Tried
 
-`try.php` makes six products on a practice shop, spoils two of them, walks all four words and removes the products again. Eight lines have to say ok (27 December 2026, WooCommerce 11.4):
+`try.php` makes products of every kind above on a practice shop, spoils them, walks every word and its way back, sells one size as WooCommerce books a sale, and removes the products again. Nineteen lines have to say ok (27 December 2026, WooCommerce 11.4). On a copy of a real shop 2,066 products were sold out in 3 minutes 20 seconds with the version before this one, which left the products with choices to a person.
 
 ```bash
 docker cp sites/shop_zero_counts woo-shop:/tmp/zero
