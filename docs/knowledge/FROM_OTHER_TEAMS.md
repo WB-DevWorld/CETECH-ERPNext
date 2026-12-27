@@ -8,17 +8,17 @@ Their claims are theirs. We mark what we checked ourselves; the rest is advice.
 
 ## Where each team writes
 
-Read on 26 December 2026, on each repository's main branch. "Last change" is the last commit to that page.
+Read on 27 December 2026, on each repository's main branch. "Last change" is the last commit to that page.
 
 | Team | Lessons | Last change | Read it before you |
 |---|---|---|---|
-| Storefront for many brands | [Lessons](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md), [for other teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/FOR-OTHER-TEAMS.md), [collected from all teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/README.md) | 26 Dec | Add a field that a shop should show |
-| Matlao | [Lessons](https://github.com/WB-DevWorld/ContentDomains/blob/main/docs/retrospective/LESSONS_LEARNED.md) | 26 Dec | Touch payments, or test with real accounts |
+| Storefront for many brands | [Lessons](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md), [for other teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/FOR-OTHER-TEAMS.md), [collected from all teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/README.md) | 27 Dec | Add a field that a shop should show |
+| Matlao | [Lessons](https://github.com/WB-DevWorld/ContentDomains/blob/main/docs/retrospective/LESSONS_LEARNED.md) | 27 Dec | Touch payments, or test with real accounts |
 | Medusa | [Lessons](https://github.com/WB-DevWorld/CETECH_Medusa/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 25 Dec | Change anything in the Bridge's `medusa/` |
-| AccessLobby | [Lessons](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/LESSONS_LEARNED.md) | 26 Dec | Change staff sign-in, or run agents in parallel |
+| AccessLobby | [Lessons](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/LESSONS_LEARNED.md) | 27 Dec | Change staff sign-in, or run agents in parallel |
 | Delivery Engine | [Lessons](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/master/docs/knowledge/LESSONS_LEARNED.md) | 23 Dec | Touch WooCommerce orders or delivery |
-| Tool Tracker | [Lessons](https://github.com/WB-DevWorld/Tool-Tracker/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 25 Dec | Design rights, or use a shared server |
-| DonLoft | [Lessons](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 26 Dec | Plan backups, or store files |
+| Tool Tracker | [Lessons](https://github.com/WB-DevWorld/Tool-Tracker/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 26 Dec | Design rights, or use a shared server |
+| DonLoft | [Lessons](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 27 Dec | Plan backups, or store files |
 | POII | [Lessons](https://github.com/WB-DevWorld/POII/blob/main/docs/lessons/LESSONS_LEARNED.md) | 24 Dec | Build a page that loads many records |
 
 Ours for them: [LESSONS_LEARNED.md](LESSONS_LEARNED.md), and [REUSABLE_PATTERNS.md](REUSABLE_PATTERNS.md) for solutions to copy.
@@ -71,6 +71,19 @@ RECOMMENDED. Nothing in this table is done unless it says so.
 | DonLoft 45, Tool Tracker L-083 | All teams work with the same AI model, so agreement among them is weak evidence. Ask each for one test that could prove the plan wrong | L-68 |
 | Matlao L-36 | For everything there is only one of (a time, the last piece, a name), write a test with two people and one of it | Ours is the last piece, sold at the till and on the web at once. Today a person looks through the web drafts ([opening day rules](../runbooks/OPENING_DAY_2026-12-28.md)); there is no test with two buyers |
 | Tool Tracker L-082 | An approval has a subject, a scope and an end | Done here since 24 Dec: an approval is written with its hour and what it was for, and never stretched |
+| AccessLobby 93, Tool Tracker L-046 | After a failed migration the old version does **not** keep running: Compose has already taken it away | Not rehearsed here. R-28 |
+| AccessLobby 100, from Medusa | In a workflow, a line that starts with `! grep` may never fail | **Checked 27 Dec:** none in the workflows and scripts of our three repositories |
+| AccessLobby 98, Matlao L-50 | On a shared server a merge is a turn, because it starts a build | Ours too: merging a staging image deploys staging. Only the launch thread does it, after a word on the shared issue |
+| AccessLobby 102 | A limit for each address does not stop robots that use many. Never challenge a program: payment messages and calls between our own systems cannot pass one | A question to ask wherever a program of ours reads a shop, before a rule against robots is switched on there |
+| Storefront, 27 Dec | At Medusa, an order's "last changed" does not move when it is paid | **Checked 27 Dec** in the Bridge's code: not affected. It asks by the day an order was placed, never by "last changed", and each hour reads all orders again from the set first day (`medusa/orders.py`). Keep it so when that reading is made shorter |
+| Storefront, 27 Dec | When two programs could do the same work, let one conditional step in the database decide; the setting only chooses who looks | Same idea as our send list. L-105 is the other half |
+| Storefront, 27 Dec | Before you replace something, run its old tests against the new one | For the next rebuilt page: the walks go through the front door, so they can |
+| Matlao L-45 | A partner answers, fails, or stays silent. A stand-in that accepts the call and never answers shows the third | Not tried against our send list and readings |
+| Matlao L-47 | Prove a guard twice: it stops the bad change and lets the good one through | Same as L-63 from the other side |
+| DonLoft 51 | A field can change its meaning without changing its name: a username became an email address | Our staff sign-in was asked about it by AccessLobby. Never show a username as a name |
+| DonLoft 53 | Silence must never delete. List every answer the other side can give, with "nothing" as one | L-65 and L-71 for anything that stops a product or an order |
+| DonLoft 56, Tool Tracker L-086 | When a date moves, go through all that waited for it, and ask whose date it was | The launch has moved more than once: "after the launch" in our lists means after the first real sale, not a day |
+| Tool Tracker L-091 | Follow one piece of work from person to person, not only one person through the screens | L-101, L-102 |
 
 ## How we keep this alive
 

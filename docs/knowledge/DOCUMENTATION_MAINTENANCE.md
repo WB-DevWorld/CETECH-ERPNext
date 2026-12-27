@@ -22,6 +22,7 @@ A standing rule of this project, set by the owner on 24 December 2026: the knowl
 | How the site is watched, updated or brought back | [OPERATIONS_GUIDE.md](../operations/OPERATIONS_GUIDE.md) or [BACKUP_AND_RECOVERY.md](../operations/BACKUP_AND_RECOVERY.md) |
 | A known issue or a recommendation, now done | Move it to "Closed" or mark it done, with the evidence |
 | Something went wrong, or worked better than expected | A lesson in [LESSONS_LEARNED.md](LESSONS_LEARNED.md) |
+| You found out what ERPNext, Frappe or WooCommerce does by itself | A line in [ERPNEXT_AND_SHOP_FACTS.md](../engineering/ERPNEXT_AND_SHOP_FACTS.md) |
 | A new document | One line in [PROJECT_KNOWLEDGE_INDEX.md](../../PROJECT_KNOWLEDGE_INDEX.md). The check fails without it |
 
 If no row fits, write "No document describes this" in the pull request, and ask whether one should.
