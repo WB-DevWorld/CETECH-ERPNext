@@ -52,6 +52,10 @@ wp eval-file at_the_shop.php undo way_back.json
 
 **One product never gets two discounts.** A product without a wholesale price gets one WoodMart Dynamic Discount, on that product only. A product with one gets its steps from B2BKing, for everybody and for the group, and no WoodMart rule: WoodMart gives its discount to everybody and would take it off the wholesale price again. A shop without B2BKing (FLAIROC's) uses WoodMart alone, in percent, and its wholesale prices stay in ERPNext.
 
+## Sales Orders by hand in another currency
+
+Write an order in the price list's own currency. FLAIROC's list is in dollars: in a cedi Sales Order that a person writes from it, ERPNext gives the full price at every quantity and still names the Pricing Rule on the line (tried by FLAIROC's set-up on 27 December 2026). An order from a shop is not touched by this, because it takes the price the customer paid.
+
 ## What was tried
 
 27 December 2026, on the practice system (ERPNext 16, WooCommerce 11.4): both ways of reading, making, reading again (nothing is made twice), a changed sheet, taking it back; 38 prices asked of ERPNext, each the sheet's. `test_price_sheet.py` holds the rules of the sheet, `try_at_the_shop.php` what is written at the shop and taken back.
