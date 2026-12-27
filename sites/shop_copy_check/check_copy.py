@@ -867,6 +867,9 @@ def inside(copy, args, report):
             report.not_run("C8", "The copy's newest order and product were not read, so its next order number is not known.")
         elif reached > args.above:
             report.fine("C8", f"A new order gets a number above {args.above}: the copy's rows are already numbered up to at least {reached}.")
+        elif orders == 0:
+            report.look("C8", f"The copy holds no order, and its newest product is numbered {reached}, so its next order number can't be told from here. "
+                        f"A person reads the number of the first new order before ERPNext reads any: it has to be above {args.above}.")  # fmt: skip
         else:
             report.wrong("C8", f"A new order could get a number at or below {args.above}, which ERPNext already holds for another order: "
                          f"the newest order and product seen are numbered {reached}.")  # fmt: skip

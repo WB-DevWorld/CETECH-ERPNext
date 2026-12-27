@@ -78,7 +78,7 @@ With `--called` neither shop is asked anything and no key is asked for. The file
 | C5 | How many of WooCommerce's e-mails are switched on, and the names of the must-use plugins. Always LOOK: see below |
 | C6 | Delivery choices at the checkout that are not WooCommerce's own, for their makers to answer for |
 | C7 | How many orders and accounts the copy holds, how many orders were placed since `--copied-at`, and how many orders are still open. Always LOOK: the report to the owner carries it |
-| C8 | With `--above`: a new order gets a number above the ones ERPNext already holds |
+| C8 | With `--above`: a new order gets a number above the ones ERPNext already holds. LOOK when the copy holds no order, because its next number can't be read then |
 | D1 | With `--called`: how many calls the browser made on the walk, and how many of them to the copy itself |
 | D2 | None of them went to the live shop, directly or through a picture service that fetches the live shop's files |
 | D3 | None of them went to the usual counters and advertisers. A practice order would be counted there as a real sale |
