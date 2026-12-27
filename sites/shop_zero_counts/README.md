@@ -7,6 +7,7 @@ WooCommerce refuses a product in the basket when its stock is counted and the co
 | Word | What it does |
 |---|---|
 | `look` | Lists them: number, SKU, name. Changes nothing. Also what `wc/store/v1/products` shows any visitor as `low_stock_remaining` 0 beside `is_in_stock` true. |
+| `first [how many] [list]` | What staff count first: products that are sold out, in whole or in part, the ones that sold most at the top; 30 when no number is said. A list made elsewhere (the most visited products, say), one product number, SKU or address on a line, goes before them. Changes nothing. |
 | `soldout <file> [how many]` | Shows them as sold out, which is what WooCommerce would say of them. Typing a count above 0 on a product opens it again. |
 | `uncount <file> [how many]` | Sells them without a count. Somebody may then order what is not there, so the owner decides this, never the program. |
 | `reopen <file> [how many]` | Puts right the products that say out of stock although one of their choices can be bought (below). |
@@ -34,12 +35,13 @@ A product with colours or sizes can have a count of its own (the tick **Manage s
 2. The practice or staging copy first: `look`, then the word with `5` at the end, look at the five products as a visitor, then all.
 3. The same on the real shop. Then empty its page cache and look at three of the products as a visitor.
 4. Keep the file with the way back outside the folder the web server shows.
+5. `first`, for the staff who count: a product shown as sold out sells nothing until somebody types what is on the shelf. On a copy of the shop it gives the same answer and asks nothing of the shop itself, because the copy holds each product's sales total.
 
 Each product is saved the way WooCommerce does it, so that its lists and filters follow; count on several minutes for two thousand. A plugin that writes to customers when something is in stock again could do so after an `undo`: switch such messages off first.
 
 ## Tried
 
-`try.php` makes products of every kind above on a practice shop, spoils them, walks every word and its way back, sells one size as WooCommerce books a sale, and removes the products again. Nineteen lines have to say ok (27 December 2026, WooCommerce 11.4). On a copy of a real shop 2,066 products were sold out in 3 minutes 20 seconds with the version before this one, which left the products with choices to a person.
+`try.php` makes products of every kind above on a practice shop, spoils them, walks every word and its way back, sells one size as WooCommerce books a sale, and removes the products again. Twenty-two lines have to say ok (27 December 2026, WooCommerce 11.4). On a copy of a real shop 2,066 products were sold out in 3 minutes 20 seconds with the version before this one, which left the products with choices to a person.
 
 ```bash
 docker cp sites/shop_zero_counts woo-shop:/tmp/zero
