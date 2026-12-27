@@ -222,6 +222,28 @@ Each is the owner's test, shortened. The roles change as the work moves: a wareh
 
 Direct links are tested apart from the walk, as the owner asks: a link is typed for G only.
 
+### The orders of a WooCommerce shop
+
+For a site whose store app has [Bridge 207](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/207), which is newer than 0.37.3. Every line was walked on the practice shop ([`sites/woo_journeys`](../../sites/woo_journeys/README.md)); on staging none has been. The orders are test orders on the staging shop, named as such; nothing here is done at a shop that sells.
+
+Before the walk, `bench migrate`, and on the shop's Store Connection two boxes a System Manager fills in: **Item Codes Are This Shop's Product Numbers, up to**, and **Estimated Cost: Selling Price Divided By** with the number the owner decided. That number stays out of every repository.
+
+Each goal is given to the person named, who begins on their own first page.
+
+| Make this first | Who, and the goal | Evidence that it passed |
+|---|---|---|
+| A paid order of a product that is switched off in ERPNext, one of a product that ERPNext does not have, and one whose shop number and code lead to two products | A manager: get each order started | The order's page names the product and what is wrong. **Switch it on in ERPNext**, **Add it to ERPNext** and **It is ...** each end with the draft Sales Order. A second order of the last product needs nobody |
+| The same as sales staff, without the rights | Sales staff: say who can go on | They read who decides, and no press ends in a refusal |
+| A paid order for goods that stand on the shelf but not in the books | The storekeeper: send it out | **They are there: count them** books ERPNext's own Stock Reconciliation once, with the cost as an estimate where one was offered, and leads on to the Delivery Note |
+| A paid order for goods that stand nowhere | The storekeeper, then a buyer, then the storekeeper: get it to the customer | **They are not there: ask for them** makes one Material Request that names the order. The order says how far its goods are at every step, and the receipt leads back to it. The goods are bought once |
+| A paid order for more than the store has, of which another store of the company has all, and one of which it has a part | The storekeeper: get it to the customer | **Have them brought from ...** comes first and asks for no purchase of those pieces. What is missing after that is asked for on the same card. Both stores' stock is right afterwards |
+| Three paid orders for one product, of which the store has enough for the first and the second together, or for the third alone | The storekeeper: pack what can be packed | The two older ones say that they can be packed. The third says that other orders come first, names them, and **Ask for more** asks for exactly what it lacks. Packed all the same, it takes its pieces, and an older one that no longer gets enough reads the same |
+| Cancel one of these orders at the shop while its goods are on their way | The storekeeper and the buyer: look at the first page | Both read that nobody waits for these goods any more, and neither is told to bring or buy them. The move or the request ends in one press |
+| An order from another country | The storekeeper: pack it | The country is named on the list, on the order's page and over the forms, and the printed address has the country and the phone (run `erpnext/companies/addresses_abroad.py` first) |
+| An order paid by Mobile Money that nobody has confirmed | A manager: start it | The page says that it waits for its money and opens the order in the shop. Nothing can be packed before. Confirmed there, it has one draft Sales Order and, once that is submitted, one draft payment |
+| An order of which a part was refunded at the shop and taken off its Sales Order before the payment was booked | Accounts: book the money | **Fit the payment to the Sales Order**, then **Write down the money that went back**. What came in, what went back and what is still owed add up |
+| A paid order that the shop later calls Failed | Sales staff and the storekeeper: is it sent? | It has left the packing list, and its page asks a person to check the payment first |
+
 ## 5. What to write down
 
 For every goal, at both widths, with the same task and role before and after the deploy:
