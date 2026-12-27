@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 22:00 Ghana time (UTC).** Other teams' repositories last read: 21:54.
+**Last update: 27 Dec 2026, 22:24 Ghana time (UTC).** Other teams' repositories last read: 22:24.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 27 Dec, 22:00 |
+| Work | State, 27 Dec, 22:24 |
 |---|---|
 | Opening of the shops | **The two WooCommerce shops, CETECH Ghana and FLAIROC: target Monday 28 December, 11:00** (the owner, 27 Dec, 18:38); plan and split on [issue 265](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/265). Not ready yet; one line per shop comes by Monday 08:00. Matlao and the new CETECH shop are not part of it; their date is not set |
 | The version for production: PIM 0.43.0, Bridge 0.37.3 | Released; the image's full run on 27 Dec was green. It is 0.37.0 with the repairs a first sale needs, and stands on staging since 27 Dec, 21:20. The update of our live system is planned for Monday 28 December, 06:00, with only what a first sale needs. The update with this version was rehearsed on a copy of production; the till's own screen is still to be tried |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **27 Dec, 22:24.** Card payment on the CETECH staging shop: two test-card orders reached our staging ERPNext, each with one draft order and one draft payment, and Paystack's message was accepted both times. An order paid by the message alone is still to be tried. The live CETECH shop is with the Delivery Engine team, which measures until about 22:45 and then installs. Monday's turns on that shop are proposed on AccessLobby issue 413: AccessLobby's sign-in, one small file of ours, Paystack with the owner, our order reading from about 08:00, one shared trial order by 09:50, the verdict at 10:30. It opens in cedis only.
 - **27 Dec, 22:00.** Live CETECH shop: our two changes are finished since 22:00, with a closing backup that was checked. Pictures and their addresses are corrected, and products counted at 0 show as sold out. No price, order or stock number was changed. The shop now belongs to the Delivery Engine team until its "done". Our live servers reach the shop's order address.
 - **27 Dec, 21:54.** Live CETECH shop: our pictures and addresses are done, and sold-out marks go on in small steps until about 22:10; the Delivery Engine follows. The first test-card order on the staging shop was paid at 21:43 and is being followed into our staging ERPNext; whether Paystack's own message was accepted is still to be confirmed.
 - **27 Dec, 21:24.** Our staging ERPNext runs the version for Monday (PIM 0.43.0 with Bridge 0.37.3) since 21:20 and is healthy. Tonight on the live CETECH shop (UTC): AccessLobby until 21:35, our two changes from 21:40 to 22:15, then the Delivery Engine's install until about 00:45. FLAIROC: the live shop is emptied and set up with samples (AccessLobby, 21:06), closed to customers. Asked of AccessLobby: that Paystack's messages reach the CETECH staging shop, so that card payment can be tested before Monday.
