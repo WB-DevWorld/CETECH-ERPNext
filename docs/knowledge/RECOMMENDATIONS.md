@@ -43,6 +43,8 @@ In order of value for the effort. "Who" says who can take the step. Nothing here
 | R-25 | See that a failing night job tells a person: the backup, its copy elsewhere, the rounds to the shops. Try it once by making one fail on staging | L-83: a night job failed and nobody was told | An agent, with the owner for where the note goes | Open |
 | R-26 | After each deploy, let the update script read that the image's build mark differs from the one before, and say so | L-80, K-34 | An agent, after the launch | Open |
 | R-27 | List the ways in for orders, payments and stock (message, timed reading, by hand) and give each rule that depends on the seller, the company or the price a test through every one | L-87, [Bridge issue 143](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/143) | An agent | Open |
+| R-28 | Rehearse an update whose `migrate` fails half way, on the copy: what still runs, how long, and the way back. Write what was seen into the [recovery page](../operations/BACKUP_AND_RECOVERY.md) | AccessLobby 93, Tool Tracker L-046 and DonLoft 38 each believed the old version would keep running, and it did not | An agent, before the update after the launch | Open |
+| R-29 | Give every job of our workflows a time limit. Without one a job that hangs holds its place for hours | DonLoft 55: almost four hours. Read in ours on 27 Dec: the merge, release and quality jobs and some of the test jobs have none | An agent; `auto-merge.yml` and `validate.yml` need the owner's yes by name | Open |
 
 ## If you build something similar
 

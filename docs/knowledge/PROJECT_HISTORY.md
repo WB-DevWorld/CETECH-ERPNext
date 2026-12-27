@@ -307,3 +307,21 @@ HISTORICAL: from the project's private notes.
 - **Why:** the Bridge tells the WooCommerce shop's Delivery Engine how a delivery goes; it had only been tried against that team's own copy.
 - **How:** one delivery order walked on staging from Delivery Note to delivered, every message accepted at the first try; a collection order was left alone, as agreed.
 - **Left:** a rider's trip, a part delivery and the hand-over of a collection are not tried. Found on the way: L-82, K-33, K-35.
+
+### H-42. The guided path carried to its end (26 to 27 Dec)
+
+- **Why:** H-40 stopped at the product. The owner's brief goes from a customer's request to support after the sale.
+- **How:** in one night and a day, each piece walked as the person who does it: a product new to us, suppliers' prices, buying at the market, suppliers' bills, goods with serial numbers and expiry dates, damaged and late goods, returns at the till, our own riders, refunds, customers' invoices. The owner's tests A to G run as scripts, 135 of 135 on the pair released for the launch ([suite 255](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/255)).
+- **Left:** an unaided trial by real staff. What was built after Bridge 0.37.0 waits for the version after the launch. L-95 to L-104.
+
+### H-43. The versions for the launch (27 Dec)
+
+- **Why:** each round of walks found faults a first sale would meet.
+- **How:** PIM 0.39.0 to 0.43.0 and Bridge 0.33.0 to 0.37.2 in a day and a half. From Bridge 0.37.0 on, only repairs that a first sale needs, cut from the tag while main goes on ([Bridge 196](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/196)). Staging runs PIM 0.43.0 with Bridge 0.37.2 ([suite 261](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/261)), and the update was rehearsed twice on a copy.
+- **Left:** production is updated on the owner's word. L-112.
+
+### H-44. Getting ready to sell through WooCommerce (26 to 27 Dec)
+
+- **Why:** the owner wants ERPNext, both apps, WooCommerce and the Delivery Engine selling together as soon as it is safe.
+- **How:** WooCommerce journeys with the real payment plugin on a practice shop, a read-only check of a fresh copy of a shop, a daily check for staff that begins with the money, and a check that each product would find its Item before the first order is read ([suite 241](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/241), [suite 246](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/246), [suite 266](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/266)). A collection order was walked with the Delivery Engine on staging and passed.
+- **Left:** each shop starts on the owner's word, with a backup first. L-107 to L-111.
