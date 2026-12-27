@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 10:32 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 27 Dec 2026, 10:41 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 10:41.** Staging: 1,239 product pictures moved from the old address to ERPNext's own files, all read back right; 32 product pages passed their dry run and are being loaded for review. Production unchanged.
 - **27 Dec, 10:32.** Staging: 217 of the first 50 products' 221 items hold 60 pieces and 219 weigh 1 kg (read back); the test product for the 16:00 UTC walk is made and approved, its stock is being received. Other teams' repositories read. Production unchanged.
 - **27 Dec, 10:19.** VERIFIED: staging runs PIM 0.43.0 with Bridge 0.37.0 since 10:18 UTC: every container on the new image, migration finished, site answers, no errors logged, settings unchanged. Loading the first 50 products' stock and weights on staging has begun. Production unchanged.
 - **27 Dec, 10:19.** Pull request 256 merged at 10:15 UTC: staging is being updated to PIM 0.43.0 with Bridge 0.37.0; checks of the running site follow before anything is loaded. Production unchanged.
