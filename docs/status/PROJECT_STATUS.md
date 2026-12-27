@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 20:54 Ghana time (UTC).** Other teams' repositories last read: 20:53.
+**Last update: 27 Dec 2026, 21:24 Ghana time (UTC).** Other teams' repositories last read: 21:24.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 27 Dec, 20:54 |
+| Work | State, 27 Dec, 21:24 |
 |---|---|
 | Opening of the shops | **The two WooCommerce shops, CETECH Ghana and FLAIROC: target Monday 28 December, 11:00** (the owner, 27 Dec, 18:38); plan and split on [issue 265](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/265). Not ready yet; one line per shop comes by Monday 08:00. Matlao and the new CETECH shop are not part of it; their date is not set |
 | The candidate for production: PIM 0.43.0, Bridge 0.37.2 | Released; the image passed its full run on 27 Dec (3,891 tests, none failed). It is 0.37.0 with three repairs. It stands on staging since 27 Dec, 16:18. The update of our live system is planned for Monday 28 December, 06:00, with only what a first sale needs, if tonight's walks find nothing that stops it. It will be Bridge 0.37.3, once its tests are green and it has stood on staging. From now on only repairs that a first sale needs go in. Rehearsed on a copy of production on 27 Dec, all 16 setup steps; the till's own screen is still to be tried |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **27 Dec, 21:24.** Our staging ERPNext runs the version for Monday (PIM 0.43.0 with Bridge 0.37.3) since 21:20 and is healthy. Tonight on the live CETECH shop (UTC): AccessLobby until 21:35, our two changes from 21:40 to 22:15, then the Delivery Engine's install until about 00:45. FLAIROC: the live shop is emptied and set up with samples (AccessLobby, 21:06), closed to customers. Asked of AccessLobby: that Paystack's messages reach the CETECH staging shop, so that card payment can be tested before Monday.
 - **27 Dec, 20:54.** The live CETECH shop is free for AccessLobby and the Delivery Engine team since 20:57. Our two changes there wait for one more word of the owner and follow the Delivery Engine's install, tonight or on Monday between 05:00 and 05:45; nothing of ours is changed there yet. FLAIROC: our set-up program passed on the copy, and AccessLobby has started on the live shop with the owner's yes (20:36).
 - **27 Dec, 20:23.** The first Mobile Money order on the staging shop was read into ERPNext at 19:59 as it should be: it waits for its money, and no draft order is made. Our two changes for the live CETECH shop passed on the staging shop; the Delivery Engine team lets us go before it tonight, as soon as AccessLobby writes that the shop is free. Its backup is proven (20:14). The image with Bridge 0.37.3 is built and in its tests; our staging gets it at about 21:20 instead of 22:45.
 - **27 Dec, 19:54.** Mobile Money 0.1.3 is on the staging shop; its first order waits On hold, as it should. The staging shop is ours for 45 minutes since 19:54, to read that order and to try our two changes for the live shop. FLAIROC: its backup is restored and tried and its copy is ready (AccessLobby, 19:44). The aim there for Monday is "set up and tested, waiting for real products".
