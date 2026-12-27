@@ -11,4 +11,4 @@ It asks one page at a time with a pause of 1.5 seconds and only reads. It leaves
 
 It runs on a live shop only with the owner's yes and while no other team works there. If the shop's page store fills itself (WP Rocket's "Activate preloading"), that is enough: look first whether it does.
 
-Tests: `python3 -m pytest sites/shop_warm`.
+Tests: `python3 -m unittest sites/shop_warm/test_fill_page_store.py`.
