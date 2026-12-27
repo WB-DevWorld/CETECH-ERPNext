@@ -1982,6 +1982,7 @@ def thirty_and_thirty_one_pieces():
                     seen = (sale.docstatus, flt(sale.items[0].qty), flt(sale.grand_total))
                     check(seen == (0, 31, 297.6), "the trade buyer orders 31 pairs: the draft Sales Order says 297.60 too, tax included", seen)
                     medusa.staff(f"orders/{order['id']}/cancel", "POST")
+                    read_orders()  # its draft lets go of the 31 pairs, or the next journey counts them wrong
     finally:
         frappe.db.rollback()
         frappe.set_user("Administrator")
@@ -1991,6 +1992,7 @@ def thirty_and_thirty_one_pieces():
         frappe.clear_cache(doctype="Pricing Rule")
         keep()
         send_products()
+        send_stock()
 
 
 def till_price(customer, code, pieces):
