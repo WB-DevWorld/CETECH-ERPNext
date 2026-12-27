@@ -77,10 +77,11 @@ def order(number):
 def own_product(sku, name, price, pieces):
     """A product the shop's own staff made long ago, as the live shop's are: its SKU is the ERPNext Item's code.
 
-    The PIM has never heard of it. Returns its number."""
+    The PIM has never heard of it. Returns its number. Its pieces are counted afresh each time: the walks buy
+    one at every run, and a shop with none left refuses the basket."""
     found = by_sku(sku)
     if found:
-        return found["id"]
+        return api("PUT", f"products/{found['id']}", {"stock_quantity": pieces})["id"]
     body = {"name": name, "sku": sku, "regular_price": str(price), "manage_stock": True, "stock_quantity": pieces, "status": "publish"}
     return api("POST", "products", body)["id"]
 
