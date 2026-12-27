@@ -1080,6 +1080,15 @@ def a_payment_through_paystacks_own_plugin():
     keep()
     check(store_order(tabs).intake_state == "Made" and len(drafts_for(tabs)) == 1, "Set right at the shop and checked by a person, the order goes on with the same draft", store_order(tabs).problem)
 
+    if shop.one_payment_at_a_time():
+        before, same_second = shop.product(number)["stock_quantity"], buy([(number, 1)], method="paystack")
+        answers = shop.both_at_once(shop.payment_opened(same_second))
+        held, notes = shop.order(same_second), shop.notes(same_second)
+        paid_notes = sum("Payment via Paystack successful" in note for note in notes)
+        check(answers == (200, 302) and held["status"] == "processing" and before - shop.product(number)["stock_quantity"] == 1 and paid_notes == 1, "Paystack's message and the customer's return in the same second: with the shop helper one piece leaves the stock, and the payment is noted once", f"{answers}, {held['status']}, stock {before} to {shop.product(number)['stock_quantity']}, noted {paid_notes} times")
+    else:
+        print("  --    The shop helper cetech-one-payment-at-a-time.php is not on this practice shop: the same second not walked", flush=True)
+
     stranger = shop.paystack_tells("cart_01PRACTICE_of_another_shop")
     check(stranger == 200, "A message about a payment of another shop on the same Paystack account is taken and changes nothing", stranger)
 

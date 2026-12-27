@@ -81,14 +81,41 @@ add_filter( 'pre_http_request', function ( $answer, $args, $url ) {
 		update_option( 'practice_paystack', $held, false );
 		return practice_paystack_says( 200, array( 'reference' => $name, 'authorization_url' => 'https://paystack.practice.invalid/' . $name ) );
 	}
+	if ( 'charge' === $path ) { // sites/paystack_try: taken from a phone, with nobody at a browser
+		$asked = json_decode( $args['body'], true );
+		$name  = $asked['reference'];
+		$held[ $name ] = array(
+			'reference' => $name,
+			'status'    => 'success',
+			'amount'    => (int) $asked['amount'],
+			'currency'  => $asked['currency'],
+			'domain'    => 'test',
+		);
+		update_option( 'practice_paystack', $held, false );
+		return practice_paystack_says( 200, array( 'reference' => $name, 'status' => 'pay_offline', 'display_text' => 'Please approve it on the phone.' ), 'Charge attempted' );
+	}
 	$name = rawurldecode( substr( $path, strlen( 'transaction/verify/' ) ) );
 	if ( 0 === strpos( $path, 'transaction/verify/' ) && isset( $held[ $name ] ) ) {
+		// The customer's return and Paystack's message in the same second: both get their answer at the same moment.
+		$wait = (float) get_option( 'practice_paystack_together', 0 ) - microtime( true );
+		if ( $wait > 0 ) {
+			usleep( (int) ( min( 5, $wait ) * 1000000 ) );
+		}
 		return practice_paystack_says( 200, $held[ $name ] );
 	}
 	return practice_paystack_says( 400, null, 'Transaction reference not found.' );
 }, 10, 3 );
 // What a journey says happened at Paystack: the customer paid, paid less, or was refused.
 add_action( 'rest_api_init', function () {
+	register_rest_route( 'wc-practice/v1', '/paystack', array(
+		'methods'             => 'GET',
+		'permission_callback' => function () {
+			return current_user_can( 'manage_woocommerce' );
+		},
+		'callback'            => function () {
+			return array( 'one_at_a_time' => function_exists( 'cetech_one_payment_at_a_time' ) );
+		},
+	) );
 	register_rest_route( 'wc-practice/v1', '/paystack', array(
 		'methods'             => 'POST',
 		'permission_callback' => function () {
@@ -106,6 +133,9 @@ add_action( 'rest_api_init', function () {
 				}
 			}
 			update_option( 'practice_paystack', $held, false );
+			if ( $request['together'] ) {
+				update_option( 'practice_paystack_together', microtime( true ) + min( 5, (float) $request['together'] ), false );
+			}
 			return $held[ $name ];
 		},
 	) );
