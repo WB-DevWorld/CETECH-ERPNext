@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 00:32 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 27 Dec 2026, 00:49 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 00:49.** PIM 0.40.0 is released (tagged from main after its full tests passed). Bridge 0.34.0 is still in its full tests; the image with both is built right after it. Staging still runs PIM 0.39.1 and Bridge 0.33.0, production is unchanged.
 - **27 Dec, 00:32.** Releases PIM 0.40.0 and Bridge 0.34.0: quick checks green, full tests running. Read: the Delivery Engine team has the order for today's pickup walk ready (14:00 UTC); it still works on the staging shop, so we touch nothing there. The other teams ask nothing new of us before the launch.
 - **27 Dec, 00:22.** Bridge pull request 173 merged after its full tests passed (till sales left out, unpaid orders on hold wait). The release Bridge 0.34.0 (165, 169 to 173) is open, beside PIM 0.40.0; once both are tested, one image is built from them.
 - **27 Dec, 00:16.** PIM pull request 145 merged after its full tests passed: a product that was sent back opens where it is wrong. The release PIM 0.40.0 (pull requests 143, 144, 145) is open. Bridge pull request 173 still in its full tests.
