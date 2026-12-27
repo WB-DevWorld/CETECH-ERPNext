@@ -9,7 +9,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Place | PIM | Bridge | State |
 |---|---|---|---|
 | Production | 0.30.0 | 0.23.0 | Since 24 Dec, 10:44. All checks passed, every new function off. The first hourly round to Medusa ran at 11:00 without an error. Not proved there yet: sending a product to Medusa, an order, a till sale |
-| Staging | 0.43.0 | 0.37.2 | Since 27 Dec, 16:18 (Bridge 0.37.0 ran there from 10:18). Read by the launch thread: the update is complete, all containers run the new image, the site answers, no new errors, no setting changed |
+| Staging | 0.43.0 | 0.37.3 | Since 27 Dec, 21:20. The launch thread's report: deployed and healthy, the image's full run is green. This is the version for Monday |
 
 ## In progress
 
@@ -18,7 +18,7 @@ The version for the one production update before the opening is released. **Our 
 | Work | State, 27 Dec, 21:24 |
 |---|---|
 | Opening of the shops | **The two WooCommerce shops, CETECH Ghana and FLAIROC: target Monday 28 December, 11:00** (the owner, 27 Dec, 18:38); plan and split on [issue 265](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/265). Not ready yet; one line per shop comes by Monday 08:00. Matlao and the new CETECH shop are not part of it; their date is not set |
-| The candidate for production: PIM 0.43.0, Bridge 0.37.2 | Released; the image passed its full run on 27 Dec (3,891 tests, none failed). It is 0.37.0 with three repairs. It stands on staging since 27 Dec, 16:18. The update of our live system is planned for Monday 28 December, 06:00, with only what a first sale needs, if tonight's walks find nothing that stops it. It will be Bridge 0.37.3, once its tests are green and it has stood on staging. From now on only repairs that a first sale needs go in. Rehearsed on a copy of production on 27 Dec, all 16 setup steps; the till's own screen is still to be tried |
+| The version for production: PIM 0.43.0, Bridge 0.37.3 | Released; the image's full run on 27 Dec was green. It is 0.37.0 with the repairs a first sale needs, and stands on staging since 27 Dec, 21:20. The update of our live system is planned for Monday 28 December, 06:00, with only what a first sale needs. The update with this version was rehearsed on a copy of production; the till's own screen is still to be tried |
 | Trade prices for business customers | A read-only preview ([Bridge PR 122](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/122)), merged. The staging trial waits for Medusa: 29 December at the earliest ([its issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64)) |
 | Picture store: smaller pictures, the mark "made with AI", pictures of past orders | [Bridge PR 118](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/118), merged for the next version |
 | Private papers and size guides | [PIM PR 111](https://github.com/WB-DevWorld/cetech_pim/pull/111), merged for the next version |
