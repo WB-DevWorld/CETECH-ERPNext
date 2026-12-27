@@ -39,7 +39,7 @@ One person may hold several roles on staging. The role named is the least a logi
 | 5 | Stock or purchase user | ERPNext, Material Request | Purpose Purchase, the new Item, 40, for the Stores of the shop's business. Submit |
 | 6 | Purchase user | Purchase Order, made from the Material Request | Supplier **Cycle test supplier** (make it if it is not there), 40 at 35.00. Submit |
 | 7 | Stock user | Purchase Receipt, made from the Purchase Order | 40 into **Goods Received, To Check**. Submit |
-| 8 | Stock user | Stock Entry, Material Transfer | 40 from Goods Received, To Check to the Stores of the shop's business. Submit |
+| 8 | Stock user | Stock Entry, Material Transfer | 40 from Goods Received, To Check to the Stores of the shop's business. Submit. With a store app after 0.34.0 the box on the Purchase Receipt opens it filled in: **Put them on the shelf**, **Save what you checked**, **Put them on the shelf** |
 | 9 | Whoever keeps prices | Item Price | The Item, the shop's price list, **60.00** |
 | 10 | PIM Editor | **Where it is sold** | Tick the shop's surface and no other (on the page in steps: Step 3, **Prepare** the CETECH web shop, then its market and language). Matlao's line stays unticked |
 | 11 | PIM Editor | The product's page | **Send for review**, on Review and publish (on the older page: **Send for checking**) |
