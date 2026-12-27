@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 04:23 Ghana time (UTC).** Other teams' repositories last read: 04:23.
+**Last update: 27 Dec 2026, 04:54 Ghana time (UTC).** Other teams' repositories last read: 04:54.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 27 Dec, 04:23 |
+| Work | State, 27 Dec, 04:54 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
 | The opening version: PIM 0.38.0, Bridge 0.32.0 | Released 26 Dec, after the owner decided that the shops open with our latest version. Rehearsed clean on a copy of production. Ran on staging 26 Dec, 15:24 to 23:00; not on production. A newer pair, PIM 0.39.1 with Bridge 0.33.0, is on staging now |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **27 Dec, 04:54.** The image with PIM 0.41.0 and Bridge 0.35.0 passed all 3,785 tests, but its page check was just over our own size limit, so it is not used. The repair and three more pieces are in their tests; PIM 0.42.0 with Bridge 0.36.0 takes its place on staging. Our turn on the shared server this morning falls away, and the other teams know.
 - **27 Dec, 04:23.** The shared staging server is free, with 15 GB on the main disk at 03:58 UTC (Tool Tracker's reading). Our image with PIM 0.41.0 and Bridge 0.35.0 is still in its full tests. Bridge pull request 180 (a product that is new to us is added once, and the customer's request goes on by itself) is merged, for the release after 0.35.0.
 - **27 Dec, 03:54.** Bridge 0.35.0 is released. The image with PIM 0.41.0 and Bridge 0.35.0 is built and in its full tests; if they are clean it goes on staging at about 05:15 UTC at the earliest, before today's pickup walk at 14:00 UTC. PIM pull request 149 (a product that customers asked for is added from My Work) is merged, for the release after that.
 - **27 Dec, 03:28.** Bridge pull request 178 (a scanned pack stays a pack at the till, received goods are led to the shelf) is merged, and the release Bridge 0.35.0 is in its tests. AccessLobby's account switch is on staging and works with the CETECH shop, as both teams write.
