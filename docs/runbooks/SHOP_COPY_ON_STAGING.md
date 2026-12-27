@@ -15,7 +15,7 @@ ERPNext's own steps at the switch (the connection, the owner's new key, the day 
 1. **The live shop is only read, and only as a visitor.** The program asks it five things, five seconds apart, and nothing more once an answer takes longer than ten seconds. No key goes there. When the live shop is slow or its owner says to wait, nothing is asked of it: the checks of part B then wait, the others do not need it.
 2. **Results stay private.** What runs on either shop, how the copy differs from the live shop and every number this check reads go to the owner in the project. On GitHub "the numbers match" or "two lines differ, sent privately" is enough.
 3. **No screenshot and no copy of the copy's order list or customer list.** A result names test orders by their number and says nothing of any other order.
-4. **One key.** The owner makes it on the copy and types it himself. It is used for the copy and nowhere else, and no other key is used for anything.
+4. **Only keys made on the copy.** The owner makes them and is the only one who types them: one for ERPNext and, where no copy of its secret was kept, one for this check with permission Read, which the owner revokes when the check is done. They are used for the copy and nowhere else, and no other key is used for anything.
 5. **The check changes nothing.** Its one write is the test order of point 5, on the copy, after point 4 is fine.
 6. **A NOT RUN is not a pass.** Each one is either run later or named in the report as not checked.
 
@@ -48,7 +48,7 @@ ERPNext's own steps at the switch (the connection, the owner's new key, the day 
 |---|---|---|
 | Its own address | A1, A2, C1 | Fine |
 | Its own database and login, its own security keys | The copy's maker's word, with how. It cannot be seen from outside | Stated |
-| Its own key | The owner reads the key list at the copy: it holds the one key he made | One key, made on the copy |
+| Its own key | The owner reads the key list at the copy: it holds the keys made there by the owner and no other | After the check one key is left, made on the copy |
 | Out of search engines, and closed to strangers and robots | A3, and a sign-in or an allow-list in front of the copy | A3 fine, with a sign-in or an allow-list in front |
 | Its own integrations | As under point 1: disconnected or on test accounts. A4: its pages report visitors to nobody. On a copy closed to visitors A4 reads only the closed page, and D3 and D4 answer instead, from the walk of point 5 | A4 or D3 fine, and each host of D4 explained |
 
@@ -89,7 +89,7 @@ Right when each step can be done, nothing reached a real person, D2 and D3 are f
 
 ### 7. The report to the owner
 
-The staging address. What was copied, with the counts that agree. What was checked and how, with each NOT RUN named. What differs from the live shop on purpose. What needs his attention. And, in plain words, what the copy holds and who can reach it.
+The staging address. What was copied, with the counts that agree. What was checked and how, with each NOT RUN named. What differs from the live shop on purpose. What needs attention. And, in plain words, what the copy holds and who can reach it.
 
 ## Running the program
 
@@ -101,7 +101,7 @@ python sites/shop_copy_check/check_copy.py --copy https://<the copy> --live http
 # The program asks for them at a prompt and reads the pages as a person who was let in
 python sites/shop_copy_check/check_copy.py --copy https://<the copy> --live https://<the live shop> --no-key --let-in
 
-# with the owner's key, typed by him at the prompt
+# with the owner's key, typed by the owner at the prompt
 python sites/shop_copy_check/check_copy.py --copy https://<the copy> --live https://<the live shop> \
     --copied-at <when the live shop was read> --erpnext https://<staging ERPNext> --above <highest order number ERPNext holds> \
     --facts <a private folder>

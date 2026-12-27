@@ -5,7 +5,7 @@
 #
 #   start.sh <folder of cetech_pim> <folder of cetech_commerce_bridge> <folder with the downloaded plugin zips>
 #
-# The third folder holds woocommerce.zip and wp-cli.phar (and, when wanted, acf.zip, rankmath.zip, storefront.zip),
+# The third folder holds woocommerce.zip and wp-cli.phar (and, when wanted, acf.zip, rankmath.zip, storefront.zip, paystack.zip),
 # fetched beforehand: the plugins from downloads.wordpress.org, WP-CLI from its releases on GitHub. Needs Docker and about 10 GB of disk.
 set -euo pipefail
 
@@ -116,7 +116,7 @@ for _ in $(seq 1 60); do docker exec woo-shop test -f /var/www/html/wp-includes/
   docker exec woo-shop sh -c "mkdir -p /var/www/html/wp-content/mu-plugins && cp /practice-only.php /var/www/html/wp-content/mu-plugins/ && chown -R www-data:www-data /var/www/html/wp-content/mu-plugins"
   wp rewrite structure '/%postname%/' --hard
   wp plugin install /zips/woocommerce.zip --activate
-  for extra in acf rankmath; do [ -f "$ZIPS/$extra.zip" ] && wp plugin install "/zips/$extra.zip" --activate; done
+  for extra in acf rankmath paystack; do [ -f "$ZIPS/$extra.zip" ] && wp plugin install "/zips/$extra.zip" --activate; done
   [ -f "$ZIPS/storefront.zip" ] && wp theme install /zips/storefront.zip --activate
   wp option update woocommerce_currency GHS
   wp option update woocommerce_default_country GH:AA
