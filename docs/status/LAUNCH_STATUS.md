@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 16:19.** The rehearsal of the production update with PIM 0.43.0 and Bridge 0.37.2 begins, on a copy only. Production unchanged.
 - **27 Dec, 16:19.** VERIFIED: staging runs PIM 0.43.0 with Bridge 0.37.2 since 16:18 UTC: every container on the new image, migration complete, site answers, no new errors, settings unchanged. Production unchanged.
 - **27 Dec, 16:14.** Pull request 261 merged at 16:14 UTC: staging is being updated to PIM 0.43.0 with Bridge 0.37.2; checks follow. Production unchanged.
 - **27 Dec, 16:02.** Other teams' repositories read; no team objects to staging's update at 16:15 UTC so far. Production unchanged.
