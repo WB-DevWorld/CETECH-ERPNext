@@ -1010,6 +1010,32 @@ def a_payment_through_paystacks_own_plugin():
     kept = store_order(declined)
     check(shop.order(declined)["status"] == "failed" and kept.intake_state == "Waiting" and not kept.sales_order, "A declined card: the shop says failed, ERPNext makes nothing", kept.problem)
 
+    refused = shop.payment_opened(declined)
+    shop.at_paystack(refused, status="success")  # the same payment page, a second card
+    shop.paystack_tells(refused)
+    read_orders()
+    held, kept = shop.order(declined), store_order(declined)
+    check(held["status"] == "processing" and held["transaction_id"] == refused and kept.intake_state == "Made" and len(drafts_for(declined)) == 1, "Declined first and paid with another card on the same Paystack page: the order is paid, with one draft", f"{held['status']}, {kept.intake_state}, {kept.problem}")
+
+    twice = buy([(number, 1)], method="paystack")
+    first = shop.payment_opened(twice)
+    shop.at_paystack(first, status="failed")
+    shop.customer_comes_back(first)
+    time.sleep(1.1)  # the plugin names a payment by the order and the second
+    went, _where = shop.pay_again(twice)
+    second = shop.payment_opened(twice)
+    check(went == 302 and second and second != first, "After a declined card the customer opens the order's own pay page: a second payment with a reference of its own", f"{went}, {second != first}")
+    shop.at_paystack(first, status="success")  # the first page was still open in another tab, and they paid there
+    shop.paystack_tells(first)
+    read_orders()
+    held, kept = shop.order(twice), store_order(twice)
+    check(held["status"] == "processing" and held["transaction_id"] == first and kept.intake_state == "Made" and first in said_on(sales_order_of(twice).name), "Paid on the first page after all, while the second was open: the shop takes it, and the draft names the payment that was made", f"{held['status']}, {held['transaction_id'] == first}, {kept.problem}")
+    shop.at_paystack(second, status="success")  # and once more on the second page: the customer paid twice
+    shop.paystack_tells(second)
+    read_orders()
+    again = shop.order(twice)
+    check(again["status"] == "processing" and again["transaction_id"] == first and len(drafts_for(twice)) == 1, "Paid a second time on the second page: one order, one draft, the first payment. The second money stands at Paystack alone, and only the daily look through its payments finds it", f"{again['status']}, {again['transaction_id'] == first}, {len(drafts_for(twice))} draft")
+
     late = buy([(number, 1)], method="paystack")
     read_orders()
     shop.set_status(late, "cancelled")  # as the shop does by itself when nobody has paid after its hour of holding the stock

@@ -31,7 +31,7 @@ mkdir -p "$WORK/tls"
 
 say() { printf '\n== %s\n' "$*"; }
 in_bench() { docker exec -w /home/frappe/frappe-bench woo-bench bash -c "$1"; }
-wp() { docker exec -u www-data -w /var/www/html woo-shop php /usr/local/bin/wp-cli.phar "$@"; }
+wp() { docker exec -u www-data -w /var/www/html woo-shop php -d memory_limit=1G /usr/local/bin/wp-cli.phar "$@"; }
 
 say "A certificate authority of this machine alone, and the shop's certificate"
 (
@@ -132,7 +132,7 @@ for _ in $(seq 1 60); do docker exec woo-shop test -f /var/www/html/wp-includes/
 } > "$WORK/shop.log" 2>&1 || { tail -30 "$WORK/shop.log"; exit 1; }
 
 say "The shop's key, made for Read and Write, kept on this machine only"
-docker exec -u www-data -w /var/www/html woo-shop php /usr/local/bin/wp-cli.phar eval '
+docker exec -u www-data -w /var/www/html woo-shop php -d memory_limit=1G /usr/local/bin/wp-cli.phar eval '
   global $wpdb;
   $key = "ck_" . wc_rand_hash(); $secret = "cs_" . wc_rand_hash();
   $wpdb->insert($wpdb->prefix . "woocommerce_api_keys", array(

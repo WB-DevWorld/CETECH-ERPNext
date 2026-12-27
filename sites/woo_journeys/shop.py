@@ -217,6 +217,22 @@ def payment_opened(number):
     return hidden_field(order(number), "_paystack_txn_ref")
 
 
+def pay_again(number, method="paystack"):
+    """The customer whose payment failed opens the order's own pay page, from the shop's mail or their account,
+    and pays once more. Returns the status of the answer and where the shop sends them."""
+    held = order(number)
+    visit = requests.Session()
+    visit.headers["User-Agent"] = "Mozilla/5.0 practice visitor"
+    where = held["payment_url"]
+    html = visit.get(where, timeout=60).text
+    nonce = re.search(r'name="woocommerce-pay-nonce"[^>]*value="([^"]+)"', html)
+    if not nonce:
+        raise AssertionError(f"the shop shows no pay page for order {number} ({held['status']})")
+    form = {"payment_method": method, "woocommerce_pay": "1", "woocommerce-pay-nonce": nonce.group(1), "terms": "1", "terms-field": "1"}
+    answer = visit.post(where, data=form, timeout=60, allow_redirects=False)
+    return answer.status_code, answer.headers.get("Location", "")
+
+
 def at_paystack(reference, **what):
     """What Paystack holds of a payment from now on: `status`, `amount` (in pesewas), `currency`."""
     answer = requests.post(f"{ADDRESS}/wp-json/wc-practice/v1/paystack", json={"reference": reference, **what}, auth=key(), timeout=60)
