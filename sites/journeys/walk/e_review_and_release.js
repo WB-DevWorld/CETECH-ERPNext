@@ -22,6 +22,7 @@ const SET = (process.env.WALK_SET || '').trim();
 const FIRST = `Journeys toothbrush Sensitive ${SET}`;
 const SECOND = `Journeys toothbrush Whitening ${SET}`;
 const REASON = `QA walk E, set ${SET}: the pack of 6 has no picture of its own. Add one and send it again.`;
+const ABOUT = 'Step 4: Choose and check pictures';
 const RECEIPT = /- status:\n\s+- strong:/;
 const AFTER_RECEIPT = /heading "How far it is"/;
 
@@ -121,6 +122,10 @@ const names = (text) => (text || '').replace(/\.$/, '').trim();
     lines.check(asksWhy, 'Request changes asks for the reason before anything is sent back', (asked.says || []).join(' | ') || asked.headings.slice(0, 3).join(' | '), asked);
     const typed = lines.step(await reviewer.type('Say what is wrong and what you expect', REASON));
     if (/not tied/.test(typed.how || '')) lines.note('The box for the reason has no name of its own: its label is not tied to it, so a screen reader meets a box without a name.', typed);
+    // Which step it is about is answered by the person, because whoever puts it right is led there.
+    const unanswered = lines.step(await reviewer.press(/^Send back$/i, { kind: 'button' }));
+    lines.check(await reviewer.sees(/Choose the step first/i, { kind: 'text' }), 'Without a step the window asks for it and keeps the reason', await reviewer.read(/Choose the step first[^\n]*/i), unanswered);
+    lines.step(await reviewer.choose('Which step is it about?', ABOUT));
     lines.step(await reviewer.press(/^Send back$/i, { kind: 'button' }));
     await reviewer.waitFor(/Sent back with what has to change/i, { kind: 'text', ms: 8000 });
     const afterBack = await reviewer.look('sent-back', { full: true });
@@ -147,8 +152,9 @@ const names = (text) => (text || '').replace(/\.$/, '').trim();
     const why = await between(editor, /sent it back:/i, /paragraph: Prepare product ·/);
     lines.check(editor.presses - pressesBefore === 1 && why.includes(REASON), 'One press opens it with the reason in sight, and who gave it', why.slice(0, 300) || 'no reason on the page', cameBack);
     const stepsOffered = (why.match(/Step \d: [^·]+/g) || []).map((one) => one.trim());
-    lines.check(stepsOffered.length === 1, 'The page names the step the reason is about', stepsOffered.length ? `it offers ${stepsOffered.length} steps and leaves the choice to the reader: ${stepsOffered.join(' | ')}` : 'no step is named beside the reason', cameBack);
-    lines.check(await editor.sees(/^Send (it )?for review/i, { kind: 'button' }), 'From there the Editor can send it for review again', cameBack.buttons_in_view.slice(-6).join(' | '), cameBack);
+    lines.check(/It is about this step/i.test(why) && !stepsOffered.length, 'The page says that the reason is about the step it opened', stepsOffered.length ? `it offers ${stepsOffered.length} steps and leaves the choice to the reader: ${stepsOffered.join(' | ')}` : why.slice(-160), cameBack);
+    lines.check((await placeNow(editor)) === 4 && !(await editor.sees(/You are looking back/i, { kind: 'text' })), 'It opens at the step the Reviewer named, and is not called looking back', await editor.read(WORDS.place), cameBack);
+    lines.check(await editor.sees(/^Send (it )?for review|^Continue to review and publish/i, { kind: 'button' }), 'From there the Editor can send it for review again, or go on to where it is sent', cameBack.buttons_in_view.slice(-6).join(' | '), cameBack);
 
     // ---- The Manager: approves the first; Review and publish then says how far it is at each shop.
     const manager = await open('manager');
@@ -168,7 +174,7 @@ const names = (text) => (text || '').replace(/\.$/, '').trim();
     await receipt(lines, manager, 'Approve', /Approved/i, /(the store app sends it|it is with|waits for)[^·]+/i, afterApprove);
     lines.check((await stateOf(manager, FIRST)) === 'Approved', 'The product now reads Approved beside its name', await stateOf(manager, FIRST), afterApprove);
     const shops = await between(manager, /heading "How far it is in each shop"/, /heading "The words written for each shop"/);
-    const soldAt = (shops.match(/It sells there as: [^·]+/g) || []).length;
+    const soldAt = (shops.match(/(It sells there as: |Sent through )[^·]+/g) || []).length;
     const states = shops.match(/\b(Done|Not sent yet|To do|Waiting|Sent|Refused|Not for this shop)\b/g) || [];
     lines.check(soldAt >= 1 && states.length >= 5, 'Review and publish says how far it is at each shop: the shop it sells at with each step and its state, and a shop it is not for', shops.slice(0, 520) || 'no such part on the page', afterApprove);
 

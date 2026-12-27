@@ -153,12 +153,14 @@ const SYSTEM_WORDS = /doctype|DocType|role permission|Traceback|frappe\.|resourc
     // A name that is there for a screen reader and squeezed to a dot for the eye is not a name a person
     // can read: each word has to stand in a box of its own size, and so has everything around it up to
     // the button. (The first version of this line read the words alone and was right for the wrong reason.)
+    // The marks stand in one row there, and one press names them all.
+    if (await phone.sees('Show all steps by name', { kind: 'button' })) lines.step(await phone.press('Show all steps by name', { kind: 'button' }));
     const stepsAt390 = await phone.page
       .getByRole('button', { name: WORDS.stepButton('\\d') })
       .or(phone.page.getByRole('button', { name: WORDS.reviewButton }))
       .evaluateAll((buttons) =>
         buttons
-          .filter((button) => !/^(Back|Return|Continue|Go on) /i.test((button.innerText || '').trim()))
+          .filter((button) => button.closest('nav'))
           .map((button) => {
             const inSight = (el) => {
               for (let at = el; at && at !== button.parentElement; at = at.parentElement) {
@@ -176,7 +178,7 @@ const SYSTEM_WORDS = /doctype|DocType|role permission|Traceback|frappe\.|resourc
       )
       .catch(() => []);
     const namedAt390 = stepsAt390.filter((one) => /[a-z]{4}/i.test(one)).length;
-    lines.check(stepsAt390.length > 1 && namedAt390 === stepsAt390.length, 'At 390 wide every step can be read by its name, not only the current one', `${namedAt390} of ${stepsAt390.length} show a name: ${stepsAt390.map((one) => one || '(a mark without a name)').join(' | ')}`, small);
+    lines.check(stepsAt390.length > 1 && namedAt390 === stepsAt390.length, 'At 390 wide every step can be read by its name, not only the current one, at the latest after one press', `${namedAt390} of ${stepsAt390.length} show a name: ${stepsAt390.map((one) => one || '(a mark without a name)').join(' | ')}`, small);
     const bottom = lines.step(await phone.scroll('bottom'));
     lines.check(await phone.sees(WORDS.onward, { kind: 'button' }), 'At 390 wide the way on is reached by scrolling down, without scrolling sideways', bottom.buttons_in_view.slice(-4).join(' | '), bottom);
   } catch (error) {

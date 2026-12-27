@@ -73,7 +73,7 @@ const materialRequest = (text) => ((text || '').match(/MAT-MR-[\d-]+/) || [''])[
     const before = sales.presses;
     const saved = await writeDown(lines, sales, FIRST, async (entry) => {
       said = `${await sales.read(/free to sell/i)} ${await sales.read(/waits for it/i)}`.trim();
-      lines.check(sales.presses - before >= 1 && (await sales.sees(/^Return to My Work$/i, { kind: 'button' })) && (await sales.sees(/Write down who asked/i, { kind: 'text' })), 'The form says what to write down, and keeps one visible way back to My Work', (await sales.read(/Write down who asked/i)) || entry.buttons_in_view.join(' | '), entry);
+      lines.check(sales.presses - before >= 1 && (await sales.sees(/^Return to Orders and Shops$/i, { kind: 'button' })) && (await sales.sees(/Write down who asked/i, { kind: 'text' })), 'The form says what to write down, and keeps one visible way back to the first page', (await sales.read(/Write down who asked/i)) || entry.buttons_in_view.join(' | '), entry);
       lines.check(/free to sell/i.test(said), 'Once the goods and the shop are chosen, the form says whether any is free to sell and whether somebody else waits', said || 'nothing about stock on the form', entry);
     });
     last = saved;
@@ -96,7 +96,7 @@ const materialRequest = (text) => ((text || '').match(/MAT-MR-[\d-]+/) || [''])[
     const place = wayBack ? (await wayBack.locator.innerText()).replace(/\s+/g, ' ').replace(/^.*Return to /i, '').trim() : '';
     const backHome = lines.step(await sales.press(/Return to /i, { kind: 'button' }));
     last = backHome;
-    await sales.waitFor(/Return to My Work/i, { ms: 8000 });
+    await sales.waitFor(/Return to Orders and Shops/i, { ms: 8000 });
     const listed = await sales.look('listed', { full: true });
     const rowWords = goods ? new RegExp(goods.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') : /QA walk A/;
     lines.check(Boolean(place) && sales.moves === 0 && !REQUEST.test(addressOf(listed)) && (await sales.sees(place, { kind: 'text' })) && (await sales.sees(rowWords, { kind: 'button' })), `The request's page has one way back, "Return to ${place || '?'}", and it leads to that list with the request in it`, `${addressOf(listed)} · ${listed.headings.join(' | ')}`, listed);
@@ -106,11 +106,11 @@ const materialRequest = (text) => ((text || '').match(/MAT-MR-[\d-]+/) || [''])[
     const reopened = await sales.look('the-request-again');
     lines.check(!again.missing && (addressOf(reopened).match(REQUEST) || [])[1] === mine, 'From that list one press opens the request again', addressOf(reopened), reopened);
     lines.step(await sales.press(/Return to /i, { kind: 'button' }));
-    const toWork = lines.step(await sales.press(/Return to My Work/i));
+    const toWork = lines.step(await sales.press(/Return to Orders and Shops/i));
     last = toWork;
     await sales.waitFor(OFFER, { kind: 'button', ms: 8000 });
     const atWork = await sales.look('my-work-again');
-    lines.check(sales.moves === 0 && /store-home$/.test(addressOf(atWork)) && (await sales.sees(OFFER, { kind: 'button' })), 'The list has its own way back to My Work, and the first page is there again', `${addressOf(atWork)} · ${atWork.headings.slice(0, 2).join(' | ')}`, atWork);
+    lines.check(sales.moves === 0 && /store-home$/.test(addressOf(atWork)) && (await sales.sees(OFFER, { kind: 'button' })), 'The list has its own way back to the first page', `${addressOf(atWork)} · ${atWork.headings.slice(0, 2).join(' | ')}`, atWork);
 
     // A second customer asks for the same goods.
     let saidSecond = '';
@@ -133,7 +133,8 @@ const materialRequest = (text) => ((text || '').match(/MAT-MR-[\d-]+/) || [''])[
     const row = await buyer.find(rowOfMr, { kind: 'button' });
     const rowSays = row ? (await row.locator.innerText()).replace(/\s+/g, ' ').trim() : '';
     lines.check(Boolean(row) && /store-home/.test(addressOf(buyerHome)), 'The buyer finds it on their own first page, named by its Material Request and its goods', rowSays || buyerHome.headings.join(' | '), buyerHome);
-    lines.check(/for 2 customers/i.test(rowSays), 'The row counts both customers who wait', rowSays || 'no such row', buyerHome);
+    // Goods an earlier run left on the same draft are counted with them, so the goods of this run are read.
+    lines.check(/for \d+ customers/i.test(rowSays) && new RegExp(`2 × [^,·]*${SET}\\b`).test(rowSays), 'The row counts both customers who wait', rowSays || 'no such row', buyerHome);
     const pressesBefore = buyer.presses;
     lines.step(await buyer.press(rowOfMr, { kind: 'button' }));
     await buyer.waitFor(/What to do here/i, { kind: 'text', ms: 10000 });
@@ -145,9 +146,11 @@ const materialRequest = (text) => ((text || '').match(/MAT-MR-[\d-]+/) || [''])[
     lines.check((await buyer.sees('Pass it to buying', { kind: 'button', exact: true })) && (await buyer.sees(/^Return to /i, { kind: 'button' })), 'The form names its one next press and a way back that says where it leads', (box.match(/What to do here.*$/) || [box])[0].slice(0, 300), form);
     const passed = lines.step(await buyer.press('Pass it to buying', { kind: 'button', exact: true }));
     last = passed;
-    const asks = await buyer.sees(/Permanently Submit/i, { kind: 'text' });
-    lines.check(!asks, 'Pass it to buying passes it on with that one press, in the words of the page', asks ? `a second question in ERPNext's own words: ${(passed.says || []).filter((one) => /Confirm|Submit/i.test(one)).join(' · ')} · No | Yes` : 'no further question', passed);
-    if (asks) lines.step(await buyer.press('Yes', { kind: 'button', exact: true }));
+    // It asks once before the form is locked, in the page's own words: which form, and that it can only be cancelled.
+    const erpnextsOwn = await buyer.sees(/Permanently Submit/i, { kind: 'text' });
+    const asks = await buyer.sees(/^Pass it to buying\?/i, { kind: 'text' });
+    lines.check(!erpnextsOwn, 'Pass it to buying asks at most once, and in the words of the page', erpnextsOwn ? "ERPNext's own question: Permanently Submit" : await buyer.read(/^Pass it to buying\?/i), passed);
+    if (asks || erpnextsOwn) lines.step(await buyer.press('Yes', { kind: 'button', exact: true }));
     await buyer.waitFor(/Order these goods|with buying/i, { kind: 'text', ms: 10000 });
     const after = await buyer.look('passed-to-buying', { full: true });
     last = after;
@@ -161,14 +164,14 @@ const materialRequest = (text) => ((text || '').match(/MAT-MR-[\d-]+/) || [''])[
     await buyer.waitFor(/What (happens|you do) next/i, { kind: 'text', ms: 10000 });
     const request = await buyer.look('at-the-request', { full: true });
     lines.check(buyer.moves === 0 && (addressOf(request).match(REQUEST) || [])[1] === mine, "The customer's line on the form leads to that request's own page with one press", `${addressOf(request)} · ${request.headings.slice(0, 2).join(' | ')}`, request);
-    lines.check(/ASK-/.test(request.title || '') && !/Material Request|Purchase Request/i.test(request.title || ''), "The browser's tab names the request, not the form that was left", request.title || 'no title', request);
+    lines.check(request.headings.includes((request.title || '').trim()) && !/Material Request|Purchase Request/i.test(request.title || ''), "The browser's tab names the request, not the form that was left", request.title || 'no title', request);
     const nextForBuyer = await between(buyer, NEXT, /heading "(Ordered|What happened)"/);
     lines.check(/Purchase Order/i.test(nextForBuyer), 'The request tells the buyer what they do next', nextForBuyer.slice(0, 380) || 'no such part on the page', request);
     lines.note(`After the buyer passed it on, "What happened" on the request says: ${(await between(buyer, /heading "What happened"/, /region "Other things you can do"|- contentinfo/)).slice(0, 420)}`, request);
     const buyerWay = await buyer.find(/Return to /i, { kind: 'button' });
     const buyerPlace = buyerWay ? (await buyerWay.locator.innerText()).replace(/\s+/g, ' ').replace(/^.*Return to /i, '').trim() : '';
     lines.step(await buyer.press(/Return to /i, { kind: 'button' }));
-    await buyer.waitFor(/Return to My Work/i, { ms: 8000 });
+    await buyer.waitFor(/Return to Orders and Shops/i, { ms: 8000 });
     const buyerBack = await buyer.look('the-list', { full: true });
     last = buyerBack;
     lines.check(Boolean(buyerPlace) && buyer.moves === 0 && /store-home\/requests\/\w+$/.test(addressOf(buyerBack)) && (await buyer.sees(buyerPlace, { kind: 'text' })) && (await buyer.sees(new RegExp(firstMr), { kind: 'button' })), `From the request, "Return to ${buyerPlace || '?'}" leads to that list, with these goods in it`, `${addressOf(buyerBack)} · ${buyerBack.headings.join(' | ')}`, buyerBack);
@@ -193,7 +196,7 @@ const materialRequest = (text) => ((text || '').match(/MAT-MR-[\d-]+/) || [''])[
     const left = await buyer.look('left-the-form', { full: true });
     last = left;
     lines.check(Boolean(formPlace) && buyer.moves === 0 && !/material-request/.test(addressOf(left)) && (await buyer.sees(formPlace.replace(/^the request of /i, ''), { kind: 'text' })), `The Material Request's own "Return to ${formPlace || '?'}" leads there, without the browser's history`, `${addressOf(left)} · ${left.headings.slice(0, 3).join(' | ')}`, left);
-    if (!/store-home$/.test(addressOf(await buyer.look('where')))) lines.step(await buyer.press(/Return to My Work/i));
+    if (!/store-home$/.test(addressOf(await buyer.look('where')))) lines.step(await buyer.press(/Return to Orders and Shops/i));
     await buyer.waitFor(OFFER, { kind: 'button', ms: 8000 });
     const buyerWork = await buyer.look('my-work-again');
     last = buyerWork;

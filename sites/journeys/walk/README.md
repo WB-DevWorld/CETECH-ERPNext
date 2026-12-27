@@ -52,6 +52,7 @@ A run prints one line for each thing looked at, `ok` or `FAIL`, with what the pa
 | `staff.js` | The helper: one member of staff in one browser. Sign in, find by words, press, type, choose, the browser's Back, Forward and refresh, a picture and a record after each step. | Nothing by itself |
 | `checks.js` | The lines a walk prints, and the words the walks look for: the place as the page says it above the step's title ("Prepare product · Step 2 of 4", and "After the four steps" for Review and publish; "Stage 2 of 5" on a site with the older page), a step's button, the way on, the way back a step, the way back to the queue, Step 3's question "Which shop are you preparing?", and the address of a step (`.../product/<name>/step-3`, `.../review`). Also: the words that would say somebody was told, the page's words from one mark to the next as a screen reader meets them, the state beside a product's name, and a product opened from My Work by typing its name. | Nothing |
 | `go.js` | One walk from the command line, step by step. For looking at a page before a script is written for it. | Whatever you press |
+| `person.js` | One member of staff who stays signed in and is told one act at a time from another window. It counts every act and writes down how the person could know to make it: the one dark button, a dark button among several, a line of the person's own list, or found alone. For doing the same task on two versions of the apps and comparing them. The mouse is held for a tenth of a second, as a hand does. | Whatever you press |
 | `c_safe_movement.js` | The owner's test C, "Safe movement": an Editor adds a product by its name, saves part of Step 1 without finishing it, leaves, finds it again, moves 2 > 3 > 2 > 3 and reads the address each time, answers Step 3's question with one shop, goes back and on again, refreshes, uses the browser's Back and Forward, and looks whether looking alone finished anything. | Adds one product named `QA walk C <month day time>` at every run and leaves it as a draft, with one shop chosen at Step 3 where the page takes the choice. |
 | `a_demand.js` | The owner's test A, "Demand", as far as today's pages lead: sales staff write down a customer's request for goods we do not have from their first page, and a second customer's for the same goods; the request's own page, what happens next and who has it; back to the list and to My Work by the pages' own buttons; the buyer's first page, one press to the Material Request, Pass it to buying, the customer's line to the request, the row that opens a new Purchase Order, Back to the Material Request and Return to the list. | Two Customer Requests named `QA walk A <month day time>` and one submitted Material Request with their goods, at every run. No Purchase Order is saved. |
 | `d_two_shops.js` | The owner's test D, "Two companies and markets", as far as the practice system has the set-up: Step 3's question, the first shop with 9 and then 10 search phrases, the window that copies words and what it says before words are shared, the second shop of another company in Togo and French with its own words and count, the first shop's words unchanged, Step 4 for each shop, and a word-for-word copy sent for checking. | "Journeys toothbrush Travel <n>" is put on the first shop's list, gets three texts for a shop (titles that begin `QA walk D <n>`), and one of them waits for a PIM Manager. A set serves it once. |
@@ -77,6 +78,20 @@ On the shared practice system, with the PIM's and the store app's final branches
 Seen on the way and not made a line: the box for the reason of Request changes, and every box of ERPNext's own forms, has a label that is not tied to it. On a product sent back, the dark button is still the next open thing of Step 1, not what the reason asks for. After the buyer passes a Material Request on, "What happened" on the request still ends with the line of the sales person. From Step 4 of one shop to Step 4 of the other takes three presses, through Step 3's question.
 
 Not walked by E's script: correcting what was asked for and sending it again, a reason about one shop's words in one language, a send to the shop that fails (all three walked by hand on 27 December, below), and what the shop shows after the store app's round. Not walked by A: a product that is new to us (walked by hand on 27 December, below), a reorder signal beside the two requests, the Purchase Order saved, the goods coming in, the note under the bell that the request's page promises, and telling the customer. Not walked by D: a second seller on the same shop, a place left empty, a delivery wish of the product's own, and a picture done again for one shop.
+
+### The same scripts on 27 December 2026
+
+On the code of pull requests PIM 155 and store app 186 (and the one after it), sets 13 to 15, at 1280 by 900:
+
+| Walk | As they should be | What the runs of the day found, and what became of it |
+|---|---|---|
+| C, safe movement | 27 of 27 | Nothing. Two lines looked for words the page no longer uses. |
+| G, real navigation | 26 of 26 | Nothing. |
+| E, review and release | 37 of 37 | "More than one step, or I am not sure" stood there already chosen when a Reviewer sent a product back, so the Editor was left with four steps to guess from. The Reviewer answers now, and the Editor lands on that step, where the page no longer says "You are looking back". Repaired in PIM 155. |
+| A, demand | 27 of 27 | The menu called the store app's first page My Work, the page and its buttons Orders and Shops. The browser's tab kept the name of the form that was left. Both repaired in the store app, in the pull request after 186. |
+| D, two shops and markets | 18 of 18 | The list beside the first shop still gave the second shop 10 of 10 search phrases after seven were taken away: first seen on 26 December, repaired in PIM 155. |
+
+A script that looks for old words fails for the wrong reason, and once it did, every line after it failed too. Read the first failing line and its picture first.
 
 ## Tests B and F
 
@@ -129,7 +144,31 @@ Walked by hand on the practice system with the store app's repairs of that night
 
 Also: more typed than was sold, every count at 0, Edit Cart and back, **Stop: nothing is brought back** and a new sale after it. While the page was being built, one handler of ours on a form event made ERPNext start the sale at the till of the site's default company, with that company's prices and tax: read the company of a sale back too, not only its total.
 
-Not walked: any of this on staging, any of it by real staff without help, a return of goods with a batch or serial number, and a trade price that the store app itself sent to Medusa.
+**A, a reorder beside two customers who want the same goods**, as sales staff and buyer, with the store app of pull request 186. ERPNext's reorder stood at one carton of 72 pieces; two customers then asked for 40 and for 41. The first request joins the reorder, the second asks for the 9 pieces the carton does not hold, and nothing is bought twice. **Here the walk stopped the first time:** the row and the form told the buyer 41, what the customer wants, beside a Material Request for 9. The buyer now reads how many to buy, and a request that the reorder covers follows that reorder. **A day that passed:** five of the nine came and the day went by (set back by a script, the one thing not done on a screen). The buyer's first page has **Goods that are late**; one press opens the Purchase Order; **Write the supplier's new day** puts the day on ERPNext's own Required By; the request names the new day; and the four that are still to come stay with the buyer. They had not come when this was written.
+
+**D, a second company that sells the same product**, as PIM Manager and Editor, with the PIM of pull request 155. **Add a company that sells this** under the codes: the company and what it sells, every version ticked. Each company has its own code for each version; the stock item stays one for both. Before the repair the button stood beside each single version and was pressed once for each. **A delivery wish of the product's own** ("Pick-up only" at one shop), as PIM Manager, from the delivery part of Step 3 and back to it. The second shop's own words, language and count are what the script `d_two_shops.js` walks.
+
+**G, from everywhere**, as Editor, Reviewer, sales staff, a login without any role of the PIM, and a login whose role was taken away while it worked, with the PIM of pull request 155 (D81 points 20 and 21). Whoever may not open a page reads whose page it is and gets one button to a page of their own; before, the screen was empty behind ERPNext's own refusal. The role taken away: the press says that the login may not do this any more, that nothing was changed, and the words stay on the screen. The bell stops counting a question that a colleague has answered. On a phone one press shows every step by its name.
+
+**A press that is held as a hand holds it.** Playwright's own click presses and lets go at once, and every walk before this one did that. With the mouse held for a tenth of a second, two faults showed that no script had met: the first press on **Save** after typing in a box did nothing on every form of ERPNext (Frappe draws the button anew in between), and an answer of the server that came while the mouse was down took the pressed button of our own pages away. Both are repaired in the PIM (0.42.1, and pull request 155). `person.js` holds the mouse.
+
+Not walked: any of this on staging, any of it by real staff without help, a return of goods with a batch or serial number, a picture that the AI refines a second time (no key), and a trade price that the store app itself sent to Medusa.
+
+## The same tasks counted on two versions
+
+The owner's brief asks for "before and after using the same task, role and viewport". Counted on 27 December 2026 with `person.js` on the practice system, at 1366 by 900. Before: PIM 0.38.0 with store app 0.32.0, the pair the owner had walked on staging. After: PIM 0.42.1 with store app 0.36.1, and the pull requests PIM 155 and store app 186.
+
+| Task, and who | Before | After |
+|---|---|---|
+| Storekeeper: a carton of 72 pieces from the first page to the shelf | 17 presses, 12 pages, one step back, the shelf's warehouse typed by heart, one refusal. 6 presses had to be found. The first page said nothing of the delivery. | 8 presses, 5 pages, nothing typed. None had to be found. |
+| Sales staff: a customer's request written down | 5 presses, of which one Save was lost and one refused for a missing shop; 5 boxes, 3 pages | 2 presses, 4 boxes, the shop filled in |
+| Buyer: from the first page to the order placed | 13 presses, 6 pages, 2 boxes. 3 had to be found. The first Save was lost. | 8 presses, 3 pages, 2 boxes. None had to be found. |
+| Storekeeper: a paid order out of the door | 10 presses, 9 pages, one step back, the order's number to be known. 5 had to be found. | 5 presses, 3 pages. None had to be found. |
+| Editor: category, material, two colours with their stock items, general details finished | 14 presses. None was named by the dark button; two dark buttons stood on the screen at once and neither was the thing to do. 11 had to be found. | 13 presses for the same part. 10 are the one dark button, the others answer the question in front of the person. With the checked text of the pack, which is new, 17. |
+| Cashier: one of three pieces brought back | Not possible | Possible |
+| Manager: a product a shop did not take | The page led nowhere | The reason, and one press |
+
+How to read it: opening a menu counts as a press. The person who counted knows ERPNext and the apps, so somebody new would need more on both sides, and more so on the older one. "Had to be found" is what the program could tell: neither the dark button nor a line of the person's own list. How long somebody looks before pressing cannot be counted by a program; that needs real staff, and their trial without help has not been run.
 
 ## One walk by hand
 
@@ -146,6 +185,8 @@ The first three words are the login (the part before the @), the size of the scr
 - ERPNext's own forms do not tie a label to its box. The helper then takes the first box after the words, and that it has to is worth a line in the findings: a screen reader meets a box without a name.
 - Some boxes answer only to keys pressed one by one, so the helper types as a person does.
 - After a press, wait for words, not for time. Where a walk does wait for time, it says why beside the line.
+- Hold the mouse. `click()` presses and lets go at once; a person takes about a tenth of a second, and a page that draws itself anew in that time loses the press.
+- Count the same task on the older version too. Faults one has got used to on the new version stand out beside the old one.
 - A walk that makes a record names it so that anybody can tell it is not real, and says so in the table above.
 - Look at the page by hand with `go.js` before writing a line about it, and read the picture of a line that fails before calling it a finding. Three lines of 26 December were wrong before the page was: the search of My Work was held to hide the groups below it, which stay; the form of a Material Request for two customers has "Return to" the list where the form for one has "Return to the request"; and a row of "Goods to order for customers" opens a new Purchase Order, not the Material Request.
 - A press that hands work to somebody else cannot be pressed twice. A walk with such presses takes a set of records of its own and says in the table that a set serves it once.
