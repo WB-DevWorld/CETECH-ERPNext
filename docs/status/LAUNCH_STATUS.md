@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 23:51 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 27 Dec 2026, 00:02 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 00:02.** The launch has moved and has no new date yet, so this file goes on every 15 minutes. PIM pull request 145 and Bridge pull request 173: all quick checks green, the full tests still running. On issue 206 we answered the CETECH shop's team: the four names in their staff steps are still right.
 - **26 Dec, 23:51.** PIM pull request 144 (Step 2 says which shops belong to which business) merged after its tests passed. Pull request 145 brought up to date with it; 577 page tests pass, its full tests run again. Bridge pull request 173 is being tested.
 - **26 Dec, 23:48.** Our page files are under the limit again (store app pull request 172 merged, all tests passed). The till and on-hold rules for WooCommerce orders were brought up to main (pull request 173, tests running). Two PIM repairs are in their tests.
 - **26 Dec, 23:35.** Other teams read. The fresh staging shop belongs to the Delivery Engine team until its line says finished; our connection to it stays switched off. On our own staging, pictures, trial prices and trial stock for the first 50 products are being loaded after a backup.
