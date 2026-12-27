@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 05:02 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 27 Dec 2026, 05:19 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 05:19.** PIM 151 and Bridge 182, the last two pull requests of the next pair, are still in their full tests. Release notes of 0.42.0 and 0.36.0 read through and ready to cut once both are merged. Staging and production unchanged.
 - **27 Dec, 05:02.** PIM 150 (lighter pages) and Bridge 181 (goods that came damaged or wrong) are merged with green checks. PIM 151 and Bridge 182 are in their tests; the pair 0.42.0 with 0.36.0 is cut when both are in. Other teams' repositories read: nothing new asked of us. Staging and production unchanged.
 - **27 Dec, 04:49.** Three pull requests of the next pair are in their full tests and merge themselves when green: PIM 150 (lighter pages), PIM 151 (words sent back for a shop, a product a shop did not take) and Bridge 181 (goods that came damaged or wrong). One small Bridge pull request follows; then PIM 0.42.0 and Bridge 0.36.0 are cut together. Staging and production unchanged.
 - **27 Dec, 04:34.** The image with PIM 0.41.0 and Bridge 0.35.0: all 3,785 tests passed, but the page check is red by a hair (our shared files just over their limit of 60 KB). The limit stays; a repair that takes about 5 KB off is open in the PIM and goes into the next pair, 0.42.0 with 0.36.0. Staging and production unchanged.
