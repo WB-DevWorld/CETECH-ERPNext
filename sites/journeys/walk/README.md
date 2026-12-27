@@ -60,7 +60,7 @@ A run prints one line for each thing looked at, `ok` or `FAIL`, with what the pa
 
 With `WALK_READY=<name of a draft>` test C also presses the button that finishes the general details twice in a row on that draft, and looks for the receipt ("General details saved. Company SKU assigned."), Step 3 without a press in between, what the page says about the till, the question which shop to prepare, and one visible way back to the general details. That press is real: the draft gets its company SKU and cannot be used for this a second time. Give it a product made for the purpose.
 
-Not walked by C yet: two people at one box, a save the server refuses, and a late answer of the AI after the shop was changed. They need a second browser at the same record, a server that can be made to refuse, and the AI switched on.
+Not walked by C's script: two people at one box, a save the server refuses, and a late answer of the AI after the shop was changed. They need a second browser at the same record, a server that can be made to refuse, and the AI switched on. They were walked by hand on 27 December, below.
 
 ## What the runs of 26 December 2026 showed
 
@@ -76,7 +76,7 @@ On the shared practice system, with the PIM's and the store app's final branches
 
 Seen on the way and not made a line: the box for the reason of Request changes, and every box of ERPNext's own forms, has a label that is not tied to it. On a product sent back, the dark button is still the next open thing of Step 1, not what the reason asks for. After the buyer passes a Material Request on, "What happened" on the request still ends with the line of the sales person. From Step 4 of one shop to Step 4 of the other takes three presses, through Step 3's question.
 
-Not walked by E: correcting what was asked for and sending it again, a reason about one shop's words in one language, a send to the shop that fails, and what the shop shows after the store app's round. Not walked by A: a product that is new to us, a reorder signal beside the two requests, the Purchase Order saved, the goods coming in, the note under the bell that the request's page promises, and telling the customer. Not walked by D: a second seller on the same shop, a place left empty, a delivery wish of the product's own, and a picture done again for one shop.
+Not walked by E's script: correcting what was asked for and sending it again, a reason about one shop's words in one language, a send to the shop that fails (all three walked by hand on 27 December, below), and what the shop shows after the store app's round. Not walked by A: a product that is new to us (walked by hand on 27 December, below), a reorder signal beside the two requests, the Purchase Order saved, the goods coming in, the note under the bell that the request's page promises, and telling the customer. Not walked by D: a second seller on the same shop, a place left empty, a delivery wish of the product's own, and a picture done again for one shop.
 
 ## Tests B and F
 
@@ -106,9 +106,30 @@ Walked by hand on the practice system with the store app's repairs of that night
 
 **F, a courier delivery that fails**, with real staff's roles: the Shipment from its draft to **Say it is with the courier**, **The delivery failed**, then **Send it again** with the same Shipment and **The customer has the goods**. A second one that failed was booked back with ERPNext's return, and the order led to a new Delivery Note.
 
-**F, a refund.** An order refunded in part at the shop, as sales staff: **The payment is right** with what was checked, and the order went on. A return at the till is made in the journey `a_day_at_the_till`, not on the screen.
+**F, a refund.** An order refunded in part at the shop, as sales staff: **The payment is right** with what was checked, and the order went on. A return at the till is made in the journey `a_day_at_the_till`, and on the screen further down.
 
-Not walked: any of this on staging, any of it by real staff without help, and a trade price that the store app itself sent to Medusa.
+**A, customers ask for a product that is new to us**, with the PIM and the store app of the same night (D81 point 17 there, rule 13 of the store app's `customer_requests.py`), as sales staff, Editor, buyer and storekeeper. Sales write down three requests in different words. The Editor finds each on My Work under "Customers asked for these: add the product", in the customers' words and without a name, adds one product from there and points the two others at products the PIM has. The product opens at Step 2. Its owner and its stock item given, the request takes the Item by itself. The third product has versions, so sales choose the colour on the request. All six pieces stand on one draft Material Request. The buyer passes it on, the storekeeper puts the goods into stock, the requests say Arrived, and the Editor's product opens at Step 1 with "Take its photos now". Bought by an administrator, not on the screen: the Purchase Order between the two. **What the walk found, all repaired:** Step 2 asked for the category and the material before the stock item that buying waited for; saving that stock item ran ahead to Step 3; the look-up of a product the PIM has stood below the form that makes a new one; once the goods were here, the page still sent the Editor back to Step 2; and the receipt named only one of two products still to be prepared.
+
+**The same as one person who both sells and adds products**, with a mistake on the way: the request's page leads to **Add this product**; the wrong product is pointed at; on the request **It is another product** puts it back; the right one is pointed at; **Go on with it** puts its Item on the request at once and it stands on a draft Material Request. ERPNext's line "Item rates have been updated based on the selected Buying Price List", which walk A had met on 26 December, no longer shows to whoever writes a request down.
+
+**A, a delivery that is short and partly damaged**, as storekeeper and buyer, with the store app of pull request 181. Ten ordered, some of them for a customer's request; the first delivery was two short with one broken piece in it, and one more was found broken in the check. **Here the walk stopped the first time:** ERPNext counts a piece that was turned down as delivered, so the receipt said "Receiving is finished", nobody had the broken piece, and the request said that nothing was on order. With the repair the buyer has a group **Goods that came damaged or wrong**; the receipt leads to ERPNext's own return in three presses (**Send them back to the supplier**, **Save the return**, **The goods went back**); the Purchase Order expects as many again, the replacement is received like any delivery, and the customer's request ends at Arrived. The receipt, the move to the shelf and the request name what is still to come.
+
+**C, the parts that need a second browser**, as two PIM Editors on one product, with the PIM of its pull request 151 (D81 point 19). Two people in one box: the second one is told whose words stand there and chooses. The line taken away while somebody typed: **the first time the words were lost without a question** when the person left the page, and nothing offered to try again. Now the page says **Not saved yet**, every way out asks, and the words save by themselves when the line is back. An AI answer that came after the person had moved to another market pulled the page back to the first one; it now waits in its own market and the page stays. The AI's answer was stood in for: no key was used.
+
+**E, sent back, changed after approval, and a shop that did not take it**, as Editor, Reviewer and PIM Manager, with a real Medusa (D81 point 18; the store app's pull request 182). Words sent back name the box they are about, and the page opens there. A product customers see already asks what is to change before it opens a new version. With the line to the shop cut and mended again: the manager's My Work names the product and the shop and says why in words, one press sends it again, and one product stands at the shop afterwards. Before the repair the page told a PIM Manager that "a PIM Manager puts it right".
+
+**F, a customer brings goods back at the till**, as a cashier, with the store app of pull request 184. Recent Orders, the sale, **Return**, "What does the customer bring back?", **Next: give back ...**, **The money is given back: finish the return**. Money, tax, stock and the sum of the shift were read back after each:
+
+| What came back | Before the repair | Now |
+|---|---|---|
+| One broken bulb of three, paid in cash | The till's keys make no negative number, so only all three could come back; a broken one could go only on the shelf | 25.00 out of the drawer, one piece in the warehouse for damaged goods |
+| The other two of the same sale | The same | 50.00 out of the drawer, two pieces on the shelf |
+| One of two, paid by Mobile Money, then the second | The first on Mobile Money, the second on the till's cash | Both on Mobile Money |
+| One line, then the other, of a sale of a closed shift paid 20.00 in cash and 17.00 by Mobile Money | Not in the list; once found, nothing given back either way | 12.00 in cash; then 8.00 in cash and 17.00 by Mobile Money |
+
+Also: more typed than was sold, every count at 0, Edit Cart and back, **Stop: nothing is brought back** and a new sale after it. While the page was being built, one handler of ours on a form event made ERPNext start the sale at the till of the site's default company, with that company's prices and tax: read the company of a sale back too, not only its total.
+
+Not walked: any of this on staging, any of it by real staff without help, a return of goods with a batch or serial number, and a trade price that the store app itself sent to Medusa.
 
 ## One walk by hand
 

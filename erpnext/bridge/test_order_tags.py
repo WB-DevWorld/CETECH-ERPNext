@@ -32,6 +32,14 @@ class Fields(unittest.TestCase):
         self.assertEqual(ot.order_number_field()["insert_after"], ot.PLATFORM)
         self.assertEqual(ot.order_number_field()["search_index"], 1)
 
+    def test_a_buyer_sees_them_only_for_an_online_shop_s_order(self):
+        for doctype in ot.DOCTYPES:
+            rule = ot.shown(doctype)
+            self.assertEqual(bool(rule), doctype.startswith("Purchase"), doctype)
+            self.assertEqual(ot.platform_field("supplier_name", rule)["depends_on"], rule)
+            self.assertEqual(ot.order_number_field(rule)["depends_on"], rule)
+        self.assertIn("doc.store_order_number", ot.FOR_A_STORE_ORDER)
+
     def test_the_copy_switch_starts_off(self):
         self.assertEqual(ot.supplies_field("abbr")["default"], "0")
 

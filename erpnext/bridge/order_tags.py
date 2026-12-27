@@ -53,6 +53,12 @@ DOCTYPES = {
     "Purchase Invoice": "supplier_name",
 }
 
+# On what a buyer and a storekeeper fill in, the two show only where the goods are for an order of an
+# online shop. On every other Purchase Order they were two empty boxes between the supplier and the
+# goods, with nothing for the buyer to write in them (seen walking it as a buyer, 27 Dec 2026).
+BUYING = ("Purchase Order", "Purchase Receipt", "Purchase Invoice")
+FOR_A_STORE_ORDER = f"eval:doc.{ORDER_NUMBER} || (doc.{PLATFORM} && !doc.{PLATFORM}.startsWith('ERPNext'))"
+
 
 def say(text):
     print(text, flush=True)
@@ -84,8 +90,14 @@ def options_text(have):
     return "\n" + "\n".join(kept + missing)
 
 
-def platform_field(after):
+def shown(doctype):
+    """When the form shows the two fields; empty means always."""
+    return FOR_A_STORE_ORDER if doctype in BUYING else ""
+
+
+def platform_field(after, depends_on=""):
     return {
+        "depends_on": depends_on,
         "fieldname": PLATFORM,
         "label": "Commerce platform",
         "fieldtype": "Select",
@@ -96,8 +108,9 @@ def platform_field(after):
     }
 
 
-def order_number_field():
+def order_number_field(depends_on=""):
     return {
+        "depends_on": depends_on,
         "fieldname": ORDER_NUMBER,
         "label": "Store order number",
         "fieldtype": "Data",
@@ -137,10 +150,18 @@ def ensure_field(frappe, run, doctype, wanted):
                 frappe.db.set_value("Custom Field", name, "options", new)
                 frappe.clear_cache(doctype=doctype)
             return
-    if (frappe.db.get_value("Custom Field", name, "description") or "") != wanted["description"]:
+    have = frappe.db.get_value("Custom Field", name, ["description", "depends_on"], as_dict=True)
+    put = {}
+    if (have.description or "") != wanted["description"]:
+        put["description"] = wanted["description"]
         run.change(f"{label}: help text under the field -> today's")
+    # Only where this script asks for one: a rule that staff set on another form is left alone.
+    if wanted.get("depends_on") and (have.depends_on or "") != wanted["depends_on"]:
+        put["depends_on"] = wanted["depends_on"]
+        run.change(f"{label}: shows only for an online shop's order")
+    if put:
         if run.apply:
-            frappe.db.set_value("Custom Field", name, "description", wanted["description"])
+            frappe.db.set_value("Custom Field", name, put)
             frappe.clear_cache(doctype=doctype)
         return
     run.ok(label)
@@ -151,8 +172,8 @@ def run_all(frappe, run):
         if not frappe.db.exists("DocType", doctype):
             say(f"{doctype}: not on this site; skipped")
             continue
-        ensure_field(frappe, run, doctype, platform_field(after))
-        ensure_field(frappe, run, doctype, order_number_field())
+        ensure_field(frappe, run, doctype, platform_field(after, shown(doctype)))
+        ensure_field(frappe, run, doctype, order_number_field(shown(doctype)))
     after = "shop_commission_percent" if frappe.get_meta("Company").has_field("shop_commission_percent") else "abbr"
     ensure_field(frappe, run, "Company", supplies_field(after))
 
