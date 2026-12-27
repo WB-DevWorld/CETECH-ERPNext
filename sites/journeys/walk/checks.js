@@ -48,7 +48,8 @@ const WORDS = {
   // "Continue to general details"; at Step 1, while its text is not checked, "Continue without a checked text".
   onward: /(go on|continue) (to|without) /i,
   backAStep: /^Back to (Stage|Step|general|photos|pictures|a shop)/i,
-  toQueue: /^(Back to|Return to) (My Work|Products|All Products)|^My Work$/i,
+  // Also one group of My Work by its heading: "Return to “Waiting for you to check”".
+  toQueue: /^(Back to|Return to) (My Work|Products|All Products|“)|^My Work$/i,
   // A step's button says its name first and its number after it: "Prepare a shop and market Step 3 · Not started".
   stepButton: (n) => new RegExp(`\\b(Stage|Step) ${n}\\b`, 'i'),
   reviewButton: /^Review and publish\b/i,
@@ -63,6 +64,23 @@ const WORDS = {
   // Where the browser's address says the same: /desk/pim-home/product/<name>/step-3, and /review.
   address: (n) => new RegExp(`/pim-home/product/[^/]+/${n === REVIEW ? 'review' : `step-${n}`}(/|$|\\?)`),
 };
+
+// A group of My Work shows its first rows, and of what waits for a check or an approval the one that has
+// waited longest first. What was sent a moment ago may stand behind them: "See all 14" under that heading
+// shows it, as it does to a person who looks for it. Nothing is pressed when every name is in sight.
+async function inGroup(staff, lines, heading, names) {
+  const missing = async () => {
+    for (const name of names) if (!(await staff.sees(name, { kind: 'link' }))) return true;
+    return false;
+  };
+  if (!(await missing())) return null;
+  const seeAll = staff.page.getByRole('heading', { name: heading }).locator('xpath=..').getByRole('button', { name: /^See all \d+$/ }).first();
+  const words = (await seeAll.innerText({ timeout: 3000 }).catch(() => '')).trim();
+  if (!words) return null;
+  const whole = lines.step(await staff.press(words, { kind: 'button', exact: true }));
+  await staff.waitFor(/Return to My Work/, { kind: 'button', ms: 6000 });
+  return whole;
+}
 
 // 1 to 4 for a step, 5 for "Review and publish", 0 when the screen is not a product's page.
 async function placeNow(staff) {
@@ -129,4 +147,4 @@ async function openByName(staff, lines, name) {
   return opened;
 }
 
-module.exports = { Lines, WORDS, REVIEW, TOLD, SEARCH, placeNow, addressOf, between, plain, stateOf, openByName };
+module.exports = { inGroup, Lines, WORDS, REVIEW, TOLD, SEARCH, placeNow, addressOf, between, plain, stateOf, openByName };

@@ -87,6 +87,31 @@ const SYSTEM_WORDS = /doctype|DocType|role permission|Traceback|frappe\.|resourc
     lines.check(kept === words, 'The return from a product opened in filtered results restores the search', `the search box holds "${kept}"`, returned);
     lines.check(!/My Work/.test(says) || /pim-home\/?$/.test(returned.address.split('?')[0]), 'The return control names the place it leads to', `it says "${says}" and led to ${returned.address.includes('products') ? 'the list of products' : returned.address}`, fromList);
 
+    // A group of My Work that shows only its first rows: every one of them is one press away, on a page of
+    // its own, and a product opened there leads back to that list by its name. ("Sent back to you 12" showed
+    // six, and led to the list of all products for the others.)
+    const seeAll = editor.page.getByRole('button', { name: /^See all \d+$/ }).first();
+    const many = Number(((await seeAll.innerText().catch(() => '')).match(/\d+/) || [])[0] || 0);
+    if (many) {
+      const whole = lines.step(await editor.press(`See all ${many}`, { kind: 'button', exact: true }));
+      await editor.waitFor(/Return to My Work/, { kind: 'button', ms: 6000 });
+      const rows = editor.page.getByRole('link').filter({ hasText: /Step \d of 4|Review and publish/ });
+      const shown = await rows.count();
+      const named = whole.headings.map((one) => one.replace(/\s*\d+$/, '').trim()).find((one) => one && !/^Products$/.test(one)) || '';
+      lines.check(shown === Math.min(many, 24) && /waiting\/\w+$/.test(addressOf(whole)), 'See all opens every row of that group at an address of its own', `${shown} rows of ${many} under "${named}" ${addressOf(whole)}`, whole);
+      const last = ((await rows.nth(shown - 1).innerText()).split('\n').find((line) => line.trim()) || '').trim();
+      await rows.nth(shown - 1).click();
+      await editor.waitFor(WORDS.place, { kind: 'text', ms: 8000 });
+      const opened = await editor.look('from-the-whole-list');
+      lines.check(await editor.sees(`Return to “${named}”`, { kind: 'button' }), 'The last of them opens, and its way out names that list', `${last}: ${opened.buttons_in_view.slice(0, 6).join(' | ')}`, opened);
+      const again = lines.step(await editor.press(`Return to “${named}”`, { kind: 'button' }));
+      await editor.waitFor(/Return to My Work/, { kind: 'button', ms: 6000 });
+      lines.check(addressOf(again) === addressOf(whole) && (await editor.sees(last, { kind: 'link' })), 'The way out leads to that list, with the product in sight', addressOf(again), again);
+      lines.step(await editor.press(WORDS.toQueue, { kind: 'button' }));
+    } else {
+      lines.note('No group of My Work holds more than it shows, so the whole list was not walked.');
+    }
+
     // The full form and back.
     lines.step(await editor.press(first, { kind: 'link' }));
     await editor.waitFor(WORDS.place, { kind: 'text' });
