@@ -28,7 +28,7 @@ On a real shop: the owner has read the new words and said yes, a backup, the cop
 
 ## Tried
 
-`try.php` makes a page with a theme's block on a practice shop, walks every word and what is refused, and removes it again. Fourteen lines have to say ok (28 December 2026, WordPress 7.2).
+`try.php` makes a page with a theme's block on a practice shop, walks every word and what is refused, and removes it again. Fourteen lines have to say ok (27 December 2026, WordPress 7.2).
 
 ```bash
 docker cp sites/shop_page_text woo-shop:/tmp/page
