@@ -356,12 +356,27 @@ def one_product(run, code, product, lists):
 	return None
 
 
+def rate_of(run, currency):
+	"""What one of the list's money is in the company's, as a Sales Order written today takes it."""
+	from erpnext.setup.utils import get_exchange_rate
+
+	home = run.frappe.get_cached_value("Company", run.company, "default_currency")
+	if currency == home:
+		return 1
+	rate = get_exchange_rate(currency, home, run.frappe.utils.nowdate(), "for_selling")
+	if not rate:
+		raise Refused(f"ERPNext has no exchange rate from {currency} to {home}, so no order can be written from this list")
+	return rate
+
+
 def asked_of_erpnext(run, code, who, how_many, lists):
-	"""The price of one piece that ERPNext gives on a Sales Order for this many."""
+	"""The price of one piece that ERPNext gives on a Sales Order for this many, in the list's own money."""
 	from erpnext.stock.get_item_details import get_item_details
 
 	frappe = run.frappe
 	group, listed, currency = lists[who]
+	# Both the same: ERPNext puts the day's rate in place of the first by itself, and divides by it otherwise.
+	rate = rate_of(run, currency)
 	ctx = {
 		"doctype": "Sales Order",
 		"item_code": code,
@@ -374,8 +389,8 @@ def asked_of_erpnext(run, code, who, how_many, lists):
 		"price_list": listed,
 		"currency": currency,
 		"price_list_currency": currency,
-		"conversion_rate": 1,
-		"plc_conversion_rate": 1,
+		"conversion_rate": rate,
+		"plc_conversion_rate": rate,
 		"transaction_date": frappe.utils.nowdate(),
 		"transaction_type": "selling",
 	}

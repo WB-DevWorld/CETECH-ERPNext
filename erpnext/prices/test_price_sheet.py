@@ -6,6 +6,7 @@ import sys
 import tempfile
 import types
 import unittest
+import unittest.mock
 from decimal import Decimal as D
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -114,6 +115,45 @@ class TheCostCentre(unittest.TestCase):
 			else:
 				with self.assertRaisesRegex(ps.Refused, "no cost centre of CETECH Ghana", msg=str(wrong)):
 					ps.right_cost_center(site, right["name"], "CETECH Ghana")
+
+
+class AListInAnotherMoney(unittest.TestCase):
+	"""A company that keeps its books in cedis and sells from a list in dollars, as FLAIROC does."""
+
+	def asked(self, day_rate, listed="USD"):
+		sent = {}
+
+		def get_item_details(ctx):
+			sent.update(ctx)
+			# What ERPNext 16 does: the list's price through the company's money and back at the order's rate.
+			return {"price_list_rate": 100.0 * ctx["plc_conversion_rate"] / (day_rate if listed != "GHS" else 1)}
+
+		site = types.SimpleNamespace(
+			_dict=dict,
+			get_cached_value=lambda *_a: "GHS",
+			utils=types.SimpleNamespace(nowdate=lambda: "2026-12-27", flt=lambda value: float(value or 0)),
+		)
+		rates = types.SimpleNamespace(get_exchange_rate=lambda *_a: day_rate)
+		details = types.SimpleNamespace(get_item_details=get_item_details)
+		names = ("erpnext", "erpnext.setup", "erpnext.stock")
+		modules = {name: types.ModuleType(name) for name in names}
+		modules |= {"erpnext.setup.utils": rates, "erpnext.stock.get_item_details": details}
+		run = types.SimpleNamespace(frappe=site, company="FLAIROC")
+		with unittest.mock.patch.dict(sys.modules, modules):
+			answer = ps.asked_of_erpnext(run, "SAMPLE-MACHINE", ps.EVERYONE, 1, {ps.EVERYONE: (None, "A list", listed)})
+		return answer, sent
+
+	def test_the_days_rate_is_sent_for_both_so_the_price_stays_the_lists(self):
+		answer, sent = self.asked(11.92)
+		self.assertEqual((answer, sent["conversion_rate"], sent["plc_conversion_rate"]), (100.0, 11.92, 11.92))
+
+	def test_a_list_in_the_companys_own_money_asks_for_no_rate(self):
+		answer, sent = self.asked(0, listed="GHS")
+		self.assertEqual((answer, sent["conversion_rate"], sent["plc_conversion_rate"]), (100.0, 1, 1))
+
+	def test_no_rate_is_said_and_not_guessed(self):
+		with self.assertRaisesRegex(ps.Refused, "no exchange rate from USD to GHS"):
+			self.asked(0)
 
 
 class TheSamples(unittest.TestCase):

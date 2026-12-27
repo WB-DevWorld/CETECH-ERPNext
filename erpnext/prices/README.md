@@ -60,6 +60,8 @@ wp eval-file at_the_shop.php undo way_back.json
 
 Write an order in the price list's own currency. FLAIROC's list is in dollars: in a cedi Sales Order that a person writes from it, ERPNext gives the full price at every quantity and still names the Pricing Rule on the line (tried by FLAIROC's set-up on 27 December 2026). An order from a shop is not touched by this, because it takes the price the customer paid.
 
+The program asks ERPNext in the list's own money too, at the day's rate. Where the list is in another currency than the company's, ERPNext needs that rate (Currency Exchange); without one the program refuses the sheet.
+
 ## What was tried
 
 27 December 2026, on the practice system (ERPNext 16, WooCommerce 11.4): both ways of reading, making, reading again (nothing is made twice), a changed sheet, taking it back; 38 prices asked of ERPNext, each the sheet's; the samples made again with the PIM's rule on cost centres switched on, which staging had and the practice site did not. `test_price_sheet.py` holds the rules of the sheet, `try_at_the_shop.php` what is written at the shop and taken back.
