@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 19:19.** Bridge 0.37.3 is cut with three repairs; its full tests run now. Production unchanged.
 - **27 Dec, 19:19.** Bridge 0.37.3 holds two repairs so far; a third is in review; cut at 20:30 UTC. The short production update was rehearsed on the copy and leaves nothing broken. Production unchanged.
 - **27 Dec, 19:07.** FOUND by walking staging: ERPNext's Sales Order form opens empty beside the CRM app. It would have stopped staff. Repaired in Bridge 0.37.3, cut tonight; then tests, staging and the rehearsal again before Monday 06:00 UTC. Production unchanged.
 - **27 Dec, 19:02.** Other teams' repositories read. The staff pages are being walked on staging. Production unchanged; update planned Monday 06:00 UTC.
