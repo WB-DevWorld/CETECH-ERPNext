@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 07:23 Ghana time (UTC).** Other teams' repositories last read: 07:23.
+**Last update: 27 Dec 2026, 07:53 Ghana time (UTC).** Other teams' repositories last read: 07:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 27 Dec, 07:23 |
+| Work | State, 27 Dec, 07:53 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
 | The candidate for production: PIM 0.42.1, Bridge 0.36.1 | Released; their image is built and in its full tests. Then: a green full run, staging, a rehearsal on a copy of production, the owner's walk and yes. From then on only repairs that a first sale needs go in. The last pair rehearsed on a copy of production was PIM 0.38.0 with Bridge 0.32.0 (26 Dec) |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **27 Dec, 07:53.** The candidate's image (PIM 0.42.1 with Bridge 0.36.1) is still in its full tests. The owner's test scripts are written for exactly this pair (CETECH-ERPNext pull request 254). Merged for the pair after it: late goods have an owner and a new day (Bridge 186).
 - **27 Dec, 07:23.** The image with PIM 0.42.0 and Bridge 0.36.0 passed everything: 3,863 tests, none failed, and the pages in a browser. The candidate, PIM 0.42.1 with Bridge 0.36.1, is released and built, and is in the same full tests now; it goes on staging next.
 - **27 Dec, 06:53.** The candidate for production becomes PIM 0.42.1 with Bridge 0.36.1, which adds two repairs: returns at ERPNext's own till, and a first press on Save that was lost. Bridge 0.36.1 has passed its release tests, PIM 0.42.1 is in them; the image is built next. The rules for the people at the shop now say how a return is made (CETECH-ERPNext pull request 251).
 - **27 Dec, 06:23.** PIM 0.42.0 and Bridge 0.36.0 are released and in one image, which is in its full tests. Two repairs follow for the image after it: returns at ERPNext's own till (Bridge pull request 184, merged) and a first press on Save that was lost on ERPNext's forms (PIM 153, in its tests). The other teams wrote nothing new.
