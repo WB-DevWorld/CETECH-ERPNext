@@ -27,3 +27,6 @@ The options were a new Frappe app (`cetech_dispatch`) or folders in the Commerce
 - The Bridge's tests guard that, with Bridge Dispatch Settings off, no order, Delivery Note or trip changes.
 - Couriers (Yango first, Bolt backup, Uber; Frank, 5 Dec 2026) are a later slice in the same folder; a courier booking becomes a Shipment.
 - Delivery prices stay with Delivery HQ (ADR-0012); the router never prices.
+
+## Since then
+- 27 December 2026: walked on the screens for the first time and rewritten on the same decision. The board and a run are pages of Orders and Shops; a delivery that failed is kept on the run and the order goes out again; the most cash is what a rider holds, not what they took in a day; accounts count and book it in one press. The draft Payment Entry of cash at a door is the one record written without the presser's own rights, because a rider has no login; it stays a draft until accounts have counted. Page: `docs/DISPATCH.md` in the Bridge.

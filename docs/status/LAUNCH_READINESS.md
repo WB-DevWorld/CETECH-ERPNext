@@ -53,7 +53,7 @@
 
 | Part | Status | Note |
 |---|---|---|
-| Dispatch board, riders | **Implemented** | Off. Never on staging |
+| Dispatch board, riders | **Implemented** | Off. Never on staging. Not to be switched on before the version after 0.37: until then ERPNext refuses the cash a rider writes down, and a failed delivery has no way on |
 | Dollar orders, day's rate | **Implemented** | Off. How they are paid is the owner's decision |
 | Shared picture store | **Implemented** | Off. Waits for the storage |
 | Services and bookings in ERPNext | **Not started** | Matlao holds bookings. No record of them reaches ERPNext, and nobody has asked for it yet |

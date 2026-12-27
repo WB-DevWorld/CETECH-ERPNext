@@ -190,6 +190,18 @@ Also: more typed than was sold, every count at 0, Edit Cart and back, **Stop: no
 
 What was changed because of it and is worth knowing for the next page: **every dark button was dead on one of the two places it stands.** The order's own page and the line over ERPNext's forms show the same buttons, and all walks before had pressed them on the forms; on the order's page three of them did nothing and left the page dead. **Ask what the person knows already**: with the goods back in stock and "wants the money back" written on the order, the page asked whether to send the goods again. **A window lost the first letters**: Frappe writes the boxes of a window afresh a tenth of a second after one was left, where the window uses `depends_on`, and a person who types on at once loses what was typed in that time. **A shop's cancellation has three ends**, the Sales Order, the parcel and the money, and only the first had anybody's name on it. **Do the steps in the other order too**: with the refund made before the invoice and not after it, nobody was asked for the credit note, and the invoice stood too high.
 
+**A refund in two parts before the parcel left, and a link that is not for you**, as sales staff, storekeeper and accounts, with the store app's pull request 199: 5.00 and then 3.00 of 125.00 given back at Medusa. The page told staff to change the Sales Order beside a button that made its Delivery Note; it now asks whether the customer still gets all the goods. The storekeeper opened the address of the order's page that a colleague had passed on and met Frappe's own box, whose closing led away from the page. **Do the steps in the other order too, and open a colleague's address with the next person's login.**
+
+**With our own rider, from the shelf to the cash box**, as storekeeper, as rider on a phone without a login, and as accounts, with the store app's pull request 200. The Dispatch Board had been built and tested and was off everywhere; nobody had looked at it on a screen. It asked customers who had paid at the shop for the whole price again, a rider could not say that nobody was there, and ERPNext refused every cash payment a rider wrote down, because its tests had pressed as Administrator what a person without a login presses. Rewritten, then walked:
+
+- two orders on one run, the link on the phone: one delivered with a wrong code, too little cash and then the right code and cash; one not delivered, with why;
+- that one sent again, and written down by the shop for a rider who rang;
+- an order paid at Medusa: "Paid already. Collect nothing"; given up at the door, then with a courier from the order's own page;
+- a run taken back, a link stopped, an order the customer had fetched already, and that undone;
+- the cash counted wrong, which books nothing and names the order, and counted right: Payment Entry, Journal Entry and Sales Order read back.
+
+What to take from it: **test a page without a login as somebody without a login.** And a run that was taken back still held its orders on their own pages: **Discard** on a draft cancels the record and leaves its lines marked as a draft's in Frappe 16. A buyer's Material Request vanished from the list the same way. The store app now cancels the lines too.
+
 Not walked: any of this on staging, any of it by real staff without help, a picture that the AI refines a second time (no key), and a trade price that the store app itself sent to Medusa.
 
 ## The same tasks counted on two versions
