@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 26 Dec 2026, 23:54 Ghana time (UTC).** Other teams' repositories last read: 23:54.
+**Last update: 27 Dec 2026, 00:24 Ghana time (UTC).** Other teams' repositories last read: 00:24.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 26 Dec, 23:54 |
+| Work | State, 27 Dec, 00:24 |
 |---|---|
 | Opening of the shops | **Moved** (the owner, 26 Dec): not on Monday 28 December, Matlao and the CETECH shop open together with ERPNext's live system. The new date is not set; no production update from us on Sunday 27 December |
 | The opening version: PIM 0.38.0, Bridge 0.32.0 | Released 26 Dec, after the owner decided that the shops open with our latest version. Rehearsed clean on a copy of production. Ran on staging 26 Dec, 15:24 to 23:00; not on production. A newer pair, PIM 0.39.1 with Bridge 0.33.0, is on staging now |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **27 Dec, 00:24.** Our rule for WooCommerce orders is merged (Bridge pull request 173): a till's own sales are left out, and an order on hold for its money gets no draft until it is paid. The next releases, PIM 0.40.0 and Bridge 0.34.0, are open and being tested. The order for today's pickup walk at 14:00 UTC is placed on the new staging shop; the Delivery Engine team is still installing there, so our connection stays off. The shared staging server had 23 GB free at 00:23 UTC (AccessLobby's reading).
 - **26 Dec, 23:54.** Our ERPNext staging runs PIM 0.39.1 with the store app 0.33.0 since 23:03 UTC; all 3,643 tests passed, one limit of ours for page weight was passed by 1 KB, so production waits for a lighter version. On the new WooCommerce staging shop the owner's new key works (tested 22:51 UTC); our connection stays off until the Delivery Engine team, which is installing there now, writes "finished". Sunday's pickup walk stays at 14:00 UTC.
 - **26 Dec, 22:24.** The staging WooCommerce shop is the fresh copy of the live shop since 21:57 UTC (AccessLobby: checks passed, live shop not changed). The Delivery Engine team is setting up its plugin there; our connection is fully off (read back 22:18 UTC) until its line "Delivery Engine ready" and a new key from the owner. Medusa's repair for a payment declined first and then paid is on its production since 21:57 UTC, as Medusa writes; one real test payment on staging by a person is still open.
 - **26 Dec, 21:54.** The copy of the live shop is made and checked by AccessLobby (live database as of 21:22 UTC, the numbers match); it takes over the staging address at 22:00 UTC. Our connection to that shop is paused (read back 18:24 UTC) and stays so until the Delivery Engine team writes "Delivery Engine ready". Our ERPNext staging gets PIM 0.39.1 with the store app 0.33.0 tonight, once its full test run is clean (notice on AccessLobby issue 367).
