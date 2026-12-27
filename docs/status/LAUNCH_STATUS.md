@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 27 Dec 2026, 22:19 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch: moved from Monday 28 December 2026, new date not set. No production update on Sunday 27 December. The date follows the guided staff path being on staging and walked by the owner.
+**Last update: 27 Dec 2026, 22:24 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 27 Dec): the WooCommerce shops of CETECH Ghana and FLAIROC, Monday 28 December 2026, 11:00. Production ERPNext is updated to PIM 0.43.0 and Bridge 0.37.3 that morning from 06:00; from that day it reads the orders of CETECH Ghana's shop and sends nothing to it. FLAIROC's orders are read on staging only for now. The Medusa shops (Matlao) have no launch date from us.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -40,7 +40,7 @@ ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce B
 
 ## Outstanding, in order
 
-**Production (the owner, 24 Dec, 17:07):** one major update just before the opening, with everything finished and tested on staging by then. Until then production stays on PIM 0.30.0 and Bridge 0.23.0, with order reading off. We plan it for Sunday 27 December in the morning, for an opening on Monday 28 December as Medusa's team reports it; both days wait for the owner's confirmation to us.
+**Production:** the update of Monday 28 December, 06:00, takes only what a first web order needs (tried from start to end on a copy of production, 27 Dec). The rest of the new version's settings follow after the launch, staging first.
 
 1. Practice orders on staging: ~~Paystack~~ (done 24 Dec), Mobile Money confirmed and refused, a plan.
 2. The stock booking of the counted launch goods.
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **27 Dec, 22:24.** Launch line brought in step: Monday 28 December, 11:00, for the two WooCommerce shops. The Mobile Money test order was confirmed by hand at the staging shop; its way into staging ERPNext is being checked.
 - **27 Dec, 22:19.** Two test card orders went from the staging shop into staging ERPNext: one draft Sales Order and one draft payment each, nothing twice. A payment marked by the payment service's message alone is being tried next. Production ERPNext unchanged; update planned Monday 06:00 UTC.
 - **27 Dec, 22:03.** A gentle program that fills a shop's page store again before customers come is written and tested (not run anywhere). Production ERPNext unchanged.
 - **27 Dec, 21:49.** Staging unchanged since 21:20 (PIM 0.43.0, Bridge 0.37.3, healthy). Test card orders on the staging shop are being followed into staging ERPNext. Production ERPNext unchanged; its update stays planned for Monday 06:00 UTC.
