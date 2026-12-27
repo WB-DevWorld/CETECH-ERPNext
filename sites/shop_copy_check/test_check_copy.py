@@ -179,7 +179,7 @@ def handler_for(shop):
                         return self._send(200, [shop.product(n) for n in numbers], {"X-WP-Total": str(len(shop.numbers()))})
                     return self._send(200, [{"id": 250}], {"X-WP-Total": str(len(shop.numbers()))})
                 if what == "orders":
-                    rows = [] if "after" in asked else [dict(shop.orders[-1], number=str(shop.orders[-1]["id"]))]
+                    rows = [] if "after" in asked else [dict(order, number=str(order["id"])) for order in shop.orders[-1:]]
                     return self._send(200, rows, {"X-WP-Total": str(0 if "after" in asked else len(shop.orders))})
                 if what == "customers":
                     return self._send(200, [], {"X-WP-Total": "12"})
@@ -430,6 +430,14 @@ class TwoShops(unittest.TestCase):
         code, text = self.check("--above", "54029")
         self.assertEqual(code, 0)
         self.assertIn("up to at least 54030", self.line(text, "C8"))
+
+    def test_a_copy_whose_orders_were_removed_does_not_show_its_next_number(self):
+        self.copy.orders = []
+        code, text = self.check("--above", "54499")
+        self.assertEqual(code, 0)
+        self.assertIn("LOOK", self.line(text, "C8"))
+        self.assertIn("above 54499", self.line(text, "C8"))
+        self.assertIn("holds 0 orders", self.line(text, "C7"))
 
     def test_without_a_key_nothing_inside_is_asked(self):
         code, text = self.check("--no-key", key=None)

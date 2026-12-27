@@ -83,7 +83,7 @@ Right when each step can be done, nothing reached a real person, D2 and D3 are f
 |---|---|---|
 | Only staging ERPNext is told by the shop | C4 with `--erpnext` | Fine |
 | ERPNext staging reads this shop and no other | The eight steps of [the staging walk's part for a fresh copy](WOOCOMMERCE_SHOP_ON_STAGING.md) | Each "You should see" there |
-| A new order is not taken for an old one | C8 with `--above` and the highest order number ERPNext staging holds for this connection | Fine |
+| A new order is not taken for an old one | C8 with `--above` and the highest order number ERPNext staging holds for this connection. Where the copy holds no order, a person reads the number of the first new order before ERPNext reads any | Fine, or that number is higher |
 | Nothing reached production | Read on production before the switch and after the checks: no Store Connection for this shop, or every box of it unticked; no store order newer than the switch | Nothing |
 | Order reading starts with the switch | Order reading stays off until this page is done. It then starts from the day of the switch, never earlier | Read back on the connection |
 
