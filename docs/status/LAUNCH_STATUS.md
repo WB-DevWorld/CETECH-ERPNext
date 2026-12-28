@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 28 Dec 2026, 00:32 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 27 Dec): the WooCommerce shops of CETECH Ghana and FLAIROC, Monday 28 December 2026, 15:00 (moved from 11:00 on 27 Dec; the working deadline stays 11:00). Production ERPNext is updated to PIM 0.43.0 and Bridge 0.37.3 that morning from 06:00; from that day it reads the orders of CETECH Ghana's shop and sends nothing to it. FLAIROC's orders are read on staging only for now. The Medusa shops (Matlao) have no launch date from us.
+**Last update: 28 Dec 2026, 00:49 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 27 Dec): the WooCommerce shops of CETECH Ghana and FLAIROC, Monday 28 December 2026, 15:00 (moved from 11:00 on 27 Dec; the working deadline stays 11:00). Production ERPNext is updated to PIM 0.43.0 and Bridge 0.37.3 that morning from 06:00; from that day it reads the orders of CETECH Ghana's shop and sends nothing to it. FLAIROC's orders are read on staging only for now. The Medusa shops (Matlao) have no launch date from us.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **28 Dec, 00:49.** No change.
 - **28 Dec, 00:32.** Other teams' repositories read. Our side is unchanged: production still on the old version, nothing of ours on the live shop before 07:15.
 - **28 Dec, 00:19.** No change. Both orders of work for the morning are written down, for an update that starts at 06:00 and for one that starts later.
 - **28 Dec, 00:06.** Other teams' repositories read: no new commits that touch us since 23:25. New order for the CETECH shop: the Delivery Engine tries its changes on staging 08:00 to 09:15 and on the live shop 09:30 to about 11:20; our two small repairs run between 07:15 and 09:15. If our production update starts late, the shop does not depend on it: its orders wait there and are read afterwards.
