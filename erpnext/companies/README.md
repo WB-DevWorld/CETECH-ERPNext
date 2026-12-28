@@ -93,6 +93,8 @@ Needs a PIM with D71 and `../tax/company_tax.py` run for the company. Tried 25 D
 commission (3% to start), filled by `transfer_prices.py` (below). The goods leave the business's warehouse.
 2. On that invoice: Create, Inter Company Purchase Invoice. ERPNext fills the shop's Purchase Invoice
    from the business's supplier; the shop receives the goods into its shelf warehouse.
+   For the goods of one online order the store app leads through both, and through the two orders before them,
+   from the order's own page: **Have them passed on from ...** (Bridge `guided/between.py`, newer than 0.37.3).
 3. Unsold goods back: `returns.py <site> --invoice <the business's Sales Invoice> --return "ITEM=QTY,..."`
    (dry run, then `--apply`) drafts the credit note in the business and the matching debit note in
    the shop, same prices and taxes; a person submits both once the goods are back. (ERPNext makes an
