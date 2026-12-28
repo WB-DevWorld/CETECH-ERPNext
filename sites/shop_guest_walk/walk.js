@@ -4,6 +4,7 @@
 //
 //   node walk.js <shop address> [--product <address or part after the shop's>] [--region "Greater Accra"]
 //                [--town Accra] [--desk] [--out <folder for pictures>] [--at <ip of a practice shop>]
+//                [--closed <address of a product that must be sold out>]
 //
 // Copyright (c) 2026, CETECH Ghana. License: MIT.
 const { chromium, devices } = require('playwright');
@@ -46,6 +47,8 @@ async function main() {
     } catch (e) { return route.abort(); }
   });
   const page = await context.newPage();
+  // WooCommerce asks for a size or a colour in a box of the browser's own.
+  page.on('dialog', async (box) => { say('product', `a box opens: "${words(box.message())}"`); await box.accept().catch(() => {}); });
   page.on('pageerror', (e) => say('script', `error on ${page.url().replace(shop, '/')}: ${words(e.message).slice(0, 140)}`));
   const picture = async (name) => { if (out) await page.screenshot({ path: path.join(out, `${desk ? 'desk' : 'phone'}_${name}.png`) }); };
   const go = async (address, what) => {
@@ -60,6 +63,18 @@ async function main() {
   const messages = () => page.evaluate(() => [...document.querySelectorAll('.woocommerce-error, .woocommerce-message, .woocommerce-info, .wc-block-components-notice-banner, [role="alert"], .cetech-notice')]
     .filter((e) => e.offsetParent && e.innerText.trim())
     .map((e) => { const r = e.getBoundingClientRect(); return { text: e.innerText.replace(/\s+/g, ' ').trim().slice(0, 200), seen: r.bottom > 0 && r.top < innerHeight }; }));
+
+  // A product that is not on sale: its page opens, says so, and offers no button.
+  if (option('closed', '')) {
+    await go(new URL(option('closed'), shop).href, 'closed');
+    const said = words((await page.locator('.summary .stock, .product .stock, .summary .wd-product-stock').allInnerTexts().catch(() => [])).join(' | '));
+    const button = await page.locator('form.cart .single_add_to_cart_button:visible').count();
+    say('closed', `the page says ${said ? `"${said}"` : 'nothing about its stock'}; "Add to cart" is ${button ? 'THERE' : 'not there'}`);
+    if (button) wrong('closed', 'a product that should be sold out can still be pressed');
+    else if (!/out of stock|sold out/i.test(said)) wrong('closed', 'the page does not say that the product is sold out');
+    await picture('closed');
+    return;
+  }
 
   // 1. The list.
   await go(option('list', '') ? new URL(option('list'), shop).href : `${shop}shop/`, 'list');
@@ -107,8 +122,22 @@ async function main() {
       const found = await box.evaluate((s, wanted) => { const o = [...s.options].find((x) => wanted.some((w) => x.text.trim().toLowerCase().startsWith(w.toLowerCase()))); return o ? o.value : null; }, [region, town]);
       if (found !== null) { await box.selectOption(found, { force: true }); say('product', `chosen: ${await box.evaluate((s) => s.options[s.selectedIndex].text.trim())}`); await page.waitForTimeout(4000); }
     }
+    // Sizes and colours: the first of each that is on sale. A choice can close others, so one after the other.
+    const choices = page.locator('form.cart select[name^="attribute_"]');
+    for (let i = 0; i < await choices.count(); i++) {
+      const choice = choices.nth(i);
+      const first = await choice.evaluate((s) => (([...s.options].find((o) => o.value && !o.disabled)) || {}).value || null);
+      if (first === null) { wrong('product', `nothing to choose for ${await choice.getAttribute('name')}`); continue; }
+      await choice.selectOption(first, { force: true });
+      await page.waitForTimeout(1500);
+    }
+    if (await choices.count()) {
+      const chosen = await choices.evaluateAll((all) => all.map((s) => s.options[s.selectedIndex].text.trim()).join(', '));
+      const its = words((await page.locator('.woocommerce-variation-price:visible, .woocommerce-variation-availability:visible').allInnerTexts().catch(() => [])).join(', '));
+      say('product', `chosen: ${chosen}${its ? `; it says ${its}` : ''}`);
+    }
     await picture('3_product_place_chosen');
-    count = await press('with the place chosen');
+    count = await press('with everything chosen');
   }
   if (!count) { wrong('product', 'a customer cannot put it in the basket'); return; }
 
@@ -148,6 +177,6 @@ async function main() {
 }
 
 main().catch((e) => wrong('walk', words(e.message).slice(0, 300))).finally(() => {
-  console.log(problems.length ? `\n${problems.length} not right:\n- ${problems.join('\n- ')}` : '\nA customer reaches "Place order".');
+  console.log(problems.length ? `\n${problems.length} not right:\n- ${problems.join('\n- ')}` : option('closed', '') ? '\nThe product is sold out, and its page says so.' : '\nA customer reaches "Place order".');
   process.exit(problems.length ? 1 : 0);
 });
