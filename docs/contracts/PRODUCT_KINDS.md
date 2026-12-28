@@ -26,6 +26,8 @@ A PIM Manager picks a kind on the Product Families list with **Ready-made kinds*
 | Every detail | `metadata.cetech_specifications`: a list of `{code, name, value, unit}` | Read by `code`. Names and choices can be reworded, codes stay |
 | What the buyer chooses | The product's options and variants | Such as colour, size, pack size |
 
+**A WooCommerce shop** reads them with the plugin CETECH Product Details: the same codes as fields on the product, asked by the same kinds and shown in sections on its page. The store app sends them as `cetech_details` when **Send Product Details** is ticked. On no shop yet (28 December 2026). How it works: [PRODUCT_DETAILS.md](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/PRODUCT_DETAILS.md) in the store app.
+
 Codes that a storefront may want to treat in a special way:
 
 | Code | Means |

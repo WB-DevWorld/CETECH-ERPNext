@@ -6,7 +6,7 @@ On 26 December 2026 the first walk found one fault that the store app's own test
 
 ## Run them
 
-You need Docker, about 10 GB of disk, a folder each with `cetech_pim` and `cetech_commerce_bridge` at the versions to try, and one folder with the downloads: `woocommerce.zip` and, when wanted, `acf.zip` (Advanced Custom Fields), `rankmath.zip` (Rank Math SEO), `paystack.zip` (Paystack's own plugin for WooCommerce, there under the name `woo-paystack`) and `storefront.zip` (the Storefront theme), each from `downloads.wordpress.org`, and `wp-cli.phar` from WP-CLI's releases on GitHub. WordPress itself comes with its Docker image.
+You need Docker, about 10 GB of disk, a folder each with `cetech_pim` and `cetech_commerce_bridge` at the versions to try, and one folder with the downloads: `woocommerce.zip` and, when wanted, `acf.zip` (Advanced Custom Fields), `rankmath.zip` (Rank Math SEO), `scf.zip` (Secure Custom Fields), `product_details.zip` (our plugin CETECH Product Details), `paystack.zip` (Paystack's own plugin for WooCommerce, there under the name `woo-paystack`) and `storefront.zip` (the Storefront theme), each from `downloads.wordpress.org`, and `wp-cli.phar` from WP-CLI's releases on GitHub. WordPress itself comes with its Docker image.
 
 ```bash
 sites/woo_journeys/start.sh <cetech_pim> <cetech_commerce_bridge> <folder with the downloads>   # about 10 minutes
@@ -42,6 +42,7 @@ docker exec -d -w /home/frappe/frappe-bench/sites woo-bench \
 | `a_person_publishes_it_and_a_visitor_sees_it` | Shop staff publish it; the page a visitor gets has the price, the stock and the button to buy |
 | `a_change_in_the_pim_reaches_the_shop` | Words nobody approved are refused; approved again, they reach the same product, which stays published with its price and stock |
 | `a_product_with_colours` | One product with two colours, each its own Item, SKU, price and stock; publishing the main product is not enough until each colour is enabled; a guest buys the blue one and the draft Sales Order asks for the blue Item |
+| `a_products_details_fill_the_shops_own_sections` | A product of one of the PIM's ready-made kinds, with Send Product Details ticked: each detail in the shop's field of the same code, the key features, and the sections a visitor reads; without the tick nothing there changes. Walked only when the shop has `product_details.zip` (the store app's plugin CETECH Product Details, `shop_helpers/build_product_details.py`) |
 | `a_guest_buys_and_the_order_reaches_erpnext` | A basket with a changed quantity and a product the shop made itself (its SKU is its Item code), the delivery choices, the total; the shop's Order received page; the draft Sales Order: lines, prices, delivery charge, tax inside the price, customer, address, company, shelf, sales channel, the customer's note; a second reading makes no second draft; the stock round does not give the sold pieces back to the shop |
 | `erpnext_delivers_and_the_shop_is_told` | Submit, reserve, Delivery Note, the shop's order Completed, the piece counted once, the next reading asks nothing |
 | `the_same_order_arrives_twice` | The real shop's own signed messages kept once and made into one draft; the same message three times; a forged one turned away; a reading on top: one Sales Order |

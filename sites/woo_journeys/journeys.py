@@ -12,7 +12,6 @@ bench has no scheduler. Refused: a site without `allow_tests`.
 
 import io
 import json
-import subprocess
 import sys
 import time
 import traceback
@@ -168,7 +167,7 @@ def picture_bytes(colour):
 # --------------------------------------------
 
 
-def product_in_the_pim(title, family, category, versions, words="A practice product."):
+def product_in_the_pim(title, family, category, versions, words="A practice product.", details=None, **more):
     """One product through the PIM: an editor writes it, a reviewer and a manager pass it, and it is made ready.
 
     ``versions``: {ERPNext Item: {attribute: value}}. Returns the product's name in the PIM."""
@@ -181,8 +180,8 @@ def product_in_the_pim(title, family, category, versions, words="A practice prod
             name,
             {
                 "product": {"primary_category": category, "no_manufacturer_model": 1},
-                "text": {"short_description": words, "long_description": f"{words}\nLine two of the long text."},
-                "details": {"w_material": "Steel"},
+                "text": {"short_description": words, "long_description": f"{words}\nLine two of the long text.", **more},
+                "details": details or {"w_material": "Steel"},
             },
         )
     code = frappe.scrub(title)[:40]
@@ -618,6 +617,62 @@ def a_product_with_colours():
 
 
 @journey
+def a_products_details_fill_the_shops_own_sections():
+    """What the PIM knows of a product of a ready-made kind, in the sections of the shop's page (CETECH Product Details)."""
+    from cetech_pim.services import product_kinds
+
+    if "cetech_details" not in (shop.api("GET", "products", per_page=1) or [{}])[0]:
+        print("  --   the shop does not have the plugin CETECH Product Details, so there is nothing to walk")
+        return
+    switch(sending_allowed=1, send_product_details=1)
+    title = "Practice chisel"
+    name = frappe.db.get_value("PIM Product Model", {"product_name": title}, "name")
+    if not name:
+        if not frappe.db.exists("PIM Product Family", "hand_tools"):
+            with as_user("manager"):
+                product_kinds.add_kind("hand_tools")
+            keep()
+        base_item("W-CHISEL", 45)
+        name = product_in_the_pim(
+            title,
+            "hand_tools",
+            "w_tools",
+            {"W-CHISEL": {"model_size": "18 mm"}},
+            "A chisel for the practice shop.",
+            details={
+                "material": ["steel", "wood"],
+                "used_for": "Cutting joints in wood",
+                "length": {"value": 24, "uom": "Centimeter"},
+                "set_contents": "1 chisel\n1 cap for the blade",
+                "warranty": "1_year",
+                "warranty_by": "seller",
+            },
+            features=["Holds its edge", "Fits the hand"],
+        )
+    profile = frappe.db.get_value(PROFILE, {"product_model": name}, "name") or store_plan(name, "Simple")
+    to_the_shop(profile)
+    number = number_at_shop("PIM Product Model", name) or number_at_shop("PIM Listing", listings_of(name)[0])
+    check(number, "The product reached the shop", [(row.status, row.last_error) for row in changes(status=("!=", "Sent"))])
+    if not number:
+        return
+    at_shop = shop.product(number)["cetech_details"]
+    texts = {code: row["text"] for code, row in at_shop["details"].items()}
+    wanted = {"material": "Steel, Wood", "model_size": "18 mm", "used_for": "Cutting joints in wood", "length": "24 cm", "warranty": "1 year", "warranty_by": "The shop that sold it"}
+    check({code: texts.get(code) for code in wanted} == wanted, "Each detail of the PIM is in the shop's field of the same code", texts)
+    check(at_shop["features"] == ["Holds its edge", "Fits the hand"], "Its key features are there", at_shop["features"])
+    check(all(row["pim"] for row in at_shop["details"].values()), "The shop knows that they are the PIM's, so nobody types over them there")
+    shop.publish(number)
+    _status, html = shop.page(shop.product(number)["permalink"].replace(shop.ADDRESS, ""))
+    missing = [words for words in ("Key features", "Specifications", "What&#039;s in the box", "Warranty", "1 cap for the blade", "24 cm") if words not in html and words.replace("&#039;", "'") not in html]
+    check(not missing, "A visitor reads them on the product's page", missing)
+    check("Compatibility" not in html and "Downloads and manuals" not in html, "and no title without anything under it")
+    switch(send_product_details=0)
+    before = shop.product(number)["cetech_details"]["details"]
+    to_the_shop(profile)
+    check(shop.product(number)["cetech_details"]["details"] == before, "With the box unticked a sending leaves the shop's fields as they are")
+
+
+@journey
 def a_guest_buys_and_the_order_reaches_erpnext():
     """Tests 7, 8 and 10: basket, checkout with a delivery charge, and a draft Sales Order of the same total."""
     number = hammer_at_shop()
@@ -893,7 +948,8 @@ def mobile_money_that_the_shops_staff_confirm_by_hand():
         groups = {group["key"]: [row["name"] for row in group["rows"]] for group in simple.home()["groups"] if group.get("kind") == "orders"}
         step = simple.order(kept.name)["next"]
     everywhere = [name for names in groups.values() for name in names]
-    check(kept.name not in everywhere and step["title"] in ("Not paid yet", "Waits for its money") and not step["buttons"], "On Orders and Shops it is in nobody's list of work, and its own page says that it is not paid yet and offers no button", f"{step['title']}, {len(step['buttons'])} buttons")
+    to_shop = all(button["action"] == "shop" for button in step["buttons"])
+    check(kept.name not in everywhere and step["title"] == "Waits for its money" and to_shop, "On Orders and Shops it is in nobody's list to pack or book; its own page says that it waits for its money, and its only button leads to the shop", f"{step['title']}, {[button['label'] for button in step['buttons']]}")
     read_orders()
     check(store_order(first).intake_state == "Waiting" and not drafts_for(first), "Read again while it waits: still no draft")
 
