@@ -26,10 +26,16 @@ class Options(unittest.TestCase):
 
 class Lists(unittest.TestCase):
     def test_the_keep_list(self):
-        self.assertEqual(c.read_keep(["item_code,why", " A ,x", ",", "B,", "A,"]), ["A", "B"])
+        self.assertEqual(c.read_codes(["item_code,why", " A ,x", ",", "B,", "A,"]), ["A", "B"])
         for lines in ([], ["code", "A"], ["item_code"]):
             with self.subTest(lines=lines), self.assertRaises(ValueError):
-                c.read_keep(lines)
+                c.read_codes(lines)
+
+    def test_only_some_items(self):
+        _site, chosen, on = c.parse(["s", "--out", "l.csv", "--only", "first.csv", "--work-back"])
+        self.assertEqual((chosen["--only"], on), ("first.csv", {"--work-back"}))
+        with self.assertRaisesRegex(ValueError, "--only"):
+            c.read_codes(["code", "A"], "--only")
 
     def test_a_line_has_every_column_and_both_prices(self):
         row = c.list_row({"item_code": "A", "price_now": 1560, "landed_cost": 1000, "kept": 1}, 1500)
