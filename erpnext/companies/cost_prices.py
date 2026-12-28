@@ -18,6 +18,7 @@ What it does, in this order:
 4. Every Item with a cost is worked out.
 5. --work-back: an Item with a price and no cost gets the cost that price comes from, marked "Worked
    back from the price". It is no real cost, and no price changes by it.
+   With --only <list.csv> (column item_code) steps 5 and 6 and the list are about these Items alone.
 6. --put-on: the worked-out prices are put on, up and down, except for the Items that are kept.
    --follow: from now on, prices follow the cost by themselves.
 
@@ -40,6 +41,7 @@ OPTIONS = {
     "--tax": "20",
     "--out": None,
     "--keep": None,
+    "--only": None,
 }
 SWITCHES = ("--apply", "--work-back", "--put-on", "--follow")
 COLUMNS = (
@@ -79,15 +81,15 @@ def parse(argv):
     return args[0], chosen, on
 
 
-def read_keep(lines):
-    """The item codes of the --keep list. Raises ValueError in plain words."""
+def read_codes(lines, name="--keep"):
+    """The item codes of a list. Raises ValueError in plain words."""
     reader = csv.DictReader(lines)
     if "item_code" not in (reader.fieldnames or []):
-        raise ValueError("the --keep list needs the column item_code")
+        raise ValueError(f"the {name} list needs the column item_code")
     codes = [(row.get("item_code") or "").strip() for row in reader]
     codes = list(dict.fromkeys(code for code in codes if code))
     if not codes:
-        raise ValueError("the --keep list is empty")
+        raise ValueError(f"the {name} list is empty")
     return codes
 
 
@@ -152,10 +154,12 @@ def main(argv):
     company, price_list = chosen["--company"], chosen["--price-list"]
     apply = "--apply" in on
     try:
-        keep = []
-        if chosen["--keep"]:
-            with open(chosen["--keep"], encoding="utf-8-sig", newline="") as handle:
-                keep = read_keep(handle)
+        lists = {"--keep": [], "--only": []}
+        for name in lists:
+            if chosen[name]:
+                with open(chosen[name], encoding="utf-8-sig", newline="") as handle:
+                    lists[name] = read_codes(handle, name)
+        keep, only = lists["--keep"], set(lists["--only"])
     except (OSError, ValueError) as error:
         say(f"FAILED: {error}; nothing written")
         return 1
@@ -177,9 +181,10 @@ def main(argv):
         before = {row.item_code: row.price_now for row in catalogue.look(view)}
 
         # Kept Items first, so that a policy that follows the cost never touches them.
-        unknown = [code for code in keep if not frappe.db.exists("Item", code)]
-        if unknown:
-            raise ValueError(f"{len(unknown)} codes of the --keep list are no Items, the first is {unknown[0]}")
+        for name, codes in lists.items():
+            unknown = [code for code in codes if not frappe.db.exists("Item", code)]
+            if unknown:
+                raise ValueError(f"{len(unknown)} codes of the {name} list are no Items, the first is {unknown[0]}")
         for code in keep:
             frappe.db.set_value("Item", code, engine.KEEP_PRICE, 1)
         say(f"Items whose price is kept as it is: {len(keep)}")
@@ -194,7 +199,9 @@ def main(argv):
             say("NOTE: this policy also adds an extra cost before the markup; empty those two boxes for the plain rule")
         failed = engine.refresh_many(engine.items_of_policy(policy))
 
-        rows = catalogue.look(view)
+        rows = [row for row in catalogue.look(view) if not only or row.item_code in only]
+        if only:
+            say(f"only these Items: {len(only)}; {len(only) - len(rows)} of them are not sold")
         if "--work-back" in on:
             codes = [row.item_code for row in rows if row.state == catalogue.NO_COST and row.price_now]
             made = sum(catalogue.work_costs_back(part, price_list)["made"] for part in in_parts(codes))
@@ -203,7 +210,7 @@ def main(argv):
             codes = [row.item_code for row in rows if row.state in catalogue.TO_PUT_ON and not row.kept]
             answers = [catalogue.put_prices(part, price_list) for part in in_parts(codes)]
             say(f"prices put on: {sum(a['changed'] for a in answers)}; refused: {sum(a['failed'] for a in answers)}")
-        rows = catalogue.look(view)
+        rows = [row for row in catalogue.look(view) if not only or row.item_code in only]
 
         with open(chosen["--out"], "w", encoding="utf-8", newline="") as handle:
             writer = csv.DictWriter(handle, COLUMNS)

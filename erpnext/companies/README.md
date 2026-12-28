@@ -77,7 +77,7 @@ transfer prices by hand. `--retail` and `--retail-before-vat` name another list.
 
 ## Prices from the landed cost
 
-Frank, 25 Dec 2026: every product of CETECH Ghana is priced by one rule: landed cost, plus 30% of it, plus 20% tax on that (cost x 1.56), in GHS. The rule itself is in the PIM (decision D71, module ItemProduct Pricing). `cost_prices.py <site> --out <list.csv>` (dry run unless `--apply`) sets the business's Pricing Policy, checks that its sales tax template adds up to 20%, works every Item out and writes a list with each price before and after.
+Frank, 25 Dec 2026: every product of CETECH Ghana is priced by one rule: landed cost, plus 30% of it, plus 20% tax on that (cost x 1.56), in GHS. The rule itself is in the PIM (decision D71, module ItemProduct Pricing). `cost_prices.py <site> --out <list.csv>` (dry run unless `--apply`) sets the business's Pricing Policy, checks that its sales tax template adds up to 20%, works every Item out and writes a list with each price before and after. `--only <list.csv>` limits the worked-back costs and the prices put on to the Items of a list, for goods that go on sale in groups.
 
 - No price changes unless `--put-on` (now) or `--follow` (now and from then on) is given. `--keep <list.csv>` names Items whose price a person decided: they are never changed.
 - An Item without a cost gets no price; it is counted under "No cost". `--work-back` notes the cost that today's price comes from, marked as worked back. It is no real cost and still counts as an estimate.
