@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 28 Dec 2026, 10:32 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 27 Dec): the WooCommerce shops of CETECH Ghana and FLAIROC, Monday 28 December 2026, 15:00 (moved from 11:00 on 27 Dec; the working deadline stays 11:00). Production ERPNext is updated to PIM 0.43.0 and Bridge 0.37.3 that morning from 06:00; from that day it reads the orders of CETECH Ghana's shop and sends nothing to it. FLAIROC's orders are read on staging only for now. The Medusa shops (Matlao) have no launch date from us.
+**Last update: 28 Dec 2026, 10:49 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 27 Dec): the WooCommerce shops of CETECH Ghana and FLAIROC, Monday 28 December 2026, 15:00 (moved from 11:00 on 27 Dec; the working deadline stays 11:00). Production ERPNext is updated to PIM 0.43.0 and Bridge 0.37.3 that morning from 06:00; from that day it reads the orders of CETECH Ghana's shop and sends nothing to it. FLAIROC's orders are read on staging only for now. The Medusa shops (Matlao) have no launch date from us.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **28 Dec, 10:49.** The weekly batch program's pull request passed all its checks. The production update of ERPNext stays planned for 11:30 to 12:30.
 - **28 Dec, 10:32.** The program for the weekly batches was read and two repairs to its way back were made; the staging rehearsal is planned for about 12:30. The estimated costs of the first 100 products ran clean on a private copy, with no selling price changed.
 - **28 Dec, 10:19.** The first weekly batch of 100 products is being prepared: staging rehearsal about 12:30, live shop after the Delivery Engine's work. The production update of ERPNext is planned for 11:30 to 12:30.
 - **28 Dec, 10:02.** DONE: the corrected return page is in the live CETECH shop (09:57), read back; visitors see it once the stored pages are emptied. The production update of ERPNext is planned for 11:30 to 12:30.
