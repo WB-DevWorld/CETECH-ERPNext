@@ -260,28 +260,35 @@ if ( ! function_exists( 'cetech_batches_plan' ) ) {
 			$product->set_manage_stock( $before['counted'] );
 			$product->set_stock_quantity( $before['counted'] ? $before['stock'] : null );
 			$product->set_low_stock_amount( $before['low'] );
+			$product->set_backorders( $before['backorders'] );
 			$product->set_stock_status( $before['status'] );
 			$product->save();
 			if ( 0 === $n % 200 ) {
 				wp_cache_flush_runtime();
 			}
 		}
+		// Without a count of its own, a choice had a stock status of its own: one from each kind of line.
+		$own = array();
 		foreach ( $mains as $was ) {
+			$own += $was['choices'] ?? array();
+		}
+		foreach ( $rest as $was ) {
 			if ( ! $was['before']['counted'] ) {
-				cetech_batches_sync( $was['id'] );
-				continue;
+				$own[ $was['id'] ] = $was['before']['status'];
 			}
-			foreach ( $was['choices'] ?? array() as $id => $status ) {
-				$choice = wc_get_product( $id );
-				if ( $choice && ! $choice->get_manage_stock( 'edit' ) && $status !== $choice->get_stock_status( 'edit' ) ) {
-					// Past WooCommerce's saving, which would give it the product's stock status again.
-					global $wpdb;
-					update_post_meta( $id, '_stock_status', $status );
-					$wpdb->update( $wpdb->prefix . 'wc_product_meta_lookup', array( 'stock_status' => $status ), array( 'product_id' => $id ) );
-					clean_post_cache( $id );
-				}
+		}
+		foreach ( $own as $id => $status ) {
+			$sold = wc_get_product( $id );
+			if ( $sold && ! $sold->get_manage_stock( 'edit' ) && $status !== $sold->get_stock_status( 'edit' ) ) {
+				// Past WooCommerce's saving, which would give a choice the product's stock status again.
+				global $wpdb;
+				update_post_meta( $id, '_stock_status', $status );
+				$wpdb->update( $wpdb->prefix . 'wc_product_meta_lookup', array( 'stock_status' => $status ), array( 'product_id' => $id ) );
+				clean_post_cache( $id );
 			}
-			cetech_batches_no_later_sync( $was['id'] );
+		}
+		foreach ( $mains as $was ) {
+			$was['before']['counted'] ? cetech_batches_no_later_sync( $was['id'] ) : cetech_batches_sync( $was['id'] );
 		}
 		return array( count( $mains ) + count( $rest ), $left );
 	}
