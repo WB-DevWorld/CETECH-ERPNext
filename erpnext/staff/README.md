@@ -87,6 +87,19 @@ What the script sets: for Stock User and Stock Manager, one rule on Address that
 
 How far it is proven: 25 unit tests of the decisions (`python -m unittest erpnext/staff/test_read_addresses.py`). On the practice system, with the first version: the dry run named both roles and "7 people, 6 could read an address, 1 refused"; `--apply` made two changes; a second dry run found nothing to change; a role everybody holds was refused. After it the same storekeeper, through the buttons a person sees, made the Delivery Note of order 1, saved it and sent it out, and accounts booked its payment. With the corrected version, each run followed by reading the two rules back from the database: the dry run named Export on both rules; `--apply` left Read alone ticked; a second dry run found nothing; `--take-back --apply` removed both rules; `--apply` on the site without them made two rules with Read alone. With Read alone the storekeeper's login still gets a Delivery Note filled in from the order, and may not export addresses. Not run on production; on staging by the launch thread, whose result is in its own report. The practice system holds the rule since that trial, and `sites/journeys/prepare.py` applies it when one is built anew, since the owner's yes.
 
+## Who works here and what each login may do: `staff_audit.py`
+
+A list to read, and nothing else: employees by company, department and status with the boxes that are empty; desk logins with the employee behind them, their roles and Role Profiles; User Permissions; what each login really made in the last 120 days; and the site's own permission rules, one line for each kind of record. It is the first step of the owner's request of 28 Dec 2026 to give staff ready-made Role Profiles.
+
+It cannot change anything: the database session is read only from its first question, and MariaDB refuses a write (tried on a practice site). It leaves out pay, bank accounts, birthdays, telephone numbers and addresses.
+
+**Its output names people and is private.** It goes into the project files, never into a repository, an issue, a pull request or a log.
+
+```
+../env/bin/python /path/to/staff_audit.py <site> --part people
+../env/bin/python /path/to/staff_audit.py <site> --part rules
+```
+
 ## How far this is proven
 
 - The decisions: 40 unit tests (`python -m unittest erpnext/staff/test_first_pages.py`), five of them for the two accounts roles and seven for the cashier's role and for a person whose roles lead to two pages.
