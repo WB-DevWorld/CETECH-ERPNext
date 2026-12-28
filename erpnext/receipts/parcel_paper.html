@@ -49,7 +49,8 @@ Sales Order, the second before it. -#}
 	{%- for part in (goes.get("address_1"), goes.get("address_2"), goes.get("city")) -%}
 		{%- if part and (part | string | trim | lower) not in ours_plain -%}{%- set theirs.other = True -%}{%- endif -%}
 	{%- endfor -%}
-	{%- if phone and ours.phone and (phone | replace(" ", "")) != (ours.phone | replace(" ", "")) -%}{%- set theirs.other = True -%}{%- endif -%}
+	{#- A customer may write two numbers in one box. ERPNext's address then holds the first of them. -#}
+	{%- if phone and ours.phone and (ours.phone | replace(" ", "")) not in (phone | replace(" ", "")) -%}{%- set theirs.other = True -%}{%- endif -%}
 {%- endif -%}
 {%- set kept = frappe.db.get_value("Address", doc.shipping_address_name or doc.customer_address, ["address_title", "modified"], as_dict=True) if (doc.shipping_address_name or doc.customer_address) else None -%}
 {%- set changed_here = theirs.other and kept and sales_orders and kept.modified > frappe.db.get_value("Sales Order", sales_orders[0], "creation") -%}
