@@ -100,6 +100,27 @@ It cannot change anything: the database session is read only from its first ques
 ../env/bin/python /path/to/staff_audit.py <site> --part rules
 ```
 
+## Ready-made Role Profiles and who holds them: `role_profiles.py`, `staff_access.py`
+
+The owner's model of 28 Dec 2026: **employee, companies, one or more Role Profiles, and what follows from them.** Nobody picks roles for one person any more. **Not run on staging or production; which profile goes to whom is the owner's decision, person by person.**
+
+`role_profiles.py` holds the library (21 profiles) and the list of things that two people should do (13 clashes, for example: change suppliers and pay them). Dry run, `--apply`, `--matrix FILE` (what each profile may do with each kind of record, by the rules of that very site), `--conflicts`. `staff_access.py` takes a list of login, profiles and companies, says for each person which roles they would lose and gain, keeps how everybody stood, applies all or nothing, and puts it back with `--undo`.
+
+What was found on a practice site (Frappe 16.60.2, ERPNext and Frappe HR 16.60.0, 28 Dec 2026), and why the scripts are as they are:
+
+1. **Several Role Profiles on one login work**: the login has the roles of all of them. The old single box is only kept for the list.
+2. **The first profile takes away every role given by hand.** Whoever has 60 roles and is given "Buyer" is left with one. So the dry run names the roles lost.
+3. **Taking the last profile away takes no role away.** To end somebody's access, switch the login off.
+4. **ERPNext's own role Employee does not survive a login with profiles** unless a profile holds it. Hence "Employee Self-Service" for everybody with an employee record.
+5. **A profile does not limit a company.** A User Permission on Company does: lists, single documents, new documents and the books' reports of the other company were refused or empty for a login with one company, in every profile tried. Customers, suppliers and items have no company and are seen by all.
+6. **The role Employee without a User Permission for the person's own record reads every colleague of the company, pay box included.** ERPNext sets that limit only where Create User Permission is ticked on the employee.
+7. That same limit stops HR from working: they see only themselves. HR gets the company and not the limit.
+8. **An employee set to Left has their login switched off by ERPNext**, by itself. Roles and records stay.
+9. A leave approver approves without seeing the colleague's employee record, and by default **may approve their own leave** (HR Settings, Prevent Self Leave Approval and Prevent Self Expense Approval are off).
+10. **ERPNext lets a buyer approve their own Purchase Order**, and an HR officer change their own employee record. No Role Profile can stop either: the first needs an approval step (Workflow), the second a rule of its own.
+11. A change to a profile saves everybody who holds it in the background: without a running worker the profile stays locked.
+12. Frappe keeps every change of roles, profiles and User Permissions in its Permission Log.
+
 ## How far this is proven
 
 - The decisions: 40 unit tests (`python -m unittest erpnext/staff/test_first_pages.py`), five of them for the two accounts roles and seven for the cashier's role and for a person whose roles lead to two pages.
