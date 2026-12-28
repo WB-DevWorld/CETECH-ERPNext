@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 28 Dec 2026, 10:08 Ghana time (UTC).** Other teams' repositories last read: 10:08.
+**Last update: 28 Dec 2026, 10:54 Ghana time (UTC).** Other teams' repositories last read: 10:54.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 28 Dec, 10:08 |
+| Work | State, 28 Dec, 10:54 |
 |---|---|
 | Opening of the shops | **The two WooCommerce shops, CETECH Ghana and FLAIROC: target Monday 28 December, 15:00** (the owner, 27 Dec, 23:43; before that 11:00, which stays our working deadline); plan and split on [issue 265](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/265). Not ready yet; one line per shop comes by Monday 08:00. Matlao and the new CETECH shop are not part of it; their date is not set |
 | The version for production: PIM 0.43.0, Bridge 0.37.3 | Released; the image's full run on 27 Dec was green. It is 0.37.0 with the repairs a first sale needs, and stands on staging since 27 Dec, 21:20. The update of our live system is planned for Monday 28 December, 06:00, with only what a first sale needs. The update with this version was rehearsed on a copy of production; the till's own screen is still to be tried |
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **28 Dec, 10:54.** **The opening of the CETECH shop will be later than 15:00.** The Delivery Engine's trial on staging was interrupted twice, without any change to the shop. The owner chooses the new hour. Our production update stays at 11:30 to 12:30.
 - **28 Dec, 10:08.** AccessLobby's sign-in is on at the live CETECH shop, beside the passwords (their "done", 09:59); a real sign-in by a person is still to come. The live shop is free for the Delivery Engine.
 - **28 Dec, 09:58.** The return page (7 days) is done on staging and on the live CETECH shop (09:57). The Delivery Engine's trial on staging has started (09:55); its live turn follows from about 11:30 to 13:25. After it we set which products can be bought at the start, then guest walk, trial order and the last look at about 14:30. The opening at 15:00 still holds.
 - **28 Dec, 09:24.** The Delivery Engine agrees that our production update (11:30 to 12:30) runs beside its turn on the live CETECH shop (from about 10:45 to 12:40). Its trial on staging waits for the owner's permission. The return page (7 days, the owner's choice) goes on staging and then on the live shop before 10:30.
