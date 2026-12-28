@@ -1,0 +1,139 @@
+{#- Parcel paper: who gets the goods of a Delivery Note, where, how, and what is in the parcel. No prices:
+the parcel may be a gift. ERPNext's own designs print the address of whoever paid, and neither the delivery
+the customer chose nor what they wrote beside it. A shop's order says those; any other Delivery Note prints
+what ERPNext knows. -#}
+{%- set plain = namespace(order=None, record={}) -%}
+{%- set sales_orders = doc.get("items") | map(attribute="against_sales_order") | select | unique | list -%}
+{%- if sales_orders and frappe.db.exists("DocType", "Bridge Store Order") -%}
+	{%- set plain.order = frappe.db.get_value("Bridge Store Order", {"sales_order": ["in", sales_orders]}, ["name", "order_number", "customer_name", "customer_phone", "customer_note", "delivery_method", "de_delivery_option", "de_pickup_location", "payment_method", "date_paid", "store_record"], as_dict=True) -%}
+{%- endif -%}
+{%- set order = plain.order -%}
+{%- if order and order.store_record -%}{%- set plain.record = json.loads(order.store_record) or {} -%}{%- endif -%}
+{%- set record = plain.record -%}
+{#- WooCommerce calls the two addresses shipping and billing, Medusa shipping_address and billing_address. -#}
+{%- set buyer = record.get("billing") or record.get("billing_address") or {} -%}
+{%- set goes = record.get("shipping") or record.get("shipping_address") or {} -%}
+{%- if not (goes.get("address_1") or goes.get("city")) -%}{%- set goes = buyer -%}{%- endif -%}
+{%- set who = [goes.get("first_name"), goes.get("last_name")] | select | join(" ") | trim -%}
+{%- set who = who or (goes.get("company") or "") | trim -%}
+{%- set payer = [buyer.get("first_name"), buyer.get("last_name")] | select | join(" ") | trim -%}
+{%- set payer = payer or (order.customer_name if order else "") or "" -%}
+{%- set own_phone = (goes.get("phone") or "") | string | trim -%}
+{%- set phone = own_phone or (order.customer_phone if order else "") or "" -%}
+{%- set way = (order.de_delivery_option or order.delivery_method if order else "") or "" -%}
+{#- A WooCommerce shop writes Ghana's regions as codes, which no driver knows. -#}
+{%- set regions = {"AA": "Greater Accra", "AF": "Ahafo", "AH": "Ashanti", "BA": "Brong-Ahafo", "BE": "Bono East", "BO": "Bono", "CP": "Central", "EP": "Eastern", "NE": "North East", "NP": "Northern", "OT": "Oti", "SV": "Savannah", "TV": "Volta", "UE": "Upper East", "UW": "Upper West", "WN": "Western North", "WP": "Western"} -%}
+{%- set in_ghana = (goes.get("country") or goes.get("country_code") or "") | upper == "GH" -%}
+{#- The address in ERPNext, line by line. Its phone number is printed large, its e-mail address not at all. -#}
+{%- set ours = namespace(lines=[], phone="") -%}
+{%- for line in (doc.shipping_address or doc.address_display or "").replace("\n", "").split("<br>") -%}
+	{%- set line = line | striptags | replace("&amp;", "&") | replace("&#39;", "'") | replace("&#34;", '"') | trim -%}
+	{%- if line.startswith(_("Phone") ~ ":") -%}{%- set ours.phone = line.split(":", 1)[1] | trim -%}
+	{%- elif line and not line.startswith(_("Email") ~ ":") and not line.startswith(_("Fax") ~ ":") -%}
+		{%- set ours.lines = ours.lines + [regions.get(line, line) if in_ghana else line] -%}
+	{%- endif -%}
+{%- endfor -%}
+{#- The address in the shop's order. -#}
+{%- set region = (goes.get("province") or goes.get("state") or "") | string | trim -%}
+{%- set theirs = namespace(lines=[], other=False) -%}
+{%- set abroad = frappe.db.get_value("Country", {"code": (goes.get("country") or goes.get("country_code")) | lower}, "name") if (goes.get("country") or goes.get("country_code")) and not in_ghana else "" -%}
+{%- for line in (goes.get("address_1"), goes.get("address_2"), goes.get("city"), regions.get(region, region) if in_ghana else region, goes.get("postcode") or goes.get("postal_code"), abroad) -%}
+	{%- set line = (line or "") | string | trim -%}
+	{%- if line -%}{%- set theirs.lines = theirs.lines + [line] -%}{%- endif -%}
+{%- endfor -%}
+{#- Do the two differ? Either staff changed the address here after the customer called, or ERPNext took over an
+older address of this customer in the same street, with the older phone number. The first was written after the
+Sales Order, the second before it. -#}
+{%- set ours_plain = ours.lines | join(" ") | lower -%}
+{%- if ours.lines -%}
+	{%- for part in (goes.get("address_1"), goes.get("address_2"), goes.get("city")) -%}
+		{%- if part and (part | string | trim | lower) not in ours_plain -%}{%- set theirs.other = True -%}{%- endif -%}
+	{%- endfor -%}
+	{%- if phone and ours.phone and (phone | replace(" ", "")) != (ours.phone | replace(" ", "")) -%}{%- set theirs.other = True -%}{%- endif -%}
+{%- endif -%}
+{%- set kept = frappe.db.get_value("Address", doc.shipping_address_name or doc.customer_address, ["address_title", "modified"], as_dict=True) if (doc.shipping_address_name or doc.customer_address) else None -%}
+{%- set changed_here = theirs.other and kept and sales_orders and kept.modified > frappe.db.get_value("Sales Order", sales_orders[0], "creation") -%}
+{%- if theirs.other and not changed_here -%}
+	{%- set shown = {"who": who, "lines": theirs.lines, "phone": phone, "whose": payer if (not own_phone and who | lower != payer | lower) else ""} -%}
+{%- elif changed_here -%}
+	{%- set shown = {"who": kept.address_title or who, "lines": ours.lines, "phone": ours.phone or phone, "whose": ""} -%}
+{%- elif order -%}
+	{%- set shown = {"who": who or payer or doc.customer_name, "lines": ours.lines or theirs.lines, "phone": phone or ours.phone, "whose": payer if (phone and not own_phone and who and payer and who | lower != payer | lower) else ""} -%}
+{%- else -%}
+	{%- set shown = {"who": doc.customer_name, "lines": ours.lines, "phone": ours.phone or doc.contact_mobile, "whose": ""} -%}
+{%- endif -%}
+<div class="parcel-paper">
+<style>
+	.parcel-paper { font-size: 13px; color: #000; line-height: 1.4; }
+	.parcel-paper .pp-head { display: table; width: 100%; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 14px; }
+	.parcel-paper .pp-head > div { display: table-cell; vertical-align: bottom; }
+	.parcel-paper .pp-right { text-align: right; }
+	.parcel-paper .pp-number { font-size: 24px; font-weight: bold; }
+	.parcel-paper .pp-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+	.parcel-paper .pp-to { border: 2px solid #000; padding: 12px 16px; margin-bottom: 14px; }
+	.parcel-paper .pp-who { font-size: 26px; font-weight: bold; line-height: 1.2; }
+	.parcel-paper .pp-place { font-size: 19px; }
+	.parcel-paper .pp-place p { margin: 0; }
+	.parcel-paper .pp-phone { font-size: 22px; font-weight: bold; }
+	.parcel-paper .pp-block { margin-bottom: 12px; }
+	.parcel-paper .pp-big { font-size: 18px; font-weight: bold; }
+	.parcel-paper .pp-look { border: 2px dashed #000; padding: 8px 12px; margin-bottom: 14px; }
+	.parcel-paper table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+	.parcel-paper th { text-align: left; font-size: 11px; border-bottom: 1px solid #000; padding: 3px 6px; }
+	.parcel-paper td { border-bottom: 1px solid #999; padding: 6px; vertical-align: top; }
+	.parcel-paper .pp-tick { width: 24px; }
+	.parcel-paper .pp-box { display: inline-block; width: 13px; height: 13px; border: 1px solid #000; }
+	.parcel-paper .pp-write td { border: none; padding: 12px 10px 0 0; }
+	.parcel-paper .pp-line { border-bottom: 1px solid #000; height: 22px; }
+</style>
+<div class="pp-head">
+	<div><div class="pp-label">{{ _("From") }}</div><b>{{ doc.company | e }}</b></div>
+	<div class="pp-right">
+		<div class="pp-number">{% if order %}{{ _("Order {0}").format(order.order_number) | e }}{% else %}{{ doc.name }}{% endif %}</div>
+		<div>{% if order %}{{ doc.name }} · {% endif %}{{ frappe.utils.format_date(doc.posting_date) }}</div>
+	</div>
+</div>
+<div class="pp-to">
+	<div class="pp-label">{% if doc.is_return %}{{ _("Goods that came back from") }}{% else %}{{ _("To") }}{% endif %}</div>
+	<div class="pp-who">{{ (shown.who or "") | e }}</div>
+	{%- if not order and kept and kept.address_title and kept.address_title | lower != (doc.customer_name or "") | lower %}<div class="pp-place">{{ kept.address_title | e }}</div>{% endif %}
+	<div class="pp-place">{% for line in shown.lines %}{{ line | e }}<br>{% endfor %}</div>
+	{%- if shown.phone %}
+	<div class="pp-phone">{{ _("Phone") }} {{ shown.phone | e }}</div>
+	{%- if shown.whose %}<div>{{ _("This is the number of {0}, who ordered.").format(shown.whose) | e }}</div>{% endif %}
+	{%- else %}<div class="pp-big">{{ _("No phone number: ask a manager.") }}</div>{% endif %}
+</div>
+{%- if changed_here %}
+<div class="pp-look"><b>{{ _("Changed after the order.") }}</b> {{ _("The shop's order says:") }} {{ ([who] + theirs.lines + [phone]) | select | join(", ") | e }}</div>
+{%- elif theirs.other %}
+<div class="pp-look"><b>{{ _("Look before it leaves.") }}</b> {{ _("The address above is the one on the shop's order. ERPNext has another one on this Delivery Note:") }} {{ ([kept.address_title if kept else ""] + ours.lines + [ours.phone]) | select | join(", ") | e }}. {{ _("Send it there only if the customer asked for that.") }}</div>
+{%- endif %}
+{%- if order and not doc.is_return and (way or order.customer_note or order.de_pickup_location) %}
+<div class="pp-block">
+	{%- if way %}<div class="pp-label">{{ _("How it goes") }}</div><div class="pp-big">{{ way | e }}</div>{% endif %}
+	{%- if order.de_pickup_location %}<div class="pp-big">{{ order.de_pickup_location | e }}</div>{% endif %}
+	{%- if order.customer_note %}<div class="pp-label" style="margin-top: 8px">{{ _("The customer wrote") }}</div><div class="pp-big">{{ order.customer_note | e }}</div>{% endif %}
+	{%- if "station" in way | lower and not order.customer_note and not order.de_pickup_location %}<div class="pp-big">{{ _("No station written: phone the customer before the parcel leaves.") }}</div>{% endif %}
+</div>
+{%- endif %}
+{%- if order and not doc.is_return and order.payment_method == "cod" and not order.date_paid %}
+<div class="pp-look"><b>{{ _("Not paid yet: cash on delivery.") }}</b> {{ _("Ask how much to collect before you leave.") }}</div>
+{%- endif %}
+<table>
+	<tr><th class="pp-tick"></th><th>{{ _("Quantity") }}</th><th>{{ _("Goods in this parcel") }}</th><th>{{ _("Code") }}</th></tr>
+	{%- for item in doc.get("items") %}
+	<tr><td class="pp-tick"><span class="pp-box"></span></td><td><b>{{ item.get_formatted("qty") }}</b> {{ _(item.uom) }}</td><td>{{ item.item_name | e }}</td><td>{{ item.item_code | e }}</td></tr>
+	{%- endfor %}
+</table>
+{%- if doc.is_return %}{% elif "bus" in way | lower or "station" in way | lower %}
+<div class="pp-label">{{ _("On the bus: phone or message these three to the customer") }}</div>
+<table class="pp-write"><tr>
+	<td>{{ _("Car number") }}<div class="pp-line"></div></td><td>{{ _("Driver's name") }}<div class="pp-line"></div></td><td>{{ _("Driver's phone") }}<div class="pp-line"></div></td>
+</tr></table>
+{%- else %}
+<div class="pp-label">{{ _("Received in good order") }}</div>
+<table class="pp-write"><tr>
+	<td>{{ _("Name") }}<div class="pp-line"></div></td><td>{{ _("Signature") }}<div class="pp-line"></div></td><td>{{ _("Day and time") }}<div class="pp-line"></div></td>
+</tr></table>
+{%- endif %}
+</div>

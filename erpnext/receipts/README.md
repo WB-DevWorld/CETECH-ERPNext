@@ -39,3 +39,34 @@ The `.html` files here are the templates' source.
   Sorter: Sorter Box 120.00, Subtotal 120.00", then Total 360.00 with VAT 45.00, NHIL 7.50 and GETFund
   7.50 included, Cash 400.00, Change 40.00. The PDF/print view itself was not tried (no built assets on
   that site).
+
+# The paper that goes with a parcel
+
+From 28 Dec 2026: "Parcel paper", a Print Format for Delivery Notes. ERPNext's own designs (Classic, Modern,
+Bordered) print the address of whoever paid. Where a customer sends a parcel to somebody else, neither that
+person's name nor their address stands on the paper, and nothing on it says which delivery the customer chose
+or what they wrote beside it. This one prints:
+
+- **To:** who gets the goods, the address and the phone number, and whose number it is when it is the buyer's;
+- **How it goes** and **The customer wrote**, from the shop's order (the store app's record). For a bus station
+  that nobody wrote down it says to phone the customer before the parcel leaves;
+- the goods with a box to tick, **without prices**, because the parcel may be a gift;
+- for a bus, lines for the car number, the driver's name and phone; otherwise name, signature, day and time.
+
+Where the address on the Delivery Note is not the one on the shop's order, the paper names both. An address
+that staff wrote after the order wins. An older address that ERPNext took over does not: then the shop's
+order is printed large. It works for every Delivery Note: without a shop's order it prints what ERPNext knows.
+
+`parcel_paper.py` puts it on a site (dry run unless `--apply`; copy it, `parcel_paper.html` and
+`receipt_templates.py` into the container together). Staff then choose it beside Print Format; with
+`--first` it opens first, and the dry run names the design that opens first today, which is the way back.
+It needs no new version of an app: it reads fields that the store app has had since before 0.37.3.
+
+If the letter head of the site is one of ERPNext's "Company Letterhead" designs and the company's address,
+phone or logo is not filled in, ERPNext shows a message about company details before it prints. Filling them
+in ends it; the paper itself has no letter head.
+
+Tested: `python -m unittest erpnext/receipts/test_parcel_paper.py`; and on the WooCommerce practice site,
+28 Dec 2026, chosen and looked at as a storekeeper for five kinds of parcels: for the buyer, for somebody
+else, without a street, with an older address taken over, with an address changed after the order. Not tried:
+ERPNext's own PDF of it, and staging.
