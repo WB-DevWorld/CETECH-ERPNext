@@ -91,7 +91,16 @@ if ( ! function_exists( 'cetech_batches_plan' ) ) {
 	/** Keeps the old values, first in the file and then on the product itself. Stops the run when the file fails. */
 	function cetech_batches_keep( $out, $product, $did ) {
 		$before = cetech_batches_state( $product );
-		$line   = wp_json_encode( array( 'id' => $product->get_id(), 'did' => $did, 'before' => $before ) ) . "\n";
+		$line   = array( 'id' => $product->get_id(), 'did' => $did, 'before' => $before );
+		if ( $before['counted'] && $product->is_type( 'variable' ) ) {
+			// Giving the product its count back gives these its stock status, so each one's own is kept too.
+			foreach ( array_filter( array_map( 'wc_get_product', $product->get_children() ) ) as $choice ) {
+				if ( ! $choice->get_manage_stock( 'edit' ) ) {
+					$line['choices'][ $choice->get_id() ] = $choice->get_stock_status( 'edit' );
+				}
+			}
+		}
+		$line = wp_json_encode( $line ) . "\n";
 		if ( strlen( $line ) !== fwrite( $out, $line ) || ! fflush( $out ) ) {
 			WP_CLI::error( 'The file for the way back cannot be written any more. Stopped before the next change.' );
 		}
@@ -105,8 +114,12 @@ if ( ! function_exists( 'cetech_batches_plan' ) ) {
 
 	/** Works out a product with choices from them once, now, and not again when the run ends. */
 	function cetech_batches_sync( $id ) {
-		global $wc_deferred_product_sync;
 		WC_Product_Variable::sync( $id );
+		cetech_batches_no_later_sync( $id );
+	}
+
+	function cetech_batches_no_later_sync( $id ) {
+		global $wc_deferred_product_sync;
 		$wc_deferred_product_sync = array_values( array_diff( array_map( 'intval', (array) $wc_deferred_product_sync ), array( $id ) ) );
 	}
 
@@ -256,7 +269,19 @@ if ( ! function_exists( 'cetech_batches_plan' ) ) {
 		foreach ( $mains as $was ) {
 			if ( ! $was['before']['counted'] ) {
 				cetech_batches_sync( $was['id'] );
+				continue;
 			}
+			foreach ( $was['choices'] ?? array() as $id => $status ) {
+				$choice = wc_get_product( $id );
+				if ( $choice && ! $choice->get_manage_stock( 'edit' ) && $status !== $choice->get_stock_status( 'edit' ) ) {
+					// Past WooCommerce's saving, which would give it the product's stock status again.
+					global $wpdb;
+					update_post_meta( $id, '_stock_status', $status );
+					$wpdb->update( $wpdb->prefix . 'wc_product_meta_lookup', array( 'stock_status' => $status ), array( 'product_id' => $id ) );
+					clean_post_cache( $id );
+				}
+			}
+			cetech_batches_no_later_sync( $was['id'] );
 		}
 		return array( count( $mains ) + count( $rest ), $left );
 	}

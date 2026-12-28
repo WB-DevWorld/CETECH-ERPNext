@@ -79,6 +79,9 @@ $s2    = $new( 'a count of 0', 0 );
 $s3    = $new( 'no count', null );
 $v1    = $vari( 'sizes counted, own count 0', 0, array( 'S' => 0, 'M' => 500, 'L' => 0, 'X' => 'off' ) );
 $v2    = $vari( 'sizes go by the product', 60, array( 'S' => 'follow', 'M' => 'follow' ) );
+$l5    = $vari( 'later, by the product, one size sold out', 9, array( 'S' => 'follow', 'M' => 'follow' ) );
+update_post_meta( $l5[2], '_stock_status', 'outofstock' );
+clean_post_cache( $l5[2] );
 $draft = $new( 'a draft', 5, 'draft' );
 $free  = $new( 'without a price', 5, 'publish', '' );
 $l1    = $new( 'later, 30', 30 );
@@ -88,7 +91,7 @@ $l4    = $vari( 'later, by the product', 9, array( 'S' => 'follow', 'M' => 'foll
 $out   = $new( 'outside', 7 );
 $plan  = "$dir/plan.csv";
 $gone  = 99999999;
-file_put_contents( $plan, "batch,product_id\n" . implode( "\n", array_map( fn( $id ) => "1,$id", array( $s1, $s2, $s3, $v1[0], $v2[0], $draft, $free, $gone ) ) ) . "\n" . implode( "\n", array_map( fn( $id ) => "2,$id", array( $l1, $l2, $l3[0], $l4[0] ) ) ) . "\n" );
+file_put_contents( $plan, "batch,product_id\n" . implode( "\n", array_map( fn( $id ) => "1,$id", array( $s1, $s2, $s3, $v1[0], $v2[0], $draft, $free, $gone ) ) ) . "\n" . implode( "\n", array_map( fn( $id ) => "2,$id", array( $l1, $l2, $l3[0], $l4[0], $l5[0] ) ) ) . "\n" );
 array_map( 'unlink', glob( "$dir/way_*" ) );
 $start = $all();
 
