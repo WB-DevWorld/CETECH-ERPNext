@@ -136,6 +136,15 @@ class Paper(unittest.TestCase):
 		)
 		self.assertNotIn("Look before it leaves", words)
 
+	def test_two_phone_numbers_in_one_box_are_both_printed_and_no_other_address(self):
+		for kept, other in (("0244000302", False), ("0244000302 / 0200000302", False), ("0244000999", True)):
+			words = printed(
+				doc={"shipping_address": ADUM + f"Phone: {kept}<br>"},
+				record={"billing": KOJO, "shipping": {**ABENA, "phone": "024 400 0302 / 020 000 0302"}},
+			)
+			self.assertIn("Phone 024 400 0302 / 020 000 0302", words)
+			self.assertEqual("Look before it leaves" in words, other, kept)
+
 	def test_an_address_changed_after_the_order_wins(self):
 		words = printed(
 			doc={"shipping_address": "Bantama 12<br>Kumasi<br>Phone: 0244000999<br>"},
