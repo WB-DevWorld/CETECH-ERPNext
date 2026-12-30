@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 28 Dec 2026, 11:08 Ghana time (UTC).** Other teams' repositories last read: 11:08.
+**Last update: 30 Dec 2026, 19:06 Ghana time (UTC).** Other teams' repositories last read: 30 Dec, 19:03.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -9,16 +9,16 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Place | PIM | Bridge | State |
 |---|---|---|---|
 | Production | 0.30.0 | 0.23.0 | Since 24 Dec, 10:44. All checks passed, every new function off. The first hourly round to Medusa ran at 11:00 without an error. Not proved there yet: sending a product to Medusa, an order, a till sale |
-| Staging | 0.43.0 | 0.37.3 | Since 27 Dec, 21:20. The launch thread's report: deployed and healthy, the image's full run is green. This is the version for Monday |
+| Staging | 0.43.0 | 0.37.3 | Since 27 Dec, 21:20. The launch thread's report: deployed and healthy, the image's full run is green. This is the version for the next production update |
 
 ## In progress
 
 The version for the one production update before the opening is released. **Our main branches now take only repairs of faults for the opening, until Friday 25 December, 20:00.** Other work merges after the opening.
 
-| Work | State, 28 Dec, 11:08 |
+| Work | State, 30 Dec, 19:06 |
 |---|---|
-| Opening of the shops | **CETECH Ghana's WooCommerce shop: today, Monday 28 December, 17:00 UTC** (the owner, 28 Dec, 11:03), with card payments and Mobile Money from the first minute. If the Delivery Engine's trial on staging isn't running by 13:00, Tuesday 29 December, 11:00 UTC. **FLAIROC: not ready to sell, closed to customers, no hour set.** Plan on [issue 265](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/265), the turns on [AccessLobby issue 413](https://github.com/WB-DevWorld/AccessLobby/issues/413). Matlao and the new CETECH shop are not part of it; their date is not set |
-| The version for production: PIM 0.43.0, Bridge 0.37.3 | Released; the image's full run on 27 Dec was green. It is 0.37.0 with the repairs a first sale needs, and stands on staging since 27 Dec, 21:20. The update of our live system is planned for Monday 28 December, 06:00, with only what a first sale needs. The update with this version was rehearsed on a copy of production; the till's own screen is still to be tried |
+| Opening of the shops | **The hours of 28 December are void; neither WooCommerce shop is open for orders.** Other teams report that the owner moved the opening of both to Thursday 31 December, 15:00 UTC; our team has asked the owner to confirm it. **CETECH Ghana: not ready yet,** it waits for the Delivery Engine's trial and its turn on the live shop, our first products, a trial order and the card check. **FLAIROC: not ready,** closed to customers. Turns are on [AccessLobby issue 413](https://github.com/WB-DevWorld/AccessLobby/issues/413). Matlao and the new CETECH shop are not part of it |
+| The version for production: PIM 0.43.0, Bridge 0.37.3 | Released; the image's full run on 27 Dec was green. It is 0.37.0 with the repairs a first sale needs, and stands on staging since 27 Dec, 21:20. **The update of our live system planned for 28 December has not brought the new version there** (seen from outside by Medusa on 28 Dec, 13:20; we are reading the system itself). It needs a new hour from the owner. The update with this version was rehearsed on a copy of production; the till's own screen is still to be tried |
 | Trade prices for business customers | A read-only preview ([Bridge PR 122](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/122)), merged. The staging trial waits for Medusa: 29 December at the earliest ([its issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64)) |
 | Picture store: smaller pictures, the mark "made with AI", pictures of past orders | [Bridge PR 118](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/118), merged for the next version |
 | Private papers and size guides | [PIM PR 111](https://github.com/WB-DevWorld/cetech_pim/pull/111), merged for the next version |
@@ -57,7 +57,7 @@ The version for the one production update before the opening is released. **Our 
 2. How orders in dollars are paid.
 3. How the CETECH shop opens with two selling companies, and which colours and sizes first.
 4. The storage for the shared picture store.
-5. Who is called on Monday 28 December if something breaks on our side.
+5. The launch hour, a new hour for our production update, and who is called on launch day if something breaks on our side.
 6. A person to read the box of item `43289` and take four more photos, for the product page the design shows.
 
 ## What we need from other teams
@@ -103,6 +103,7 @@ The version for the one production update before the opening is released. **Our 
 
 ## Updates
 
+- **30 Dec, 19:06.** We are back; we were away from 28 Dec, about 11:25, until 30 Dec, 19:00. All our hours for 28 December are void. What we know and what we are still reading is on [AccessLobby issue 413](https://github.com/WB-DevWorld/AccessLobby/issues/413#issuecomment-8231609527).
 - **28 Dec, 11:08.** The Delivery Engine's trial on staging runs ("finished" expected at about 12:20), so 17:00 holds. Its turn on the live shop follows from about 12:30 to 14:25; guest checkout there is on since 11:03 (their word). AccessLobby prepares card payments, not yet offered to customers.
 - **28 Dec, 11:04.** The owner has confirmed: the CETECH shop opens with card payments from the first minute and waits for them.
 - **28 Dec, 11:03.** **New hour, chosen by the owner: the CETECH shop opens today at 17:00 UTC.** If the Delivery Engine's trial on staging isn't running by 13:00, it moves to Tuesday, 29 December, 11:00 UTC. The last look by all teams is at 16:00.
