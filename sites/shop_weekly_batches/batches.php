@@ -78,6 +78,18 @@ if ( ! function_exists( 'cetech_batches_plan' ) ) {
 		);
 	}
 
+	/**
+	 * A shop may keep what it read between requests (Redis). A run that was cut off between a write and the word to
+	 * that memory leaves an old copy there, so every step on a product starts from the database.
+	 */
+	function cetech_batches_fresh( $id ) {
+		$ids = array_merge( array( $id ), array_map( 'intval', get_children( array( 'post_parent' => $id, 'post_type' => 'product_variation', 'post_status' => 'any', 'fields' => 'ids' ) ) ) );
+		wp_cache_flush_runtime();
+		foreach ( array( 'posts', 'post_meta', 'product_visibility_relationships' ) as $group ) {
+			wp_cache_delete_multiple( $ids, $group );
+		}
+	}
+
 	/** A hidden note of ours, read past the product object, which may be an older copy. */
 	function cetech_batches_note( $id, $key ) {
 		return (array) ( get_post_meta( $id, $key, true ) ?: array() );
@@ -125,6 +137,8 @@ if ( ! function_exists( 'cetech_batches_plan' ) ) {
 		$counted = 'yes' === get_post_meta( $id, '_manage_stock', true );
 		$status  = get_post_meta( $id, '_stock_status', true );
 		$wpdb->update( $wpdb->prefix . 'wc_product_meta_lookup', array( 'stock_quantity' => $counted ? (float) get_post_meta( $id, '_stock', true ) : null, 'stock_status' => $status ), array( 'product_id' => $id ) );
+		// WooCommerce remembers what it last wrote there, and would pass over a change back to that.
+		wp_cache_delete( 'lookup_table', 'object_' . $id );
 		if ( ( 'outofstock' === $status ) !== has_term( 'outofstock', 'product_visibility', $id ) ) {
 			'outofstock' === $status ? wp_set_post_terms( $id, 'outofstock', 'product_visibility', true ) : wp_remove_object_terms( $id, 'outofstock', 'product_visibility' );
 		}
@@ -168,6 +182,7 @@ if ( ! function_exists( 'cetech_batches_plan' ) ) {
 	 * because somebody typed it after the product was put on hold. Gives back a sentence for the log.
 	 */
 	function cetech_batches_open( $id, $batch, $count, $out ) {
+		cetech_batches_fresh( $id );
 		$product = wc_get_product( $id );
 		$problem = cetech_batches_problem( $id, $product );
 		if ( $problem ) {
@@ -242,6 +257,7 @@ if ( ! function_exists( 'cetech_batches_plan' ) ) {
 
 	/** Out of stock until its batch comes. Counting is switched off, or the count would open it at the next save. */
 	function cetech_batches_hold( $id, $out ) {
+		cetech_batches_fresh( $id );
 		$product = wc_get_product( $id );
 		if ( ! $product || $product->is_type( 'variation' ) ) {
 			return array( 'failed', 'no such product at the shop' );
@@ -356,6 +372,7 @@ if ( ! function_exists( 'cetech_batches_plan' ) ) {
 	}
 
 	function cetech_batches_undo_one( $id, $way ) {
+		cetech_batches_fresh( $id );
 		$lines   = $way['lines'];
 		$product = wc_get_product( $id );
 		if ( ! $product ) {
