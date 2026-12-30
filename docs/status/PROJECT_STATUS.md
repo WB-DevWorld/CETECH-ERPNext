@@ -103,7 +103,7 @@ The version for the next production update is released and stands on staging. Un
 
 ## Updates
 
-- **30 Dec, 22:56.** **Our live ERPNext runs PIM 0.43.0 and Bridge 0.37.3 since 22:54.** It was paused for 14 minutes, and all checks passed (the launch thread's report). Nothing is sent to any shop. Reading the CETECH shop's orders is switched on after the Delivery Engine's turn. Our rehearsal of the first products runs on CETECH staging since 22:57.
+- **30 Dec, 22:56.** **Our live ERPNext runs PIM 0.43.0 and Bridge 0.37.3 since 22:54.** It was paused for 14 minutes, and all checks passed (the launch thread's report). Nothing is sent to any shop. Reading the CETECH shop's orders is switched on after the Delivery Engine's turn. Our rehearsal of the first products on CETECH staging has not begun; its hour follows.
 - **30 Dec, 22:32.** The owner confirms to us: Thursday 31 December, 15:00 UTC is the aim for the CETECH shop. The order of steps is on AccessLobby 413. The Delivery Engine's first part on the live shop runs tonight. The update of our live ERPNext runs tonight too, about 23:05, otherwise 02:15.
 - **30 Dec, 22:26.** The first part of our product work on the live CETECH shop is done, read back and checked from outside at 22:26. The Delivery Engine has read the shop and is ready for its turn. The launch hour still waits for the owner's word to us.
 - **30 Dec, 22:24.** The Delivery Engine reports that its trial on CETECH staging has passed; no new trial is needed. Our own rehearsal of the first products follows there. A small stock step of ours runs on the live CETECH shop, with the owner's yes.
