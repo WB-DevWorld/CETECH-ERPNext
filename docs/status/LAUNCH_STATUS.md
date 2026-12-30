@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 30 Dec 2026, 22:02 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 27 Dec): the WooCommerce shops of CETECH Ghana and FLAIROC, planned for Monday 28 December 2026, did not happen as far as we know; a new hour is being confirmed with the owner. Production ERPNext's update to PIM 0.43.0 and Bridge 0.37.3 was not finished on 28 December and waits for a new hour; after that it reads the orders of CETECH Ghana's shop and sends nothing to it. FLAIROC's orders are read on staging only for now. The Medusa shops (Matlao) have no launch date from us.
+**Last update: 30 Dec 2026, 22:14 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 27 Dec): the WooCommerce shops of CETECH Ghana and FLAIROC, planned for Monday 28 December 2026, did not happen as far as we know; a new hour is being confirmed with the owner. Production ERPNext's update to PIM 0.43.0 and Bridge 0.37.3 was not finished on 28 December and waits for a new hour; after that it reads the orders of CETECH Ghana's shop and sends nothing to it. FLAIROC's orders are read on staging only for now. The Medusa shops (Matlao) have no launch date from us.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **30 Dec, 22:14.** The owner approved a new hour for the production update of ERPNext: 31 December, 02:15 UTC, second chance 06:00 UTC. No shop is touched by it.
 - **30 Dec, 22:02.** Four repositories read. A run sheet for the production update stands ready on a second computer, not yet tried on a real server. Nothing changed on a live system.
 - **30 Dec, 21:49.** No change since 21:42. Preparations for the update and for the first shop step are under way; nothing has been changed on a live system.
 - **30 Dec, 21:42.** Production ERPNext read directly: running normally on the earlier version, never paused on 28 December; nightly backups of today are there; the fiscal year 2027 exists. The update has not been made and needs a new hour from the owner.
