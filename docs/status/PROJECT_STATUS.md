@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 30 Dec 2026, 22:32 Ghana time (UTC).** Other teams' repositories last read: 30 Dec, 22:24.
+**Last update: 30 Dec 2026, 22:56 Ghana time (UTC).** Other teams' repositories last read: 30 Dec, 22:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -8,17 +8,17 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 | Place | PIM | Bridge | State |
 |---|---|---|---|
-| Production | 0.30.0 | 0.23.0 | Since 24 Dec, 10:44. All checks passed, every new function off. The first hourly round to Medusa ran at 11:00 without an error. Not proved there yet: sending a product to Medusa, an order, a till sale |
+| Production | 0.43.0 | 0.37.3 | Since 30 Dec, 22:54. The launch thread's report: paused 14 minutes, all checks passed, nothing is sent to any shop. Not proved there yet: reading a shop's order, sending a product to Medusa, a till sale |
 | Staging | 0.43.0 | 0.37.3 | Since 27 Dec, 21:20. The launch thread's report: deployed and healthy, the image's full run is green. This is the version for the next production update |
 
 ## In progress
 
 The version for the next production update is released and stands on staging. Until the opening of the shops our main branches take only repairs of faults for it.
 
-| Work | State, 30 Dec, 22:32 |
+| Work | State, 30 Dec, 22:56 |
 |---|---|
 | Opening of the shops | **The hours of 28 December are void; neither WooCommerce shop is open for orders.** **The owner's aim for the CETECH shop, confirmed to us on 30 Dec, 22:31: Thursday 31 December, 15:00 UTC.** An aim, not a promise. **CETECH Ghana: not ready yet,** the Delivery Engine's trial on staging has passed; it waits for its turn on the live shop, our first products, a trial order and the card check. **FLAIROC: not ready,** closed to customers. Turns are on [AccessLobby issue 413](https://github.com/WB-DevWorld/AccessLobby/issues/413). Matlao and the new CETECH shop are not part of it |
-| The version for production: PIM 0.43.0, Bridge 0.37.3 | Released; the image's full run on 27 Dec was green. It is 0.37.0 with the repairs a first sale needs, and stands on staging since 27 Dec, 21:20. **The update of our live system planned for 28 December was not made; the live system runs normally on the earlier version** (the launch thread's report, read on the system itself, 30 Dec, 21:43). **New hour, with the owner's yes: 31 December, 02:15 to about 03:00 UTC, second chance 06:00.** The update with this version was rehearsed on a copy of production; the till's own screen is still to be tried |
+| The version for production: PIM 0.43.0, Bridge 0.37.3 | Released; the image's full run on 27 Dec was green. It is 0.37.0 with the repairs a first sale needs, and stands on staging since 27 Dec, 21:20. **On our live system since 30 Dec, 22:54,** with the owner's yes. The update with this version was rehearsed on a copy of production; the till's own screen is still to be tried |
 | Trade prices for business customers | A read-only preview ([Bridge PR 122](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/122)), merged. The staging trial waits for Medusa: 29 December at the earliest ([its issue 64](https://github.com/WB-DevWorld/CETECH_Medusa/issues/64)) |
 | Picture store: smaller pictures, the mark "made with AI", pictures of past orders | [Bridge PR 118](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/118), merged for the next version |
 | Private papers and size guides | [PIM PR 111](https://github.com/WB-DevWorld/cetech_pim/pull/111), merged for the next version |
@@ -57,7 +57,7 @@ The version for the next production update is released and stands on staging. Un
 2. How orders in dollars are paid.
 3. How the CETECH shop opens with two selling companies, and which colours and sizes first.
 4. The storage for the shared picture store.
-5. The launch hour, a new hour for our production update, and who is called on launch day if something breaks on our side.
+5. Who is called on launch day if something breaks on our side.
 6. A person to read the box of item `43289` and take four more photos, for the product page the design shows.
 
 ## What we need from other teams
@@ -79,7 +79,7 @@ The version for the next production update is released and stands on staging. Un
 |---|---|---|
 | CETECH shop | Quantity prices on staging | Next on staging: we make a practice product first. They have the exact data for a local test ([issue 84](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/84)) |
 | CETECH shop | Product page: model, summary, uses, barcode, groups of specifications, goes-with products | Merged, off until ticked, in the next staging release. Matlao agrees, after the opening and on staging first ([its issue 121](https://github.com/WB-DevWorld/Complicated-Storefront/issues/121)) |
-| Medusa, Matlao | Our last production update before the opening | Planned for 31 December, 02:15 to about 03:00 UTC, second chance 06:00. Products follow after it, once a person has approved them ([issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)) |
+| Medusa, Matlao | Our last production update before the opening | Done on 30 December, 22:54. Products follow after it, once a person has approved them ([issue 52](https://github.com/WB-DevWorld/CETECH_Medusa/issues/52)) |
 | CETECH shop | Trade prices and the address for account requests | After the launch, no date ([issues 129](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/129) and [92](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/92)) |
 | Matlao | The web address of the picture store before it is switched on | We write to them first |
 | Delivery Engine | Our word on its Delivery HQ contract 0.2, and what dispatch, tracking and proof of delivery need | Answered, after the launch; the seller on a delivery quote is still open ([issue 120](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/120), [Bridge issue 96](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/96)) |
@@ -103,6 +103,7 @@ The version for the next production update is released and stands on staging. Un
 
 ## Updates
 
+- **30 Dec, 22:56.** **Our live ERPNext runs PIM 0.43.0 and Bridge 0.37.3 since 22:54.** It was paused for 14 minutes, and all checks passed (the launch thread's report). Nothing is sent to any shop. Reading the CETECH shop's orders is switched on after the Delivery Engine's turn. Our rehearsal of the first products runs on CETECH staging since 22:57.
 - **30 Dec, 22:32.** The owner confirms to us: Thursday 31 December, 15:00 UTC is the aim for the CETECH shop. The order of steps is on AccessLobby 413. The Delivery Engine's first part on the live shop runs tonight. The update of our live ERPNext runs tonight too, about 23:05, otherwise 02:15.
 - **30 Dec, 22:26.** The first part of our product work on the live CETECH shop is done, read back and checked from outside at 22:26. The Delivery Engine has read the shop and is ready for its turn. The launch hour still waits for the owner's word to us.
 - **30 Dec, 22:24.** The Delivery Engine reports that its trial on CETECH staging has passed; no new trial is needed. Our own rehearsal of the first products follows there. A small stock step of ours runs on the live CETECH shop, with the owner's yes.
