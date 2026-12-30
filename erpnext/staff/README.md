@@ -120,6 +120,8 @@ What was found on a practice site (Frappe 16.60.2, ERPNext and Frappe HR 16.60.0
 10. **ERPNext lets a buyer approve their own Purchase Order**, and an HR officer change their own employee record. No Role Profile can stop either: the first needs an approval step (Workflow), the second a rule of its own.
 11. A change to a profile saves everybody who holds it in the background: without a running worker the profile stays locked.
 12. Frappe keeps every change of roles, profiles and User Permissions in its Permission Log.
+13. **A branch is kept by a User Permission on its Warehouse** (tried 30 Dec 2026): a storekeeper saw only that warehouse's stock and could not open or make another branch's Stock Entry, though its line still stood in the list. **Leave Apply Strict User Permissions off**: with it on the storekeeper could not receive goods into their own branch either.
+14. A User Permission on a Department also shows every employee whose department is empty. Fill the departments first.
 
 ## Two things that no Role Profile can stop: `safeguards.py`
 
