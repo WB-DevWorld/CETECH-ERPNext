@@ -81,7 +81,7 @@ The order is read at the next reading: within five minutes where Read Orders Eve
 **You should see**
 
 - After 1: **Ready to Collect Since**, **Made Ready By** and a **Last Day to Collect** seven days on. At Medusa the order has a fulfilment with `metadata.cetech_ready_to_collect` and `metadata.cetech_collect_by`. The shop's team then looks at the order's page; its link goes to them privately, never on an issue.
-- After 2: the store app asks Medusa to mark that fulfilment delivered. On the practice system Medusa refused this to our key (403; [issue 204](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/204)). If staging refuses too, the send list says so: mark the fulfilment delivered by hand in Medusa's admin, then press **Try again now** on the line.
+- After 2: the store app asks Medusa to mark that fulfilment delivered. Medusa's staging allows it to our key since 28 December 2026 ([issue 204](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/204)), and the order's page at the shop then says that it was collected; nobody has tried it there yet, so write down what it answers. If it refuses with 403, as an older Medusa does, the send list says so: mark the fulfilment delivered by hand in Medusa's admin, then press **Try again now** on the line.
 
 Nobody makes a fulfilment by hand in Medusa for an order the customer collects before step 1: the press makes it.
 
