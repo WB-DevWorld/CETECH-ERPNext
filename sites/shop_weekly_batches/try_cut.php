@@ -18,6 +18,10 @@ add_filter(
 		// Notes to itself (transients, the queue) are not what is tried here.
 		if ( $cut && preg_match( '/^\s*(INSERT|UPDATE|DELETE|REPLACE)\b/i', $query ) && ! preg_match( '/_options|actionscheduler/', $query ) && ++$n >= $cut ) {
 			$cut = 0;
+			if ( getenv( 'WRITTEN' ) ) {
+				// The database has it, and nobody told the memory that the shop keeps between requests.
+				mysqli_query( $GLOBALS['wpdb']->dbh, $query );
+			}
 			throw new Cetech_Cut( 'cut' );
 		}
 		return $query;
@@ -63,17 +67,21 @@ $make = function ( $own, $counts ) {
 		update_post_meta( $id, '_stock_status', 'outofstock' );
 		cetech_batches_lists( $id );
 	}
-	wp_cache_flush();
+	wp_cache_flush_runtime();
 	return $id;
 };
 // Everything the steps may touch, without numbers and hours that differ from product to product.
 $read = function ( $id ) {
 	global $wpdb;
-	wp_cache_flush();
+	wp_cache_flush_runtime();
 	$s = array();
 	foreach ( array_merge( array( $id ), wc_get_product( $id )->get_children() ) as $i => $one ) {
 		foreach ( array( '_manage_stock', '_stock', '_stock_status', '_backorders', '_low_stock_amount' ) as $key ) {
 			$s[ "$i$key" ] = get_post_meta( $one, $key, true );
+			$there         = (string) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = %s", $one, $key ) );
+			if ( $there !== (string) $s[ "$i$key" ] ) {
+				$s[ "$i$key" ] .= " in the memory, $there in the database";
+			}
 		}
 		$s[ "$i lookup" ] = $wpdb->get_row( $wpdb->prepare( "SELECT stock_quantity, stock_status FROM {$wpdb->prefix}wc_product_meta_lookup WHERE product_id = %d", $one ), ARRAY_A );
 		$s[ "$i listed as sold out" ] = has_term( 'outofstock', 'product_visibility', $one );
@@ -119,7 +127,7 @@ foreach ( $kinds as $name => list( $own, $counts ) ) {
 			$way   = array( $file(), $file() );
 			if ( $first !== $what ) {
 				$step( $first, $id, $way[0] );
-				wp_cache_flush();
+				wp_cache_flush_runtime();
 			}
 			$n   = 0;
 			$cut = $at;
@@ -131,7 +139,7 @@ foreach ( $kinds as $name => list( $own, $counts ) ) {
 			}
 			$cut                             = 0;
 			$GLOBALS['wc_deferred_product_sync'] = array();
-			wp_cache_flush();
+			wp_cache_flush_runtime();
 			if ( $off ) {
 				$first !== $what ? $step( 'undo', $id, $way[0] ) : $step( $what, $id, $way[1] );
 			}

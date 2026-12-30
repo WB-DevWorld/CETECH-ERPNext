@@ -43,6 +43,8 @@ docker exec -u www-data -w /var/www/html -e THIS_IS_A_PRACTICE_SHOP=yes woo-shop
   php -d memory_limit=1G /usr/local/bin/wp-cli.phar eval-file /tmp/batches/try.php /tmp
 ```
 
+Try it with what the real shop has. Many shops keep what they read between requests (Redis), and then a run that is killed can leave an old copy behind; each step therefore starts from the database. `try_cut.php` with `-e WRITTEN=1` cuts off right after a write, before that memory has heard of it.
+
 `try_cut.php`, run the same way, stops the steps on a product at every single write to the database, says them again and compares with a run that was left alone. A number behind it takes one of its eight kinds of product only, so that they can run side by side; all of them take a few minutes.
 
 On 30 December 2026 (WooCommerce 11.4) it was also walked with the stock figures of a real shop, about 9,500 products and choices, on a practice shop without that shop's theme and plugins: 99 products with 1,143 choices opened in half a minute, about 2,600 products closed in under three minutes, with the run killed half way and said again, and everything taken back from all three files in one go. No value differed afterwards. A real shop is slower.

@@ -15,9 +15,9 @@ $ok   = function ( $said, $true ) use ( &$bad ) {
 	$bad += $true ? 0 : 1;
 };
 $run  = function ( ...$words ) {
-	wp_cache_flush();
+	wp_cache_flush_runtime();
 	$r = WP_CLI::runcommand( 'eval-file ' . escapeshellarg( __DIR__ . '/weekly_batches.php' ) . ' ' . implode( ' ', array_map( 'escapeshellarg', $words ) ), array( 'return' => 'all', 'exit_error' => false ) );
-	wp_cache_flush();
+	wp_cache_flush_runtime();
 	return $r->stdout . $r->stderr;
 };
 $new  = function ( $name, $stock, $status = 'publish', $price = '10' ) use ( &$made ) {
