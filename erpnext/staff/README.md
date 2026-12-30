@@ -123,7 +123,7 @@ What was found on a practice site (Frappe 16.60.2, ERPNext and Frappe HR 16.60.0
 
 ## Two things that no Role Profile can stop: `safeguards.py`
 
-Findings 6, 7 and 9 above stay open whatever profile a person holds. This script closes them with settings of ERPNext's own, each part by itself, with a file that is the way back. **Not run on staging or production; each part needs the owner's yes.**
+Findings 6, 7 and 9 above stay open whatever profile a person holds. This script closes them with settings of ERPNext's own, each part by itself, with a file that is the way back. No update applies it: each part on each site needs the owner's yes.
 
 - `leave`: HR Settings, nobody approves their own leave or expenses. Give everybody at the top another approver first.
 - `pay`: the boxes about pay and the bank on the employee's record belong to HR Manager alone, and HR User loses the records of the module Payroll.
