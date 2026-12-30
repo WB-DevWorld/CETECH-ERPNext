@@ -121,6 +121,19 @@ What was found on a practice site (Frappe 16.60.2, ERPNext and Frappe HR 16.60.0
 11. A change to a profile saves everybody who holds it in the background: without a running worker the profile stays locked.
 12. Frappe keeps every change of roles, profiles and User Permissions in its Permission Log.
 
+## Two things that no Role Profile can stop: `safeguards.py`
+
+Findings 6, 7 and 9 above stay open whatever profile a person holds. This script closes them with settings of ERPNext's own, each part by itself, with a file that is the way back. **Not run on staging or production; each part needs the owner's yes.**
+
+- `leave`: HR Settings, nobody approves their own leave or expenses. Give everybody at the top another approver first.
+- `pay`: the boxes about pay and the bank on the employee's record belong to HR Manager alone, and HR User loses the records of the module Payroll.
+
+The third, a buyer who approves their own order (finding 10), has its answer already: step E4 of `../pim/setup_settings.py`, an approval rule above an amount that the owner decided. The store app's pages follow it.
+
+Tried on the practice site (30 Dec 2026), the same steps with and without the part `pay`. Without it an HR officer opened a colleague's pay and bank account, read pay in a list, and changed a colleague's pay and their own; a login with the role Employee and no limit of its own read a colleague's pay. With it the boxes were not even sent to either, the officer's change of pay was dropped while the rest of the same save was kept, the Salary Register was refused, and leave, attendance and employee records still worked; an HR Manager still read and changed pay. With `leave`, approving one's own leave was refused. `--undo` read back exactly as before.
+
+What stays open: an HR Manager can change their own pay, and a head of buying can approve an order they wrote. ERPNext has no setting for either. Frappe keeps who changed what on the record, so a second person can look.
+
 ## How far this is proven
 
 - The decisions: 40 unit tests (`python -m unittest erpnext/staff/test_first_pages.py`), five of them for the two accounts roles and seven for the cashier's role and for a person whose roles lead to two pages.
