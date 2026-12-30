@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 30 Dec 2026, 22:55 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 27 Dec): the WooCommerce shops of CETECH Ghana and FLAIROC, planned for Monday 28 December 2026, did not happen as far as we know; a new hour is being confirmed with the owner. Production ERPNext's update to PIM 0.43.0 and Bridge 0.37.3 was not finished on 28 December and waits for a new hour; after that it reads the orders of CETECH Ghana's shop and sends nothing to it. FLAIROC's orders are read on staging only for now. The Medusa shops (Matlao) have no launch date from us.
+**Last update: 30 Dec 2026, 23:02 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 27 Dec): the WooCommerce shops of CETECH Ghana and FLAIROC, planned for Monday 28 December 2026, did not happen as far as we know; a new hour is being confirmed with the owner. Production ERPNext's update to PIM 0.43.0 and Bridge 0.37.3 was not finished on 28 December and waits for a new hour; after that it reads the orders of CETECH Ghana's shop and sends nothing to it. FLAIROC's orders are read on staging only for now. The Medusa shops (Matlao) have no launch date from us.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **30 Dec, 23:02.** Four repositories read. The rehearsal of the first products on staging is prepared and waits for the owner's word.
 - **30 Dec, 22:55.** Production ERPNext is updated and open again since 22:54 UTC (paused 14 minutes): PIM 0.43.0, store app 0.37.3; all checks passed, record counts unchanged, backup kept. Rehearsal of the first products begins on the staging shop.
 - **30 Dec, 22:49.** Production ERPNext is paused for its update since 22:40; backup made and compared, the new version deployed at 22:48, the upgrade of the data is running.
 - **30 Dec, 22:32.** Launch of the CETECH WooCommerce shop aimed at 31 December, 15:00 UTC (owner, 30 Dec 22:31). Products, first part, done on the live shop at 22:23 and checked from outside. The production update of ERPNext is being prepared now: it begins by 23:10 UTC, otherwise at 02:15.
