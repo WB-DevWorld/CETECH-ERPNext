@@ -9,7 +9,7 @@ In order of value for the effort. "Who" says who can take the step. Nothing here
 | R-01 | Take one product from a photo to a paid, delivered and refunded order on staging, and repeat it after each release that touches orders | W-01. No whole order has gone through on the launch versions | Launch thread, with the owner for the payment | Open |
 | R-13 | Start `integration.yml` from `auto-merge.yml` after a new image, as "Suite image" and "Staging deploy" already are; until then, start it by hand for the launch image | K-04 | An agent; the launch thread decides when | **Done** 24 Dec, seen working (K-04) |
 | R-02 | Keep a small set of questions to the real staging shops as a script, with their answers as test data | L-11, W-08 | An agent | Open |
-| R-11 | One list each morning of what only the owner can do: what, why, how long, by when | W-17 | Coordinator | Open |
+| R-11 | One list each morning of what only the owner can do: what, why, how long, by when | W-17 | Coordinator | **Done** 27 Dec: one private list for the owner, kept by a thread of its own |
 | R-04 | Put every format shared with another team in `docs/contracts/`, with an example, a version and an owner | L-12, W-09 | Whoever changes it | Begun: Delivery HQ |
 
 ## In the first two weeks after the launch
@@ -45,6 +45,8 @@ In order of value for the effort. "Who" says who can take the step. Nothing here
 | R-27 | List the ways in for orders, payments and stock (message, timed reading, by hand) and give each rule that depends on the seller, the company or the price a test through every one | L-87, [Bridge issue 143](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/143) | An agent | Open |
 | R-28 | Rehearse an update whose `migrate` fails half way, on the copy: what still runs, how long, and the way back. Write what was seen into the [recovery page](../operations/BACKUP_AND_RECOVERY.md) | AccessLobby 93, Tool Tracker L-046 and DonLoft 38 each believed the old version would keep running, and it did not | An agent, before the update after the launch | Open |
 | R-29 | Give every job of our workflows a time limit. Without one a job that hangs holds its place for hours | DonLoft 55: almost four hours. Read in ours on 27 Dec: the merge, release and quality jobs and some of the test jobs have none | An agent; `auto-merge.yml` and `validate.yml` need the owner's yes by name | Open |
+| R-30 | Make a restore and a `migrate` fail once with invented people, search every log for one of them, and let our scripts show only the start of the first error line: the code and the table | K-38; Medusa LL-084 and LL-089, AccessLobby 106 and 119, DonLoft 58, Matlao L-57, Tool Tracker L-057 | An agent, together with R-24 and K-27 | Open |
+| R-31 | For each timed step on production: a second way to do it, proof the evening before that all it needs is ready, a part of the shared account's limit kept free, and the next step written so that a person can take it | L-131, X-14 | The launch thread, with the owner for the second way | Open |
 
 ## If you build something similar
 

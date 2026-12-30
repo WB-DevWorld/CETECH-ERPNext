@@ -8,17 +8,17 @@ Their claims are theirs. We mark what we checked ourselves; the rest is advice.
 
 ## Where each team writes
 
-Read on 27 December 2026, on each repository's main branch. "Last change" is the last commit to that page.
+Read on 30 December 2026, on each repository's main branch. "Last change" is the last commit to that page.
 
 | Team | Lessons | Last change | Read it before you |
 |---|---|---|---|
-| Storefront for many brands | [Lessons](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md), [for other teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/FOR-OTHER-TEAMS.md), [collected from all teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/README.md) | 27 Dec | Add a field that a shop should show |
-| Matlao | [Lessons](https://github.com/WB-DevWorld/ContentDomains/blob/main/docs/retrospective/LESSONS_LEARNED.md) | 27 Dec | Touch payments, or test with real accounts |
-| Medusa | [Lessons](https://github.com/WB-DevWorld/CETECH_Medusa/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 25 Dec | Change anything in the Bridge's `medusa/` |
-| AccessLobby | [Lessons](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/LESSONS_LEARNED.md) | 27 Dec | Change staff sign-in, or run agents in parallel |
+| Storefront for many brands | [Lessons](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md), [for other teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/FOR-OTHER-TEAMS.md), [collected from all teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/README.md) | 29 Dec | Add a field that a shop should show |
+| Matlao | [Lessons](https://github.com/WB-DevWorld/ContentDomains/blob/main/docs/retrospective/LESSONS_LEARNED.md) | 30 Dec | Touch payments, or test with real accounts |
+| Medusa | [Lessons](https://github.com/WB-DevWorld/CETECH_Medusa/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 30 Dec | Change anything in the Bridge's `medusa/` |
+| AccessLobby | [Lessons](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/LESSONS_LEARNED.md) | 29 Dec | Change staff sign-in, or run agents in parallel |
 | Delivery Engine | [Lessons](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/master/docs/knowledge/LESSONS_LEARNED.md) | 23 Dec | Touch WooCommerce orders or delivery |
-| Tool Tracker | [Lessons](https://github.com/WB-DevWorld/Tool-Tracker/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 26 Dec | Design rights, or use a shared server |
-| DonLoft | [Lessons](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 27 Dec | Plan backups, or store files |
+| Tool Tracker | [Lessons](https://github.com/WB-DevWorld/Tool-Tracker/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 28 Dec | Design rights, or use a shared server |
+| DonLoft | [Lessons](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 30 Dec | Plan backups, or store files |
 | POII | [Lessons](https://github.com/WB-DevWorld/POII/blob/main/docs/lessons/LESSONS_LEARNED.md) | 24 Dec | Build a page that loads many records |
 
 Ours for them: [LESSONS_LEARNED.md](LESSONS_LEARNED.md), and [REUSABLE_PATTERNS.md](REUSABLE_PATTERNS.md) for solutions to copy.
@@ -84,6 +84,21 @@ RECOMMENDED. Nothing in this table is done unless it says so.
 | DonLoft 53 | Silence must never delete. List every answer the other side can give, with "nothing" as one | L-65 and L-71 for anything that stops a product or an order |
 | DonLoft 56, Tool Tracker L-086 | When a date moves, go through all that waited for it, and ask whose date it was | The launch has moved more than once: "after the launch" in our lists means after the first real sale, not a day |
 | Tool Tracker L-091 | Follow one piece of work from person to person, not only one person through the screens | L-101, L-102 |
+| Medusa LL-084, LL-089; AccessLobby 106, 107, 119; DonLoft 58; Matlao L-57; Tool Tracker L-057 | A failed restore or migration prints a customer's row, and filters were fooled by a line break inside a row | **Read 30 Dec:** two of our scripts pass error lines on. K-38, R-30. Five teams found it in a few days, so expect it in every new script |
+| Matlao L-54 | Between asking and approving, the world moves. Keep with a request what it was asked about, and compare at the moment of the change | A question for our own approvals: a price, a listing or a customer's request approved days later. Not checked |
+| Matlao L-55, DonLoft 64, Storefront | A comma in a number: "12,50" became 1250 or nothing, and "1,250" became 1.25 | Prices are typed on our simple pages and in the price workbook. Not tried; for the next walk |
+| Matlao L-60 | Before you move to a new server, list what the old one did without being asked: redirects, timed jobs, removal rules, workers | For the move of any of our sites |
+| Matlao L-61 | A confirming button in the same place as the asking one is pressed by a held Enter | Guided presses ask in a window of their own. Try once with Enter held |
+| Medusa LL-072 | Remove an old backup only after a new one has succeeded | **Read 30 Dec:** no script in this repository removes backups. A question for whoever keeps the servers' own clean-up |
+| AccessLobby 109, Matlao L-53 | GitHub's request limit belongs to the account, and all agents share it. `git fetch` goes on working | Happened to us on 27 Dec. Read files with `git fetch`, keep the API for issues and pull requests, never in a loop. L-131 is the same thing one size larger |
+| AccessLobby 124 | Try the update on a copy of the real data, on the real server, with the images already there | Our rehearsals use a copy of the real data. R-28 adds the failing half |
+| AccessLobby 110 | An install that changes one image can restart everything, databases too | Announce the longer time, and see K-28 |
+| Tool Tracker L-047 | A script installed by hand is not live when it is merged | True of all we put on a site by script: "merged" says nothing about the site. Read it back there |
+| DonLoft 59 | One switch for two things turns on the wrong one | When a setting gets a second value, look at everybody who reads it |
+| DonLoft 63 | A GitHub job planned for every hour ran four times a day | **Checked 30 Dec:** our only planned job is monthly. Nothing of ours may lean on GitHub for "every few minutes" |
+| DonLoft 70 | An alarm page must fail out loud | R-15, R-25 |
+| Storefront, 29 Dec | "After the opening" had come to mean a year. Beside each "wait until", write why and for whom | Many of our rows wait for "after the launch". Go through them on the first quiet day (L-132) |
+| Storefront, 29 Dec | Good copies that a new server could not have used: practise with the old machine gone | Added to what R-16 has to show |
 
 ## How we keep this alive
 

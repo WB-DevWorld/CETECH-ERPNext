@@ -1,6 +1,6 @@
 # Project history
 
-What was done, why, and what came of it. Times are UTC. States are as of the date in each entry; the newest are of 24 December 2026.
+What was done, why, and what came of it. Times are UTC. States are as of the date in each entry; the newest are of 28 December 2026.
 
 ## In short
 
@@ -15,6 +15,8 @@ What was done, why, and what came of it. Times are UTC. States are as of the dat
 | 18 to 21 Dec | Medusa support, first production installation, one shop company with supplying businesses, sales rules, the pricing engine, automatic releases |
 | 22 to 23 Dec | Simple staff pages, products from photos, words for each place, the website's catalogue loaded, one picture store, preparation for the 26 December launch |
 | 24 Dec | Late work merged switched off, launch versions rehearsed, this knowledge base completed |
+| 25 to 26 Dec | A staff trial and a full audit, their repairs, and whole journeys with real shops on a practice system. The owner walks staging and asks for one guided path for staff (H-30 to H-41) |
+| 27 to 28 Dec | Versions for the launch, the road through WooCommerce, the launch day and a standstill of two days (H-42 to H-46) |
 
 By 23 December: 132 commits here, 465 in the PIM, 415 in the Bridge, 20 in `cetech-platform`; 35 PIM releases (from 0.9.0) and 38 Bridge releases.
 
@@ -325,3 +327,15 @@ HISTORICAL: from the project's private notes.
 - **Why:** the owner wants ERPNext, both apps, WooCommerce and the Delivery Engine selling together as soon as it is safe.
 - **How:** WooCommerce journeys with the real payment plugin on a practice shop, a read-only check of a fresh copy of a shop, a daily check for staff that begins with the money, and a check that each product would find its Item before the first order is read ([suite 241](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/241), [suite 246](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/246), [suite 266](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/266)). A collection order was walked with the Delivery Engine on staging and passed.
 - **Left:** each shop starts on the owner's word, with a backup first. L-107 to L-111.
+
+### H-45. A web order from the basket to the parcel (27 to 28 Dec)
+
+- **Why:** the shops had to sell on the new road, and a sale touches the shop, the payment company, ERPNext, the store and the parcel.
+- **How:** orders were walked on a practice shop and on staging, by card and by mobile money, for the buyer and for somebody else, for collection and for delivery ([suite 283](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/283), [suite 284](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/284), [suite 290](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/290)). Repairs: the stock taken once for each payment ([Bridge 213](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/213)), who waits for which goods ([Bridge 207](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/207)), a paper that names the receiver ([suite 291](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/291)). A way out for the launch day was written as a program ([suite 285](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/285)).
+- **Left:** what was merged into the Bridge after 0.37.3 waits for the version after the launch. No unaided trial by real staff. L-116 to L-125.
+
+### H-46. The launch day, and the standstill (28 to 30 Dec)
+
+- **Why:** the owner had set 28 December for the first sales through WooCommerce.
+- **How:** the production update planned for the early morning did not start at its hour, because something it needed was not ready. It was planned again for midday, and the hour of the launch was moved twice, to 17:00. About 12:30 the use limit of the shared account ran out, and the work of all threads stopped until 19:00 on 30 December. The daily runs of this knowledge base on 28 and 29 December did not happen either.
+- **Left:** UNKNOWN in the records read here: whether production got the new version, and whether the shops began to sell. The last public word is the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) of 28 December, 11:04. L-131.

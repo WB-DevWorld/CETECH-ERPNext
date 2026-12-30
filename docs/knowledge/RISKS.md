@@ -1,6 +1,6 @@
 # Risks and what we do about them
 
-State on 25 December 2026. Chance and harm are our judgement, not measurements. What already went wrong is in [KNOWN_ISSUES_AND_TECHNICAL_DEBT.md](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md). Security risks that are open go to the owner privately.
+State on 30 December 2026. Chance and harm are our judgement, not measurements. What already went wrong is in [KNOWN_ISSUES_AND_TECHNICAL_DEBT.md](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md). Security risks that are open go to the owner privately.
 
 | No. | Risk | Chance | Harm | What lowers it today | What would lower it more |
 |---|---|---|---|---|---|
@@ -17,5 +17,6 @@ State on 25 December 2026. Chance and harm are our judgement, not measurements. 
 | X-11 | Laws on tax and personal data differ by country as sales spread | Medium | High | Tax set-up as scripts; each connection names its personal data | Advice for each new country before selling there |
 | X-12 | The only way in to a server is closed when a release needs it | Medium | High | One connection for a piece of work; the owner's own access | R-23: a second way, written and tried |
 | X-13 | Something another team does on a shared server stops our staging, or ours stops theirs | Medium | Medium | Agreed commands and storage rules between the teams | A staging server of our own, or builds elsewhere |
+| X-14 | All agents stop at once, because they share one account and its limits | High: it happened on 28 December | High on a launch day | The next steps stand in the runbooks and the project's notes | R-31: a second way, a part of the limit kept free, steps a person can take |
 
 Look at this table at every third review, and when something on it happens.
