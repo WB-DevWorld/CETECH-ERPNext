@@ -85,6 +85,14 @@ clean_post_cache( $l5[2] );
 $v3    = $vari( 'by the product, one size sold out', 9, array( 'S' => 'follow', 'M' => 'follow' ) );
 update_post_meta( $v3[2], '_stock_status', 'outofstock' );
 clean_post_cache( $v3[2] );
+$zero  = $vari( 'one size at 0.00', 9, array( 'S' => 'follow', 'M' => 'follow' ) );
+$p     = wc_get_product( $zero[2] );
+$p->set_regular_price( '0' );
+$p->save();
+$loose = $new( 'later, called sold out with 30', 30 );
+update_post_meta( $loose, '_stock_status', 'outofstock' );
+clean_post_cache( $loose );
+$hand  = $new( 'later, closed by hand after the way back', 8 );
 $back  = $new( 'later, back orders', 3 );
 $b     = wc_get_product( $back );
 $b->set_backorders( 'notify' );
@@ -98,7 +106,7 @@ $l4    = $vari( 'later, by the product', 9, array( 'S' => 'follow', 'M' => 'foll
 $out   = $new( 'outside', 7 );
 $plan  = "$dir/plan.csv";
 $gone  = 99999999;
-file_put_contents( $plan, "batch,product_id\n" . implode( "\n", array_map( fn( $id ) => "1,$id", array( $s1, $s2, $s3, $v1[0], $v2[0], $v3[0], $draft, $free, $gone ) ) ) . "\n" . implode( "\n", array_map( fn( $id ) => "2,$id", array( $l1, $l2, $l3[0], $l4[0], $l5[0], $back ) ) ) . "\n" );
+file_put_contents( $plan, "batch,product_id\n" . implode( "\n", array_map( fn( $id ) => "1,$id", array( $s1, $s2, $s3, $v1[0], $v2[0], $v3[0], $zero[0], $draft, $free, $gone ) ) ) . "\n" . implode( "\n", array_map( fn( $id ) => "2,$id", array( $l1, $l2, $l3[0], $l4[0], $l5[0], $loose, $hand, $back ) ) ) . "\n" );
 array_map( 'unlink', glob( "$dir/way_*" ) );
 $start = $all();
 
@@ -111,6 +119,8 @@ $ok( 'a product without a count has 20', $is( $s3, true, 20, true ) );
 $ok( 'each size has 20 and the product goes by its sizes', $is( $v1[1], true, 20, true ) && $is( $v1[2], true, 20, true ) && $is( $v1[3], true, 20, true ) && $is( $v1[0], false, null, true ) );
 $ok( 'a size that is switched off stays as it was', $all()[ $v1[4] ] === $start[ $v1[4] ] );
 $ok( 'sizes that went by their product have 20 each', $is( $v2[1], true, 20, true ) && $is( $v2[2], true, 20, true ) && $is( $v2[0], false, null, true ) );
+$ok( 'a size at 0.00 is closed and the others open', $is( $zero[1], true, 20, true ) && $is( $zero[2], false, null, false ) && $is( $zero[0], false, null, true ) );
+$ok( 'a product without a price is closed', $is( $free, false, null, false ) );
 $ok( 'the draft is untouched', $all()[ $draft ] === $start[ $draft ] );
 $ok( 'later batches are untouched', $all()[ $l1 ] === $start[ $l1 ] );
 
@@ -125,20 +135,22 @@ $run( 'hold', $plan, 'plan', "$dir/way_2" );
 $ok( 'later products are out of stock', $is( $l1, false, null, false ) && $is( $l3[0], false, null, false ) && $is( $l3[1], false, null, false ) && $is( $l3[3], false, null, false ) && $is( $l4[0], false, null, false ) && $is( $l4[1], false, null, false ) );
 $ok( 'what is outside the plan stays with "plan"', $is( $out, true, 7, true ) );
 $ok( 'batch 1 stays open', $is( $s1, true, 17, true ) && $is( $v2[1], true, 20, true ) );
+wc_get_product( $loose )->save();
+$ok( '"out of stock" beside a count of 30 does not open at the next save', $is( $loose, false, null, false ) );
 wc_get_product( $l1 )->save();
 wc_get_product( $l3[1] )->save();
 wc_get_product( $l3[0] )->save();
 $ok( 'saving a held product does not open it', $is( $l1, false, null, false ) && $is( $l3[0], false, null, false ) && $is( $l3[1], false, null, false ) );
 // As a run leaves a product that was cut off between its first size and its last.
 $l = wc_get_product( $l3[0] );
-$l->update_meta_data( '_cetech_batch_held', $l->get_meta( '_cetech_batch_held' ) + array( 'unfinished' => true ) );
+$l->update_meta_data( '_cetech_batch_held', $l->get_meta( '_cetech_batch_held' ) + array( 'unfinished' => true, 'before' => $l->get_meta( '_cetech_batch_held' ), 'noted' => array() ) );
 $l->save();
 $l = wc_get_product( $l3[3] );
 $l->delete_meta_data( '_cetech_batch_held' );
 $l->set_stock_status( 'instock' );
 $l->save();
 $run( 'hold', $plan, 'plan', "$dir/way_2b" );
-$ok( 'a run that was cut off goes on where it stopped', $is( $l3[3], false, null, false ) && $is( $l3[0], false, null, false ) && 0 === substr_count( file_get_contents( "$dir/way_2b" ), '"id":' . $l3[0] . ',' ) );
+$ok( 'a run that was cut off goes on where it stopped', $is( $l3[3], false, null, false ) && $is( $l3[0], false, null, false ) );
 putenv( "LEAVE_OPEN=$out" );
 $run( 'hold', $plan, 'everything', "$dir/way_2c" );
 $ok( 'a product that is to be left open stays open', $is( $out, true, 7, true ) );
@@ -149,7 +161,7 @@ $ok( '"everything" closes what is outside the plan too', $is( $out, false, null,
 $run( 'check', $plan, '1', '20', "$dir/way_r1.csv" );
 $rows = array_map( fn( $l ) => str_getcsv( $l, ',', '"', '' ), file( "$dir/way_r1.csv" ) );
 $find = fn( $id ) => array_values( array_filter( $rows, fn( $r ) => (string) $id === $r[2] ) )[0];
-$ok( 'the report: sold since, no price, not published', 'Success' === $find( $s1 )[12] && str_contains( $find( $s1 )[13], 'changed since' ) && 'Failed' === $find( $free )[12] && str_contains( $find( $free )[13], 'no price' ) && str_contains( implode( '', array_merge( ...$rows ) ), 'not published' ) );
+$ok( 'the report: sold since, no price, not published', 'Success' === $find( $s1 )[12] && str_contains( $find( $s1 )[13], 'changed since' ) && 'Pending' === $find( $free )[12] && str_contains( $find( $free )[13], 'no price' ) && str_contains( implode( '', array_merge( ...$rows ) ), 'not published' ) );
 
 $l = wc_get_product( $l3[1] );
 $l->set_manage_stock( true );
@@ -162,15 +174,29 @@ $ok( 'the batch before is as it was', $is( $s1, true, 17, true ) && $is( $v1[2],
 $run( 'hold', $plan, 'plan', "$dir/way_5" );
 $ok( 'holding again closes nothing that was opened', $is( $l1, true, 20, true ) && $is( $l3[0], false, null, true ) );
 
+$p = wc_get_product( $zero[2] );
+$p->set_regular_price( '6' );
+$p->save();
+wc_update_product_stock( $zero[1], 2, 'decrease' );
+$run( 'open', $plan, '1', '20', "$dir/way_6" );
+$ok( 'once it has a price that size opens too, and the other keeps what is left', $is( $zero[2], true, 20, true ) && $is( $zero[1], true, 18, true ) );
+wc_update_product_stock( $zero[1], 2, 'increase' );
+$p = wc_get_product( $zero[2] );
+$p->set_regular_price( '0' );
+$p->save();
+$said = $run( 'undo', "$dir/way_6" );
+$ok( 'one of two files that belong together is not undone alone', str_contains( $said, "$zero[0] (part" ) && $is( $zero[1], true, 20, true ) );
 $run( 'undo', "$dir/way_4" );
 $ok( 'undo of batch 2: on hold again', $is( $l1, false, null, false ) && $is( $l4[1], false, null, false ) && $is( $l4[0], false, null, false ) );
-$run( 'undo', "$dir/way_3" );
-$run( 'undo', "$dir/way_2b" );
+$run( 'undo', "$dir/way_1a", "$dir/way_1b", "$dir/way_2", "$dir/way_2b", "$dir/way_3", "$dir/way_6" );
+$p = wc_get_product( $hand );
+$p->set_manage_stock( false );
+$p->set_stock_status( 'outofstock' );
+$p->save();
 $run( 'undo', "$dir/way_2" );
-$said = $run( 'undo', "$dir/way_1b" );
-$run( 'undo', "$dir/way_1a" );
+$ok( 'undone twice: what staff closed by hand since stays closed', $is( $hand, false, null, false ) );
 $end  = $all();
-$ok( 'undo gives every old count back, except what was sold or typed since', array( $s1, $v1[2], $l3[1] ) === array_keys( array_filter( $start, fn( $was, $id ) => $was != $end[ $id ], ARRAY_FILTER_USE_BOTH ) ) );
+$ok( 'undo gives every old count back, except what was sold or typed since', array( $s1, $v1[2], $hand, $l3[1] ) === array_keys( array_filter( $start, fn( $was, $id ) => $was != $end[ $id ], ARRAY_FILTER_USE_BOTH ) ) );
 if ( $bad ) {
 	foreach ( $start as $id => $was ) {
 		if ( $was != $end[ $id ] ) {

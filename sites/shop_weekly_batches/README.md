@@ -1,6 +1,6 @@
 # Putting a shop's products on sale batch by batch
 
-A WooCommerce shop starts with a first group of products in stock, and the next group follows every week, until a whole list has been on sale. `weekly_batches.php` does one step at a time. It runs on the shop's own server with WordPress's command line tool, by somebody who may do that there. It deletes nothing and changes no name, price, picture, address, category or publishing state.
+A WooCommerce shop starts with a first group of products in stock, and the next group follows every week, until a whole list has been on sale. `weekly_batches.php` does one step at a time, with `batches.php` beside it. It runs on the shop's own server with WordPress's command line tool, by somebody who may do that there. It deletes nothing and changes no name, price, picture, address, category or publishing state.
 
 The **plan** is a private file with one product on a line, `batch,product_id`. It never goes into a repository.
 
@@ -10,16 +10,17 @@ The **plan** is a private file with one product on a line, `batch,product_id`. I
 | `open <plan> <batch> <count> <file> [how many] [pause]` | Each product of the batch, or **each** of its enabled sizes and colours, is counted, has that count and is in stock. |
 | `hold <plan> plan\|everything <file> [how many] [pause]` | Out of stock until its batch comes: the later batches of the plan, or with `everything` also every published product outside the plan. Batch 1 and what was opened are never touched. |
 | `check <plan> <batch\|waiting> <count> <report.csv>` | Reads every product back and writes the lines of the register: price, planned and real count, stock status, when it was opened, result, notes. Changes nothing. |
-| `undo <file>` | Back to the values in the file, but only what is still as the program left it. |
+| `undo <file> [more files]` | Back to the values in the files, but only what is still as the program left it. Name **all** the files of the steps that are to be undone in one go; their order does not matter. |
 
 `<file>` is the way back. Each product's old values are written into it before the product is changed; an earlier file is never written over. `pause` is in thousandths of a second after each product. `LEAVE_OPEN=123,456` before the command passes those products over in `hold`.
 
 ## What it takes care of
 
 - **Nothing is opened twice.** Each opened product, size and colour carries a hidden note (`_cetech_batch_opened`). Running a batch again passes over it, so sold pieces never come back and a count that staff typed stays.
-- **A run that was cut off goes on where it stopped**: say the same again with a new file name. A run stops by itself when one product takes longer than 20 seconds.
-- **On hold means that counting is switched off**, not that the count is 0. WooCommerce would call a product with a count above 0 in stock again as soon as anybody saves it. The old count stands in the file and in a hidden note (`_cetech_batch_held`).
-- **A count above 0 that staff typed on a product on hold opens it before its week**, and its batch then leaves that count alone. Batch 1 is different: it sets every count, because the owner decided so.
+- **Nothing is ever opened without a price above 0**, because WooCommerce sells a product at 0.00 when somebody typed 0. A product without a price, or with only such sizes, is closed and named; a single size without one is closed and the others open. Say `open` for the batch again once the price is there.
+- **A run that was cut off goes on where it stopped**, `undo` too: say the same again, with a new file name for `open` and `hold`. A note says "unfinished" until the stock of its product is saved. A run stops by itself when one product takes longer than 20 seconds.
+- **On hold means that counting is switched off**, not that the count is 0. WooCommerce would call a product with a count above 0 in stock again as soon as anybody saves it. The old count stands in the file and in a hidden note (`_cetech_batch_held`). "Out of stock" beside a count above 0 is closed in the same way; a count of 0 is left as it is.
+- **A count above 0 that staff typed on a product on hold opens it before its week**, and its batch then leaves that count alone. `hold` names such a product and does not take the count away. Batch 1 is different: it sets every count, because the owner decided so.
 - **Products with choices** go by the counts of their choices alone. With a count of its own as well, the product would close all of them at the next sale.
 - Choices that are switched off stay as they are. Products that are not published are named and left.
 
@@ -42,4 +43,6 @@ docker exec -u www-data -w /var/www/html -e THIS_IS_A_PRACTICE_SHOP=yes woo-shop
   php -d memory_limit=1G /usr/local/bin/wp-cli.phar eval-file /tmp/batches/try.php /tmp
 ```
 
-On 28 December 2026 (WooCommerce 11.4) it was also walked with the stock figures of a real shop, about 9,500 products and choices, on a practice shop without that shop's theme and plugins: 100 products with 1,182 choices opened in under half a minute, about 3,200 products closed in six minutes. A real shop is slower.
+`try_cut.php`, run the same way, stops the steps on a product at every single write to the database, says them again and compares with a run that was left alone. A number behind it takes one of its eight kinds of product only, so that they can run side by side; all of them take a few minutes.
+
+On 30 December 2026 (WooCommerce 11.4) it was also walked with the stock figures of a real shop, about 9,500 products and choices, on a practice shop without that shop's theme and plugins: 99 products with 1,143 choices opened in half a minute, about 2,600 products closed in under three minutes, with the run killed half way and said again, and everything taken back from all three files in one go. No value differed afterwards. A real shop is slower.
