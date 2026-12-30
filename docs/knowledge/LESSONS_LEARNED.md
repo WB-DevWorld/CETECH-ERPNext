@@ -299,6 +299,54 @@ A day of walking whole pieces of work as each kind of staff, on a practice syste
 
 **L-115. On a public page, keep the rule and leave out the reason when the reason is the weak spot.** The check for public safety finds addresses and keys. It cannot see a sentence that describes a weakness in words; that is a person's job, each time ([suite 235](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/235)). With L-94.
 
+## Added on 30 December 2026
+
+The last preparations for selling through WooCommerce, 27 to 28 December, read in a full review. Of 41 pull requests, 39 carried a filled `Learned:` line. The work of all threads stood still from midday on 28 December to the evening of 30 December (H-46), and that taught something too.
+
+### Orders and payments
+
+**L-116. The person who pays and the person who receives are two people.** All practice orders until 27 December were for the buyer, and nothing looked wrong. The first parcel for somebody else showed that ERPNext's own print designs of a Delivery Note name only the payer's address ([Bridge 218](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/218), [suite 291](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/291)). **Do:** try every screen and every printed paper with an order whose buyer and receiver differ, with two phone numbers and a note from the customer.
+
+**L-117. A printed page is a screen too.** ERPNext's form showed both addresses, its paper one. The standard note does not print its Instructions either, so a word for the driver written there is read by nobody ([Bridge 217](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/217), [suite 290](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/290)). **Do:** look at the page that comes out before you write that something is printed.
+
+**L-118. "Is it paid already?", asked twice in one moment, gets "no" twice.** A payment plugin's message and the customer's own return arrived together, both saw an unpaid order, and the stock was taken twice. The order itself looked right ([Bridge 213](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/213), [suite 283](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/283)). **Do:** take the lock before the first reading, not around the marking. After a test payment look at the stock as well as the order.
+
+**L-119. Try "the customer never came back" by shutting the door, not by being quick.** Closing the browser proves nothing: the payment window lies over the shop's page, which reports the payment within a second ([suite 283](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/283), [suite 284](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/284)). **Do:** block the way the browser comes back through, so that only the payment company's message is left.
+
+**L-120. "It answered 200" is not "it listened".** A payment plugin answers while the method is switched off, so the whole way can be tried before a customer sees it. But a 200 alone proves nothing ([suite 298](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/298), [Bridge 213](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/213)). **Do:** send a stranger's message too. It must be refused with 401.
+
+**L-121. A state can go backwards.** A payment plugin may move a paid order back to an earlier state ([Bridge 211](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/211)). **Do:** whoever reads orders asks what the state was before, and not only what it is now.
+
+### Asking the right question
+
+**L-122. Goods are counted for all orders together.** A list that compared one order with the whole shelf told two people that the last piece was theirs. A page that asked one company "are the goods in the books?" offered to count what another company had already booked ([Bridge 207](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/207), [Bridge 216](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/216)). **Do:** walk a list with several orders for one product, as somebody who holds stock and buying rights, and with a second company.
+
+**L-123. A sentence that is right for the whole can be wrong for a part.** A warning about an order stood on a paper that held half of it ([Bridge 215](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/215)). A check that was right with one shop said too little with two ([Bridge 214](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/214)). **Do:** work out what a form says from what stands on that form, and read every message again with two shops.
+
+**L-124. A comparison needs a test for "the same, written differently".** Two systems write one address or phone number in two ways, and a warning that cries at that is soon ignored ([suite 293](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/293)).
+
+**L-125. A check can measure its own memory.** One that asked a page the same thing twice got the page's stored answer. Another changed the buyer half-way through a run and saw a guest's prices, because the price plugin settles the buyer at the start ([suite 279](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/279), [suite 278](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/278)). **Do:** before you believe "wrong", ask that one thing alone, in a fresh start for each kind of person.
+
+### Launching
+
+**L-126. A practice system without all the real apps hides the faults of joining them.** A form broke only where a third app's script was joined to ours ([Bridge 206](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/206)). **Do:** walk the full set of apps before a release is called ready.
+
+**L-127. Write the way out as a program.** A list of presses for a bad launch day is worth little under pressure. A program that has a way back can be tried the night before ([suite 285](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/285)).
+
+**L-128. Selling out is half a decision.** Marking uncounted products as sold out is right, and it also shuts the best sellers. **Do:** name in the same evening what somebody must count ([suite 280](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/280)). And when you empty a shop's stored pages, plan who fills them again, or each first visitor waits ([suite 282](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/282)).
+
+**L-129. A ready-made set-up for a country is written for a company in that country.** **Do:** look at one real document for each country a shop sells to before the first parcel goes ([suite 281](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/281)).
+
+**L-130. Start where the visitor starts.** A stored list page kept the button of the day before, and a fresh address never showed it. The shop asked for a size in the browser's own alert box, which no reading of the page finds ([suite 287](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/287), [suite 294](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/294)).
+
+**L-131. A timed step must not hang on one thing being ready.** On 28 December the planned production update did not start at its hour, because something it needed was not ready and nobody had looked at it the evening before. Some hours later the use limit of the account that all our agents share ran out, in the middle of the launch day, and every thread stopped together for more than two days (H-46). Nothing broke, and nobody could go on. **Do:** the evening before, prove that everything the step needs is ready and stays so, and name a second way. Keep part of the account's limit for the launch, and stop work that can wait. Write the next step down so that a person can take it without an agent. X-14, R-31.
+
+### How we work
+
+**L-132. A recommendation without a turn stands still.** Since 25 December no commit on `main` of this repository names any of R-01 to R-29, although some were met on the way. Lessons are read daily; recommendations only when somebody looks. **Do:** after the launch choose three, give each a thread and a day, and leave the rest alone.
+
+**L-133. When a screen changes on purpose, change its walk in the same piece of work.** Otherwise the next person reads the new button as a fault ([suite 297](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/297)). In the same way a line of a runbook is best written in the hour of the walk ([suite 289](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/289)).
+
 ## What worked well: keep doing it
 
 - Slices small enough that stopping at any point leaves something usable.

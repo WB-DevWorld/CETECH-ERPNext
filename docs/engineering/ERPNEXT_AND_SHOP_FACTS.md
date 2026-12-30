@@ -18,6 +18,10 @@ Longer notes for each app: the PIM's [HOW_IT_WORKS.md](https://github.com/WB-Dev
 | Export is ticked by itself on every permission rule a script adds | Read a new rule back box by box | [suite 237](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/237) |
 | The dark button at the head of a form is dark by `data-variant="solid"`, not by a class | Read the colour in the browser | [Bridge 187](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/187) |
 | A key that stands twice in a dictionary of `hooks.py` drops the first without a word | Search the file before you add a key | [Bridge 189](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/189) |
+| The address `desk` is fixed to its own page before any `page_renderer` is asked | Only a `before_request` hook can act on it | [Bridge 212](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/212) |
+| The first Role Profile on a login takes away every role given by hand; taking the last profile away takes none | Write the roles down before the first profile, and read them back after | [suite 296](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/296) |
+| `frappe.flags.in_test` and `frappe.in_test` are two things | A script that sets the wrong one queues its change and leaves the record locked where no worker runs | [suite 296](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/296) |
+| A class that is written on every look wakes the observer that looks again | Write it only when it changes | [PIM 160](https://github.com/WB-DevWorld/cetech_pim/pull/160) |
 
 ## ERPNext: buying, stock and money
 
@@ -34,6 +38,12 @@ Longer notes for each app: the PIM's [HOW_IT_WORKS.md](https://github.com/WB-Dev
 | A return "against rejected quantity" copies the serial numbers of the accepted pieces; "Add Batch Nos" makes batches without an expiry date | Check both after each use | [Bridge 192](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/192) |
 | A company made from another one's chart gets the first bank and cash account of that kind as its default, not the original's | Read the defaults after making a company | [suite 270](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/270) |
 | A Pricing Rule can be named on a line that did not get its price | Look at the rate, not at the rule's name | [suite 271](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/271) |
+| A Pricing Rule with a Rate holds for one currency only, and its form empties For Price List when Rate is chosen | A rule for price lists in any currency is a percent | [suite 275](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/275) |
+| Duplicate keeps values that the form does not show | Read a copied record's fields, not only its form | [Bridge 210](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/210) |
+| The print designs Classic, Modern and Bordered name only the payer's address on a Delivery Note, and the standard one leaves out Instructions | Use a design of our own for parcels | [Bridge 217](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/217), [Bridge 218](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/218) |
+| An address without a street or a town is not kept, and the phone number is lost with it | Keep the customer's own words beside the order | [Bridge 217](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/217) |
+| The role Employee reads every colleague's record unless the person has a User Permission for their own | Give the two together | [suite 296](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/296) |
+| A trial with a price list in dollars says nothing about a company in cedis, unless the practice company keeps its books in cedis and has an exchange rate | Set both before the trial | [suite 274](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/274) |
 
 ## ERPNext: the till
 
@@ -56,3 +66,11 @@ Longer notes for each app: the PIM's [HOW_IT_WORKS.md](https://github.com/WB-Dev
 | The answer about payment methods carries each method's settings with their values, keys included | Print names and yes or no, never a value | [suite 236](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/236) |
 | The status answer makes the shop call outside services unless `_fields` names what you want | Ask that way at a copy that must call nobody | [suite 236](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/236) |
 | A draft version is not published with its parent product | "Published" is not yet "can be bought" | [Bridge 166](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/166) |
+| A product's own count goes before its sizes: when the product counts 0, the first sale of one size writes "Out of stock" over all of them | After bringing stock in, look whether a product and its choices both have Manage stock | [suite 276](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/276) |
+| When a product with choices stops counting its own stock, its state is written over the choices that have no count | Close the product first and its choices after it | [suite 295](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/295) |
+| An empty cell in the product import empties the field | Leave out columns you do not mean to change | [Bridge 219](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/219) |
+| `wp post update` runs without a signed-in user, so WordPress takes drawings, form boxes and style values out of the page | Switch that cleaning off for the write, and compare what was kept | [suite 288](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/288) |
+| A shop's list by "changed since" does not name an order whose product was corrected | Ask for that one order itself | [Bridge 207](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/207) |
+| Hooking a payment plugin's own address makes WooCommerce answer 200 also while the plugin is off, and the payment company does not send again | Hook the general `woocommerce_api_request` | [Bridge 213](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/213) |
+| A B2BKing tier has a beginning and no end | A bulk price that ends in ERPNext goes on in the shop. Decide what happens above it | [Bridge 205](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/205) |
+| A size is asked for in the browser's alert box, and a product with a default choice goes into the basket at the first press | Listen for the alert, and try with a product that has no default | [suite 294](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/294) |
