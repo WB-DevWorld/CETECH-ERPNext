@@ -1,6 +1,6 @@
 # Architecture decision records
 
-One record for each decision that is dear to change. 0001 to 0015 are decided and in force. **0016 to 0044 came out of one debate between all teams on 24 December 2026** ([Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141)). They are *proposed*: the owner has not approved them, and nothing is built because of a record alone.
+One record for each decision that is dear to change. 0001 to 0015 are decided and in force. **0016 to 0044 came out of one debate between all teams on 24 December 2026** ([Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141)). They are *proposed*: the owner has not approved them, and nothing is built because of a record alone. **0045** is a later agreement between the teams, proposed too.
 
 The whole they describe, what our systems have of it today, and the way there: [Target architecture](../plans/TARGET_ARCHITECTURE.md).
 
@@ -48,6 +48,7 @@ The whole they describe, what our systems have of it today, and the way there: [
 | [0042 Goods of strangers: the seller's page first, the shared page when proven](0042-goods-of-strangers.md) | Matlao | AGREED on points 1, 3, 5 and, as changed in it, 4 by the teams that build it. NEEDS VALIDATION: points 2 and 6, with 30 real sellers. UNRESOLVED, for the owner: who checks a seller, and who judges a dispute |
 | [0043 A product shown in a post, a video or a live sale](0043-a-product-shown-in-a-post.md) | Matlao | AGREED on points 1, 2, 7 and 8 by the teams that build it. NEEDS VALIDATION: points 3 and 4, in one real live sale. UNRESOLVED, for the owner: whether people who tag are paid, and the rules on it |
 | [0044 A batch can be stopped, followed and called back](0044-a-batch-can-be-called-back.md) | Tool Tracker | AGREED on the principle and on "batch not known" by the teams that build it. NEEDS VALIDATION: which kinds, one mock recall with a clock and with one parcel on the road, and how fast a cashier is with it. UNRESOLVED, for the owner: who starts a recall |
+| [0045 Places: the customer's words first, one optional ID](0045-places-words-first-and-one-optional-id.md) | ERPNext, PIM and Bridge | AGREED by all teams that carry an address, 31 Dec 2026. UNRESOLVED, for the owner: whether there will be a shared place ID, and when work starts |
 
 **Not yet records.** Two drafts of the shops' strategy thread are marked NEEDS VALIDATION. Neither gets a record before its trial ([its last text](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141#issuecomment-8065454634), 25 December).
 
