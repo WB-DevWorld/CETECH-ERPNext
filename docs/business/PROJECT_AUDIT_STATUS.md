@@ -70,11 +70,7 @@ CETECH-ERPNext `3bed847`, cetech_pim `cd87f9d` (0.44.0), cetech_commerce_bridge 
 
 ## Next
 
-<<<<<<< HEAD
-1. Prove on staging what is built for G-01, G-16 and G-17 (Bridge 236 and 237, PIM 165), before codes on a live shop are replaced and before stock is ever sent to a WooCommerce shop.
-=======
-1. Repair G-01, on staging first; then G-16, G-17 and G-20 before stock or prices are ever sent to a WooCommerce shop.
->>>>>>> origin/main
+1. Prove on staging what is built for G-01, G-16, G-17 and G-20 (Bridge 237, PIM 165), before codes on a live shop are replaced and before stock or prices are ever sent to a WooCommerce shop.
 2. Compare with production again after its update of 1 January, and correct the pages.
 3. In the full review every third day: take one item from *Sampled* or *Not read*, read it from top to bottom, and move it up here.
 4. Look at the switches again and give each an owner (G-08).
