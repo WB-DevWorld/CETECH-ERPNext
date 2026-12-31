@@ -1,0 +1,18 @@
+# A test site made ready for staff
+
+Before staff test a site, what is built has to be on there, and nothing on it may reach a real shop, a real customer or real money. Two programs for that. Both run in the application's backend container, from the bench's `sites` folder, as plain Python. Their lists and their output name accounts, shops and logins: private, never in this repository.
+
+**State.** Tried on the practice system with a real WooCommerce on 31 December 2026, with PIM 0.44.0 and store app 0.38.0: refused for a shop not named, applied, a second run with nothing left to change, taken back. Tests of the decisions: `python3 -m unittest sites/staff_test/test_switches.py`. Whether and when they ran on a site stands in the project's private notes. Never on production.
+
+| Step | Command | Go on when |
+|---|---|---|
+| 1. Read | `../env/bin/python read_state.py <site> > state.txt` | You have read which shop each connection leads to |
+| 2. Write the list | By hand, from the state: see the top of `switches.py`. A box whose other half is missing (an account, a key, a shop's plugin) stays out of the list and goes in the report with its reason | |
+| 3. Try it | `../env/bin/python switches.py <site> --list on.json --shops <test shop's host>` | It is not REFUSED, and each LEFT OUT line is understood |
+| 4. Backup, then apply | the same with `--keep before.json --apply` | A second run of step 3 says 0 would change |
+| 5. Look | A product to the shop, an order back, one delivery, each on the screen as the person whose work it is | |
+| Way back | `../env/bin/python switches.py <site> --undo before.json --shops ... --apply` | |
+
+**What stops it.** A connection or external instance whose address is not one of the named test shops, mail that can leave, or a payment key that is not a test key: then nothing at all is written. A single line that the apps refuse is left out and named, and the rest goes on.
+
+**What it can't see.** What the test shop itself reaches: its mail, its payment methods, its couriers. That is read at the shop, first.
