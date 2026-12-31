@@ -223,8 +223,9 @@ def mobile_money_waits_for_staff():
     read_orders()
     sale = draft(order["id"])
     check(sale.docstatus == 0 and flt(sale.grand_total, 2) == flt(order["total"], 2), "confirmed by staff: one draft for what was paid", sale.grand_total)
-    sale.submit()
-    keep()
+    with as_the("salesperson"):
+        frappe.get_doc("Sales Order", sale.name).submit()
+        keep()
     entry = frappe.get_doc("Payment Entry", store_orders(order["id"])[0].payment_entry)
     check(entry.docstatus == 0 and "Mobile Money" in entry.paid_to and flt(entry.paid_amount) == flt(sale.grand_total), "a draft Payment Entry into the Mobile Money account", entry.paid_to)
 
@@ -264,8 +265,9 @@ def paystack_says_it_three_times():
     keep()
     sale = draft(order["id"])
     check(flt(sale.grand_total, 2) == flt(order["total"], 2), "one draft Sales Order for the full amount", sale.grand_total)
-    sale.submit()
-    keep()
+    with as_the("salesperson"):
+        frappe.get_doc("Sales Order", sale.name).submit()
+        keep()
     entries = frappe.get_all("Payment Entry Reference", filters={"reference_name": sale.name}, pluck="parent")
     paid_to = [frappe.db.get_value("Payment Entry", name, "paid_to") for name in entries]
     check(len(entries) == 1 and "Paystack" in paid_to[0], "one draft Payment Entry, into the Paystack account", paid_to)

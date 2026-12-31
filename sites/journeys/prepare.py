@@ -39,6 +39,9 @@ PEOPLE = {
     "reviewer": ["PIM Reviewer"],
     "manager": ["PIM Manager"],
     "sales": ["Sales User", "Sales Manager", "Accounts User", "Stock User", "Stock Manager"],
+    # "sales" may also book money and move goods, as one person does in a small shop. That hid a fault for weeks:
+    # a draft payment was refused for whoever sells and has no accounts role. This one only sells.
+    "salesperson": ["Sales User", "Sales Manager"],
     "cashier": ["Journeys Cashier"],
     "owner_staff": ["Sales User", "Accounts User", "Stock User"],
     # Buying, by the roles ERPNext itself asks for. A buyer may write a Request for Quotation, and only a
