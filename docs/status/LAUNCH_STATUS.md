@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 31 Dec 2026, 20:19 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 31 Dec 12:44): payments at CETECH Ghana's WooCommerce shop go on for tests only and off again; the owner switches them on for customers on Tuesday 5 January 2027. Its first products are on sale since 31 Dec. Production ERPNext has PIM 0.43.0 and Bridge 0.37.3 since 30 Dec; it will read that shop's orders and sends nothing to it (not reading yet). FLAIROC's shop has no new date from us; its orders are read on staging only. The Medusa shops (Matlao) have no launch date from us.
+**Last update: 31 Dec 2026, 20:32 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 31 Dec 12:44): payments at CETECH Ghana's WooCommerce shop go on for tests only and off again; the owner switches them on for customers on Tuesday 5 January 2027. Its first products are on sale since 31 Dec. Production ERPNext has PIM 0.43.0 and Bridge 0.37.3 since 30 Dec; it will read that shop's orders and sends nothing to it (not reading yet). FLAIROC's shop has no new date from us; its orders are read on staging only. The Medusa shops (Matlao) have no launch date from us.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **31 Dec, 20:32.** 20:32 UTC: No error in the live ERPNext since it opened at 20:01; the till's functions load with a cashier's rights on the new version.
 - **31 Dec, 20:19.** 20:19 UTC: No change since the last entry. Next: the opening stock at 00:15.
 - **31 Dec, 20:16.** 20:16 UTC: The live ERPNext is updated to PIM 0.44.0 and store app 0.39.0 and open again since 20:01; its checks passed and record counts are the same before and after. The follow-up settings approved by the owner are done.
 - **31 Dec, 20:02.** 20:02 UTC: The update of the live ERPNext is running: closed for staff since 19:45, saved, new version started on all parts; its own update and checks follow before it is open again.
