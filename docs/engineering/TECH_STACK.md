@@ -40,6 +40,7 @@ The reasons and the alternatives are in [TECHNICAL_DECISIONS.md](../knowledge/TE
 | Frappe or an upstream app | Change version and commit together in `base/full/APPS`; push a branch `base/full-...`; put the new digest in the manifest's `base`; move the versions in both apps' CI | Both app suites on the image (`integration.yml`), then a rehearsal on a copy of production |
 | One of our apps on staging | Change its tag in `candidate.json` | The image build, `integration.yml`, the staging deploy's own checks |
 | Ruff | One pull request that changes the version and reformats, and nothing else | CI |
+| Everything upstream, each month | [Monthly update](../runbooks/MONTHLY_UPDATE.md) | Its own steps |
 | A GitHub Action | Change the version in every workflow that uses it | CI |
 
-Read upstream's security notices before each update: the owner should be told when a pinned version has one. No robot watches for this today; see [STANDARDS.md](../quality/STANDARDS.md).
+Read upstream's security notices before each update: the owner should be told when a pinned version has one. Once a month a workflow lists newer versions in one issue; the notices are read by a person: [Monthly update](../runbooks/MONTHLY_UPDATE.md).

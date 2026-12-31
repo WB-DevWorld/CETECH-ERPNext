@@ -114,6 +114,14 @@ print(
 )
 print(f"note send attempts made on this site so far: {frappe.db.count(ATTEMPT)}")
 
+# Frappe looks for due jobs every 240 seconds unless the common config says otherwise. The store app's
+# rounds "of every minute" then start every four minutes: a stop or a sold-out figure waits that long.
+tick = frappe.utils.cint(frappe.conf.get("scheduler_tick_interval")) or 240
+print(
+	f"note the scheduler looks for due jobs every {tick} seconds"
+	+ ("" if tick <= 60 else ": set scheduler_tick_interval to 60 in the common config and start it again")
+)
+
 job = frappe.db.get_value(
 	"Scheduled Job Type",
 	{"method": "cetech_commerce_bridge.sending.worker.process_due"},

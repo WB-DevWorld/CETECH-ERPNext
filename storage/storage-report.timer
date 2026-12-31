@@ -1,0 +1,10 @@
+[Unit]
+Description=Storage report every day, after the nightly backups
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 UTC
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

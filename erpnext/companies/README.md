@@ -11,7 +11,7 @@ groups, one internal Customer for the shop allowed to trade with every business,
 Supplier per business (and one for CETECH Ghana, which exists and keeps its own till) allowed to
 trade with the shop. Dry run unless `--apply`; a second run changes
 nothing; it never renames or removes. It also adds "Shop commission %" to the Company form and puts 3
-on each supplying company that has none (Frank, 20 Dec 2026); staff change it there later. The docstring has the commands and options.
+on each supplying company that has none (Frank, 20 Dec 2026); staff change it there later. A new company's default bank and cash account is the shop's own choice, never one that somebody else holds ("... held by ..."), which ERPNext alone may take. `--no-tax-id` leaves the placeholder Tax ID out: use it on production. The docstring has the commands and options.
 
 Abbreviations (Frank, 20 Dec 2026): KingSales KINGSALES, FLAIROC FLAIROC, Matlao Supplier MATSUP,
 Majestic Mane MAJESTIC, DesignJenius DESIGNJ, Fullfix FULLFIX, Cosmic Electronics COSMIC. They become
@@ -40,7 +40,14 @@ Order on a site, after a backup:
    (incl. VAT)", the shop's Inclusive tax template, the payment methods of "Nmai Dzorn Branch", the
    "Shop receipt" print format and Sales Channel "Shop till" where they exist. A payment method with no
    account for the shop gets the shop's account of the same name (from step 7), else stops the run. Staff add the
-   cashiers on the till. Tests: `python -m unittest erpnext/companies/test_shop_till.py`.
+   cashiers on the till. Copy `till_change.py` beside it: it takes the till's cash account from there. Tests: `python -m unittest erpnext/companies/test_shop_till.py`.
+9. `till_change.py <site>` (dry run), then `--apply`: fills the empty Account for Change Amount of each till in use with
+   the account its Cash goes to. Without it ERPNext's till screen starts from the cash account of the login's default
+   company: at a till of another company the change is then never taken out of cash in the books (25 paid with a note of 30
+   stands as 30 in cash; found by selling on the screen, 27 Dec 2026), and the cashier reads "Account for Change Amount: ...
+   did not match any results" on every new sale. It also counts the submitted till sales whose change was booked that way,
+   and changes none of them; `--sales` names them, for accounts only. The drawer and the count at closing are right in any
+   case. The store app after 0.34.0 puts such a sale right by itself. Tests: `test_till_change.py`.
 
 ## Item owners and defaults
 
@@ -68,6 +75,23 @@ price, and owners with no commission, are listed and left (exit code 2). Prices 
 the list is worked out, so staff change the retail price or the commission and run it again, never type
 transfer prices by hand. `--retail` and `--retail-before-vat` name another list.
 
+## Prices from the landed cost
+
+Frank, 25 Dec 2026: every product of CETECH Ghana is priced by one rule: landed cost, plus 30% of it, plus 20% tax on that (cost x 1.56), in GHS. The rule itself is in the PIM (decision D71, module ItemProduct Pricing). `cost_prices.py <site> --out <list.csv>` (dry run unless `--apply`) sets the business's Pricing Policy, checks that its sales tax template adds up to 20%, works every Item out and writes a list with each price before and after. `--only <list.csv>` limits the worked-back costs and the prices put on to the Items of a list, for goods that go on sale in groups.
+
+- No price changes unless `--put-on` (now) or `--follow` (now and from then on) is given. `--keep <list.csv>` names Items whose price a person decided: they are never changed.
+- An Item without a cost gets no price; it is counted under "No cost". `--work-back` notes the cost that today's price comes from, marked as worked back. It is no real cost and still counts as an estimate.
+- The list holds costs and margins. Keep it out of this repository and off public places.
+- Undo: ERPNext's Price History (PIM) has every old price; the policy can be taken out of use with its box In Use.
+
+Needs a PIM with D71 and `../tax/company_tax.py` run for the company. Tried 25 Dec 2026 on a throwaway site with 7,000 made-up Items: a wrong tax rate was refused, the dry run kept nothing, a second `--apply` changed nothing.
+
+### Costs from a web shop's prices
+
+Frank, 31 Dec 2026 (BD-72): the web price is the final price, so the cost behind it is known. `web_costs.py <site> --prices web.csv --out <private list.csv>` (dry run unless `--apply`) sets that cost on the Item each shop product stands for, asked of the store app as for a web order, marked "Worked back from the price". A real cost is never touched, no selling price changes and nothing is sent. Lines that may be another unit, have no price or no single Item, or that a person holds, get no cost and say why. `--take-back <private list.csv>` undoes a run and leaves what a person changed since.
+
+Run it after `Item Codes Are This Shop's Product Numbers, up to` is set on the connection, and in lists of at most 2,000 lines: about 1.5 minutes each; 7,000 at once took nine. Take back the last list first. Keep the background workers running or start them right after. Tried 31 Dec 2026 on a throwaway site with 7,108 made-up Items under the shop's numbers: 1,776 of 1,864 lines set, each giving the web price again; a second run set none; a real cost typed in between stayed, also when all was taken back; 6,188 selling prices untouched. Tests: `python -m unittest erpnext/companies/test_web_costs.py`.
+
 ## How a business supplies the shop
 
 1. In the business's company: a Sales Invoice to the customer "Consolidated Businesses" with Update
@@ -75,6 +99,8 @@ transfer prices by hand. `--retail` and `--retail-before-vat` name another list.
 commission (3% to start), filled by `transfer_prices.py` (below). The goods leave the business's warehouse.
 2. On that invoice: Create, Inter Company Purchase Invoice. ERPNext fills the shop's Purchase Invoice
    from the business's supplier; the shop receives the goods into its shelf warehouse.
+   For the goods of one online order the store app leads through both, and through the two orders before them,
+   from the order's own page: **Have them passed on from ...** (Bridge `guided/between.py`, newer than 0.37.3).
 3. Unsold goods back: `returns.py <site> --invoice <the business's Sales Invoice> --return "ITEM=QTY,..."`
    (dry run, then `--apply`) drafts the credit note in the business and the matching debit note in
    the shop, same prices and taxes; a person submits both once the goods are back. (ERPNext makes an
@@ -166,3 +192,16 @@ US dollar to cedi rate (Currency Exchange), typed by a person: ERPNext's own fre
 Tax, the payment account and the dollar prices are not set by it. Tried on a throwaway site on 24 Dec 2026:
 a supplier's cedi invoice, the matching purchase invoice with the goods into "Stores - INTL", and a draft
 Sales Order in dollars. Not run on staging or production. Tests: `test_international_seller.py`.
+
+## Orders that go abroad: the country and the phone on the address
+
+`addresses_abroad.py <site>` (dry run), then `--apply`; `--take-back --apply` puts ERPNext's own text back. For a
+site whose shops send goods to other countries. ERPNext writes an address by an Address Template for each country.
+Its own one for the United States leaves the country out where the country is the United States, and has no phone;
+those of seven countries in Europe have no phone. So a Delivery Note made in Ghana for a customer in the United
+States named neither (seen on the practice system on 27 Dec 2026, on the first order from there). The script adds
+what is missing to ERPNext's own text, and lists and leaves a template that a person changed. Canada, the United
+Kingdom, Australia and all others use the site's default template, which names both. Documents that are saved
+already keep the text they have. Tried on the practice system: eight templates changed, a second run found
+nothing, back and forth once, and the Delivery Note made afterwards from the same order ends with "Oakland,
+CA 94601, United States, Phone: ...". Not run on staging or production. Tests: `test_addresses_abroad.py`.

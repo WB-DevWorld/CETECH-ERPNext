@@ -4,7 +4,7 @@ For any agent that starts work here without the earlier conversations. Read [AGE
 
 ## Before you start
 
-0. **Find things** from [PROJECT_KNOWLEDGE_INDEX.md](../../PROJECT_KNOWLEDGE_INDEX.md), and what exists in the code from the [reference pages](../reference/INTERFACES.md).
+0. **Know the business first:** [docs/business](../business/README.md) has the companies, the shops, the decisions, and what is still different from them. Then find things from [PROJECT_KNOWLEDGE_INDEX.md](../../PROJECT_KNOWLEDGE_INDEX.md), and what exists in the code from the [reference pages](../reference/INTERFACES.md).
 1. **Read, in this order:** `AGENTS.md` of the repository; [ARCHITECTURE.md](../ARCHITECTURE.md) sections 2 to 5; the [decisions](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/DECISIONS.md) that touch your subject; the merge rules in force, if a launch is near; the lessons for your kind of work.
 2. **Look for what the owner has already written about it.** Then ask only what is truly the owner's to decide (L-45).
 3. **Check live facts.** A version, a count or a setting in a document was true on its date (L-47).

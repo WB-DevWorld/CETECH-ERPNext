@@ -36,7 +36,7 @@ class CompanyPlan(unittest.TestCase):
 		self.assertEqual(differs[0][0], "B")
 
 	def test_none_links_only_the_companies_that_exist(self):
-		site, _, _, wanted, _, also, _ = bc.parse(["s", "--businesses", "none"])
+		site, _, _, wanted, _, also, _, _ = bc.parse(["s", "--businesses", "none"])
 		self.assertEqual((site, wanted, also), ("s", [], ["CETECH Ghana"]))
 
 	def test_an_empty_list_of_businesses_is_refused(self):
@@ -59,6 +59,19 @@ class CompanyPlan(unittest.TestCase):
 		)
 
 
+class OwnDefault(unittest.TestCase):
+	def test_the_same_as_at_the_shop(self):
+		self.assertEqual(bc.own_default(["Access Bank", "MTN Mobile Money"], "MTN Mobile Money"), "MTN Mobile Money")
+
+	def test_never_one_that_somebody_else_holds(self):
+		names = ["Mobile Money held by CETECH Ghana", "Access Bank"]
+		self.assertEqual(bc.own_default(names, "Mobile Money held by CETECH Ghana"), "Access Bank")
+		self.assertEqual(bc.own_default(["Cash held by riders", "Cash"], None), "Cash")
+
+	def test_none_left_is_for_a_person(self):
+		self.assertIsNone(bc.own_default(["Cash held by riders"], "Cash"))
+
+
 class Rows(unittest.TestCase):
 	def test_missing_rows_keep_order(self):
 		self.assertEqual(bc.missing_rows(["B"], ["A", "B", "C"]), ["A", "C"])
@@ -67,19 +80,23 @@ class Rows(unittest.TestCase):
 
 class Parse(unittest.TestCase):
 	def test_defaults(self):
-		site, apply, shop, wanted, chart, also, adopt = bc.parse(["s"])
+		site, apply, shop, wanted, chart, also, adopt, tax_ids = bc.parse(["s"])
 		self.assertFalse(adopt)
+		self.assertTrue(tax_ids)
 		self.assertEqual((site, apply, shop, chart), ("s", False, "Consolidated Businesses", "existing"))
 		self.assertEqual(also, ["CETECH Ghana"])
 		self.assertEqual(wanted, list(bc.BUSINESSES))
 
 	def test_businesses_option(self):
-		_, apply, _, wanted, chart, also, adopt = bc.parse(["s", "--businesses", "KingSales=KS, Fullfix=FX", "--chart", "standard", "--apply", "--also", "", "--adopt"])
+		_, apply, _, wanted, chart, also, adopt, _ = bc.parse(["s", "--businesses", "KingSales=KS, Fullfix=FX", "--chart", "standard", "--apply", "--also", "", "--adopt"])
 		self.assertTrue(adopt)
 		self.assertEqual(also, [])
 		self.assertEqual(wanted, [("KingSales", "KS"), ("Fullfix", "FX")])
 		self.assertTrue(apply)
 		self.assertEqual(chart, "standard")
+
+	def test_no_tax_id(self):
+		self.assertFalse(bc.parse(["s", "--no-tax-id"])[-1])
 
 	def test_refusals(self):
 		for argv in (["s", "--businesses", "KingSales"], ["s", "--chart", "x"], ["s", "--bad"], [], ["s", "--shop", "KingSales"], ["s", "--shop", "CETECH Ghana"]):

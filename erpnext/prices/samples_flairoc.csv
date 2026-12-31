@@ -1,0 +1,25 @@
+product,name,who_buys,from_how_many,price_for_one
+SAMPLE-MACHINE,Sample: Sewing machine,Everyone,1,100.00
+SAMPLE-MACHINE,,Everyone,5,95.00
+SAMPLE-MACHINE,,Everyone,10,88.00
+SAMPLE-WIG-BLACK,"Sample: Wig in two colours, Black",Everyone,1,40.00
+SAMPLE-WIG-BLACK,,Everyone,10,36.00
+SAMPLE-WIG-BLACK,,Everyone,50,30.00
+SAMPLE-WIG-BROWN,"Sample: Wig in two colours, Brown",Everyone,1,40.00
+SAMPLE-WIG-BROWN,,Everyone,10,36.00
+SAMPLE-WIG-BROWN,,Everyone,50,30.00
+SAMPLE-SUNGLASSES,Sample: Sunglasses,Everyone,1,15.00
+SAMPLE-SUNGLASSES,,Everyone,12,12.00
+SAMPLE-SUNGLASSES,,Everyone,60,9.00
+SAMPLE-JEANS-S,"Sample: Jeans in three sizes, S",Everyone,1,30.00
+SAMPLE-JEANS-S,,Everyone,6,27.00
+SAMPLE-JEANS-S,,Everyone,24,24.00
+SAMPLE-JEANS-M,"Sample: Jeans in three sizes, M",Everyone,1,30.00
+SAMPLE-JEANS-M,,Everyone,6,27.00
+SAMPLE-JEANS-M,,Everyone,24,24.00
+SAMPLE-JEANS-L,"Sample: Jeans in three sizes, L",Everyone,1,30.00
+SAMPLE-JEANS-L,,Everyone,6,27.00
+SAMPLE-JEANS-L,,Everyone,24,24.00
+SAMPLE-POLISH,Sample: Nail polish set,Everyone,1,20.00
+SAMPLE-POLISH,,Everyone,10,18.00
+SAMPLE-POLISH,,Everyone,30,15.00

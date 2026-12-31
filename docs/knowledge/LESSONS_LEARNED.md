@@ -134,6 +134,263 @@ The ten that cost or saved the most: L-01, L-02, L-07, L-08, L-11, L-13, L-20, L
 
 **L-57. Before you say a system does something, do it once on that system, whole.** (H-27) A part delivery passed every test here. On a real Medusa it is refused when the rest of the stock is promised, at Medusa's own screen too. A real copy of it took three minutes to start. **Do:** keep the steps to start it, and use them for each new kind of call.
 
+## Added on 25 December 2026
+
+What 24 and 25 December taught us. New lessons go here as the work finishes, not at a milestone ([how](DOCUMENTATION_MAINTENANCE.md#a-new-lesson)). Numbers keep running, whatever the subject.
+
+### Running it
+
+**L-58. A command that only reads can still stop a shared server.** (H-32) `docker buildx history` crashed Docker 28.5.0 on the shared staging server, and the containers of every team there stopped. Those set to `unless-stopped` stayed down. **Do:** agree with the neighbours which commands nobody runs there. After a crash of Docker, start the old containers, databases first; a deploy would build again. Do not switch on `live-restore` where Swarm is on: Docker then refuses to start. Rehearse a crash of Docker alone, not only a restart of the machine.
+
+**L-59. One way in is no way in.** (H-32) The staging server stopped accepting our sign-in shortly after midnight on 25 December, and that day's staging update waited all day. The cause is not established. **Do:** agree a second, written way in before a release week, and open one connection for a piece of work instead of many short ones.
+
+**L-60. Read your own records before you say what you did.** (H-32) Volumes were missing on a shared server and we first looked elsewhere. Our own earlier work had removed them, with a yes that had been asked for a smaller number. **Do:** ask with the exact list, stop if the list has grown, and write down who removed what. Nothing with data goes from a shared server without a written yes that names it.
+
+**L-61. The way back disappears by itself.** (H-29, H-32) A nightly clean-up removes the image you would go back to, and Frappe deletes older backup files each time it makes a new one. **Do:** copy each backup off the server at once, and check before every release that the old image and its backup both still exist ([suite 178](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/178)).
+
+**L-62. A freeze must hold by machine, not by message.** (H-31) `main` was closed to everything but repairs for the opening, but a pull request that is open and not a draft merges itself here when it is green. **Do:** open such work as a draft. Because tags are made only from `main`, plan the freeze before the opening, not during it (R-10).
+
+**L-63. A test can be green about the wrong thing.** (H-31) For days the run that tests both apps on an image tested the image named on `main`, whatever branch it was started on ([suite 163](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/163)). **Do:** let each run print the exact version it tested, and compare that with what you meant.
+
+**L-64. Turn on a few things at a time, and write the number that stops you.** (H-31) The runbook for the opening now names a few changes for each day and a figure at which to stop ([suite 180](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/180)). It has not been used yet. **Do:** write the stop figure before you start. Under pressure every figure looks acceptable.
+
+**L-78. A comparison of two empty answers says "the same".** (H-37) DonLoft warned that a check whose output runs through a pipe hides its own failure. We looked for it here and found one: the script that upgrades a site counts records before and after, and if the counting fails both times, two empty files are equal. Seen by reading and tried with two empty files; nothing shows that it has happened. **Do:** use `set -o pipefail`, and let a comparison refuse an empty side. Until it is repaired (K-27), read that both lines of counts hold numbers.
+
+### Between teams
+
+**L-65. A missing list is not an empty list.** (H-33) One system tells the others on which days nothing is delivered. An older version sends no list at all. Read as "no holidays", that would promise a delivery on a holiday. **Do:** write in the contract what missing, empty and unreadable each mean, and test all three ([Bridge 136](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/136), still a draft).
+
+**L-66. A new meaning needs a new name.** (H-33) The same field name had held the closed weekday before it was to hold the holidays. Orders made earlier would have read as "no holidays". Another team saw it by comparing old orders with the new contract. **Do:** search old records for a name before you use it. L-21 is the same mistake inside one system.
+
+**L-67. Share worked examples, not only the rule.** (H-33) "Next day, if paid by 5 pm" was one sentence and four systems counted it differently. A table of example dates ended it, and showed that our own promise was a day or two too late around weekends and the new year ([Bridge 134](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/134)). **Do:** for each rule with dates or money, agree ten examples first, the odd ones above all, and let every system test the same ten.
+
+**L-68. Agreement between AI agents is weak evidence; a trial is strong.** (H-30) Nine teams debated the target architecture and mostly agreed at once, because all run on the same model. Trials with made-up data changed more minds than arguments did ([the storefront team's account](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#eight-teams-that-agreed-too-easily)). **Do:** write first positions without seeing the others, let each side try to break its own, and list who was not heard. L-55 is the same lesson.
+
+### Product data and rules
+
+**L-69. A new rule also meets the old data and the night jobs.** (H-34) A stricter check on saving a product was right for people. The nightly counting also saves every product, so one old line stopped it for all. **Do:** try each new rule on a site with years of leftovers, and list every job that saves the same record. It was found before release ([PIM 124](https://github.com/WB-DevWorld/cetech_pim/pull/124)).
+
+**L-70. That a rule exists does not show that it fits.** (H-35) We checked that every Google category had a kind of product. Nobody had checked whether each compulsory question made sense for it: a nail clipper asked for a registration number. Matlao's team counted again and found more than 165 misfits; after two rounds, none is known. **Do:** check coverage and fit separately, and let somebody who did not write the rule do the second ([PIM 126](https://github.com/WB-DevWorld/cetech_pim/pull/126)).
+
+**L-71. An empty box must not turn into an answer.** (H-34) A number box left empty was saved as 0 and passed the check. Elsewhere 0 "kept back" was read as "not set", and two were kept back ([Bridge 126](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/126)). **Do:** keep empty, zero and unknown apart in every field, form and message.
+
+**L-72. Read numbers the way people type them.** (H-36) "1,5" was saved as 15 and "12,50" as 1250, among them cash that a rider reported. **Do:** use one reader for every typed number. Where two readings are possible, ask and show both ([PIM 125](https://github.com/WB-DevWorld/cetech_pim/pull/125), [Bridge 133](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/133)).
+
+**L-73. Some choices close for good the first time goods move.** (H-31) ERPNext cannot switch batches on, or change the stock unit, once stock of an Item has moved. **Do:** decide both before the first receipt, and note supplier, batch and expiry date until then.
+
+### Order of work
+
+**L-74. One bad record must not hold up the queue.** (H-30, H-36) One order that ERPNext refused stopped all later drafts ([Bridge 106](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/106)). Waiting messages filled every round of fifty, so new ones were not read ([Bridge 126](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/126)). **Do:** put the failed one aside with its reason and go on. Count only finished work toward the limit of a round.
+
+**L-75. The stop goes first.** (H-36) Changes went out oldest first, so "sold out" could wait hours behind thousands of ordinary updates. A product stopped before its first sending could still go on sale. **Do:** rank by harm: off sale, sold out, other stock, the rest. Send the stop before you take a price away ([Bridge 133](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/133), [suite 169](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/169)).
+
+**L-76. Test at the size you promise, before you are asked.** (H-36) With 6,500 products and nothing changed, the stock round of a shop asked the database 45,518 questions in 27 seconds, every five minutes. It now asks about 50. All tests had been green. **Do:** keep a large made-up catalogue at hand, count questions and not only seconds, and fail a change that raises the count ([Bridge 133](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/133)).
+
+**L-77. Two newcomers found in one day what the walks had not.** (H-34) Two members of staff who had never seen the PIM added products on staging and met 23 points, though we had walked every screen as each role. **Do:** watch new people early, change nothing while they work, and let them try again after the repairs (R-03). The second try has not happened yet.
+
+## Added on 26 December 2026
+
+What 26 December taught us, taken from the `Learned:` lines of the day's pull requests and from the work on staging. Of 30 pull requests read that day, 10 carried a filled line and 20 an empty one: the line helps only when its writer stops to fill it (L-93).
+
+### Screens and staff
+
+**L-79. Green checks called functions; nobody had walked the screens.** (H-39, H-40) The newest version was on staging with thousands of passing tests. The owner walked it as a member of staff would, and found that staff must guess what to press next and how to go back. The launch moved. **Do:** before a screen is called done, walk each step in a browser as the role that will use it, read the picture, and show the owner real pictures early. An unaided trial by real staff stays "not run" until staff ran it ([staff path on staging](../runbooks/STAFF_PATH_ON_STAGING.md)). This is L-77 again, one day later, which is why it is written twice.
+
+**L-80. An update that changes nothing on the screen.** (H-39) Every image from PIM 0.21.0 to 0.38.0 carried the same build mark, so browsers kept the old page scripts after each update. Reloading, clearing the cache and signing out did not help. A person may have judged an old page. **Do:** each image gets its own mark ([suite 221](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/221)); after each deploy, read that the mark changed and look with a fresh browser (R-26).
+
+**L-81. Write the steps for a real site from a reading of that site.** (H-40) A page of steps for a walk on staging named the wrong business for the test product, because it was written from memory of how the site was set up. It was caught before the walk. **Do:** read the site first, and write "read on" with the time beside what the steps rely on.
+
+### Running it
+
+**L-82. "Every minute" was every four minutes.** (H-41) A job registered for every minute runs only as often as the scheduler wakes, and Frappe's wakes every 240 seconds unless `scheduler_tick_interval` says otherwise. Driving the rounds by hand on a bench had proved the round, not the rhythm. The first trial with another team's system on staging showed it. **Do:** prove a rhythm with the real scheduler and a clock ([suite 223](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/223), [Bridge 162](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/162)). Production is K-33.
+
+**L-83. A setting made by hand on a server lasts until the next restart.** A rule set by hand on one server was gone after an automatic system update restarted its network. A night job that needed it failed, and no person was told, because nothing sends a failure to anybody. **Do:** whatever a server needs after a restart is set by something that runs at every start, and is written in the repository; a night job that fails tells a person (R-25); after any automatic update, read that yesterday's night jobs ran.
+
+**L-84. The first switch-on at staging found in minutes what the tests had not.** (H-39) Saving one setting on the staging site was refused, because the setting belonged to "the store" while one store there holds several shops. Orders already took their company from the sales channel; requests and a guard on payment accounts still assumed one company for each connection ([Bridge 156](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/156)). **Do:** switch each new function on once at staging before its release is called ready, and ask of every setting on a connection: is this true for each shop behind it?
+
+### Integrations
+
+**L-85. Follow the money to the last document.** (H-38) Every test ended at the draft Sales Order, whose total was right. The fault showed only when the goods were sent in two parts and invoiced: each part took the whole tax and fee. **Do:** a journey test ends where the accountant would look, at the invoice, the payment and a part return ([Bridge 139](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/139), [journeys](../../sites/journeys/README.md)).
+
+**L-86. A test that calls a web method as a Python function does not test the address.** (H-38) Both suites passed for a week while no real message from a shop could come in: each was refused before it reached our code. **Do:** at least once, send each kind of message through Frappe's own reading of the request, from a real shop or a real client ([Bridge 139](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/139)).
+
+**L-87. When one thing can arrive in two ways, run the same test through both.** An order reaches the Bridge by the shop's message and by a reading on a timer. The rule for several sellers was added to one way only, and its tests used that way. The storefront team found it while walking one product through all the systems ([Bridge issue 143](https://github.com/WB-DevWorld/cetech_commerce_bridge/issues/143)). **Do:** list the ways in for orders, payments and changes of stock, and give a new rule a test for each.
+
+**L-88. A date that another system owns, and that we read once, may have moved.** The other team named the risk before any goods were put back ([Bridge 149](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/149)). **Do:** beside such a date, say on the screen that it was read once and when, until we follow its changes.
+
+**L-89. "All or nothing" is right for one customer and wrong for a line that adds up several.** Marking goods as arrived was all or nothing. That fits goods for one named customer; for a line that sums several customers' requests it left no way out when a part came. The team that calls the door saw it by walking it; our tests only ever sent goods that came whole ([Bridge 150](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/150)). **Do:** test each receiving step with a part delivery.
+
+### Product data and rules
+
+**L-90. Two rules built at different times were each right alone.** A rule that counts "listed on" has to say what it does with a place the product is listed on and kept off ([Bridge 154](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/154)). A report that works out its state from "what is missing" needs a state for "nothing is missing, it only has not been done yet", and a setting that changes which records count should start the recount itself ([PIM 138](https://github.com/WB-DevWorld/cetech_pim/pull/138)). **Do:** walk one product through both rules before the second one is merged.
+
+### Tests
+
+**L-91. A test helper that makes shared records should make them as the real system would.** On one image the next app's tests inherit whatever a helper leaves: a unit, a company, a setting. Repairing only the test that tripped over it leaves the trap for the next one ([PIM 136](https://github.com/WB-DevWorld/cetech_pim/pull/136)). **Do:** repair the helper, and run both apps' suites on one image before a release (which the image tests do).
+
+### Repositories and documents
+
+**L-92. A feature that only its own page mentions is easy to build twice.** One of ours had been tried once, on a throwaway site, and no page about its subject pointed to it ([Bridge 155](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/155)). **Do:** the page a person reads first on a subject points to every part that exists for it, also the untried ones, with "not tried" beside them.
+
+**L-93. An empty line in a template is filled in by a third.** The `Learned:` line was asked for on 25 December. A day later most pull requests carried it empty. The filled ones gave nine of the lessons above. **Do:** the daily review reads the empty ones too and asks the work's own notes; "nothing new" is an allowed answer, an empty line is not.
+
+### Working together
+
+**L-94. What you are told directly is private until its giver says it may be posted.** On 26 December one project answered another privately, and within minutes the answer stood on a public page. It was deleted soon after. No password, key or address was in it. Nobody had marked it private, and nobody asked before posting. **Do:**
+
+- Treat what another project, team or person tells you directly as private until they say it may be posted.
+- Before posting on a public page, take out anything about where a system runs, how it is reached, its backups, its plugins and versions, and its weak points. Send that through the owner instead.
+- Whoever shares something private says so in the first line.
+- If it happens: **delete** the comment, do not edit it, because GitHub keeps the old text of an edited comment. Post a clean one, look whether others quoted it, tell the owner, and remember that emails already sent cannot be taken back.
+
+## Added on 27 December 2026
+
+A day of walking whole pieces of work as each kind of staff, on a practice system with real shops beside it. Of 103 pull requests read, 85 carried a filled `Learned:` line, against 10 of 30 the day before; nearly all the empty ones only made a release. What ERPNext, Frappe and WooCommerce do by themselves now has [a page of its own](../engineering/ERPNEXT_AND_SHOP_FACTS.md).
+
+### Walking the work
+
+**L-95. Begin where the person begins, and press as a person presses.** A receipt opened by its address worked; opened after its Purchase Order, its main button did nothing. A test's click lets go at once, a hand holds the mouse for a tenth of a second, and in that time the Save button was drawn again and the press was lost ([Bridge 192](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/192), [PIM 153](https://github.com/WB-DevWorld/cetech_pim/pull/153)). **Do:** walk from the person's first page, hold the mouse, keep the cursor in the box before it, and note whether the button could be seen without scrolling, which a script never notices ([suite 254](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/254)).
+
+**L-96. The same button in two places is two buttons.** Three main buttons worked on ERPNext's form and were dead on the order's own page. A press a page does not know does nothing at all ([Bridge 198](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/198), [suite 260](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/260)). **Do:** press each main button in every place it stands, and do the steps in the other order too: a refund before the invoice got no credit note.
+
+**L-97. Leave one browser open while the other person works.** A page a few minutes old offered a credit note that was already made, and the press opened a new one, for the whole invoice ([Bridge 197](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/197)). **Do:** whatever makes a document asks again, at the press, whether it is still to be made.
+
+**L-98. Work through a list to its fifth row, with many rows in it.** The first bill always worked; the third was a piece the supplier had replaced, and was refused ([Bridge 204](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/204)). A list took the newest five hundred orders and then chose the waiting ones, which is right on every test site and loses work on a busy one ([Bridge 201](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/201)). **Do:** choose first and limit afterwards. Fill the practice system before you believe a list. A number beside a heading is a promise: press what stands under it and see whether all of them are there ([PIM 158](https://github.com/WB-DevWorld/cetech_pim/pull/158)).
+
+**L-99. Walk as the narrowest real role, and as nobody.** Tests ran as Administrator or as a login that also sells. A storekeeper met a wall at the first press, and a rider's page without a login refused every payment ([suite 232](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/232), [Bridge 200](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/200)). **Do:** before a page offers a press, ask every right the press will need, and name who can do it instead. Look at what real logins hold: ours hold several roles at once, so ask what kind of work a row is, not which rights the person has ([Bridge 203](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/203)).
+
+**L-100. Count the presses on the old version too.** The same tasks, counted in the same way on two versions, showed five faults that walking the new one alone had not, because one gets used to them ([PIM 155](https://github.com/WB-DevWorld/cetech_pim/pull/155), [suite 253](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/253)). **Do:** compare before you call something easier.
+
+### What a page says
+
+**L-101. A step is finished when the next person can work with it.** "Receiving is finished" was true for ERPNext and false for the shop, because the goods stood where nothing can be sold ([suite 248](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/248), [Bridge 178](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/178)). After a return the document was right, and the packer's list asked for the same goods again ([Bridge 194](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/194)). **Do:** after each step, and after whatever undoes one, look at the next person's list and not at the document's status.
+
+**L-102. A waiting task without a list where somebody would find it is a task nobody has.** A request said truthfully that it waited for a new product; the people who add products had no way to know ([Bridge 180](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/180), [Bridge 182](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/182)). **Do:** for every waiting and every failed state, name the person who can end it, show it in their own list, and say why. Read each such page as the person it names.
+
+**L-103. The system did the right thing and the sentence beside it was wrong.** It asked for 9 pieces and the page said 41 ([Bridge 186](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/186)). **Do:** read every number on the screen against the books, with two people's demand on one product.
+
+**L-104. A choice already made for the person is not an answer.** A box stood ticked on "I am not sure", so the next person was left to guess among four steps ([PIM 155](https://github.com/WB-DevWorld/cetech_pim/pull/155)). **Do:** where the next person depends on the answer, choose nothing, and offer "I am not sure" as an answer of its own. What only the sender knows is asked at the moment of sending ([PIM 141](https://github.com/WB-DevWorld/cetech_pim/pull/141)).
+
+### Data and background work
+
+**L-105. Notes about the work do not belong in the transaction of the work.** Two rounds at one shop wrote a line of words on the same record, one failed on that line, and its real work was undone with it ([Bridge 195](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/195)). **Do:** ask of every background job what is lost when its last line fails.
+
+**L-106. Where a person's answer closes a question, every later recount must know it.** Two marks that mean nearly the same drifted apart when a reading worked one of them out again; an order "dealt with by hand" came back ([Bridge 170](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/170)). A state that passes, such as "paid too little", has to be written down when it is seen ([Bridge 176](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/176)).
+
+**L-107. Prove a price by asking the system that will charge it.** Reading back what a program wrote proves only that it was written. Ask at each step, one piece below it and far above the last ([suite 269](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/269)). The same holds for rights: "2 changes made" says how many rules were written, not what they allow ([suite 237](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/237)).
+
+### Checks
+
+**L-108. "Nothing found" must say what was read.** A shop behind a password answers every address with success and the same page, so a program that looks for something bad there always finds nothing ([suite 238](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/238), [suite 239](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/239)). **Do:** ask once for something that cannot exist. A check that falls back to weaker evidence gives a weaker verdict: "I cannot tell from here, and this is how you find out" ([suite 263](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/263)).
+
+**L-109. Put the real plugin before a stand-in of the outside company.** Orders "as the payment plugin leaves them" had been written by hand, and only the good case had been thought of. The real plugin with a stand-in for the payment company took an hour and showed the case nobody had written ([Bridge 176](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/176), [suite 246](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/246)). A pretend shop never changed an order it had already given; the real one did ([Bridge 166](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/166)).
+
+**L-110. A finding is first a question about the system it ran on.** "The bell is empty" was a practice system without a worker, not a missing note. Counting the waiting jobs took a minute and saved a wrong repair ([PIM 141](https://github.com/WB-DevWorld/cetech_pim/pull/141)). In the same way, read the version on the bench before you write which version was tested ([suite 243](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/243)).
+
+**L-111. A check of a live shop is gentle by itself.** The limit on how many questions it asks, and the pause between them, stand in the program. One that lives in a person's intention is not kept ([suite 236](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/236)). A program that carries a key does not follow a redirect ([suite 227](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/227)).
+
+### Working together
+
+**L-112. A frozen version needs its own way to a tag.** Main moved on, and a small repair for the version meant for launch could not be cut from it. A way to tag a repair from the older tag was built the same hour ([Bridge 196](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/196)). **Do:** build it on the day you freeze, not on the day you need it. R-10.
+
+**L-113. Split work at the gate.** What needs no decision merged by itself, switched off. The decision then arrived as a change of a few lines that says exactly what it allows ([Bridge 171](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/171), [Bridge 165](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/165)). The storefront team learned the same: "too early" was true of the switch and not of the work.
+
+**L-114. A rule between teams is not kept until something refuses.** Teams had agreed which goods a shop may show; nothing held anybody to it ([PIM 157](https://github.com/WB-DevWorld/cetech_pim/pull/157), PIM D82). **Do:** beside each line of an agreement, write what enforces it, or "nobody yet". And when a rule for staff exists because of a fault, change it in the hour the fault is repaired ([suite 251](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/251)).
+
+**L-115. On a public page, keep the rule and leave out the reason when the reason is the weak spot.** The check for public safety finds addresses and keys. It cannot see a sentence that describes a weakness in words; that is a person's job, each time ([suite 235](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/235)). With L-94.
+
+## Added on 30 December 2026
+
+The last preparations for selling through WooCommerce, 27 to 28 December, read in a full review. Of 41 pull requests, 39 carried a filled `Learned:` line. The work of all threads stood still from midday on 28 December to the evening of 30 December (H-46), and that taught something too.
+
+### Orders and payments
+
+**L-116. The person who pays and the person who receives are two people.** All practice orders until 27 December were for the buyer, and nothing looked wrong. The first parcel for somebody else showed that ERPNext's own print designs of a Delivery Note name only the payer's address ([Bridge 218](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/218), [suite 291](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/291)). **Do:** try every screen and every printed paper with an order whose buyer and receiver differ, with two phone numbers and a note from the customer.
+
+**L-117. A printed page is a screen too.** ERPNext's form showed both addresses, its paper one. The standard note does not print its Instructions either, so a word for the driver written there is read by nobody ([Bridge 217](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/217), [suite 290](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/290)). **Do:** look at the page that comes out before you write that something is printed.
+
+**L-118. "Is it paid already?", asked twice in one moment, gets "no" twice.** A payment plugin's message and the customer's own return arrived together, both saw an unpaid order, and the stock was taken twice. The order itself looked right ([Bridge 213](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/213), [suite 283](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/283)). **Do:** take the lock before the first reading, not around the marking. After a test payment look at the stock as well as the order.
+
+**L-119. Try "the customer never came back" by shutting the door, not by being quick.** Closing the browser proves nothing: the payment window lies over the shop's page, which reports the payment within a second ([suite 283](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/283), [suite 284](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/284)). **Do:** block the way the browser comes back through, so that only the payment company's message is left.
+
+**L-120. "It answered 200" is not "it listened".** A payment plugin answers while the method is switched off, so the whole way can be tried before a customer sees it. But a 200 alone proves nothing ([suite 298](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/298), [Bridge 213](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/213)). **Do:** send a stranger's message too. It must be refused with 401.
+
+**L-121. A state can go backwards.** A payment plugin may move a paid order back to an earlier state ([Bridge 211](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/211)). **Do:** whoever reads orders asks what the state was before, and not only what it is now.
+
+### Asking the right question
+
+**L-122. Goods are counted for all orders together.** A list that compared one order with the whole shelf told two people that the last piece was theirs. A page that asked one company "are the goods in the books?" offered to count what another company had already booked ([Bridge 207](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/207), [Bridge 216](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/216)). **Do:** walk a list with several orders for one product, as somebody who holds stock and buying rights, and with a second company.
+
+**L-123. A sentence that is right for the whole can be wrong for a part.** A warning about an order stood on a paper that held half of it ([Bridge 215](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/215)). A check that was right with one shop said too little with two ([Bridge 214](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/214)). **Do:** work out what a form says from what stands on that form, and read every message again with two shops.
+
+**L-124. A comparison needs a test for "the same, written differently".** Two systems write one address or phone number in two ways, and a warning that cries at that is soon ignored ([suite 293](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/293)).
+
+**L-125. A check can measure its own memory.** One that asked a page the same thing twice got the page's stored answer. Another changed the buyer half-way through a run and saw a guest's prices, because the price plugin settles the buyer at the start ([suite 279](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/279), [suite 278](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/278)). **Do:** before you believe "wrong", ask that one thing alone, in a fresh start for each kind of person.
+
+### Launching
+
+**L-126. A practice system without all the real apps hides the faults of joining them.** A form broke only where a third app's script was joined to ours ([Bridge 206](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/206)). **Do:** walk the full set of apps before a release is called ready.
+
+**L-127. Write the way out as a program.** A list of presses for a bad launch day is worth little under pressure. A program that has a way back can be tried the night before ([suite 285](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/285)).
+
+**L-128. Selling out is half a decision.** Marking uncounted products as sold out is right, and it also shuts the best sellers. **Do:** name in the same evening what somebody must count ([suite 280](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/280)). And when you empty a shop's stored pages, plan who fills them again, or each first visitor waits ([suite 282](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/282)).
+
+**L-129. A ready-made set-up for a country is written for a company in that country.** **Do:** look at one real document for each country a shop sells to before the first parcel goes ([suite 281](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/281)).
+
+**L-130. Start where the visitor starts.** A stored list page kept the button of the day before, and a fresh address never showed it. The shop asked for a size in the browser's own alert box, which no reading of the page finds ([suite 287](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/287), [suite 294](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/294)).
+
+**L-131. A timed step must not hang on one thing being ready.** On 28 December the planned production update did not start at its hour, because something it needed was not ready and nobody had looked at it the evening before. Some hours later the use limit of the account that all our agents share ran out, in the middle of the launch day, and every thread stopped together for more than two days (H-46). Nothing broke, and nobody could go on. **Do:** the evening before, prove that everything the step needs is ready and stays so, and name a second way. Keep part of the account's limit for the launch, and stop work that can wait. Write the next step down so that a person can take it without an agent. X-14, R-31.
+
+### How we work
+
+**L-132. A recommendation without a turn stands still.** Since 25 December no commit on `main` of this repository names any of R-01 to R-29, although some were met on the way. Lessons are read daily; recommendations only when somebody looks. **Do:** after the launch choose three, give each a thread and a day, and leave the rest alone.
+
+**L-133. When a screen changes on purpose, change its walk in the same piece of work.** Otherwise the next person reads the new button as a fault ([suite 297](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/297)). In the same way a line of a runbook is best written in the hour of the walk ([suite 289](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/289)).
+
+## Added on 31 December 2026
+
+**L-134. Set the speed you want before you build, and measure the steps where people pay.** We measured a shop late, one visitor at a time, while its server was busy, against a limit that only meant "usable". Quick product pages say little: they are stored, and a basket or a checkout can't be. **Do:** take the targets, the way to measure and the questions from [SPEED.md](../quality/SPEED.md). Give every press a sign at once, split the time by part before anybody repairs, and say what else ran.
+
+**L-135. A decision that is built is not yet a decision that arrives.** (H-47) The owner said that each company has its own SKU for a product. The PIM got a record for it, the store app a switch, and both had tests. Nobody followed the code to the place where a customer or an order meets it: a shop still gets the code that is the same for every company. **Do:** follow each requirement to the person it was meant for, and write the difference in [Wanted and real](../business/WANTED_AND_REAL.md) on the day it is seen.
+
+**L-136. Papers that describe the code well can hide what the business wanted.** (H-47) We had pages for the record types, the jobs, the switches and the lessons, and none that said which company sells in which shop. Our own rule put the code first when pages disagree, so the page on architecture followed the code away from the decision. **Do:** keep business, decisions and code apart, let the approved decision win, and answer a question for every company and shop before one of them.
+
+### Launching and releases
+
+**L-137. Try the exact list of switches a site will get, not your own.** Each part had passed its own tests. With every switch on that the site would have, faults showed that nobody sees while the boxes are off; and a switch walked only with its set-up done hides what it does without it ([suite 311](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/311), [Bridge 232](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/232)). One missing account must not hold up the rest of the list, nor pass in silence ([suite 309](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/309)). And a switch that sends a fact does nothing while nobody filled the fact in ([suite 324](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/324)). **Do:** tick the site's own list on a practice site, read each switch back, and count the data behind it first.
+
+**L-138. Do a test yourself, as its reader, before you give it to anybody.** The tasks written for the staff test were first done on a practice shop, each with a login of that role. That gave seven repairs, before a single member of staff had lost time ([Bridge 233](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/233)). **Do:** follow the written steps to the letter. What you have to know beside them is a fault of the page or of the screen.
+
+**L-139. Mark a step "done" after its work, and stop a program at every write to test it.** A script that says "done" first skips the work after a break ([suite 303](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/303)). `timeout` around `docker exec` ends only the outer command; the one inside goes on ([suite 307](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/307)). **Do:** end it once at each place where it writes, start it again, and compare the result.
+
+### Rights and people
+
+**L-140. A practice login with more rights than the real person hides faults.** All practice logins held a role for accounts. So nobody saw that the draft payment of a paid order was refused when a salesperson submitted the order ([Bridge 226](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/226)). A role profile also worked on a fresh site and gave nothing on a site with permission rules of its own ([suite 323](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/323)). **Do:** walk each step with a login that has that one role only, compare every right with the real person's ([suite 316](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/316)), and try profiles against the site's own rules.
+
+**L-141. Making a draft says little; submit it, as the person who would.** A courier's Shipment could be made from the board and not be submitted, because the parcel had no weight ([Bridge 223](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/223)). **Do:** take each document that a test makes to its end.
+
+### Orders and data from outside
+
+**L-142. Order as people type.** Two phone numbers in one box or a very long name stopped an order, one refused order held up those after it, and three pieces for 10.00 came to 9.99 ([Bridge 220](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/220), [suite 304](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/304)). **Do:** try untidy words and sums that don't divide. Keep each record from outside in a savepoint of its own, and name the one left out.
+
+**L-143. A copy goes stale the moment it is made.** The address of an order stayed the old one on four documents after the shop had changed it ([Bridge 233](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/233)). **Do:** for each value that is copied from the shop's record, write down what a later reading does with it.
+
+**L-144. Open the page of an order from every document, also from the finished ones, and read one waiting order of each kind as a stranger.** The submitted Delivery Note of one part still said to pack it ([Bridge 224](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/224)). The tests of a page all used orders with a refund, so nobody had read it for an order without one ([Bridge 230](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/230)). An order stopped on an empty setting; once that was filled in, it stopped a second time with no way out ([Bridge 229](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/229)). **Do:** after each repair, look again at the same order.
+
+**L-145. A code or a record has more readers than the one you are working for.** The product code sent to the shops is also what Google knows a product by ([suite 329](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/329)). A pack's code beside the code of a single piece would have been read as one piece by the store app in use, so it got a list of its own ([PIM 165](https://github.com/WB-DevWorld/cetech_pim/pull/165)). A rule built for one kind of store was missing at the other ([Bridge 234](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/234)). **Do:** list every reader before you change a code, a meaning or a rule.
+
+**L-146. When a page asks somebody to type something, follow it to where it is used.** Ten search phrases typed for a shop were refused at the next step and went nowhere ([PIM 162](https://github.com/WB-DevWorld/cetech_pim/pull/162)). **Do:** take one new product from its name to a customer's page. It is L-135 for a single box.
+
+**L-147. "ERPNext sets the price" needs two checks: what is sent, and what the shop does with it.** The price arrived right, and the shop could still lower it or add tax to it ([suite 333](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/333)). A shop's connection without a market booked orders without sales tax, and nothing said so ([Bridge 237](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/237), not merged on 31 Dec). A made-up price of 1.00 also passes a check for empty prices ([suite 307](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/307)). **Do:** compare the price a visitor sees with the price in ERPNext, and the tax in the books with the tax in the price.
+
+### How we work
+
+**L-148. Try the turn of the year before it comes, and in the test site's time zone.** At 18:30 UTC on 31 December it was already 2027 on GitHub's test site. Orders of 2026 had no Fiscal Year there, and 580 tests failed on every branch ([Bridge 239](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/239)). **Do:** give the test site every year that a fixed date names, and run the tests once with the clock on 1 January.
+
+**L-149. Look at the open pull requests before you build what another team asked for.** Two threads built the promised delivery day on the same evening ([Bridge 237](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/237), [Bridge 239](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/239)). **Do:** search the open ones by the name of the field, and say in the shared place that you begin.
+
+**L-150. "Waits for another team" goes out of date by itself.** The other team had finished, and our page still waited ([suite 306](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/306)). **Do:** beside each such line write the day it was last asked, and look in their repository before you repeat it.
+
 ## What worked well: keep doing it
 
 - Slices small enough that stopping at any point leaves something usable.
@@ -256,6 +513,26 @@ The form for a lesson that cost or saved a lot. **Cause** says whether it was se
 - **Outcome:** no clash since.
 - **Learned:** the environment is shared even when the code is not.
 - **Recommendation:** one owner, named in writing, from the day there are two people.
+
+### One bad command, every team down: L-58
+
+- **Context:** several teams share one staging server (H-32).
+- **Challenge:** on 24 December, shortly after 20:00 UTC, Docker crashed there and every team's apps stopped.
+- **Cause:** VERIFIED: a command that lists old builds, `docker buildx history`, crashes Docker 28.5.0.
+- **Action:** the old containers were started again, databases first, without a build. All teams agreed on a list of commands not to run.
+- **Outcome:** no loss of data is known. The server still runs that version, so the rule matters until it is updated.
+- **Learned:** "it only reads" is no proof that a command is safe.
+- **Recommendation:** rehearse a crash of Docker alone, and know which apps do not come back by themselves.
+
+### Missing is not empty: L-65 and L-66
+
+- **Context:** one list of holidays for all shops, asked for by the owner on 25 December (H-33).
+- **Challenge:** four systems were to read one list, while older versions send none or use the same name for something else.
+- **Cause:** VERIFIED: the name had held a weekday until that evening.
+- **Action:** the weekday got a new name. The Bridge treats a missing or unreadable list as "ask ERPNext", and only a real empty list as "no holidays".
+- **Outcome:** built and tested with examples. Not yet tried between two running systems.
+- **Learned:** most trouble between systems lies in what is *not* sent.
+- **Recommendation:** put three rows in every contract: missing, empty, unreadable.
 
 ### Empty form for the next one
 

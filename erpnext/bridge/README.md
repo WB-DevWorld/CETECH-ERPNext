@@ -191,7 +191,7 @@ Tests: `cetech_commerce_bridge/tests/test_go_live_setup.py`.
 | --- | --- |
 | 1 | The Sales Channels **Shop till, Desk, CETECH web store, Matlao app, CETECH Woo** (needs the store app after 0.15.2). A channel is a storefront: "WooCommerce" from the first run is renamed "CETECH Woo" (Frank, 20 Dec 2026) |
 | 2 | The accounting dimension **Sales Channel**, required on no entry. ERPNext adds its box in the background: run again a minute later for step 3 |
-| 3 | Each enabled till (POS Profile) with no Sales Channel gets **Shop till** |
+| 3 | Each enabled till (POS Profile) with no Sales Channel gets **Shop till**. The sale itself takes it only from the Bridge release after 0.29.0 (K-31) |
 | `--mandatory` | Only after the one-week trial on staging (Frank, 19 Dec): an Accounting Dimension Filter per company making Sales Channel mandatory on its income accounts (the leaf accounts under the group of its Default Income Account). Not yet tried on a site |
 
 Then, by hand on each store's Store Connection: **Sales Channel** (the WooCommerce shop: CETECH Woo; each WooCommerce storefront connected later gets a Sales Channel of its own, made by staff on the Sales Channel list), and for the Medusa store, **Sales Channel for Each Medusa Sales Channel**: the Matlao channel's `sc_...` id to Matlao app, the CETECH Next.js channel's to CETECH web store. Desk invoices: staff pick Desk (or set it as the company's default under the dimension's Defaults, which ERPNext fills on its own screens only).
@@ -209,5 +209,7 @@ Frank, 20 Dec 2026: every order must say clearly which storefront and which comm
 | **Supplies the shop per online order** (tick box, off) | Company |
 
 The storefront is the Sales Channel (`sales_channels.py`, above): one per storefront, so each Medusa sales channel and each WooCommerce connection names its own. The store app fills the platform and the number on the orders it makes, and ERPNext copies them to the documents made from them. Ticking "Supplies the shop per online order" on a supplying business makes the store app order that business's goods of each online order from it (a Purchase Order in the shop, the matching Sales Order in the business); not ticked, the shop sells from its shelf and the business reads its sales in the report "Shop sales of our goods". Both need the store app after 0.15.3.
+
+On the three buying documents the two fields show only where the goods are for an order of an online shop (since 27 Dec 2026). Before, a buyer met two empty boxes between the supplier and the goods on every Purchase Order, with nothing to write in them. They are still filled in, so lists and reports find them as before. A site that has the fields gets this by running the script once more.
 
 Tried on the throwaway ERPNext 16 site, 20 Dec 2026: dry run 17 changes, `--apply`, a second dry run 0 changes and 17 right. Tests: `python -m unittest erpnext/bridge/test_order_tags.py`.

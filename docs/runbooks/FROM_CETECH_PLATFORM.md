@@ -8,7 +8,7 @@ Its records were written for one server, one site and one version, so they are n
 
 These rules held then and are the rules of this repository now (AGENTS.md rules 1 to 4, ARCHITECTURE.md):
 
-- Nothing updates itself. No scheduled update check, no webhook deploy, no automatic migration in production. A person decides a new version belongs in a release and changes the manifest on purpose.
+- Nothing updates itself. No webhook deploy, no automatic migration in production. A person decides a new version belongs in a release and changes the manifest on purpose. (Then there was no scheduled check either. Since December 2026 one writes a list each month and changes nothing: [MONTHLY_UPDATE.md](MONTHLY_UPDATE.md).)
 - A release pins every app by version **and** commit. A moving branch (`main`, `develop`, `version-16`) or a branch list in an `apps.json` is not a pin.
 - An app change is pinned only once it is committed and pushed; an uncommitted or unpushed change is not a release pin.
 - Adding another Frappe app is its own change: its dependencies, exact version and commit, install order, licence and build needs, and its tests are written down first. (Helpdesk needs Telephony; Learning needs Payments; see RELEASE.md.)

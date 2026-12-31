@@ -1,0 +1,20 @@
+# One storage report. It reads Docker and the folders in host.json, and writes only below
+# /var/lib/storage-lifecycle: systemd makes everything else read-only for it.
+[Unit]
+Description=Storage report (reads only)
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/storage-lifecycle/lifecycle.py report --host /etc/storage-lifecycle/host.json --out /var/lib/storage-lifecycle/reports
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=20min
+MemoryMax=512M
+StateDirectory=storage-lifecycle
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes

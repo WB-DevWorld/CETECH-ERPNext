@@ -74,10 +74,11 @@ One writer for each kind of information; everyone else copies. Sources: the 11 D
 |---|---|---|---|---|
 | Product text, specifications, translations, categories | PIM | Shop | Approved snapshot, Bridge send list | PIM wins on the next send; the daily comparison lists the difference |
 | Pictures, documents, videos | PIM | Shop | Links the shop fetches | As above |
-| CT code, Item identity (code, name, group, unit, brand) | PIM | ERPNext Item, shop SKU | `cetech_pim/services/items.py` | PIM wins; codes never reused |
+| PIM code (`PIM-`, older ones `CT-`), Item identity (code, name, group, unit, brand) | PIM | ERPNext Item | `cetech_pim/services/items.py` | PIM wins; codes never reused |
+| Company SKU: which company sells the item (D73) | PIM, `PIM Company SKU` | The shop's SKU and the order line. **Not so yet**: shops get the version's code ([G-01](business/WANTED_AND_REAL.md#the-gaps-most-urgent-first)) | `cetech_pim.api` | The PIM wins; one for each company and item, for good |
 | Item master beyond identity | ERPNext | PIM reads code and name | Same database | ERPNext wins |
 | Prices, price lists, tiers, wholesale groups | ERPNext | Shop | Bridge, hourly, off by default | ERPNext wins |
-| Stock | ERPNext | Shop | Bridge: changed items within about a minute, all figures hourly; off by default | ERPNext wins; the shop never writes stock |
+| Stock | ERPNext | Shop | Bridge: changed items within about two minutes, all figures hourly; off by default | ERPNext wins; the shop never writes stock |
 | Order as placed | Shop | ERPNext draft Sales Order | Bridge reads, then webhooks | Source id kept; never a second order |
 | Payment outcome | Payment method at the shop | ERPNext draft Payment Entry, submitted by a person | With the order, off by default per connection | ADR-0010 (Frank, 17 Dec; replaces "no Payment Entry" of 20 Nov) |
 | Web customers | Shop | ERPNext Customer, Contact, Address | Bridge, duplicate check | Match by email or phone |
@@ -117,6 +118,7 @@ The main ones, with the reason to know them. The full list, made from the code, 
 | Item and File permission hooks (deny only) | PIM | `hooks.py` |
 | Three stock and cost routes and two delete routes overridden | PIM | `hooks.py` `override_whitelisted_methods` |
 | Sign-in lands on the PIM | PIM | `hooks.py` `on_login`, `doc_events.User` |
+| Staff sign-in with AccessLobby: a button on the sign-in page, a check of each request of a session opened that way (off by default) | Bridge | `signin/`, `hooks.py` `before_request`, `on_logout`, `page_renderer`, `update_website_context` ([ADR-0015](adr/0015-staff-sign-in-with-accesslobby.md)) |
 | Delivery Note submit, cancel and delete tell the store | Bridge | `doc_events."Delivery Note"` |
 | Draft Sales Order, Customer, Contact, Address, Delivery Note created | Bridge | `woocommerce/orders.py`, `delivery.py` |
 | Desk Sales Invoice refused for a cashier-only user (till sales untouched) | Bridge | `tills.py`, `doc_events."Sales Invoice".validate` |
@@ -169,14 +171,14 @@ Every agent, on any tool or model:
 2. Changes only its own repository. Anything another repository needs is an issue (§9).
 3. Never changes a public function, hook, payload field or a row of §4 or §7 without that issue.
 4. Works on a branch `<agent>/<topic>`, one pull request per slice, tests green before asking to merge.
-5. Nothing reaches a server, a shop, Dokploy or `main` without Frank's word.
+5. Nothing reaches production or a live shop without Frank's word. `main` and staging: section 12.
 6. Records decisions as ADRs in CETECH-ERPNext, not in progress logs.
 
 Enforcement on GitHub Free is described in ADR-0007.
 
 ## 11. Decisions
 
-ADRs: `CETECH-ERPNext/docs/adr/`. Product decisions (D1 and up) stay in the PIM repository (`docs/DECISIONS.md`) because they are product rules.
+ADRs: `CETECH-ERPNext/docs/adr/`. Records 0016 to 0044 are proposals; until one is accepted, this page wins ([list and marks](adr/README.md), [target and way there](plans/TARGET_ARCHITECTURE.md)). Product decisions (D1 and up) stay in the PIM repository (`docs/DECISIONS.md`) because they are product rules.
 
 ## 12. Continuous development, integration, testing, delivery and deployment
 

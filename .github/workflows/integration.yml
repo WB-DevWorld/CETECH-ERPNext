@@ -44,10 +44,12 @@ jobs:
       MANIFEST: release/manifests/${{ inputs.manifest || 'candidate' }}.json
       NET: cetech-integration
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 1
-          ref: main
+          # Started by hand: the manifest of the branch it was started on, so an image can be
+          # tested before the pull request that names it is merged. Otherwise main's.
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'main' }}
 
       - name: Read the image from the manifest
         run: |
@@ -58,7 +60,7 @@ jobs:
           echo "Image: $image"
           echo "cetech_pim $(jq -r .apps.cetech_pim "$MANIFEST"), cetech_commerce_bridge $(jq -r .apps.cetech_commerce_bridge "$MANIFEST")"
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -83,6 +85,10 @@ jobs:
           docker exec bench bash -lc '
             set -e
             cd /home/frappe/frappe-bench
+            # The entrypoint, skipped above, links the built screen files into the sites folder.
+            # Without the link no web page can be drawn.
+            ln -sfn /home/frappe/frappe-bench/assets sites/assets
+            test -f sites/assets/assets.json
             bench set-config -g db_host mariadb
             bench set-config -g redis_cache redis://redis:6379
             bench set-config -g redis_queue redis://redis:6379
@@ -111,11 +117,36 @@ jobs:
               echo "FAILED"
               status=1
             fi
-            # Only the summary and the names of failing tests: no tracebacks, no source lines.
-            grep -E '^(Ran [0-9]+ tests|OK|FAILED \(|(FAIL|ERROR): test)' "run-$app.log" | head -60 || true
+            # Only the summary and the names of what failed, a class's setUpClass or an import included, and
+            # the last line of each error: no tracebacks, no source lines. Frappe 16 names a failure as
+            # " FAIL  test_name (module.Class.test_name)", Python's own runner as "FAIL: test_name (...)":
+            # both are kept, because a run that says only "1 failure" cannot be repaired from its log.
+            grep -E '^(Ran [0-9]+ tests|OK|FAILED \(|[[:space:]]*(FAIL|ERROR):?[[:space:]]+[A-Za-z_][A-Za-z0-9_]* \(|[A-Za-z_][A-Za-z_.]*(Error|Exception)(:|$))' "run-$app.log" | cut -c1-300 | head -80 || true
           done
           rm -f run-*.log
           exit "$status"
+
+      # Kept apart from the suites: a fault here says that a page is broken, not a test.
+      - name: Open the staff pages in a browser
+        if: ${{ !cancelled() }}
+        run: |
+          export PAGE_PASSWORD="$(openssl rand -hex 12)Aa1!"
+          docker cp sites/page_check/prepare.py bench:/tmp/prepare.py
+          product="$(docker exec -e PAGE_PASSWORD -w /home/frappe/frappe-bench/sites bench ../env/bin/python /tmp/prepare.py \
+            test_site --this-is-a-test-site 2> prepare.log | tail -1)" || true
+          case "$product" in
+            PIM-*) rm -f prepare.log ;;
+            # The last line says what went wrong. No traceback: this log is public.
+            *) echo "The test product was not made: $(tail -1 prepare.log | cut -c1-300)"; rm -f prepare.log; exit 1 ;;
+          esac
+          docker exec -d -w /home/frappe/frappe-bench/sites bench \
+            ../env/bin/gunicorn -b 0.0.0.0:8000 --workers 2 --threads 4 --timeout 120 frappe.app:application --preload
+          docker exec -d -e BACKEND=127.0.0.1:8000 -e SOCKETIO=127.0.0.1:9000 -e FRAPPE_SITE_NAME_HEADER=test_site bench nginx-entrypoint.sh
+          address="http://$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' bench):8080"
+          for i in $(seq 1 60); do curl -sf -o /dev/null "$address/login" && break; sleep 1; done
+          cd sites/page_check
+          npm ci --silent --no-audit --no-fund
+          PAGE_BASE="$address" node check.js "$product"
 
       - name: Clean up
         if: always()

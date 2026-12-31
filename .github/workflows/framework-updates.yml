@@ -1,0 +1,34 @@
+name: Framework updates
+
+# Once a month: compares the pinned versions of Frappe, ERPNext and the other apps with the newest
+# releases, and keeps ONE issue with the list and links (scripts/framework_updates.py). It changes no
+# pin, builds nothing and deploys nothing; a person decides (docs/runbooks/MONTHLY_UPDATE.md).
+# This repository is public: the issue holds version numbers and links only.
+
+on:
+  schedule:
+    - cron: '23 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: framework-updates
+  cancel-in-progress: false
+
+jobs:
+  look:
+    name: Look for newer versions
+    if: github.repository_owner == 'WB-DevWorld'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Compare, and write the one issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/framework_updates.py --issue

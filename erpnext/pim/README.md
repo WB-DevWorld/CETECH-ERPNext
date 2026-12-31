@@ -10,6 +10,7 @@ Set-up records and settings only. Nothing here makes an Item, a price, a stock e
 | --- | --- |
 | `setup_settings.py` | The settings, as 31 steps in the groups of the question sheet (A tax, B selling, C payments, E stock and buying, F people and access, G books, H technical). Dry run unless `--apply` |
 | `laptop_fixture.py` | Laptop only: makes a fresh site look like production in the parts the steps touch, so a fresh site can stand in for the copy. Refuses a site whose name does not end in `.localhost`, or one that holds an invoice or a ledger entry |
+| `shop_company_skus.py` | Gives every item in a shop the SKU of the company that sells it there, WooCommerce and Medusa alike (the PIM's own codes, for good). Changes no code that is there and sends nothing. Dry run unless `--apply`; `--store` for one shop. Its own section is at the end |
 | `pim_first.py` | Checks that a site is ready for the PIM to make the ERPNext Items, and switches it on with the shop cost centre rule. Dry run unless `--apply`. Its own section is at the end |
 | `launch_products.py` | Loads chosen products from a prepared content file into the PIM, on Items that exist: families, details, categories, text, picture links, one offer of one stock unit and a listing. Drafts only; `--send` puts complete ones up for review. Dry run unless `--apply`. Its own section is at the end |
 | `staging_picture_check.py` | Checks on staging, against the real staging Medusa, that pictures arrive as the PIM says: order, main picture, colours, a shop's own choice, Kept in the Shop, changed back. One practice product of its own (Items PICCHECK-RED and PICCHECK-BLUE), taken off sale at the end. Refuses a store not marked Staging. `--look` only reads; `--run <approver's login>` sends, on Frank's word each time. Passed 20 of 20 on 23 December 2026 |
@@ -166,16 +167,26 @@ For products whose words and facts were prepared outside the PIM, first used for
 | --- | --- |
 | `attribute_group` | `[code, name]` of the group new details go in |
 | `attributes` | `code`, `name`, `type` (Text, Long Text, Integer, Decimal, Boolean, URL, Select, Measurement), `units`, `options` as `[code, label]` pairs |
-| `families` | `code`, `name`, `attributes` as `{attribute, required}` |
+| `families` | `code`, `name`, `attributes` as `{attribute, required}`, with `variant: 1` on what its versions differ by |
 | `categories` | `code`, `name`, `parent`, `is_group` |
-| `products` | `item` (Item code), `name`, `title`, `short_description`, `long_description` (HTML), `family`, `category`, `brand`, `manufacturer_model`, `offer`, `details`, `pictures` (https addresses, the first is the main one), `verdict` (`ready` or anything else), `note` (the open question) |
+| `products` | `item` (Item code), `name`, `title`, `short_description`, `long_description` (HTML), `key_features` (optional: plain lines, in their order, which become the PIM's Benefits), `family`, `category`, `brand`, `manufacturer_model`, `offer`, `details`, `pictures` (https addresses, the first is the main one), `verdict` (`ready` or anything else), `note` (the open question); for a product in sizes or kinds also `versions` |
 
-- An Item that already has a product is left alone, so a second run makes nothing twice. To change a loaded product, use the PIM.
+- An Item that already has a product is left alone, so a second run makes nothing twice.
+- `--refresh` (without `--surface` or `--send`) brings products that are loaded already up to date with a changed content file: name, title, descriptions, key features and details. It makes no product. It leaves alone, and names, a product that is approved, one in sizes or kinds, one a person has changed since it was loaded, and one not marked `ready`. A product that waits for review is taken back, changed and sent for review again, so it stays unapproved. Dry run unless `--apply`; a second run changes nothing.
+- `versions` is one `{item, values}` for each Item of a product in sizes or kinds, and `values` says everything its family differs by. The product's own `item` is then only its name in the file. If one version can't be loaded, or some are in the PIM already, the whole product is left out and the run says why.
 - `required` details hold a product back: with `--send`, one that lacks a required detail, or whose `verdict` is not `ready`, stays a draft and the run says why (its `note`).
 - The run also names an Item with no price in its own unit, no shop or no Owning business, because a shop would get no price or the sale would land on no shop.
 - Approval is always a person's. Undo: delete the draft products in the PIM. The families, details, categories and brands may stay.
 
 Tried on 23 Dec 2026 on a throwaway site (ERPNext 16.60.0, PIM 0.28.0) with made-up Items: 28 products loaded and sent, a second run made nothing, products lacking a required detail stayed drafts, and a second person could approve everything that was sent and prepare it for a shop.
+
+Tried again on 24 Dec 2026 with PIM 0.30.0 and versions: 4 products with 14 Items between them loaded and sent for review, each version with its own label, offer and listing; a second run made nothing. Tests: `python -m unittest erpnext/pim/test_launch_products.py`.
+
+Tried on 26 Dec 2026 with PIM 0.39.1 on a throwaway site: `--refresh` brought 29 waiting products up to date and a second run changed nothing; an approved product and one changed by a person were left alone; a detail taken out of the file was taken off the product. Then 38 products, 4 of them in sizes, were loaded, approved by a second person and prepared for a shop. No store app was on that site.
+
+## Pictures from our own files instead of a server that is gone (`item_pictures.py`)
+
+`item_pictures.py <site> <list.csv> <folder> --instead-of <text>` (dry run unless `--apply --kept <old.csv>`) gives Items a picture from the site's own public files. The list has `item_code` and `file`; the pictures were fetched and matched beforehand, and neither the list nor the pictures are kept in this repository. Only an Item with no picture, or with one at the address named by `--instead-of`, is changed; a file that several Items share is kept once; no Item is saved, so nothing goes to a shop. `--take-back <old.csv>` gives each Item its old address again. Take a backup first. Tests: `python -m unittest erpnext/pim/test_item_pictures.py`.
 
 ## Tidying Items brought in from elsewhere (`item_corrections.py`)
 
@@ -205,3 +216,11 @@ Undo, in this order, each only as far as needed:
 2. The shops on Items may stay: they only say which shop earns a sale. A wrong one is corrected with `../companies/item_shops.py` and the `replaces` column. To take them all away, restore the backup, and only before anything else was recorded.
 3. The "Owning business" box: Customize Form, Item, delete the field Owning business. The PIM writes it only where it is there, but `item_shops.py`, `item_owners.py`, the by-business receipt and the supply between companies need it, so take it out only if none of them is used.
 4. The receipt designs: first check that no till (POS Profile, Print Format) names one, then delete or disable the Print Formats "Shop receipt", "Shop receipt, by business" and their "(POS Invoice)" twins.
+
+## A SKU for each company, for the products that are there already
+
+The owner, 31 Dec 2026: the PIM SKU tells apart the same item sold by different companies, on the same or on different storefronts. The PIM gives a company its SKU at the press General details are done, and then only to the owner of the goods. `shop_company_skus.py <site>` fills in the rest: for each shop, each version whose listing is on and was approved once gets the SKU of the company that sells there. Who sells is read from the store connections. A code that a person switched off stays off and is listed.
+
+A code is given for good, so read the dry run first: it names each shop, its company and the numbers. There is no undo, and none is needed, because a code that nobody sends changes nothing. A second run gives 0. With a PIM that keeps a code for each pack too (after 0.44.0) the packs of these versions get theirs in the same run, also where the version had its code already; with 0.44.0 and older only the single piece has one, so run it once more after the upgrade.
+
+Tried on a throwaway site with PIM 0.44.0 and store app 0.39.0, 31 Dec 2026: two companies on one store, 3 codes given, a second run 0. Tests: `python -m unittest erpnext/pim/test_shop_company_skus.py`.

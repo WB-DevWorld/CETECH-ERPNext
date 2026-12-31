@@ -1,0 +1,20 @@
+product,name,who_buys,from_how_many,price_for_one
+SAMPLE-CETECH-1,Sample 1: paint 20 litres (quantity prices for everybody),Everyone,1,320.00
+SAMPLE-CETECH-1,,Everyone,5,310.00
+SAMPLE-CETECH-1,,Everyone,20,300.00
+SAMPLE-CETECH-2,Sample 2: cordless drill (one shop price and one wholesale price),Everyone,1,650.00
+SAMPLE-CETECH-2,,Wholesaler,1,480.00
+SAMPLE-CETECH-3,Sample 3: wall tiles (quantity prices for everybody and for wholesalers),Everyone,1,95.00
+SAMPLE-CETECH-3,,Everyone,10,90.00
+SAMPLE-CETECH-3,,Everyone,50,85.00
+SAMPLE-CETECH-3,,Wholesaler,1,68.00
+SAMPLE-CETECH-3,,Wholesaler,50,64.00
+SAMPLE-CETECH-3,,Wholesaler,200,60.00
+SAMPLE-CETECH-4,Sample 4: plastering trowel (another price for each wholesale group),Everyone,1,45.00
+SAMPLE-CETECH-4,,Distributor,1,28.00
+SAMPLE-CETECH-4,,Wholesaler,1,30.00
+SAMPLE-CETECH-4,,Reseller,1,33.00
+SAMPLE-CETECH-4,,Contractor,1,35.00
+SAMPLE-CETECH-5,Sample 5: work gloves (cheaper by the dozen and by the carton of 144),Everyone,1,12.00
+SAMPLE-CETECH-5,,Everyone,12,11.00
+SAMPLE-CETECH-5,,Everyone,144,10.00

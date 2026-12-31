@@ -78,6 +78,7 @@ python3 scripts/check_public_safe.py
 | Talking to a shop | A stand-in that answers like the shop | Every pull request |
 | Browser scripts | Node's own test runner | Every pull request |
 | Both apps in the real image | `integration.yml` | Each new image |
+| Whole business, with a real Medusa | [`sites/journeys/`](../../sites/journeys/README.md), by hand | Before a release that touches orders, stock, the till or money |
 | An update of real data | `sites/rehearse_on_copy.sh` | Before each production update |
 | A person doing the job | Not done yet (K-01) | |
 
@@ -102,11 +103,14 @@ We do not use Conventional Commits. Titles are plain sentences, because the owne
 | | `auto-merge.yml` | Merges a green pull request from a work branch, unless it is a draft, labelled `needs-frank`, or touches a gated file |
 | | `release-tag.yml` | Tags `main` when the version has a changelog heading and no tag |
 | This one | `validate.yml` | Public-safety check, `scripts/validate.py`, Compose files |
-| | `erpnext-scripts.yml` | Tests of the set-up scripts |
+| | `erpnext-scripts.yml` | Tests of the set-up scripts and of the scripts in `scripts/` and `sites/` |
+| | `framework-updates.yml` | Monthly: one issue with newer versions of Frappe and its apps. Changes no pin |
 | | `suite-image.yml` | Builds the image a manifest names |
 | | `integration.yml` | Runs both suites on that image |
 | | `staging-deploy.yml` | Puts the candidate on staging, migrates, checks that it answers |
 | | `build-images.yml`, `smoke-install.yml`, `verify-images.yml` | Legacy of November (K-13) |
+
+An action from another repository is named by its full commit, with its version beside it: `uses: actions/checkout@<40 characters> # v6.1.0`. `git ls-remote https://github.com/<owner>/<action> 'refs/tags/<version>*'` gives the commit; of an annotated tag, take the line that ends in `^{}`. Read what changed before moving to a newer one.
 
 `main` is not guarded by GitHub itself. The workflow is the rule, so nobody pushes to `main` by hand.
 

@@ -9,6 +9,7 @@ All documents of the project, not only these, are found from [PROJECT_KNOWLEDGE_
 | [AI_AGENT_GUIDE.md](AI_AGENT_GUIDE.md) | First, if you are an AI agent about to work here |
 | [HANDOVER.md](HANDOVER.md) | If you take over, join, or build something similar |
 | [LESSONS_LEARNED.md](LESSONS_LEARNED.md) | Before a kind of work you have not done here: releases, integrations, product data, tests |
+| [FROM_OTHER_TEAMS.md](FROM_OTHER_TEAMS.md) | Before work that touches another team, or that another team has done before us |
 | [WHAT_WE_WOULD_DO_DIFFERENTLY.md](WHAT_WE_WOULD_DO_DIFFERENTLY.md) | When you start something similar, or plan the next stage |
 | [RECOMMENDATIONS.md](RECOMMENDATIONS.md) | To choose what to improve next, in order |
 | [KNOWN_ISSUES_AND_TECHNICAL_DEBT.md](KNOWN_ISSUES_AND_TECHNICAL_DEBT.md) | Before you rely on a part, or are surprised by one |
@@ -53,7 +54,7 @@ These pages explain and point. The rules themselves stay where they were: [AGENT
 
 ## Keeping it current
 
-A review runs every three days and adds only what is new. For whoever does it:
+Lessons are collected every day, and a wider review runs every three days ([who and when](DOCUMENTATION_MAINTENANCE.md#who-does-it-and-when)). Both add only what is new. For whoever does it:
 
 1. Start from the last row of the table below. Read what changed since: commits, merged and closed pull requests, new decisions and ADRs, changelogs, finished threads.
 2. Add new tasks to PROJECT_HISTORY.md, new lessons to LESSONS_LEARNED.md with the next free number, and new debt to KNOWN_ISSUES_AND_TECHNICAL_DEBT.md.
@@ -66,3 +67,9 @@ A review runs every three days and adds only what is new. For whoever does it:
 |---|---|---|---|---|
 | 23 Dec 2026, 23:50 UTC | `c383400` | `08f35ee` | `c31926f` | First version, from the start of the project |
 | 24 Dec 2026, 10:30 UTC | `81019c2` | `a5854dd` | `fc30571` | The complete knowledge base: index, overview, engineering, operations, quality, reference pages, handover, patterns, risks and maintenance rules. History H-25 to H-28, lessons L-54 to L-57, ten lessons in full. K-04 closed |
+| 25 Dec 2026, 22:30 UTC | `bccfc03` | `6fd311e` | `ba03a81` | History H-30 to H-37, lessons L-58 to L-78, [what the other teams teach us](FROM_OTHER_TEAMS.md), daily collecting, reference pages made again. Read: commits, changelogs, decisions, the work records of these two days and the other teams' lessons pages. Not read: the code of each change |
+| 26 Dec 2026, 20:15 UTC | `79f2f7b` | `1511fa2` | `1563d63` | Daily collection: lessons L-79 to L-93, history H-38 to H-41, K-25 corrected, K-33 to K-35, R-25 to R-27, twelve rows from the other teams. Not a full review |
+| 26 Dec 2026, 21:05 UTC | `32252a1` | `1511fa2` | `1563d63` | Lesson L-94 only, on the owner's word: what is told directly is private until its giver says otherwise |
+| 27 Dec 2026, 19:50 UTC | `74282dc` | `a2659c3` | `f763f65` | Daily collection: lessons L-95 to L-115, history H-42 to H-44, the page [ERPNEXT_AND_SHOP_FACTS.md](../engineering/ERPNEXT_AND_SHOP_FACTS.md), K-33 corrected, K-36 and K-37, R-28 and R-29, thirteen rows from the other teams. Not a full review |
+| 30 Dec 2026, 19:30 UTC | `eaa7794` | `56c01e9` | `0f83f80` | Full review: lessons L-116 to L-133, history H-45 and H-46, K-25 and K-36 corrected, K-38 and K-39, R-30 and R-31, R-11 done, X-14, fifteen rows from the other teams, reference pages made again from both `main` branches. The runs of 28 and 29 December did not happen (H-46). Not done: one long page from top to bottom against the code |
+| 31 Dec 2026, 20:00 UTC | `22674f2` | `4823f98` | `c0af03c` | Daily collection: lessons L-137 to L-150, history H-48, sixteen facts, BD-72 widened, BD-66, G-01, G-16, G-17 and G-20 brought up to date, K-41, one row from the other teams. Read: every pull request's text of the day. Not read: the code of each change. Not a full review |
