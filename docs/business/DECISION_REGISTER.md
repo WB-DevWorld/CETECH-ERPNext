@@ -35,7 +35,7 @@ Never renumber. A decision that changes keeps its row, and its status names the 
 | BD-25 | 24 Dec | A basket with goods of two companies is paid once; the paid company owes the other its part | One checkout | Active | Built for Medusa, off |
 | BD-26 | 24 Dec | Our systems must take in every kind of product of Google's list, for shops everywhere | Many businesses will use them | Active | Built, D52: 153 ready-made kinds |
 | BD-27 | 24 Dec | The most specific Google category that is true. A broader one needs a reason and a manager | Better data; never a wrong exact one | Active | Built, D58 |
-| BD-28 | 25 Dec | Selling price = landed cost + markup + tax, each a setting, with a history. Missing costs are flagged, never invented | One rule for all goods of CETECH Ghana | Active | Built, D71. Waits for complete costs (G-06) |
+| BD-28 | 25 Dec | Selling price = landed cost + markup + tax, each a setting, with a history. Missing costs are flagged, never invented | One rule for all goods of CETECH Ghana | Active | Built, D71. Waits for complete costs (G-06). The shops: BD-72 |
 | BD-29 | 26 Dec | The whole product cycle, from a customer's request to the hand-over, simple for staff | The foundation for selling at all | Active | Built and walked on the practice system: [Product cycle](../status/PRODUCT_CYCLE.md) |
 | BD-30 | 26 Dec | Each company has its own unique SKU for a product, also when the item code is the same, and also on one storefront. Said first on 18 Dec, again on 31 Dec | To know whose sale it is | Active | **Built differently** (G-01). D73 |
 | BD-31 | 26 Dec | Codes are given by the system during the first two stages, never edited | No typing errors | Active | Built, D73 |
@@ -93,6 +93,7 @@ BD-55, BD-56 and the part of BD-60 about the new CETECH web shop we know from wh
 | BD-69 | 22 Dec | A new product starts in the PIM, which makes the ERPNext item with its shop | One way in; no item without a shop | Active | Built, two switches; `erpnext/pim/pim_first.py` checks that a site is ready |
 | BD-70 | 24 Dec | A pack costs what the same number of single pieces costs, bulk price included | Nobody pays more for a box | Active | Built for Medusa (`medusa/packs.py`), off until Medusa adds up a pack and its pieces in one basket |
 | BD-71 | 28 Dec | Staff get ready-made Role Profiles and companies, never single roles by hand | Clear who may do what | Active. Who gets which is his to say, person by person | Scripts tried on a practice site: [erpnext/staff](../../erpnext/staff/README.md) |
+| BD-72 | 31 Dec | ERPNext alone works out the final selling price: cost, plus a markup on the cost, plus tax on that sum. Every shop shows this price and adds neither profit nor tax. It is sent from the live ERPNext, for every WooCommerce shop alike, and orders come back to ERPNext. A delivery fee is a charge of its own, worked out apart from the products; it is never inside a cost or a price, and never changes one. No temporary way of pricing that is thrown away later | Two places that work out one price will disagree, and then the shop, the order and the books do too | Active. Makes BD-28 (D71) the rule for what the shops show, and BD-57 the rule for the fee | The rule: D71, the same sum. Price sending: built, a switch, off. What a shop can still work out by itself: G-20 |
 
 ## Chosen by us, not by the owner
 
