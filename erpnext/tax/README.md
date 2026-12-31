@@ -26,6 +26,11 @@ The same switch by hand, in the screens:
 Switching on is the reverse: enable both templates, tick Default on Exclusive, put Inclusive back on each
 till. Skipping the till step makes the till refuse every sale while VAT is off.
 
+Web orders follow the switch by themselves with the store app after 0.39.0: while the template that is named
+on the shop's Bridge Market is switched off, an order gets its draft without tax. With 0.39.0 and before,
+every web order of that company stops with "is disabled": empty **Sales Tax Template** on the market too, and
+put it back when the tax is switched on (`docs/MARKETS.md` of cetech_commerce_bridge, Tax).
+
 Tested by hand on staging, 18 Dec 2026, for CETECH Ghana (till included) and Consolidated Businesses. The
 script itself runs on staging before production, and production only on Frank's go.
 

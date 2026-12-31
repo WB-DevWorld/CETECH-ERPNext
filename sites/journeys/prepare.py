@@ -104,7 +104,8 @@ DOOR_ROLE = "Customer Request Sender"
 DOOR = {"shop_matlao": [DOOR_ROLE], "shop_second": [DOOR_ROLE], "shop_without_role": [], "shop_web": [DOOR_ROLE]}
 SECOND_STORE = "second_journeys"  # a second shop, which only sends requests: nothing is sent to it
 # What a person at the till may do. As on production, a cashier may not read Sales Channel, Pricing Rule,
-# Selling Settings, Tax Category or Item Tax Template, and the till has to work without them.
+# Selling Settings, Tax Category, Item Tax Template or Address, and the till has to work without them. (Address
+# stood among the rights below until 31 Dec 2026, and hid that a customer with an address stopped the till.)
 CASHIER_MAY = {
     "POS Opening Entry": "write create submit",
     "POS Closing Entry": "write create submit",
@@ -124,7 +125,6 @@ CASHIER_READS = (
     "Item Group",
     "Account",
     "Cost Center",
-    "Address",
     "Contact",
     "POS Settings",
     "Stock Settings",

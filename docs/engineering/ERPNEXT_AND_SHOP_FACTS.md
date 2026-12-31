@@ -30,7 +30,8 @@ Longer notes for each app: the PIM's [HOW_IT_WORKS.md](https://github.com/WB-Dev
 | `flags.ignore_permissions` covers the record that is saved, not what ERPNext reads while it fills it in | Test as the person with the fewest roles who may press the button | [Bridge 226](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/226) |
 | `frappe.copy_doc` of a child row keeps its `idx`, and `append` keeps one that is there | Number a copied row before anything sorts by it | [Bridge 227](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/227) |
 | `delete_doc` leaves one background job for each record, and more than about 550 waiting jobs are refused | A script that removes thousands stops half-way: try the way back at full size | [suite 334](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/334) |
-| In a window's table, a row closes before it takes what was typed in the last box when that is left with Tab. A form's table does not | Press Tab when you try a window, not only the mouse | [Bridge 237](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/237), not merged on 31 Dec |
+| When two people save the same record at the same moment, the database undoes everything the second one did so far, its savepoints too | After such a clash never go back to a savepoint: end the press and do it again from its start, or say that nothing was saved. Try it with a second login at the same record | [PIM 169](https://github.com/WB-DevWorld/cetech_pim/pull/169) |
+| In a window's table, a row closes before it takes what was typed in the last box when that is left with Tab. A form's table does not | Press Tab when you try a window, not only the mouse | [Bridge 237](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/237) |
 
 ## ERPNext: buying, stock and money
 
