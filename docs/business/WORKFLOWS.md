@@ -97,7 +97,7 @@ Stages 3 and 4. Done **for each** shop, market, place and language where it will
 | | |
 |---|---|
 | **Starts when** | Something approved, a price, a stock count or a stop changes |
-| **Rules** | Each shop gets only what is meant for it: its products, the seller's SKU, its words, pictures, prices, and stock that can really be sold. Stops go first. What fails is tried again, then a person is asked |
+| **Rules** | Each shop gets only what is meant for it: its products, the seller's SKU, its words, pictures, final prices (worked out in ERPNext, shown as they are; delivery is never in them), and stock that can really be sold. Stops go first. What fails is tried again, then a person is asked |
 | **Comes out** | A product at the shop, hidden or as Pending Review until it is complete |
 | **Next** | The shop's manager (F) |
 | **Done when** | The shop has said that it has it, and the PIM shows so |
