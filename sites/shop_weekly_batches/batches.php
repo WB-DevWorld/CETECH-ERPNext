@@ -21,18 +21,32 @@ if ( ! function_exists( 'cetech_batches_plan' ) ) {
 	/** Seconds one product may take before a run stops by itself. */
 	define( 'CETECH_BATCH_SLOW', 20 );
 
+	/** Sizes, colours or products whose price is not right yet: the plan names them in batch 0. They stay closed. */
+	function cetech_batches_not_yet( $ids = null ) {
+		static $not_yet = array();
+		if ( null !== $ids ) {
+			$not_yet = array_fill_keys( $ids, true );
+		}
+		return $not_yet;
+	}
+
 	/** The plan as batch => product numbers, or a sentence that says what is wrong with it. */
 	function cetech_batches_plan( $file ) {
-		$lines = is_readable( $file ) ? file( $file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES ) : array();
-		$plan  = array();
-		$seen  = array();
+		$lines   = is_readable( $file ) ? file( $file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES ) : array();
+		$plan    = array();
+		$seen    = array();
+		$not_yet = array();
 		foreach ( $lines as $n => $line ) {
 			if ( 0 === $n && ! ctype_digit( $line[0] ) ) {
 				continue;
 			}
 			$cells = array_map( 'trim', str_getcsv( $line, ',', '"', '' ) );
-			if ( count( $cells ) < 2 || ! ctype_digit( $cells[0] ) || ! ctype_digit( $cells[1] ) || ! (int) $cells[0] || ! (int) $cells[1] ) {
+			if ( count( $cells ) < 2 || ! ctype_digit( $cells[0] ) || ! ctype_digit( $cells[1] ) || ! (int) $cells[1] ) {
 				return 'Line ' . ( $n + 1 ) . ' is not "batch,product number".';
+			}
+			if ( ! (int) $cells[0] ) {
+				$not_yet[] = (int) $cells[1];
+				continue;
 			}
 			if ( isset( $seen[ $cells[1] ] ) ) {
 				return "Product {$cells[1]} is in the plan twice.";
@@ -40,6 +54,13 @@ if ( ! function_exists( 'cetech_batches_plan' ) ) {
 			$seen[ $cells[1] ]          = true;
 			$plan[ (int) $cells[0] ][] = (int) $cells[1];
 		}
+		foreach ( $not_yet as $id ) {
+			// A mistyped number would leave a wrong price open.
+			if ( ! wc_get_product( $id ) ) {
+				return "Batch 0 names $id, which is not at the shop.";
+			}
+		}
+		cetech_batches_not_yet( $not_yet );
 		ksort( $plan );
 		return $plan ? $plan : 'The plan cannot be read or is empty.';
 	}
@@ -166,9 +187,12 @@ if ( ! function_exists( 'cetech_batches_plan' ) ) {
 		$wc_deferred_product_sync = array_values( array_diff( array_map( 'intval', (array) $wc_deferred_product_sync ), array( $id ) ) );
 	}
 
-	/** WooCommerce sells at 0.00 when a price of 0 is typed, so nothing is ever opened without a price above 0. */
+	/**
+	 * WooCommerce sells at 0.00 when a price of 0 is typed, so nothing is ever opened without a price above 0,
+	 * nor what the plan names in batch 0.
+	 */
 	function cetech_batches_has_price( $sold ) {
-		return (float) $sold->get_price( 'edit' ) > 0;
+		return (float) $sold->get_price( 'edit' ) > 0 && ! isset( cetech_batches_not_yet()[ $sold->get_id() ] );
 	}
 
 	function cetech_batches_close( $sold ) {
@@ -192,7 +216,7 @@ if ( ! function_exists( 'cetech_batches_plan' ) ) {
 		$parts = cetech_batches_sold_as( $product );
 		$ready = array_filter( $parts, 'cetech_batches_has_price' );
 		$later = count( $parts ) - count( $ready );
-		$tell  = $later ? "$later without a price: kept closed" : '';
+		$tell  = $later ? "$later without a right price: kept closed" : '';
 		if ( $there && empty( $there['unfinished'] ) ) {
 			$priced = array_filter( $ready, fn( $sold ) => ! empty( cetech_batches_note( $sold->get_id(), CETECH_BATCH_OPENED )['waits'] ) );
 			if ( ! $priced ) {
@@ -201,7 +225,7 @@ if ( ! function_exists( 'cetech_batches_plan' ) ) {
 		} elseif ( ! $ready ) {
 			// Nor may it be sold for nothing meanwhile.
 			cetech_batches_hold( $id, $out );
-			return array( 'failed', 'no price: kept closed' );
+			return array( 'failed', 'no right price: kept closed' );
 		}
 		$note = array( 'batch' => $batch, 'count' => $count, 'at' => gmdate( 'c' ) );
 		$kept = 0;
@@ -477,7 +501,7 @@ if ( ! function_exists( 'cetech_batches_plan' ) ) {
 			$notes  = array();
 			$can    = $product->is_in_stock() && $sold->is_purchasable() && $sold->is_in_stock() && $sold->has_enough_stock( 1 );
 			if ( ! cetech_batches_has_price( $sold ) ) {
-				$notes[] = 'no price' . ( $can ? ': CAN BE BOUGHT FOR NOTHING' : '' );
+				$notes[] = ( isset( cetech_batches_not_yet()[ $sold->get_id() ] ) ? 'price not right yet (batch 0)' : 'no price' ) . ( $can ? ': CAN BE BOUGHT' : '' );
 				$can     = $can && ! $opened;
 			}
 			if ( '' === (string) $sold->get_sku( 'edit' ) ) {

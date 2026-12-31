@@ -89,6 +89,8 @@ $zero  = $vari( 'one size at 0.00', 9, array( 'S' => 'follow', 'M' => 'follow' )
 $p     = wc_get_product( $zero[2] );
 $p->set_regular_price( '0' );
 $p->save();
+$odd   = $vari( 'one size with a wrong price', null, array( 'S' => 5, 'M' => 6 ) );
+$odd1  = $new( 'a wrong price', 4 );
 $loose = $new( 'later, called sold out with 30', 30 );
 update_post_meta( $loose, '_stock_status', 'outofstock' );
 clean_post_cache( $loose );
@@ -106,7 +108,7 @@ $l4    = $vari( 'later, by the product', 9, array( 'S' => 'follow', 'M' => 'foll
 $out   = $new( 'outside', 7 );
 $plan  = "$dir/plan.csv";
 $gone  = 99999999;
-file_put_contents( $plan, "batch,product_id\n" . implode( "\n", array_map( fn( $id ) => "1,$id", array( $s1, $s2, $s3, $v1[0], $v2[0], $v3[0], $zero[0], $draft, $free, $gone ) ) ) . "\n" . implode( "\n", array_map( fn( $id ) => "2,$id", array( $l1, $l2, $l3[0], $l4[0], $l5[0], $loose, $hand, $back ) ) ) . "\n" );
+file_put_contents( $plan, "batch,product_id\n" . implode( "\n", array_map( fn( $id ) => "1,$id", array( $s1, $s2, $s3, $v1[0], $v2[0], $v3[0], $zero[0], $draft, $free, $gone, $odd[0], $odd1 ) ) ) . "\n0,$odd[2]\n0,$odd1" . "\n" . implode( "\n", array_map( fn( $id ) => "2,$id", array( $l1, $l2, $l3[0], $l4[0], $l5[0], $loose, $hand, $back ) ) ) . "\n" );
 array_map( 'unlink', glob( "$dir/way_*" ) );
 $start = $all();
 
@@ -121,6 +123,7 @@ $ok( 'a size that is switched off stays as it was', $all()[ $v1[4] ] === $start[
 $ok( 'sizes that went by their product have 20 each', $is( $v2[1], true, 20, true ) && $is( $v2[2], true, 20, true ) && $is( $v2[0], false, null, true ) );
 $ok( 'a size at 0.00 is closed and the others open', $is( $zero[1], true, 20, true ) && $is( $zero[2], false, null, false ) && $is( $zero[0], false, null, true ) );
 $ok( 'a product without a price is closed', $is( $free, false, null, false ) );
+$ok( 'what the plan names in batch 0 is closed, and the other size opens', $is( $odd[1], true, 20, true ) && $is( $odd[2], false, null, false ) && $is( $odd[0], false, null, true ) && $is( $odd1, false, null, false ) );
 $ok( 'the draft is untouched', $all()[ $draft ] === $start[ $draft ] );
 $ok( 'later batches are untouched', $all()[ $l1 ] === $start[ $l1 ] );
 
@@ -181,6 +184,11 @@ wc_update_product_stock( $zero[1], 2, 'decrease' );
 $run( 'open', $plan, '1', '20', "$dir/way_6" );
 $ok( 'once it has a price that size opens too, and the other keeps what is left', $is( $zero[2], true, 20, true ) && $is( $zero[1], true, 18, true ) );
 wc_update_product_stock( $zero[1], 2, 'increase' );
+file_put_contents( "$dir/plan_odd.csv", "1,$odd[0]\n0,$gone\n" );
+$ok( 'a mistyped number in batch 0 stops the run', str_contains( $run( 'open', "$dir/plan_odd.csv", '1', '20', "$dir/way_7" ), 'not at the shop' ) && $is( $odd[2], false, null, false ) );
+file_put_contents( "$dir/plan_odd.csv", "1,$odd[0]\n" );
+$run( 'open', "$dir/plan_odd.csv", '1', '20', "$dir/way_8" );
+$ok( 'once batch 0 no longer names a size it opens', $is( $odd[2], true, 20, true ) );
 $p = wc_get_product( $zero[2] );
 $p->set_regular_price( '0' );
 $p->save();
@@ -188,7 +196,7 @@ $said = $run( 'undo', "$dir/way_6" );
 $ok( 'one of two files that belong together is not undone alone', str_contains( $said, "$zero[0] (part" ) && $is( $zero[1], true, 20, true ) );
 $run( 'undo', "$dir/way_4" );
 $ok( 'undo of batch 2: on hold again', $is( $l1, false, null, false ) && $is( $l4[1], false, null, false ) && $is( $l4[0], false, null, false ) );
-$run( 'undo', "$dir/way_1a", "$dir/way_1b", "$dir/way_2", "$dir/way_2b", "$dir/way_3", "$dir/way_6" );
+$run( 'undo', "$dir/way_1a", "$dir/way_1b", "$dir/way_2", "$dir/way_2b", "$dir/way_3", "$dir/way_6", "$dir/way_8" );
 $p = wc_get_product( $hand );
 $p->set_manage_stock( false );
 $p->set_stock_status( 'outofstock' );
