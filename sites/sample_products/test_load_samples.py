@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from load_samples import chosen, parse, problems_of  # noqa: E402
+from load_samples import chosen, in_words, parse, problems_of  # noqa: E402
 
 GOOD = {
 	"products": [
@@ -45,6 +45,16 @@ WRONG = [
 	(lambda p: p.update(versions=[]), "no versions"),
 	(lambda p: p.update(long=""), "long is empty"),
 ]
+
+
+class Words(unittest.TestCase):
+	def test_a_plain_text_gets_words_and_never_a_code(self):
+		choices = {"6_months": "6 months", "steel": "Steel", "rubber": "Rubber"}
+		self.assertEqual(in_words("6_months", choices), "6 months")
+		self.assertEqual(in_words(["steel", "rubber"], choices), "Steel, Rubber")
+		self.assertEqual(in_words("half a year", choices), "half a year")
+		self.assertEqual(in_words(["steel"], {}), ["steel"])
+		self.assertEqual(in_words(5, choices), 5)
 
 
 class ContentFile(unittest.TestCase):
