@@ -69,6 +69,26 @@ From a handover paper that the owner uploaded on 17 December 2026; the conversat
 | BD-52 | 14 Dec | Each company gets a WooCommerce shop of its own | Their goods stay apart | **Open** for Consolidated Businesses: no such shop was named since. The requirements of 19 Dec let any shop sell goods of several companies | CETECH Ghana and FLAIROC have one |
 | BD-53 | 20 Nov | No payment records in ERPNext for web orders | Kept simple | **Replaced** by BD-04 on 17 Dec |  |
 
+### Found in the second pass of the audit, 31 December
+
+BD-55, BD-56 and the part of BD-60 about the new CETECH web shop we know from what other teams wrote down in public, not from the owner's words to us (HISTORICAL).
+
+| No. | Date | Decision | Why | Status | Where it stands |
+|---|---|---|---|---|---|
+| BD-54 | 24 Dec | On the new CETECH web shop CETECH Ghana sells directly, in cedis, to customers in Ghana; Intl Buyers Company sells there in US dollars | One shop for home and abroad | Active | Built in the Bridge, off (ADR-0014). Intl Buyers Company is not set up (G-13) |
+| BD-55 | 25 Dec | On Matlao the customer's country sets the currency shown. The own products of Intl Buyers Company can be bought by everybody: in Ghana in cedis at the day's rate, abroad in dollars | Everyone can buy; each pays in a way that works there | Active, for Matlao only. Makes the owner's words to us of the day before more exact ("anyone anywhere can buy from the two companies") | Recorded by the [Medusa team](https://github.com/WB-DevWorld/CETECH_Medusa/blob/main/docs/handover/SELLERS-AND-CURRENCIES.md). Payment abroad is open |
+| BD-56 | 27 Dec | The new CETECH web shop opens in January 2028, together with its team's platform. It was planned for December 2026 | The WooCommerce shops sell first (BD-43) | Active | Recorded by the [storefront team](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/plan/ROADMAP.md). Nothing of ours that only this shop needs is urgent |
+| BD-57 | 23 Dec | One place decides delivery prices and promises for every shop. The Bridge never prices a delivery | No shop with rules of its own | Active | [ADR-0012](../adr/0012-delivery-hq-connected-mode.md). A preview only; nothing is sent |
+| BD-58 | 20 Dec | All ways to deliver are wanted: own warehouses, own riders, couriers, logistics firms, straight from the supplier, from a shop, collection, between warehouses, between companies, abroad | The companies differ | Active | Seven of the ten work today, couriers by hand; a logistics firm, the supplier and abroad do not (G-18) |
+| BD-59 | 27 Dec | A project of its own analyses products and sales, at the till and online kept apart. Other projects may give it data and use its results | To know what to stock and promote | Active | Not ours to build. Nothing is connected; nobody has asked us for data yet |
+| BD-60 | 23, 24 and 28 Dec | Customers may return goods within 7 days at CETECH Ghana's WooCommerce shop, and within 14 days at Matlao and at the new CETECH web shop. At Matlao returned goods are checked within 5 working days and the money goes back within 2 days after | | Active, each for its shop. **Open** whether the difference is meant | On each shop's page about returns. `erpnext/companies/customer_returns.py` keeps returned goods apart until they are checked. Nothing in ERPNext counts the days |
+| BD-61 | 5 Dec | One company in ERPNext for each country where CETECH registers a business. Sales by region are a dimension beside it | Each country has its own tax and books | Active | The dimension is built in the Bridge (`regions.py`), off |
+| BD-62 | 5 Dec | Customers' details are never cleared by a clock. They are erased when a customer asks, or when a person of CETECH chooses to | No loss without a person's decision | Active | Built: [PERSONAL_DATA.md](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/PERSONAL_DATA.md), D66; a test holds it |
+| BD-63 | 18 Dec | ERPNext is the one source of sales tax. Medusa shows the tax lines it is sent | One place to change a rate | Active | Built in the Bridge (`medusa/tax_lines.py`), off until ticked |
+| BD-64 | 23 Dec | The promised day at Matlao: same day when paid before 3 pm (before 1 pm when delivery is free), next day when paid by 5 pm, Monday to Saturday, without closed days | A promise that can be kept | Active for Matlao. Other shops have their own, set by the Delivery Engine | Built, `medusa/promise.py`; BD-36 lets a company or shop differ |
+| BD-65 | 26 Dec | Above the last bulk price a customer may still buy more, at the price of that last step; the shop says that wholesale prices begin there | Nobody pays more for buying more | Active | Built for Medusa and B2BKing (D80), off. ERPNext itself does otherwise until the Pricing Rule is opened upwards |
+| BD-66 | 31 Dec | Company SKUs are to be switched on at the Medusa shops | BD-30 | Active | Staging first, then production. The first step is in Bridge pull request 236; the shops' pages do not show the SKU yet (G-01) |
+
 ## Chosen by us, not by the owner
 
 He may change these with a word. They are easily taken for his decisions, so they are named: how company SKUs, words for a shop, delivery set-ups, unit pictures and handing over work in detail (D73, D74, D76, D77, D79, D80); the shape of several sellers in Medusa (ADR-0014, points 4 and 5); everything in ADR 0016 to 0044, which are proposals.
@@ -83,4 +103,7 @@ He may change these with a word. They are easily taken for his decisions, so the
 | What label and delivery later groups of products get at the shop | 31 Dec |
 | An AI service with a key and a monthly limit | 24 Dec |
 | A second person who can approve and hold the keys | 23 Dec |
+| How two companies may ask different prices for one product in one shop (G-03) | 24 Dec |
+| In which company's name, and on what paper, a web customer gets a receipt (G-11) | 19 Dec |
+| Whether returns within 7 days at one shop and 14 at another are meant (BD-60) | 28 Dec |
 | Whether Consolidated Businesses still gets a WooCommerce shop of its own (BD-52) | 14 Dec |

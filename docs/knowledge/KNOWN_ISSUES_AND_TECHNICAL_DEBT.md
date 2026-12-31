@@ -12,14 +12,14 @@ State on 24 December 2026. Each line says how we know. The open findings about s
 | K-02 | The staff pages have been load-tested on a development machine only ([figures](../../sites/load_test/README.md)). The system has never been given many orders at once | Audit of 19 Dec; the test of 25 Dec | We do not know the limit |
 | K-03 | Medusa's newer parts (order changes after the draft, daily comparison, promised day) were tried with stand-ins | Work record of the change; [Bridge 67](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/67), [Bridge 68](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/68) | Expect surprises of the kind in L-11 |
 | K-05 | Many switches that are off. [SWITCHES.md](../reference/SWITCHES.md) now lists every one from the code, but not who turns each on, when and after which check | Made from the record types of both apps, 24 Dec | Finished work can stay unused, or be turned on without its check (R-14) |
-| K-06 | Photo reading, AI suggestions and voice notes were tested with a stand-in for the provider | Work records; PIM audit EA-021 | Quality and cost on real goods are unknown |
+| K-06 | Photo reading, AI suggestions and voice notes were tested with a stand-in for the provider, and only a few times with a real one on staging (27 to 29 Dec): texts and one picture came, no usable reading of a photo | Work records; PIM audit EA-021; staging, read on 31 Dec | Quality and cost on real goods are unknown (G-07) |
 | K-07 | One PIM test failed once in CI and passed when repeated (`test_simple_pages`). The cause was not found | Work record, 23 Dec | If it fails again, look for the cause before running it again |
 
 ## Built, but no customer sees it yet
 
 | No. | What | Waits for |
 |---|---|---|
-| K-08 | Storefronts do not read `cetech_media_by_channel`, `cetech_variant_pictures` or `cetech_local_texts` from Medusa | The storefront teams. The fields are described in the Bridge's [PICTURE_STORE.md](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/PICTURE_STORE.md) and [MEDUSA.md](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/MEDUSA.md) |
+| K-08 | Storefronts read only a part of what the Bridge sends to Medusa. In their public code of 24 to 31 Dec: Matlao reads `cetech_media_by_channel`, `cetech_variant_pictures` and `cetech_local_texts`; the new CETECH shop reads `cetech_local_texts` only; neither reads `cetech_words_by_channel` | The storefront teams. The fields are described in the Bridge's [PICTURE_STORE.md](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/PICTURE_STORE.md) and [MEDUSA.md](https://github.com/WB-DevWorld/cetech_commerce_bridge/blob/main/docs/MEDUSA.md) |
 | K-09 | The shared picture store is off. Until then a picture that staff add stays private and does not reach Medusa | The owner's storage bucket |
 
 ## Debt in the code and repositories
