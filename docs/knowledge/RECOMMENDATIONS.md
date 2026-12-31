@@ -47,6 +47,7 @@ In order of value for the effort. "Who" says who can take the step. Nothing here
 | R-29 | Give every job of our workflows a time limit. Without one a job that hangs holds its place for hours | DonLoft 55: almost four hours. Read in ours on 27 Dec: the merge, release and quality jobs and some of the test jobs have none | An agent; `auto-merge.yml` and `validate.yml` need the owner's yes by name | Open |
 | R-30 | Make a restore and a `migrate` fail once with invented people, search every log for one of them, and let our scripts show only the start of the first error line: the code and the table | K-38; Medusa LL-084 and LL-089, AccessLobby 106 and 119, DonLoft 58, Matlao L-57, Tool Tracker L-057 | An agent, together with R-24 and K-27 | Open |
 | R-31 | For each timed step on production: a second way to do it, proof the evening before that all it needs is ready, a part of the shared account's limit kept free, and the next step written so that a person can take it | L-131, X-14 | The launch thread, with the owner for the second way | Open |
+| R-32 | Measure our own slowest presses (Save, Submit, the till, the first page of each app) and the shops' basket and checkout against [SPEED.md](../quality/SPEED.md), also with several people at once, on staging | L-134; R-09 is its load half | An agent, after the first real sales | Open |
 
 ## If you build something similar
 
