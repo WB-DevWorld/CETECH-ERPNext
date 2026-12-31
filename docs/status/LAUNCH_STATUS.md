@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 31 Dec 2026, 17:32 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 31 Dec 12:44): payments at CETECH Ghana's WooCommerce shop go on for tests only and off again; the owner switches them on for customers on Tuesday 5 January 2027. Its first products are on sale since 31 Dec. Production ERPNext has PIM 0.43.0 and Bridge 0.37.3 since 30 Dec; it will read that shop's orders and sends nothing to it (not reading yet). FLAIROC's shop has no new date from us; its orders are read on staging only. The Medusa shops (Matlao) have no launch date from us.
+**Last update: 31 Dec 2026, 17:49 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 31 Dec 12:44): payments at CETECH Ghana's WooCommerce shop go on for tests only and off again; the owner switches them on for customers on Tuesday 5 January 2027. Its first products are on sale since 31 Dec. Production ERPNext has PIM 0.43.0 and Bridge 0.37.3 since 30 Dec; it will read that shop's orders and sends nothing to it (not reading yet). FLAIROC's shop has no new date from us; its orders are read on staging only. The Medusa shops (Matlao) have no launch date from us.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **31 Dec, 17:49.** Second rehearsal of tonight's update running; both live servers can fetch the tested version themselves. Nothing changed on the live ERPNext yet.
 - **31 Dec, 17:32.** The owner approved the update of the live ERPNext for this evening. A trial in the planned order (update first, stock booking after) passed on a private copy, both ways back included; a second one on a fresh copy is running. Staging's verdict is awaited.
 - **31 Dec, 17:19.** The update of the live ERPNext is planned for tonight instead of Friday afternoon, only if staging, the stock booking and a second rehearsal on a fresh copy are all clean; otherwise it waits for the morning.
 - **31 Dec, 17:02.** Merged for the next version after all tests passed: an order line with another company's SKU waits for a person, and a PIM code finds its Item (Bridge pull request 234). Not part of Friday's update.
