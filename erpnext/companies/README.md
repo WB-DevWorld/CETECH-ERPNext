@@ -86,6 +86,12 @@ Frank, 25 Dec 2026: every product of CETECH Ghana is priced by one rule: landed 
 
 Needs a PIM with D71 and `../tax/company_tax.py` run for the company. Tried 25 Dec 2026 on a throwaway site with 7,000 made-up Items: a wrong tax rate was refused, the dry run kept nothing, a second `--apply` changed nothing.
 
+### Costs from a web shop's prices
+
+Frank, 31 Dec 2026 (BD-72): the web price is the final price, so the cost behind it is known. `web_costs.py <site> --prices web.csv --out <private list.csv>` (dry run unless `--apply`) sets that cost on the Item each shop product stands for, asked of the store app as for a web order, marked "Worked back from the price". A real cost is never touched, no selling price changes and nothing is sent. Lines that may be another unit, have no price or no single Item, or that a person holds, get no cost and say why. `--take-back <private list.csv>` undoes a run and leaves what a person changed since.
+
+Run it after `Item Codes Are This Shop's Product Numbers, up to` is set on the connection, and in lists of at most 2,000 lines: about 1.5 minutes each; 7,000 at once took nine. Take back the last list first. Keep the background workers running or start them right after. Tried 31 Dec 2026 on a throwaway site with 7,108 made-up Items under the shop's numbers: 1,776 of 1,864 lines set, each giving the web price again; a second run set none; a real cost typed in between stayed, also when all was taken back; 6,188 selling prices untouched. Tests: `python -m unittest erpnext/companies/test_web_costs.py`.
+
 ## How a business supplies the shop
 
 1. In the business's company: a Sales Invoice to the customer "Consolidated Businesses" with Update
