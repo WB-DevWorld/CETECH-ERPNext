@@ -2,7 +2,7 @@
 
 Before staff test a site, what is built has to be on there, and nothing on it may reach a real shop, a real customer or real money. Two programs for that. Both run in the application's backend container, from the bench's `sites` folder, as plain Python. Their lists and their output name accounts, shops and logins: private, never in this repository.
 
-**State.** Tests of the decisions pass (`python3 -m unittest sites/staff_test/test_switches.py`). Whether and when they ran on a site stands in the project's private notes. Never on production.
+**State.** Tried on the practice system with a real WooCommerce on 31 December 2026, with PIM 0.44.0 and store app 0.38.0: refused for a shop not named, applied, a second run with nothing left to change, taken back. Tests of the decisions: `python3 -m unittest sites/staff_test/test_switches.py`. Whether and when they ran on a site stands in the project's private notes. Never on production.
 
 | Step | Command | Go on when |
 |---|---|---|
