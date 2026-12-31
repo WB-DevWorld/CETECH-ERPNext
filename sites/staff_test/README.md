@@ -16,3 +16,5 @@ Before staff test a site, what is built has to be on there, and nothing on it ma
 **What stops it.** A connection or external instance whose address is not one of the named test shops, mail that can leave, or a payment key that is not a test key: then nothing at all is written. A single line that the apps refuse is left out and named, and the rest goes on.
 
 **What it can't see.** What the test shop itself reaches: its mail, its payment methods, its couriers. That is read at the shop, first.
+
+**The shop itself** is read by `read_shop.php`, from inside the test shop, with WP-CLI: `wp eval-file read_shop.php <live shop's host>`. It says what stops mail, which ways to pay are on and whether a live key is held, whom the shop tells, which settings name the live shop, and what stands there. It changes nothing and prints no key. It ends with 1 when something is WRONG; each LOOK is for a person. Tried on the practice shop only.
