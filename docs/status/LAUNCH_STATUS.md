@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 31 Dec 2026, 11:38 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 27 Dec): the WooCommerce shops of CETECH Ghana and FLAIROC, planned for Monday 28 December 2026, did not happen as far as we know; a new hour is being confirmed with the owner. Production ERPNext's update to PIM 0.43.0 and Bridge 0.37.3 was not finished on 28 December and waits for a new hour; after that it reads the orders of CETECH Ghana's shop and sends nothing to it. FLAIROC's orders are read on staging only for now. The Medusa shops (Matlao) have no launch date from us.
+**Last update: 31 Dec 2026, 11:39 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 27 Dec): the WooCommerce shops of CETECH Ghana and FLAIROC, planned for Monday 28 December 2026, did not happen as far as we know; a new hour is being confirmed with the owner. Production ERPNext's update to PIM 0.43.0 and Bridge 0.37.3 was not finished on 28 December and waits for a new hour; after that it reads the orders of CETECH Ghana's shop and sends nothing to it. FLAIROC's orders are read on staging only for now. The Medusa shops (Matlao) have no launch date from us.
 
 Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
 
@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **31 Dec, 11:39.** Production ERPNext: the shop's connection is there without a key, it reads and sends nothing yet; the holidays are set.
 - **31 Dec, 11:38.** PRODUCTS DONE on the live shop: last change 11:36:30 UTC. The first products are on sale and read back, all others show sold out, the home page shows only products in stock. The shop is free for the Delivery Engine's part.
 - **31 Dec, 11:32.** Four repositories read. Work on the live shop goes on.
 - **31 Dec, 11:19.** Work on the live shop goes on: the products outside the first groups are being set to sold out.
