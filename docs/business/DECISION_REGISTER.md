@@ -118,3 +118,5 @@ He may change these with a word. They are easily taken for his decisions, so the
 | Whether riders collect cash and up to what amount, and whether a customer is told that the rider is on the way | 27 Dec |
 | Whose the delivery money is when one company delivers another company's goods | 24 Dec |
 | Whether a new shop's own till sales become sales in ERPNext, shop by shop | 26 Dec |
+| Whether the till refuses a product whose preparation in the PIM is not finished. Today it may be sold there | 26 Dec |
+| Eight questions of the long-term design, such as who may release a product alone, how long a price is promised in a basket and who starts a recall: [Target architecture, part 7](../plans/TARGET_ARCHITECTURE.md#7-what-only-the-owner-can-decide) | 25 Dec |

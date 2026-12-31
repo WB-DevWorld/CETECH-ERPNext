@@ -10,6 +10,8 @@ From PIM 0.21.0 and Bridge 0.15.2 to the versions in `release/manifests/candidat
 
 ## 0. Ready to start only when all of these are true
 
+HISTORICAL: the table is the state of 23 December, the day before the first update. The conditions hold for every update; look at each afresh.
+
 | # | Check | State on 23 Dec 2026 |
 |---|---|---|
 | 1 | The image runs clean on staging | Yes: Staging deploy run 51307677173, 23 Dec. No new error in its Error Log |

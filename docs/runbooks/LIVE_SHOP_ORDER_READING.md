@@ -2,7 +2,7 @@
 
 How production begins to read the orders of the live WooCommerce shop, and how staff deal with them each day. Nothing in this page writes to the shop.
 
-**State of this page.** RECOMMENDED, not yet done. The owner gave his word on 26 December 2026 for **reading orders only**. Rule 5 of this repository stands for everything else: nothing is sent to the live shop, and no box that sends is ticked, without his word for that step. The connection's row is number 4 in the [connection register](../CONNECTIONS.md).
+**State of this page.** RECOMMENDED. Whether and when it was done is kept in the project's private notes, not on this page. The owner gave his word on 26 December 2026 for **reading orders only**. Rule 5 of this repository stands for everything else: nothing is sent to the live shop, and no box that sends is ticked, without his word for that step. The connection's row is number 4 in the [connection register](../CONNECTIONS.md).
 
 **What is not on this page.** Where a shop runs, how it is reached, its backups, its plugins and what another team told us are not written on GitHub. Such details are in the project's private notes, which whoever does a step is given with it.
 
