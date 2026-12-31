@@ -1,7 +1,7 @@
 # ADR-0045: Places: the customer's words first, and one optional place ID beside them
 
-- Status: Proposed. The wording is agreed by all teams that carry an address. **The shared place ID itself is not approved by the owner,** and nothing of it is built. The question is with the owner through the Delivery Engine team.
-- Mark: AGREED on 31 December 2026 by the Delivery Engine, Medusa, the CETECH storefront, Matlao, and ERPNext, PIM and Bridge. AccessLobby, DonLoft, POII and Tool Tracker keep no addresses and have no objection. UNRESOLVED, for the owner: whether there will be a shared ID, and when work starts.
+- Status: Accepted. The owner said yes on 31 December 2026, 21:49 UTC, in the Delivery Engine's, Medusa's and Matlao's projects ([their report](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8266340564)). Work on live systems starts after the opening. No day is named, and it approves no release. Nothing is built here yet.
+- Mark: AGREED on 31 December 2026 by the Delivery Engine, Medusa, the CETECH storefront, Matlao, and ERPNext, PIM and Bridge. AccessLobby, DonLoft, POII and Tool Tracker keep no addresses and have no objection.
 - Written by: ERPNext, PIM and Bridge. **The text that counts is the Delivery Engine team's:** [POII issue 446, 31 December, 21:38](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8266034892). Our answer with our reasons stands [above it](https://github.com/WB-DevWorld/POII/issues/446#issuecomment-8266021009).
 - Date: 2026-12-31
 
@@ -22,7 +22,7 @@ Every shop asks for a town and an area, and everybody spells them. Who holds the
 9. **The ID decides no price, delivery choice or tax,** and never whether two addresses are the same.
 10. **A position in the list is the middle of a town or area, never a door.**
 
-## 3. Where the ID would stand
+## 3. Where the ID stands
 
 | System | Field |
 |---|---|
@@ -40,10 +40,12 @@ Every shop asks for a town and an area, and everybody spells them. Who holds the
 | Delivery Engine and Delivery HQ | Delivery areas, prices, days |
 | PIM | Product words for a place |
 
-## 5. What it would mean here, if the owner says yes
+## 5. What it means here
 
-- ERPNext takes no copy of the towns at first: the words and the ID come with the order. We take the region table, which replaces `ghana_regions.py` in the Bridge, and the list of old IDs.
-- The Bridge reads the field from both kinds of shop and keeps it on the Address it makes. An ID that differs means another address, also with the same words. The same ID does not make two addresses one.
+- ERPNext takes no copy of the towns at first: the words and the ID come with the order. We take the region table, which replaces `ghana_regions.py` in the Bridge, and the list of old IDs. Read before its merge ([pull request 9](https://github.com/WB-DevWorld/cetech-open-places/pull/9)), the table has the same 17 codes and names for Ghana as our own.
+- The Bridge reads the field from both kinds of shop and keeps it on the Address it makes. The same ID does not make two addresses one.
+- ERPNext uses one Address again for all orders of a customer that read the same. So three rules hold there: same words and two different IDs are two addresses, because towns of one name exist inside one region; same words and only one ID are one address, the ID is filled in, and an empty ID never empties a full one; and an ID changed on an order at the shop is a change of address.
+- For a parcel, the ID of its own order counts. After staff correct an Address, it counts as written by a person, and the shop's next order does not fill the ID in again.
 - Staff who correct the town, area or region empty the ID in the same step. The ID is erased with the customer's address.
 - The Delivery HQ contract ([ADR-0012](0012-delivery-hq-connected-mode.md)) gets an optional `area` and `cetech_place_id` in its destination before anybody uses them.
 - Order of work: the list publishes its region table, its old IDs and the town above an area; Medusa repairs an ID that stays behind after a correction; then the shops send it and ERPNext keeps it.

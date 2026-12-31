@@ -94,6 +94,7 @@ BD-55, BD-56 and the part of BD-60 about the new CETECH web shop we know from wh
 | BD-70 | 24 Dec | A pack costs what the same number of single pieces costs, bulk price included | Nobody pays more for a box | Active | Built for Medusa (`medusa/packs.py`), off until Medusa adds up a pack and its pieces in one basket |
 | BD-71 | 28 Dec | Staff get ready-made Role Profiles and companies, never single roles by hand | Clear who may do what | Active. Who gets which is his to say, person by person | Scripts tried on a practice site: [erpnext/staff](../../erpnext/staff/README.md) |
 | BD-72 | 31 Dec | ERPNext alone works out the final selling price: cost, plus a markup on the cost, plus tax on that sum. Every shop shows this price and adds neither profit nor tax. The tax is already inside the price the customer sees. Retail prices, the steps for larger numbers and wholesale prices are all set in ERPNext, and every storefront reads them, WooCommerce, Medusa or any other; a shop makes no discount of its own. Prices are sent from the live ERPNext, for every shop alike, and orders come back to ERPNext. A delivery fee is a charge of its own, worked out apart from the products; it is never inside a cost or a price, and never changes one. No temporary way of pricing that is thrown away later | Two places that work out one price will disagree, and then the shop, the order and the books do too | Active. Makes BD-28 (D71) the rule for what the shops show, and BD-57 the rule for the fee | The rule: D71, the same sum. Price sending: built, a switch, off. What a shop can still work out by itself: G-20 |
+| BD-73 | 31 Dec | Orders and addresses may carry one shared place ID beside the customer's own words. One open list of places, kept by the Delivery Engine team | Every system means the same town, also when it is spelled differently | Active. Said to the Delivery Engine, Medusa and Matlao teams, who report it; work starts after the opening, no day named | Not built here. [ADR-0045](../adr/0045-places-words-first-and-one-optional-id.md) |
 
 ## Chosen by us, not by the owner
 
@@ -107,7 +108,6 @@ He may change these with a word. They are easily taken for his decisions, so the
 | What happens to pieces that customers bring back broken, and who decides | 27 Dec |
 | Whether a new product is held until delivery is set up for each destination | 26 Dec |
 | What label and delivery later groups of products get at the shop | 31 Dec |
-| Whether orders carry one shared place ID beside the town and area ([ADR-0045](../adr/0045-places-words-first-and-one-optional-id.md)); asked by the Delivery Engine team | 31 Dec |
 | An AI service with a key and a monthly limit | 24 Dec |
 | A second person who can approve and hold the keys | 23 Dec |
 | How two companies may ask different prices for one product in one shop (G-03) | 24 Dec |
