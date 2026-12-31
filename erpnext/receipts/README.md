@@ -53,6 +53,15 @@ or what they wrote beside it. This one prints:
 - the goods with a box to tick, **without prices**, because the parcel may be a gift;
 - for a bus, lines for the car number, the driver's name and phone; otherwise name, signature, day and time.
 
+From 31 Dec 2026, an order that the customer collects, whole or in part:
+
+- goods that the customer collects are headed **The customer collects this**, with the name, the phone number and
+  the place, and without an address, so that nobody sends them out;
+- where one part is collected and the rest delivered, each paper says that it is one part of the order and what
+  happens to the other. The parcel that is delivered names only its own delivery. This reads the words that the
+  store app writes on each line of the Sales Order from 0.38.1 on (Additional Notes). A Delivery Note with goods
+  of both parts, and an order from before, print everything the customer chose, as they did.
+
 Where the address on the Delivery Note is not the one on the shop's order, the paper names both. An address
 that staff wrote after the order wins. An older address that ERPNext took over does not: then the shop's
 order is printed large. It works for every Delivery Note: without a shop's order it prints what ERPNext knows.
@@ -68,5 +77,6 @@ in ends it; the paper itself has no letter head.
 
 Tested: `python -m unittest erpnext/receipts/test_parcel_paper.py`; and on the WooCommerce practice site,
 28 Dec 2026, chosen and looked at as a storekeeper for five kinds of parcels: for the buyer, for somebody
-else, without a street, with an older address taken over, with an address changed after the order. Not tried:
+else, without a street, with an older address taken over, with an address changed after the order; and on
+31 Dec 2026 the two papers of an order that goes both ways and that of one collected whole. Not tried:
 ERPNext's own PDF of it, and staging.

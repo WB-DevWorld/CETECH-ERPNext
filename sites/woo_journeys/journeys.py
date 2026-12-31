@@ -344,9 +344,10 @@ def deliver(sales_order):
     """Sales staff submit the draft; stock staff make and submit its Delivery Note. Returns the Delivery Note."""
     from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
 
-    with as_user("sales"):
+    with as_user("salesperson"):
         frappe.get_doc("Sales Order", sales_order).submit()
-        keep()
+    keep()
+    with as_user("storekeeper"):
         note = make_delivery_note(sales_order)
         note.insert()
         note.submit()
@@ -743,7 +744,7 @@ def erpnext_delivers_and_the_shop_is_told():
     check(made is not None, "The order is a draft Sales Order in ERPNext")
     if not made:
         return
-    with as_user("sales"):
+    with as_user("salesperson"):
         frappe.get_doc("Sales Order", made.name).submit()
     keep()
     send_stock()
@@ -751,7 +752,7 @@ def erpnext_delivers_and_the_shop_is_told():
     check(shop.order(order_number)["status"] == "processing", "The shop's order is still Processing while nothing has left")
     from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
 
-    with as_user("sales"):
+    with as_user("storekeeper"):
         note = make_delivery_note(made.name)
         note.insert()
         note.submit()
@@ -829,7 +830,7 @@ def a_payment_taken_online():
     if not made:
         return
     none_yet = frappe.get_all("Payment Entry", filters={"reference_no": reference}, pluck="name")
-    with as_user("sales"):
+    with as_user("salesperson"):
         frappe.get_doc("Sales Order", made.name).submit()
     keep()
     entries = frappe.get_all("Payment Entry", filters={"reference_no": reference}, fields=["name", "docstatus", "paid_amount", "paid_to", "party", "mode_of_payment"])
@@ -843,7 +844,7 @@ def a_payment_taken_online():
     check(second.intake_state == PERSON and not second.sales_order and reference in (second.problem or ""), "A second order carrying the same payment reference waits for a person: one payment never counts twice", second.problem)
     from cetech_commerce_bridge.woocommerce.orders import accept_payment, make_sales_orders
 
-    with as_user("sales"):
+    with as_user("salesperson"):
         accept_payment(first.name, "Looked it up at the payment company: paid.")
         make_sales_orders(names=[first.name])
     keep()
@@ -876,7 +877,7 @@ def orders_not_paid_cancelled_refunded_or_changed():
     check(kept.intake_state == PERSON and kept.sales_order in (kept.problem or "") and draft == 0, "Cancelled at the shop after its draft was made: a person is told which Sales Order to cancel, and nothing is deleted behind their back", kept.problem)
     bought = buy([(number, 2)])
     read_orders()
-    with as_user("sales"):
+    with as_user("salesperson"):
         frappe.get_doc("Sales Order", sales_order_of(bought).name).submit()
     keep()
     shop.refund(bought, GOODS["W-HAMMER"][0])
@@ -905,7 +906,7 @@ def orders_not_paid_cancelled_refunded_or_changed():
     from cetech_commerce_bridge.woocommerce.orders import make_sales_orders
 
     base_item(code, 9)
-    with as_user("sales"):
+    with as_user("salesperson"):
         make_sales_orders(names=[kept.name])
     keep()
     check(store_order(stray).intake_state == "Made" and len(drafts_for(stray)) == 1, "Once the stock item exists, a Sales Manager presses Make draft Sales Orders and it goes through", store_order(stray).problem)
@@ -944,7 +945,7 @@ def mobile_money_that_the_shops_staff_confirm_by_hand():
     check(kept.intake_state == "Waiting" and not kept.sales_order and not drafts_for(first), "ERPNext reads it and makes no draft Sales Order", f"{kept.intake_state}, {kept.sales_order}")
     check("waiting for this order's money" in (kept.problem or "") and "Pack nothing for it yet" in (kept.problem or "") and MOBILE_MONEY in (kept.problem or ""), "The store order says the shop is waiting for the money, by which payment method, and that nothing is to be packed", kept.problem)
     check(may_be_sold("W-HAMMER") == free - 2, "Its two hammers count as taken in the stock figure the shop is told, though no Sales Order holds them", f"{free} before, {may_be_sold('W-HAMMER')} now")
-    with as_user("sales"):
+    with as_user("salesperson"):
         groups = {group["key"]: [row["name"] for row in group["rows"]] for group in simple.home()["groups"] if group.get("kind") == "orders"}
         step = simple.order(kept.name)["next"]
     everywhere = [name for names in groups.values() for name in names]
@@ -982,7 +983,7 @@ def mobile_money_that_the_shops_staff_confirm_by_hand():
     check(kept.intake_state == PERSON and not kept.sales_order and reference in (kept.problem or "") and "look where the money came in" in (kept.problem or ""), "The same reference given for a second order waits for a person: one payment never counts twice, and the words do not send anybody to Paystack", kept.problem)
     from cetech_commerce_bridge.woocommerce.orders import deal_with
 
-    with as_user("sales"):
+    with as_user("salesperson"):
         deal_with(kept.name, "Practice: the reference was typed twice by mistake; the customer paid again.")
     keep()
 
@@ -1131,7 +1132,7 @@ def a_payment_through_paystacks_own_plugin():
     check(kept.intake_state == PERSON and good in kept.problem and len(drafts_for(tabs)) == 1, "ERPNext keeps its draft and asks a person to look at Paystack before anything is sent", kept.problem)
     shop.set_status(tabs, "processing")
     read_orders()
-    with as_user("sales"):
+    with as_user("salesperson"):
         accept_payment(kept.name, "Paystack shows the first payment as successful.")
     keep()
     check(store_order(tabs).intake_state == "Made" and len(drafts_for(tabs)) == 1, "Set right at the shop and checked by a person, the order goes on with the same draft", store_order(tabs).problem)
@@ -1161,7 +1162,7 @@ def a_payment_through_paystacks_own_plugin():
     read_orders()
     kept = store_order(little)
     check(kept.intake_state == PERSON and not kept.sales_order and kept.payment_problem, "Set to Processing at the shop all the same, it waits for a person to compare the money: no Sales Order for goods that are not paid", kept.problem)
-    with as_user("sales"):
+    with as_user("salesperson"):
         accept_payment(kept.name, "The customer paid the rest by Mobile Money.")
         make_sales_orders(names=[kept.name])
     keep()
