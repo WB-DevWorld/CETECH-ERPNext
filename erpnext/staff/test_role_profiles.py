@@ -54,6 +54,13 @@ class Decisions(unittest.TestCase):
 		self.assertEqual(lib.compare(("A", "B"), ("B", "C")), (["A"], ["C"]))
 		self.assertEqual(lib.compare(("A",), None), (["A"], []))
 
+	def test_where_a_profile_is_empty_on_a_site_with_rules_of_its_own(self):
+		standard = [{"role": "Purchase User", "read": 1, "submit": 1}, {"role": "Employee", "read": 1, "if_owner": 1}, {"role": "Other", "read": 1}]
+		self.assertEqual(lib.gaps(standard, standard, {"Purchase User", "Employee"}), [])
+		own = [{"role": "Our own role", "read": 1, "submit": 1}, {"role": "Purchase User", "permlevel": 1, "read": 1}]
+		self.assertEqual(lib.gaps(standard, own, {"Purchase User", "Employee"}), [("Employee", 0, 1, "r", "", "r"), ("Purchase User", 0, 0, "rs", "", "rs")])
+		self.assertEqual(lib.gaps(standard, [{"role": "Purchase User", "read": 1, "write": 1}], {"Purchase User"}), [("Purchase User", 0, 0, "rs", "rw", "s")])
+
 
 if __name__ == "__main__":
 	unittest.main()

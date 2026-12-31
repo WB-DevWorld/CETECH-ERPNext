@@ -14,6 +14,10 @@ hold the same profile and differ by their companies.
                       change of a profile changes everybody who holds it
   --matrix FILE       what each profile may do with each kind of record, as a table (CSV). Read from the
                       rules of THIS site: a site may have rules of its own
+  --gaps FILE         where the profiles are empty on this site (CSV). Once a site has one rule of its own for a kind
+                      of record, ERPNext's standard rules for it count no more, and a standard role that the
+                      site's rules leave out gives nothing there. A line is a difference and not yet a fault:
+                      somebody may have taken the right away on purpose, so a person reads the list
   --conflicts         which profiles, pairs of profiles and logins let one person do two things that two
                       people should do. It names logins, so its output is private
 
@@ -170,6 +174,25 @@ def pairs_that_clash(rules_of, profiles=PROFILES):
 	return found
 
 
+def gaps(standard, own, roles):
+	"""What ERPNext's standard rules give these roles and the site's own do not:
+	[(role, level, own records only, standard, here, missing)], the rights as letters."""
+
+	def by_role(rules):
+		got = {}
+		for rule in rules:
+			if rule.get("role") in roles:
+				key = (rule["role"], int(rule.get("permlevel") or 0), int(rule.get("if_owner") or 0))
+				got.setdefault(key, set()).update(sign for right, sign in RIGHTS if rule.get(right))
+		return got
+
+	def written(signs):
+		return "".join(sign for _, sign in RIGHTS if sign in signs)
+
+	want, have = by_role(standard), by_role(own)
+	return [(*key, written(want[key]), written(have.get(key, ())), written(want[key] - have.get(key, set()))) for key in sorted(want) if want[key] - have.get(key, set())]
+
+
 # ---------------------------------------------------------------- the site
 
 
@@ -259,6 +282,27 @@ def matrix(frappe, path):
 	say(f"Table written: {path} ({len(kinds)} kinds of record). " + " ".join(f"{sign}={right}" for right, sign in RIGHTS))
 
 
+def write_gaps(frappe, path):
+	holders = {}
+	for name, (_, _, roles) in PROFILES.items():
+		for role in roles:
+			holders.setdefault(role, []).append(name)
+	own = {}
+	for rule in frappe.get_all("Custom DocPerm", fields=["*"], limit=0):
+		own.setdefault(rule.parent, []).append(rule)
+	lines = 0
+	with open(path, "w", encoding="utf-8", newline="") as f:
+		out = csv.writer(f)
+		out.writerow(["record", "role", "level", "own records only", "standard", "here", "missing", "profiles", "roles with a rule here"])
+		for kind in sorted(own):
+			standard = frappe.get_all("DocPerm", filters={"parent": kind}, fields=["*"], limit=0)
+			named = ", ".join(sorted({rule.role for rule in own[kind]}))
+			for role, level, mine, want, here, missing in gaps(standard, own[kind], set(holders)):
+				lines += 1
+				out.writerow([kind, role, level, "yes" if mine else "", want, here, missing, "; ".join(holders[role]), named])
+	say(f"Table written: {path} ({lines} differences; {len(own)} kinds of record have rules of the site's own)")
+
+
 def show_conflicts(frappe):
 	rules_of = reader(frappe)
 	say("\nOne profile by itself")
@@ -279,9 +323,9 @@ def show_conflicts(frappe):
 
 
 def main(argv):
-	words = [a for i, a in enumerate(argv) if not a.startswith("--") and (i == 0 or argv[i - 1] != "--matrix")]
+	words = [a for i, a in enumerate(argv) if not a.startswith("--") and (i == 0 or argv[i - 1] not in ("--matrix", "--gaps"))]
 	if len(words) != 1:
-		say("How to run: role_profiles.py <site> [--apply [--replace]] [--matrix FILE] [--conflicts]")
+		say("How to run: role_profiles.py <site> [--apply [--replace]] [--matrix FILE] [--gaps FILE] [--conflicts]")
 		return 1
 	import frappe
 
@@ -290,9 +334,11 @@ def main(argv):
 	frappe.set_user("Administrator")
 	run = Run("--apply" in argv)
 	try:
-		if "--matrix" in argv or "--conflicts" in argv:
+		if "--matrix" in argv or "--gaps" in argv or "--conflicts" in argv:
 			if "--matrix" in argv:
 				matrix(frappe, argv[argv.index("--matrix") + 1])
+			if "--gaps" in argv:
+				write_gaps(frappe, argv[argv.index("--gaps") + 1])
 			if "--conflicts" in argv:
 				show_conflicts(frappe)
 			return 0
