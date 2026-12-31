@@ -107,6 +107,7 @@ He may change these with a word. They are easily taken for his decisions, so the
 | What happens to pieces that customers bring back broken, and who decides | 27 Dec |
 | Whether a new product is held until delivery is set up for each destination | 26 Dec |
 | What label and delivery later groups of products get at the shop | 31 Dec |
+| Whether orders carry one shared place ID beside the town and area ([ADR-0045](../adr/0045-places-words-first-and-one-optional-id.md)); asked by the Delivery Engine team | 31 Dec |
 | An AI service with a key and a monthly limit | 24 Dec |
 | A second person who can approve and hold the keys | 23 Dec |
 | How two companies may ask different prices for one product in one shop (G-03) | 24 Dec |

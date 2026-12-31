@@ -20,7 +20,7 @@ The newest code never replaces what the business wanted. In this order:
 2. Current documents
 3. What the code does, when it was looked at
 4. Older discussions
-5. Proposals nobody has decided (ADR 0016 to 0044 are such)
+5. Proposals nobody has decided (ADR 0016 to 0045 are such)
 6. New ideas of our own
 
 If the code differs from a decision, that is a gap: write it into [Wanted and real](WANTED_AND_REAL.md), and repair the code or ask the owner. Do not rewrite the decision to fit the code. If two of the owner's decisions differ, the later one wins, and the register says which one it replaced.
