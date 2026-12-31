@@ -142,6 +142,8 @@ def main():
     if not frappe.db.exists("User", login("editor")):
         base.people()
         frappe.db.commit()
+    base.logins()  # those added to the list since this site was made
+    frappe.db.commit()
     if not frappe.db.exists("PIM External Instance", STORE):
         pim_words()
         frappe.db.commit()
