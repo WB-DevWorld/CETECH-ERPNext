@@ -452,14 +452,27 @@ def words(frappe, run, products, _goods, opts):
 			# Only what an earlier load wrote: a text that a person changed since stays.
 			if said_as != value and row.value_text in (value, ", ".join(value) if isinstance(value, list) else value):
 				better[row.attribute] = said_as
-		if not better:
+		skus = {}
+		by_item = {version["item"]: version["values"] for version in product["versions"]}
+		for sku in frappe.get_all("PIM SKU", filters={"product_model": name or "", "item_code": ("in", list(by_item))}, pluck="name"):
+			doc = frappe.get_doc("PIM SKU", sku)
+			for row in doc.variant_values:
+				code = by_item[doc.item_code].get(row.attribute)
+				said_as = in_words(code, texts.get(row.attribute) or {})
+				if said_as != code and row.value_text == code:
+					row.value_text = said_as
+					skus[sku] = doc
+		if not better and not skus:
 			run.ok(product["title"])
 			continue
 		frappe.db.savepoint(f"words_{number}")
 		try:
 			if frappe.db.get_value("PIM Product Model", name, "editorial_state") == "Approved":
 				simple.make_changes(name)
-			simple.save(name, {"details": better})
+			if better:
+				simple.save(name, {"details": better})
+			for doc in skus.values():
+				doc.save()
 			left = simple.send_for_check(name)["problems"]
 			left += [] if product.get("waits") else approve(frappe, name, opts)
 		except (frappe.ValidationError, frappe.PermissionError) as error:
@@ -469,7 +482,8 @@ def words(frappe, run, products, _goods, opts):
 			continue
 		if run.apply:
 			frappe.db.commit()
-		run.change(f"{product['title']}: {', '.join(f'{code} = {value}' for code, value in better.items())}")
+		done = [f"{code} = {value}" for code, value in better.items()] + [f"{doc.item_code} = {doc.variant_label}" for doc in skus.values()]
+		run.change(f"{product['title']}: {', '.join(done)}")
 		if left:
 			run.differ(product["title"], "; ".join(plain(frappe, one) for one in left))
 
