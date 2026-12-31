@@ -346,3 +346,10 @@ HISTORICAL: from the project's private notes.
 - **How:** all his messages since 15 December and his two requirement documents were read beside the code. New: [docs/business](../business/README.md) with the companies and shops, a register of his decisions, the nine workflows, and what was wanted beside what is real. `CLAUDE.md` leads each session there.
 - **Result:** 44 requirements compared, fifteen gaps. The first one is the SKU itself: decided on 18 and 26 December, built in the PIM, and not what a shop is given. Our own rule had said "code first" when pages disagree. It is corrected.
 - **Left:** the repair of the gaps; reading the live systems. L-135, L-136.
+
+### H-48. Getting ready for the first of January (31 Dec)
+
+- **Why:** the companies' own books begin on 1 January 2027, the staff are to try staging, and the audit of the morning had shown what decided things had not arrived.
+- **How:** 55 pull requests in the three repositories since the evening of 30 December. Three releases of the store app and one of the PIM (Bridge 0.38.0, 0.38.1, 0.39.0; PIM 0.44.0), walked first with every switch on that a site would have, then on staging ([suite 311](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/311), [suite 313](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/313)). Each task of the staff test was done first by role on a practice shop ([Bridge 233](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/233)). The first step of each company's own SKU went on at the Medusa staging store ([Bridge 236](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/236)).
+- **Result:** the owner decided that ERPNext alone works out the final price, tax inside, with all the steps and wholesale prices, for every shop (BD-72). Repairs for G-01, G-16 and G-17 are in one open pull request ([Bridge 237](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/237)).
+- **Left:** that pull request and the tests over the turn of the year ([Bridge 239](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/239)); the staff test by real people. L-137 to L-150.

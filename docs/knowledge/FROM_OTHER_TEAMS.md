@@ -8,17 +8,17 @@ Their claims are theirs. We mark what we checked ourselves; the rest is advice.
 
 ## Where each team writes
 
-Read on 30 December 2026, on each repository's main branch. "Last change" is the last commit to that page.
+Read on 31 December 2026, on each repository's main branch. "Last change" is the last commit to that page.
 
 | Team | Lessons | Last change | Read it before you |
 |---|---|---|---|
-| Storefront for many brands | [Lessons](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md), [for other teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/FOR-OTHER-TEAMS.md), [collected from all teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/README.md) | 29 Dec | Add a field that a shop should show |
-| Matlao | [Lessons](https://github.com/WB-DevWorld/ContentDomains/blob/main/docs/retrospective/LESSONS_LEARNED.md) | 30 Dec | Touch payments, or test with real accounts |
-| Medusa | [Lessons](https://github.com/WB-DevWorld/CETECH_Medusa/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 30 Dec | Change anything in the Bridge's `medusa/` |
+| Storefront for many brands | [Lessons](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md), [for other teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/FOR-OTHER-TEAMS.md), [collected from all teams](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/docs/lessons/README.md) | 31 Dec | Add a field that a shop should show |
+| Matlao | [Lessons](https://github.com/WB-DevWorld/ContentDomains/blob/main/docs/retrospective/LESSONS_LEARNED.md) | 31 Dec | Touch payments, or test with real accounts |
+| Medusa | [Lessons](https://github.com/WB-DevWorld/CETECH_Medusa/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 31 Dec | Change anything in the Bridge's `medusa/` |
 | AccessLobby | [Lessons](https://github.com/WB-DevWorld/AccessLobby/blob/main/docs/handoff/LESSONS_LEARNED.md) | 29 Dec | Change staff sign-in, or run agents in parallel |
 | Delivery Engine | [Lessons](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/master/docs/knowledge/LESSONS_LEARNED.md) | 23 Dec | Touch WooCommerce orders or delivery |
 | Tool Tracker | [Lessons](https://github.com/WB-DevWorld/Tool-Tracker/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 28 Dec | Design rights, or use a shared server |
-| DonLoft | [Lessons](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 30 Dec | Plan backups, or store files |
+| DonLoft | [Lessons](https://github.com/WB-DevWorld/DonLoft/blob/main/docs/knowledge/LESSONS_LEARNED.md) | 31 Dec | Plan backups, or store files |
 | POII | [Lessons](https://github.com/WB-DevWorld/POII/blob/main/docs/lessons/LESSONS_LEARNED.md) | 24 Dec | Build a page that loads many records |
 
 Ours for them: [LESSONS_LEARNED.md](LESSONS_LEARNED.md), and [REUSABLE_PATTERNS.md](REUSABLE_PATTERNS.md) for solutions to copy.
@@ -99,6 +99,7 @@ RECOMMENDED. Nothing in this table is done unless it says so.
 | DonLoft 70 | An alarm page must fail out loud | R-15, R-25 |
 | Storefront, 29 Dec | "After the opening" had come to mean a year. Beside each "wait until", write why and for whom | Many of our rows wait for "after the launch". Go through them on the first quiet day (L-132) |
 | Storefront, 29 Dec | Good copies that a new server could not have used: practise with the old machine gone | Added to what R-16 has to show |
+| [Storefront, 31 Dec](https://github.com/WB-DevWorld/Complicated-Storefront/blob/main/LESSONS_LEARNED.md#quick-for-one-buyer-slow-for-twenty-five) | Quick for one buyer, slow for twenty-five: one Medusa process works on one core, so changes to baskets wait in one line. A stand-in without a line hides it | Our speed was measured with one visitor (L-134). Measure buying with 1, 10 and 25, and count the questions the store app asks in each step |
 
 ## How we keep this alive
 
