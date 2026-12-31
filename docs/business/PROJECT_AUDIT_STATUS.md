@@ -34,8 +34,10 @@ CETECH-ERPNext `3bed847`, cetech_pim `cd87f9d` (0.44.0), cetech_commerce_bridge 
 | Where | What |
 |---|---|
 | CETECH-ERPNext (157 pages, 130 Python files) | `docs/business/`, `docs/ARCHITECTURE.md`, `docs/CONNECTIONS.md`, `docs/status/` (PRODUCT_CYCLE, LAUNCH_READINESS, PROJECT_STATUS), ADR-0014, the three pages about the journeys in `sites/`, `docs/contracts/`, `docs/plans/`, and the README pages of `erpnext/` for companies, tax, consolidated, receipts, buying, staff and prices |
-| cetech_pim (24 pages, 492 Python files) | `docs/DECISIONS.md`, D1 to D82, and the log in `CLAUDE.md` |
-| cetech_commerce_bridge (61 pages, 539 Python files) | `docs/`: STOCK, MARKETS, DELIVERY_HQ, SHOP_CONTRACT, ORDERS, MEDUSA, MEDUSA_WEBHOOKS, CUSTOMER_REQUESTS, COMPANY_SETTINGS and its page for shops, STORE_CONNECTION, SENDING_PRODUCTS, SEND_LIST, INCOMING_LIST, INTAKE, IMPORTING_PRODUCTS, PICTURE_STORE, PRODUCT_DETAILS, FOR_THE_PIM, ORDER_TAGS, SALES_CHANNELS, DAILY_SALES_AND_PROFIT, DISPATCH, WATCHING, WOOCOMMERCE_PLAN, ENGINEERING_NOTES; and the log in `CLAUDE.md` |
+| CETECH-ERPNext, fourth pass | The bodies of ADR 0016 to 0044; every page in `docs/runbooks/` |
+| cetech_pim (24 pages, 492 Python files) | `docs/DECISIONS.md`, D1 to D82, and the log in `CLAUDE.md`; `docs/HOW_IT_WORKS.md`; the staff guide |
+| Code, against the register (fourth pass, goes on) | PIM `services/`: company_skus, sku_codes, where_sold, stop_selling, readiness, ready_for_shops. Bridge: company_skus, shop_words, medusa/sellers, medusa/stops, woocommerce/stops, off_sale, payments, paid_orders, order_parts, order_rounding, customer_details, bulk_prices, medusa/promise. **All do what the register says**, but for G-01, which was known. One fault found: K-40 |
+| cetech_commerce_bridge (61 pages, 539 Python files) | `docs/`: STOCK, MARKETS, DELIVERY_HQ, SHOP_CONTRACT, ORDERS, MEDUSA, MEDUSA_WEBHOOKS, CUSTOMER_REQUESTS, COMPANY_SETTINGS and its page for shops, STORE_CONNECTION, SENDING_PRODUCTS, SEND_LIST, INCOMING_LIST, INTAKE, IMPORTING_PRODUCTS, PICTURE_STORE, PRODUCT_DETAILS, FOR_THE_PIM, STAFF_GUIDE, ORDER_TAGS, SALES_CHANNELS, DAILY_SALES_AND_PROFIT, DISPATCH, WATCHING, WOOCOMMERCE_PLAN, ENGINEERING_NOTES; and the log in `CLAUDE.md` |
 | Other teams, public | The Medusa team's page on sellers and currencies; the Delivery Engine's page on its link to the Bridge |
 | The owner's messages since 15 December (about 456) | All short ones. Of the long ones: his two requirement documents, the messages on moving to the new system, the till, fulfilment, both WooCommerce shops and the weekly groups |
 
@@ -43,22 +45,23 @@ CETECH-ERPNext `3bed847`, cetech_pim `cd87f9d` (0.44.0), cetech_commerce_bridge 
 
 | Where | What was seen of it |
 |---|---|
-| CETECH-ERPNext | ADR 0009 to 0013 and 0015: status and decision. ADR 0016 to 0044: the status, which is "proposed" for each, and their summary in `docs/plans/TARGET_ARCHITECTURE.md`. The README pages of `erpnext/pim` and `erpnext/bridge`: all but the end. **Every page and program of `erpnext/`, `sites/`, `base/`, `image/`, `storage/` and `docs/`: searched for the owner's decisions, not read** |
+| CETECH-ERPNext | ADR 0009 to 0013 and 0015: status and decision. The README pages of `erpnext/pim` and `erpnext/bridge`: all but the end. **Every page and program of `erpnext/`, `sites/`, `base/`, `image/`, `storage/` and `docs/`: searched for the owner's decisions, not read** |
 | cetech_pim | The code that gives and shows codes, companies, sellers, taxes and prices. All pages and code: searched for the owner's decisions |
 | cetech_commerce_bridge | `docs/`: JOBS (all, long lines cut), TRADE_PRICES, WHOLESALE, QUANTITY_PRICES, PRICES, DELIVERY_SETUP, SIGN_IN, GOOGLE_FEED and PERSONAL_DATA (most of each), DELIVERY_ENGINE_FIELDS (the first part). The code that sends stock, prices and codes, that compares with the shop, and that books orders. All pages and code: searched for the owner's decisions |
 | Other teams' public code | Medusa: decision register, how a shop sees a product. New CETECH storefront: sellers, catalogue, its data page, roadmap. Matlao and AccessLobby: by search. Delivery Engine: the start of its status page |
 | The owner's messages | Six long ones only in their main part (every kind of product; the data platform; connected delivery; 18, 22 and 23 December), and long texts of other teams that he passed on |
 | Staging | Read on 31 December by the thread that works there: versions, companies, switches, what was tried with AI, products sent. Nothing was pressed for this audit |
 | Production | Read on 31 December, before its update of 1 January, by the thread that works there: versions, companies, switches, connections, counts. Compared with these pages; what it showed is private. Nothing was changed |
-| Private working papers | Those on company settings, several sellers and the product cycle: most of them read. The others by list only |
+| cetech_pim `docs/history/` and cetech_commerce_bridge `docs/history/` | The parts on aims, rules, verified facts, plan and decisions, and every sentence that names the owner. The rest of the long log: not read |
+| Private working papers | Company settings, several sellers, the product cycle, the update and the launch, the staff test, the audits, other teams' answers: most of them read. Shop copies, usability and trial sheets: by list only |
 
 ## Not read
 
 - **Production after its update of 1 January.** It is to be read again then.
-- **Most code, line by line**, in all three repositories, and the tests. No test was run for this audit; the figures of the last release stand in its manifest.
-- CETECH-ERPNext: the bodies of ADR 0016 to 0044, the runbooks, most README pages under `sites/`, `deploy/`, `scripts/`, `storage/`.
-- cetech_pim: `docs/HOW_IT_WORKS.md`, the staff guide, the change log, `docs/history/`, `dev/`.
-- cetech_commerce_bridge: STAFF_GUIDE, `docs/quality/`, `docs/history/` and the test sheets; they are known from the log and the search only.
+- **Most code, line by line**, in all three repositories, and the tests; what was read is named above. No test was run for this audit; the figures of the last release stand in its manifest.
+- CETECH-ERPNext: most README pages under `sites/`, `deploy/`, `scripts/`, `storage/`.
+- cetech_pim: the change log, most of `docs/history/`, `docs/WORDING.md`, `dev/`.
+- cetech_commerce_bridge: `docs/quality/`, most of `docs/history/`, the change log and the test sheets; they are known from the log and the search only.
 - Code of DonLoft, POII and the tool tracker; the archived old platform repository.
 - **Conversations before 15 December.** Their main decisions are known second-hand, from the handover paper of 17 December (BD-50 to BD-53) and from what the code and its pages say (BD-61, BD-62).
 - The books of several companies over a whole month: nobody has done this.
@@ -78,3 +81,4 @@ CETECH-ERPNext `3bed847`, cetech_pim `cd87f9d` (0.44.0), cetech_commerce_bridge 
 | 31 Dec 2026 | Knowledge base thread | The first half of the above | First version of all pages in this folder |
 | 31 Dec 2026, second pass | Knowledge base thread | The rest of the above: the PIM's decisions to the end, more of the Bridge, other teams' public code, a reading of staging | *How far seen* for every requirement; G-16 to G-18; BD-54 to BD-66; who sells on the new CETECH shop corrected |
 | 31 Dec 2026, third pass | Knowledge base thread | 22 more pages of the Bridge, 14 of this repository, private working papers, the first reading of production | BD-67 to BD-71, G-19, six more open questions for the owner. No requirement changed its state |
+| 31 Dec 2026, fourth pass (goes on) | Knowledge base thread | The long-term design's 29 records, all runbooks, both long staff guides, the PIM's long manual, working papers, the aims and rules in the old logs, the first 19 modules of code | No requirement changed. K-40; two more open questions for the owner in the register; outdated lines in ten pages of the three repositories |

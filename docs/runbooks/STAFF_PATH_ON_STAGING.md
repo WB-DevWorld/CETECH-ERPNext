@@ -2,7 +2,7 @@
 
 The owner walked staging and did not accept what staff meet there: they hunt for buttons, work out which section comes next, and guess how to get back. In his brief of 26 December 2026 he made guided progression a requirement of the launch and set its proof: one made-up toothbrush, walked by staff roles from the ordinary sign-in, through seven tests he lettered A to G. This page is for whoever does that on **staging** and can read only the public repositories.
 
-**State of this page.** RECOMMENDED. Nothing on it has been walked on staging. The records it asks for exist on the practice system under made-up names ([the toothbrush of the staff path](../../sites/journeys/README.md#the-toothbrush-of-the-staff-path-records-not-a-journey)), and the baseline script was run there. The four steps and their names are the owner's. Where a screen says something else, write down what it says: that is a finding, not a fault of yours.
+**State of this page.** RECOMMENDED. Whether and when it was done is kept in the project's private notes, not on this page. The records it asks for exist on the practice system under made-up names ([the toothbrush of the staff path](../../sites/journeys/README.md#the-toothbrush-of-the-staff-path-records-not-a-journey)), and the baseline script was run there. The four steps and their names are the owner's. Where a screen says something else, write down what it says: that is a finding, not a fault of yours.
 
 **Never on production.** Test records only, each with "Path test" in its name. No real customer, no real money, no real message to anybody.
 

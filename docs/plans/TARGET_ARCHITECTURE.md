@@ -156,7 +156,7 @@ The Delivery Engine team asked the best open question: nobody has added up how o
 5. Whether used goods are sold online, which marketplace comes first, and when a business outside the group may join.
 6. How much work may be lost after a disaster. One copy each night means up to a day.
 7. Who starts a recall, and whether people who recommend products are paid.
-8. With a lawyer: returns (another team read that Ghana gives online buyers 14 days to cancel), rights to photos, consignment.
+8. With a lawyer: returns, rights to photos, consignment.
 
 ## 8. How far to trust this page
 
