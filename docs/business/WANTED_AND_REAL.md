@@ -14,7 +14,7 @@ What the owner asked for, beside what the systems do. The requirements are from 
 | More companies, shops and warehouses can be added without a new design | Set-up scripts take any company; nothing in the apps names one | Verified and implemented | Staging: the scripts ran there, 20 Dec | `erpnext/companies` |  |
 | Separate companies with exact books supply the shop company | Scripts, rehearsed on staging on 20 Dec | Partly implemented | Staging, 20 Dec | BD-10, BD-12 | G-02 |
 | Every sale can be traced to company, cost centre, channel, tax and profit | Owner on the item, seller on the document, two dimensions | Implemented, not verified | Walked, up to the order and its books. The reports: Tests | D31, D35, `order_tags.py`. Reports not checked against a real month | G-09 |
-| Tax can be switched on and off for a company **and** for a cost centre | For a company only | Partly implemented | Staging, for a company, 18 Dec | `erpnext/tax/company_tax.py` | G-10 |
+| Tax can be switched on and off for a company **and** for a cost centre | For a company only; tills by the script, web orders by themselves (Bridge after 0.39.0) | Partly implemented | Staging, for a company, 18 Dec | `erpnext/tax/company_tax.py` | G-10 |
 | Sales abroad are taxed by the rule that fits (exempt, zero) | Templates exist; the rule waits for the accountant | Partly implemented | Code | `erpnext/tax` | G-10 |
 | Dollars through a company of its own | Built in the Bridge, off. The company is not set up | Partly implemented | Tests | ADR-0014 | G-13 |
 | The till sells goods of several businesses in one basket, on one receipt | ERPNext's own till, shop company sells | Verified and implemented | Walked, on the screen, 27 Dec | ADR-0011; walked |  |
