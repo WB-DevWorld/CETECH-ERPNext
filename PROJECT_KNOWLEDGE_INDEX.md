@@ -2,12 +2,13 @@
 
 The way in to everything this project knows. Every decision, discovery, procedure and lesson can be reached from here. A document that is not on this page fails the check on the pull request that adds it.
 
-**Kept by:** everyone, with each change ([the rules](docs/knowledge/DOCUMENTATION_MAINTENANCE.md)). **Last full review:** 24 December 2026.
+**Kept by:** everyone, with each change ([the rules](docs/knowledge/DOCUMENTATION_MAINTENANCE.md)). **Last full review:** 31 December 2026.
 
 ## Start here
 
 | You are | Read |
 |---|---|
+| **Anyone, before significant work or an answer** | [The business, and how to answer a question about it](docs/business/README.md). A session of Claude comes there from [CLAUDE.md](CLAUDE.md) |
 | New, or taking over | [Handover](docs/knowledge/HANDOVER.md), then [Project overview](docs/overview/PROJECT_OVERVIEW.md) |
 | About to write code | [AGENTS.md](AGENTS.md), [Development guide](docs/engineering/DEVELOPMENT_GUIDE.md) |
 | An AI agent | [AGENTS.md](AGENTS.md), [Guide for AI agents](docs/knowledge/AI_AGENT_GUIDE.md) |
@@ -24,6 +25,17 @@ The way in to everything this project knows. Every decision, discovery, procedur
 | [Glossary](docs/overview/GLOSSARY.md) | What a word means here |
 | [Project history](docs/knowledge/PROJECT_HISTORY.md) | What was done, when, why, and what came of it (H numbers) |
 | [Setting up ERPNext](docs/plans/ERPNEXT_SETUP.md) | The plan of 16 December for the whole business |
+
+## The business
+
+| Document | Answers |
+|---|---|
+| [Start here](docs/business/README.md) | The three records, which one wins, five questions before you answer |
+| [Companies and storefronts](docs/business/COMPANIES_AND_STOREFRONTS.md) | Who sells, who supplies, through which shop; the four codes of a product |
+| [Decision register](docs/business/DECISION_REGISTER.md) | Every decision of the owner, with reason and state (BD numbers); what is open |
+| [The nine workflows](docs/business/WORKFLOWS.md) | From a request to after the sale: who, for which company, by what rule, who is next |
+| [Wanted and real](docs/business/WANTED_AND_REAL.md) | What was asked for beside what exists; the gaps by urgency (G numbers) |
+| [Audit status](docs/business/PROJECT_AUDIT_STATUS.md) | What was looked at, against which version, and what was not |
 
 ## Architecture and design
 
@@ -63,7 +75,7 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 |---|---|
 | [Development guide](docs/engineering/DEVELOPMENT_GUIDE.md) | Set-up, coding standards, tests, CI and CD, release, troubleshooting |
 | [What ERPNext, Frappe and WooCommerce really do](docs/engineering/ERPNEXT_AND_SHOP_FACTS.md) | Before you write code or steps that lean on one of them: facts found by trying |
-| [Contributing](CONTRIBUTING.md) | The five steps |
+| [Contributing](CONTRIBUTING.md) | The five steps; [what a pull request says](.github/pull_request_template.md) |
 | [Base image](base/full/README.md) | How Frappe and the other apps are pinned and built |
 | [ERPNext set-up scripts](erpnext/README.md) | [Bridge](erpnext/bridge/README.md), [buying](erpnext/buying/README.md), [companies](erpnext/companies/README.md), [consolidated businesses](erpnext/consolidated/README.md), [PIM](erpnext/pim/README.md), [receipts](erpnext/receipts/README.md), [staff's first page](erpnext/staff/README.md), [tax](erpnext/tax/README.md) |
 
@@ -169,6 +181,10 @@ What we shared with the storefront team is in their repository, under [`docs/fro
 | DISASTER_RECOVERY | Backup and recovery |
 | ROADMAP, BACKLOG, FUTURE_RECOMMENDATIONS | Recommendations; the apps' open work |
 | RISKS_AND_MITIGATIONS, TECHNICAL_DEBT | Risks; Known issues |
+| COMPANY_AND_ENTITY_REGISTER, STOREFRONT_REGISTER, BUSINESS_RELATIONSHIP_MAP, SKU rules | Companies and storefronts |
+| PROJECT_DECISION_REGISTER | Decision register |
+| REQUIREMENTS_TRACEABILITY_MATRIX, GAP_ANALYSIS, INTEGRATION_AUDIT | Wanted and real |
+| RESPONSIBILITY_MATRIX, DATA_OWNERSHIP, INTEGRATION_REGISTER | Workflows (end); Architecture section 4; Connections |
 | CHANGELOG, RELEASE_NOTES | Each app's CHANGELOG. This repository has none: its releases are the manifests |
 | BEST_PRACTICES | Handover ("Adopt on the first day"), Reusable patterns |
 | TEAM_KNOWLEDGE_TRANSFER | Handover |

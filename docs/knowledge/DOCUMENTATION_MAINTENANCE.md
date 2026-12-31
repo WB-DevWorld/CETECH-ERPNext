@@ -13,6 +13,10 @@ A standing rule of this project, set by the owner on 24 December 2026: the knowl
 | What staff see or do | The app's staff guide and changelog |
 | A record type, a public function, a hook, a scheduled job or a switch | Nothing by hand: the [reference pages](../reference/DATA_MODEL.md) are made again at the release (below). Give each new record type a description and each switch a help text, because that is what the pages show |
 | A function or hook the other app uses | Changelog, under "Public surface"; [contracts/README.md](../contracts/README.md) if the version moved |
+| A rule of the business, a decision of the owner | A row in the [decision register](../business/DECISION_REGISTER.md), the same day |
+| A company, a shop, who sells where, what a code means | [Companies and storefronts](../business/COMPANIES_AND_STOREFRONTS.md) |
+| Who does a step of the work, or hands it to whom | [Workflows](../business/WORKFLOWS.md) |
+| Something the owner asked for is built, tried, or found to be different | Its line in [Wanted and real](../business/WANTED_AND_REAL.md) |
 | Who owns a fact, or a boundary | An ADR, and [ARCHITECTURE.md](../ARCHITECTURE.md) section 4 or 7 |
 | A product rule | A D-number in the PIM's [DECISIONS.md](https://github.com/WB-DevWorld/cetech_pim/blob/main/docs/DECISIONS.md) |
 | A connection with anything outside | Its row in [CONNECTIONS.md](../CONNECTIONS.md), before it is switched on |
@@ -30,7 +34,8 @@ If no row fits, write "No document describes this" in the pull request, and ask 
 ## One place for each fact
 
 - Write a fact once, where its owner looks after it. Everywhere else, link to it.
-- When two pages disagree: code, then ADRs and decisions, then ARCHITECTURE.md, then everything else. Correct the loser in the same hour.
+- When two sources disagree about what **should** be: the owner's approved requirements and decisions, then the accepted ADRs, then ARCHITECTURE.md, then other pages. The code never wins this question: code that differs from a decision is a gap, and goes into [Wanted and real](../business/WANTED_AND_REAL.md).
+- When they disagree about what **is**: the code and the live system, looked at now. Correct the page in the same hour. (Until 31 December 2026 this page put the code first for both questions. That is how a difference about SKUs stayed unseen.)
 - Numbers that move (versions, counts, dates) carry their date, or are linked and not copied.
 - Before you write a new page, search. Add to a page that exists if it still answers one question.
 - An old page that is no longer true is moved to `docs/history/` with a line at the top that says so. It is not deleted.
@@ -96,8 +101,8 @@ Work that exists only on a computer is not covered by this copy. It goes to GitH
 | Every pull request | Its author | The table above |
 | Every release | The release owner | Changelog, reference pages, both apps' status |
 | When a piece of work ends | Whoever did it | The lesson, if there is one: [how](#a-new-lesson) |
-| Every day | The review thread | Collects what the finished work taught, in all three repositories; looks at [the other teams' pages](FROM_OTHER_TEAMS.md); tells them what matters. A row in [the table](README.md#keeping-it-current) when something was added |
-| Every three days | The review thread | [The review](README.md#keeping-it-current): also issues closed, claims no longer true, reference pages |
+| Every day | The review thread | Compares the owner's new messages with the [decision register](../business/DECISION_REGISTER.md) and adds what is missing. Collects what the finished work taught, in all three repositories; looks at [the other teams' pages](FROM_OTHER_TEAMS.md); tells them what matters. A row in [the table](README.md#keeping-it-current) when something was added |
+| Every three days | The review thread | [The review](README.md#keeping-it-current): also issues closed, claims no longer true, reference pages, the lines of [Wanted and real](../business/WANTED_AND_REAL.md), and a row in the [audit status](../business/PROJECT_AUDIT_STATUS.md) |
 | Every third review | The review thread | [RISKS.md](RISKS.md); one long page read against the code from top to bottom |
 | Every 15 minutes | A task on the owner's desktop | [The copy](#the-copy-on-the-owners-computer) |
 | Every quarter | An agent, and the owner for the decisions | [STANDARDS.md](../quality/STANDARDS.md), and whether pages are still needed |

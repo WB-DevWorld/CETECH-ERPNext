@@ -41,7 +41,6 @@ State on 24 December 2026. Each line says how we know. The open findings about s
 | K-22 | The laptop stack is built on Frappe 16.52.0 and ERPNext 16.51.1, CI on 16.60.2 and 16.60.0 | The Dockerfile and `ci.yml`, 24 Dec | R-20 |
 | K-23 | This repository has no licence file; both apps are MIT | The files, 24 Dec | The owner chooses (R-18) |
 | K-24 | Five record types have no description in their own file | [DATA_MODEL.md](../reference/DATA_MODEL.md), 24 Dec | Add one with the next change to each |
-| K-25 | The repairs of the staff trial and the audit are released (PIM 0.35.0, Bridge 0.29.0) and on staging since 26 Dec, which has had PIM 0.43.0 and Bridge 0.37.3 since 27 Dec. By the last record we read, of 28 Dec, production did not have them yet | [PIM 124](https://github.com/WB-DevWorld/cetech_pim/pull/124), [PIM 125](https://github.com/WB-DevWorld/cetech_pim/pull/125), [Bridge 133](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/133), 25 Dec | They reach production with the one update before the launch |
 | K-26 | The shared staging server runs a Docker version that a listing command can crash, and apps then stay down | L-58; seen on 24 Dec | Do not run it. The teams plan the update together in January |
 | K-27 | `sites/upgrade_site.sh` says "the same before and after" when the counting gave nothing both times, and goes on when the checks print nothing | Read on 25 Dec, L-78 | Read the counts and the line `ALL CHECKS PASSED` yourself. Repair it after the opening, because the present script is the one that was rehearsed |
 | K-28 | Our compose files set no limit for container logs. Whether the servers set one themselves was not looked at | The files under `deploy/`, 25 Dec | Set one on staging in January as agreed with the other teams, then on production |
@@ -62,3 +61,4 @@ State on 24 December 2026. Each line says how we know. The open findings about s
 | No. | What it was | How it was closed |
 |---|---|---|
 | K-04 | Both apps' suites did not run by themselves on a built image after 21 December, because a run started with GitHub's own token starts nothing after it | [suite 114](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/114), merged 24 December. VERIFIED an hour later: run 51500453832 was started by the workflow for the image recorded that night, and passed |
+| K-25 | The repairs of the staff trial and of the audit of 25 December were not on production | HISTORICAL, from the release thread's record: production has had PIM 0.43.0 and Bridge 0.37.3 since 30 December, which hold them |

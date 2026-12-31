@@ -74,7 +74,8 @@ One writer for each kind of information; everyone else copies. Sources: the 11 D
 |---|---|---|---|---|
 | Product text, specifications, translations, categories | PIM | Shop | Approved snapshot, Bridge send list | PIM wins on the next send; the daily comparison lists the difference |
 | Pictures, documents, videos | PIM | Shop | Links the shop fetches | As above |
-| CT code, Item identity (code, name, group, unit, brand) | PIM | ERPNext Item, shop SKU | `cetech_pim/services/items.py` | PIM wins; codes never reused |
+| PIM code (`PIM-`, older ones `CT-`), Item identity (code, name, group, unit, brand) | PIM | ERPNext Item | `cetech_pim/services/items.py` | PIM wins; codes never reused |
+| Company SKU: which company sells the item (D73) | PIM, `PIM Company SKU` | The shop's SKU and the order line. **Not so yet**: shops get the version's code ([G-01](business/WANTED_AND_REAL.md#the-gaps-most-urgent-first)) | `cetech_pim.api` | The PIM wins; one for each company and item, for good |
 | Item master beyond identity | ERPNext | PIM reads code and name | Same database | ERPNext wins |
 | Prices, price lists, tiers, wholesale groups | ERPNext | Shop | Bridge, hourly, off by default | ERPNext wins |
 | Stock | ERPNext | Shop | Bridge: changed items within about two minutes, all figures hourly; off by default | ERPNext wins; the shop never writes stock |
@@ -170,7 +171,7 @@ Every agent, on any tool or model:
 2. Changes only its own repository. Anything another repository needs is an issue (§9).
 3. Never changes a public function, hook, payload field or a row of §4 or §7 without that issue.
 4. Works on a branch `<agent>/<topic>`, one pull request per slice, tests green before asking to merge.
-5. Nothing reaches a server, a shop, Dokploy or `main` without Frank's word.
+5. Nothing reaches production or a live shop without Frank's word. `main` and staging: section 12.
 6. Records decisions as ADRs in CETECH-ERPNext, not in progress logs.
 
 Enforcement on GitHub Free is described in ADR-0007.

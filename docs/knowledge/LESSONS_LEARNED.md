@@ -351,6 +351,10 @@ The last preparations for selling through WooCommerce, 27 to 28 December, read i
 
 **L-134. Set the speed you want before you build, and measure the steps where people pay.** We measured a shop late, one visitor at a time, while its server was busy, against a limit that only meant "usable". Quick product pages say little: they are stored, and a basket or a checkout can't be. **Do:** take the targets, the way to measure and the questions from [SPEED.md](../quality/SPEED.md). Give every press a sign at once, split the time by part before anybody repairs, and say what else ran.
 
+**L-135. A decision that is built is not yet a decision that arrives.** (H-47) The owner said that each company has its own SKU for a product. The PIM got a record for it, the store app a switch, and both had tests. Nobody followed the code to the place where a customer or an order meets it: a shop still gets the code that is the same for every company. **Do:** follow each requirement to the person it was meant for, and write the difference in [Wanted and real](../business/WANTED_AND_REAL.md) on the day it is seen.
+
+**L-136. Papers that describe the code well can hide what the business wanted.** (H-47) We had pages for the record types, the jobs, the switches and the lessons, and none that said which company sells in which shop. Our own rule put the code first when pages disagree, so the page on architecture followed the code away from the decision. **Do:** keep business, decisions and code apart, let the approved decision win, and answer a question for every company and shop before one of them.
+
 ## What worked well: keep doing it
 
 - Slices small enough that stopping at any point leaves something usable.
