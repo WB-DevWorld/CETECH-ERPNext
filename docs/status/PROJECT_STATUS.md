@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 31 Dec 2026, 12:45 Ghana time (UTC).** Other teams' repositories last read: 31 Dec, 12:38.
+**Last update: 31 Dec 2026, 12:49 Ghana time (UTC).** Other teams' repositories last read: 31 Dec, 12:49.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the next production update is released and stands on staging. Until the opening of the shops our main branches take only repairs of faults for it.
 
-| Work | State, 31 Dec, 12:45 |
+| Work | State, 31 Dec, 12:49 |
 |---|---|
 | Opening of the shops | **The hours of 28 December are void; neither WooCommerce shop is open for orders.** **The owner's aim for the CETECH shop, confirmed to us on 30 Dec, 22:31: Thursday 31 December, 15:00 UTC.** **Changed by the owner on 31 Dec, 12:44: customers can pay from Tuesday, 5 January 2027.** **CETECH Ghana: not ready yet,** the delivery choices and charges are on the live shop since 30 Dec; still to come: our first products, the two ways of delivery per product, payments, a trial order and the card check. **FLAIROC: not ready,** closed to customers. Turns are on [AccessLobby issue 413](https://github.com/WB-DevWorld/AccessLobby/issues/413). Matlao and the new CETECH shop are not part of it |
 | The version for production: PIM 0.43.0, Bridge 0.37.3 | Released; the image's full run on 27 Dec was green. It is 0.37.0 with the repairs a first sale needs, and stands on staging since 27 Dec, 21:20. **On our live system since 30 Dec, 22:54,** with the owner's yes. The update with this version was rehearsed on a copy of production; the till's own screen is still to be tried |
@@ -103,6 +103,7 @@ The version for the next production update is released and stands on staging. Un
 
 ## Updates
 
+- **31 Dec, 12:49.** **Shared staging server:** free again from our side and the Delivery Engine's; the next turn waits for a reading of the free space ([issue 367](https://github.com/WB-DevWorld/AccessLobby/issues/367))
 - **31 Dec, 12:45.** **CETECH launch, new plan of the owner (12:44):** customers can pay from Tuesday, 5 January 2027, switched on by the owner. Today the ways to pay are only tested and then switched off again. Two repairs in the basket and at the checkout come first. The products, labels, pickup and closed days on the live shop stay
 - **31 Dec, 12:23.** **CETECH launch:** the guest walk on a phone has passed, and an order whose region doesn't fit the chosen delivery is refused. The stored pages are being refilled until about 13:30 to 13:50. Before 15:00 still to come: the ways to pay on the owner's word, a trial order, the card check
 - **31 Dec, 11:55.** **CETECH launch:** products, the two ways of delivery, store pickup and the closed days (1 and 2 January) are on the live shop, last change 11:53:57. Next: a guest walk, the stored pages, then the ways to pay on the owner's word, and a trial order
