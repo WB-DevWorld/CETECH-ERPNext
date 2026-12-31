@@ -17,6 +17,7 @@ This repository is public, so no real name is written here. Each script reads th
 | `upgrade_site.sh` | After a Deploy: backup, install the store app if missing, migrate, compare counts, run the checks | **Yes**, on the owner's word only |
 | `restore_test.sh`, `restore_test.py` | Brings a copy back into a new, closed site on a throwaway bench, compares and times it: [the page](../docs/runbooks/RESTORE_TEST.md). `record`, on the real site, only reads and writes one small file beside the copy | No |
 | `load_test/` | Fills a test site and lets twenty logins work on it: [its page](load_test/README.md). Refuses any other site | Only a test site |
+| `staff_test/` | Makes a test site ready for staff: reads what is on it, then switches on what a private list names, refuses a site that could reach a real shop, real mail or real money, and keeps the way back: [its page](staff_test/README.md) | **Yes**, a test site only, after a backup |
 | `page_check/` | Opens the staff pages in a browser and fails on a script error or on typed script that runs: [its page](page_check/README.md). Refuses any other site | Only a test site |
 | `journeys/` | Builds a practice system with a real Medusa and walks orders, the till and wholesale into the books: [its page](journeys/README.md). Refuses any other site | Only a test site |
 | `woo_journeys/` | Builds a practice system with a real WordPress and WooCommerce and walks a product to the shop and a guest's order back into the books: [its page](woo_journeys/README.md). Refuses any other site | Only a test site |
