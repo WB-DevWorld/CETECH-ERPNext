@@ -39,6 +39,15 @@ class Plan(unittest.TestCase):
         counts, give, _off = scs.plan([("own", CG)], [row("own", "S1", None), row("own", "S1")], {"S1": 1}, {})
         self.assertEqual((give, counts[0]["listed"]), ([("S1", CG)], 1))
 
+    def test_each_pack_of_what_a_company_sells_is_counted_once_and_not_where_it_stopped(self):
+        packs = scs.packs_to_give(
+            [("S1", CG), ("S1", CG), ("S1", CB), ("S2", CG)],
+            {"S1": ["BOX", "CARTON"], "S2": ["BAG"]},
+            {("BOX", CG)},
+            {("S1", CG): True, ("S2", CG): False},
+        )
+        self.assertEqual(packs, [("CARTON", CG), ("BOX", CB), ("CARTON", CB)])
+
     def test_options(self):
         self.assertEqual(scs.parse(["s"]), ("s", None, False))
         self.assertEqual(scs.parse(["s", "--store", "w", "--apply"]), ("s", "w", True))
