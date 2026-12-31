@@ -122,7 +122,16 @@ What was found on a practice site (Frappe 16.60.2, ERPNext and Frappe HR 16.60.0
 12. Frappe keeps every change of roles, profiles and User Permissions in its Permission Log.
 13. **A branch is kept by a User Permission on its Warehouse** (tried 30 Dec 2026): a storekeeper saw only that warehouse's stock and could not open or make another branch's Stock Entry, though its line still stood in the list. **Leave Apply Strict User Permissions off**: with it on the storekeeper could not receive goods into their own branch either.
 14. A User Permission on a Department also shows every employee whose department is empty. Fill the departments first.
-15. **On a site with permission rules of its own a profile can be empty.** Once a site has one rule of its own for a kind of record, ERPNext's standard rules for it count no more. Where the site's rules name only a role of its own, a standard role gives nothing, and whoever is given a profile made of standard roles cannot do their job (met on a trial site, 31 Dec 2026). So before anybody gets a profile: `role_profiles.py <site> --gaps FILE`, a table (it reads only) with a line for each record and role: what ERPNext's standard gives, what this site gives, what is missing, and which profiles need it. A person reads it, because a right may have been taken away on purpose; only then are the missing rows added.
+15. **On a site with permission rules of its own a profile can be empty.** Once a site has one rule of its own for a kind of record, ERPNext's standard rules for it count no more. Where the site's rules name only a role of its own, a standard role gives nothing, and whoever is given a profile made of standard roles cannot do their job (met on a trial site, 31 Dec 2026). So before anybody gets a profile: `role_profiles.py <site> --gaps FILE`, a table (it reads only) with a line for each record and role: what ERPNext's standard gives, what this site gives, what is missing, and which profiles need it. A person reads it, because a right may have been taken away on purpose; only then are the missing rows added, with `missing_rules.py`.
+
+## Adding the rules that a site leaves out: `missing_rules.py`
+
+For finding 15. It gives a standard role the rule that ERPNext delivers, without Export and Import, where the site's own rules do not name that role at all; what a person narrowed is listed and left. The dry run says for each rule how many logins hold the role today and how many of them could not do this before, because a rule reaches every holder at once. The way back is a file.
+
+- `--part bills`: only what whoever books suppliers' bills needs (Accounts User, Accounts Manager).
+- `--part profiles`: every role of the library. Before the first person is given a profile, not earlier: it widens what today's holders may do.
+
+Tried on a practice site whose own rules left the accounts roles out: a login with only Accounts User was refused, then booked and cancelled a bill, and was refused again after `--undo`. Undo the last run first; the other order is refused.
 
 ## Two things that no Role Profile can stop: `safeguards.py`
 
