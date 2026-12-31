@@ -70,7 +70,7 @@ The rule, in the owner's words of 31 December 2026: the PIM SKU is used "to diff
 2. No code says anything by itself: no company, no colour, no pack (D21, D32). The prefix is the same for all.
 3. A code is given by the system and never typed, changed or used again.
 
-**The code does not follow rule 1 yet** (gap G-01). Do not put codes on a shop in bulk before that is repaired.
+**The code follows rule 1 behind switches that start off** (gap G-01): for a WooCommerce shop **Send Each Company's SKU** (Bridge after 0.39.0), for a Medusa shop its first step. It is not on staging yet. Do not put codes on a live shop in bulk before it is proven there.
 
 ## Settings
 

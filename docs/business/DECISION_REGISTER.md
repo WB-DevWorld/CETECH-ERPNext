@@ -37,7 +37,7 @@ Never renumber. A decision that changes keeps its row, and its status names the 
 | BD-27 | 24 Dec | The most specific Google category that is true. A broader one needs a reason and a manager | Better data; never a wrong exact one | Active | Built, D58 |
 | BD-28 | 25 Dec | Selling price = landed cost + markup + tax, each a setting, with a history. Missing costs are flagged, never invented | One rule for all goods of CETECH Ghana | Active | Built, D71. Waits for complete costs (G-06) |
 | BD-29 | 26 Dec | The whole product cycle, from a customer's request to the hand-over, simple for staff | The foundation for selling at all | Active | Built and walked on the practice system: [Product cycle](../status/PRODUCT_CYCLE.md) |
-| BD-30 | 26 Dec | Each company has its own unique SKU for a product, also when the item code is the same, and also on one storefront. Said first on 18 Dec, again on 31 Dec | To know whose sale it is | Active | **Built differently** (G-01). D73 |
+| BD-30 | 26 Dec | Each company has its own unique SKU for a product, also when the item code is the same, and also on one storefront. Said first on 18 Dec, again on 31 Dec | To know whose sale it is | Active | Built for both kinds of shop, switches off, not on staging yet (G-01). D73 |
 | BD-31 | 26 Dec | Codes are given by the system during the first two stages, never edited | No typing errors | Active | Built, D73 |
 | BD-32 | 26 Dec | Stage 3 is done for each shop, market, place and language, with search phrases and delivery | A page must fit where it is shown | Active | Built, D74, D76 |
 | BD-33 | 26 Dec | AI refines pictures and words. A person approves. The photo is kept | Speed without untrue pages | Active | Built, D72, D78. Never tried with a real service (G-07) |

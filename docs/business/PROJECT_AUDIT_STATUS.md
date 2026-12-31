@@ -16,7 +16,7 @@ The whole-project audit the owner ordered on 31 December 2026, 15:53 Accra time.
 | 10 | Gaps | 19, G-01 to G-19; G-15 is closed | The same page |
 | 11 | Kept alive | From now on | Daily, and in full every third day |
 
-**Of the 47 requirements** 13 are verified and implemented, 13 are implemented and not verified, 18 are partly implemented, 1 is implemented differently from the decision (G-01), and 2 are not implemented. *Verified* means by us on a practice system or on staging, never by staff at work.
+**Of the 47 requirements** 13 are verified and implemented, 15 are implemented and not verified, 17 are partly implemented, and 2 are not implemented. *Verified* means by us on a practice system or on staging, never by staff at work.
 
 ## Checked against
 
@@ -70,7 +70,7 @@ CETECH-ERPNext `3bed847`, cetech_pim `cd87f9d` (0.44.0), cetech_commerce_bridge 
 
 ## Next
 
-1. Repair G-01, on staging first; then G-16 and G-17 before stock is ever sent to a WooCommerce shop.
+1. Prove on staging what is built for G-01, G-16 and G-17 (Bridge 236 and 237, PIM 165), before codes on a live shop are replaced and before stock is ever sent to a WooCommerce shop.
 2. Compare with production again after its update of 1 January, and correct the pages.
 3. In the full review every third day: take one item from *Sampled* or *Not read*, read it from top to bottom, and move it up here.
 4. Look at the switches again and give each an owner (G-08).
