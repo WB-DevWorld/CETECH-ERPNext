@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 31 Dec 2026, 16:01 Ghana time (UTC).** Other teams' repositories last read: 31 Dec, 15:53.
+**Last update: 31 Dec 2026, 16:22 Ghana time (UTC).** Other teams' repositories last read: 31 Dec, 15:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the next production update is released and stands on staging. Until the opening of the shops our main branches take only repairs of faults for it.
 
-| Work | State, 31 Dec, 16:01 |
+| Work | State, 31 Dec, 16:22 |
 |---|---|
 | Opening of the shops | **The hours of 28 December are void; neither WooCommerce shop is open for orders.** **The owner's aim for the CETECH shop, confirmed to us on 30 Dec, 22:31: Thursday 31 December, 15:00 UTC.** **Changed by the owner on 31 Dec, 12:44: customers can pay from Tuesday, 5 January 2027.** **CETECH Ghana: not ready yet,** the delivery choices and charges are on the live shop since 30 Dec; still to come: our first products, the two ways of delivery per product, payments, a trial order and the card check. **FLAIROC: not ready,** closed to customers. Turns are on [AccessLobby issue 413](https://github.com/WB-DevWorld/AccessLobby/issues/413). Matlao and the new CETECH shop are not part of it |
 | The version for production: PIM 0.43.0, Bridge 0.37.3 | Released; the image's full run on 27 Dec was green. It is 0.37.0 with the repairs a first sale needs, and stands on staging since 27 Dec, 21:20. **On our live system since 30 Dec, 22:54,** with the owner's yes. The update with this version was rehearsed on a copy of production; the till's own screen is still to be tried |
@@ -103,6 +103,7 @@ The version for the next production update is released and stands on staging. Un
 
 ## Updates
 
+- **31 Dec, 16:22.** Both repairs passed our walk as a guest on the live shop (16:02 to 16:21, phone and computer, no order). Next there: the payment test, for a tester only. On staging the card test hasn't begun yet.
 - **31 Dec, 16:01.** The Delivery Engine's two repairs are on the live shop since 15:51: delivery shown once on the basket page, and the town checked against the region. Our own walk through them as a guest is running.
 - **31 Dec, 15:53.** The Delivery Engine installs its two repairs on the live shop since 15:50 (about 30 minutes). On staging the card test is open for the tester; our staging ERPNext reads its orders.
 - **31 Dec, 15:24.** The Delivery Engine's two repairs passed on staging at 15:11; the live shop is next. The card test on staging is being prepared (test payments only).
