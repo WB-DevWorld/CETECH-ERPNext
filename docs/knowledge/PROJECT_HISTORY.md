@@ -338,4 +338,11 @@ HISTORICAL: from the project's private notes.
 
 - **Why:** the owner had set 28 December for the first sales through WooCommerce.
 - **How:** the production update planned for the early morning did not start at its hour, because something it needed was not ready. It was planned again for midday, and the hour of the launch was moved twice, to 17:00. About 12:30 the use limit of the shared account ran out, and the work of all threads stopped until 19:00 on 30 December. The daily runs of this knowledge base on 28 and 29 December did not happen either.
-- **Left:** UNKNOWN in the records read here: whether production got the new version, and whether the shops began to sell. The last public word is the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) of 28 December, 11:04. L-131.
+- **Result:** production got PIM 0.43.0 and Bridge 0.37.3 on the evening of 30 December, all checks passed (from the release thread's record; not looked at for this page). L-131.
+
+### H-47. The whole project is audited, and gets a record that stays alive (31 Dec)
+
+- **Why:** a question about product codes was answered for one web shop only. The owner had said before that a SKU tells apart the same item sold by different companies, in any shop. He had to say it a third time, and asked for a record that makes another recovery of the project unnecessary.
+- **How:** all his messages since 15 December and his two requirement documents were read beside the code. New: [docs/business](../business/README.md) with the companies and shops, a register of his decisions, the nine workflows, and what was wanted beside what is real. `CLAUDE.md` leads each session there.
+- **Result:** 44 requirements compared, fifteen gaps. The first one is the SKU itself: decided on 18 and 26 December, built in the PIM, and not what a shop is given. Our own rule had said "code first" when pages disagree. It is corrected.
+- **Left:** the repair of the gaps; reading the live systems. L-135, L-136.
