@@ -5,12 +5,14 @@ features, details, versions, a picture, a price and stock), so that they see in 
 at the shop how a well filled product looks. Every sample's name starts with "SAMPLE" and every Item
 Code with "SAMPLE-".
 
-Four words, each run by itself and each safe to run again:
+Five words, each run by itself and each safe to run again:
 
         load   the Items with price and stock, and each product through the PIM: family, category, words,
                details, versions, picture, checked, approved and made ready for the shop
         send   one store plan for each sample, its category and the product itself onto the send list of
                one WooCommerce shop, which must be allowed to be sent to; the store app sends them
+        words  only where an earlier load put a code such as "6_months" into a detail that is a plain text on
+               this site: writes the words instead, and has the product checked, approved and made ready again
         state  what stands where, changes nothing
         retire the way back: every sample is stopped in the PIM (the store app then takes it off sale), its
                stock is written off, its bulk prices and its Items are switched off. Nothing is deleted,
@@ -20,6 +22,7 @@ Run from the bench's `sites` folder, as plain Python, after a backup:
 
         ../env/bin/python /path/to/load_samples.py load <site> --content samples.json --company "<name>" \\
             --warehouse "<name>" --prices "<price list>" --surface <PIM Sales Surface> --checkers <login>,<login> --apply
+        ../env/bin/python /path/to/load_samples.py words <site> --content samples.json --checkers <login>,<login> --apply
         ../env/bin/python /path/to/load_samples.py send <site> --content samples.json --store <External Instance> \\
             --surface <PIM Sales Surface> --apply
         ../env/bin/python /path/to/load_samples.py state <site> --content samples.json --store <External Instance>
@@ -46,7 +49,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "erpnext", "companies"))
 from business_companies import Run, say  # noqa: E402
 
-WORDS = ("load", "send", "state", "retire")
+WORDS = ("load", "words", "send", "state", "retire")
 MARK, CODE = "SAMPLE ", "SAMPLE-"
 ALLOWED = "cetech_sample_products"
 GROUP = ("sample_products", "Sample products")
@@ -107,7 +110,7 @@ def parse(argv):
 			raise SystemExit(f"unknown option {a}\n{__doc__}")
 		else:
 			plain.append(a)
-	needs = {"load": ("--company", "--warehouse", "--prices", "--surface", "--checkers"), "send": ("--store", "--surface"), "state": (), "retire": ("--company", "--warehouse")}
+	needs = {"load": ("--company", "--warehouse", "--prices", "--surface", "--checkers"), "words": ("--checkers",), "send": ("--store", "--surface"), "state": (), "retire": ("--company", "--warehouse")}
 	if len(plain) != 2 or plain[0] not in WORDS or not opts["--content"] or not all(opts[key] for key in needs[plain[0]]):
 		raise SystemExit(__doc__)
 	return plain[0], plain[1], apply, opts
@@ -262,6 +265,21 @@ def asked(frappe, family):
 	}
 
 
+def in_words(value, choices):
+	"""What a plain text gets for a code of the PIM's list: its words. Anything else stays as it is."""
+	if isinstance(value, list):
+		return ", ".join(choices.get(one, one) for one in value) if choices else value
+	return choices.get(value, value) if isinstance(value, str) else value
+
+
+def text_choices(frappe):
+	"""The details that the PIM's list gives choices for and that are a plain text on this site, with the words of each."""
+	from cetech_pim.services import product_kinds
+
+	texts = set(frappe.get_all("PIM Attribute", filters={"data_type": "Text"}, pluck="name"))
+	return {code: dict(row["options"]) for code, row in product_kinds.details().items() if row.get("options") and code in texts}
+
+
 def ensure_family(frappe, run, product):
 	"""The product's family: the one that is there, or the PIM's ready-made kind of that code. What it asks for."""
 	from cetech_pim.services import product_kinds
@@ -280,12 +298,14 @@ def make_product(frappe, run, product, opts):
 	from cetech_pim.services import simple
 
 	asks = ensure_family(frappe, run, product)
-	details = {code: value for code, value in product["details"].items() if code in asks}
+	texts = text_choices(frappe)
+	details = {code: in_words(value, texts.get(code) or {}) for code, value in product["details"].items() if code in asks}
 	left = [f"{code} is not asked by this family here" for code in product["details"] if code not in asks]
 	versions = []
 	for version in product["versions"]:
-		values = {code: value for code, value in version["values"].items() if asks.get(code)}
-		for code, value in version["values"].items():
+		said_as = {code: in_words(value, texts.get(code) or {}) for code, value in version["values"].items()}
+		values = {code: value for code, value in said_as.items() if asks.get(code)}
+		for code, value in said_as.items():
 			if code in asks and not asks[code]:
 				details.setdefault(code, value)
 		versions.append({**version, "values": values})
@@ -333,6 +353,14 @@ def make_product(frappe, run, product, opts):
 	left += simple.send_for_check(name)["problems"]
 	if product.get("waits"):
 		return name, left  # It stays with whoever checks, for a person to find what is wrong with it.
+	return name, left + approve(frappe, name, opts)
+
+
+def approve(frappe, name, opts):
+	"""Checked and approved by the logins of --checkers, then made ready for the shop. What is still to do."""
+	from cetech_pim.services import simple
+
+	left = []
 	for person in opts["--checkers"].split(","):
 		if frappe.db.get_value("PIM Product Model", name, "editorial_state") == "Approved":
 			break
@@ -341,8 +369,7 @@ def make_product(frappe, run, product, opts):
 			left += simple.pass_product(name)["problems"]
 		finally:
 			frappe.set_user("Administrator")
-	left += simple.make_ready_for_shops(name)["problems"]
-	return name, left
+	return left + simple.make_ready_for_shops(name)["problems"]
 
 
 def plain(frappe, words):
@@ -405,6 +432,46 @@ def load(frappe, run, products, goods, opts):
 	if new and float(opts["--pieces"]) > 0:
 		receive(frappe, new, opts)
 		run.change(f"stock of {len(new)} Items into {opts['--warehouse']}")
+
+
+def words(frappe, run, products, _goods, opts):
+	from cetech_pim.services import simple
+
+	texts = text_choices(frappe)
+	for number, product in enumerate(products):
+		name = model_of(frappe, product)
+		held = frappe.get_all(
+			"PIM Product Attribute Value",
+			filters={"parent": name or "", "parenttype": "PIM Product Model", "attribute": ("in", list(texts) or [""])},
+			fields=["attribute", "value_text"],
+		)
+		better = {}
+		for row in held:
+			value = product["details"].get(row.attribute)
+			said_as = in_words(value, texts[row.attribute])
+			# Only what an earlier load wrote: a text that a person changed since stays.
+			if said_as != value and row.value_text in (value, ", ".join(value) if isinstance(value, list) else value):
+				better[row.attribute] = said_as
+		if not better:
+			run.ok(product["title"])
+			continue
+		frappe.db.savepoint(f"words_{number}")
+		try:
+			if frappe.db.get_value("PIM Product Model", name, "editorial_state") == "Approved":
+				simple.make_changes(name)
+			simple.save(name, {"details": better})
+			left = simple.send_for_check(name)["problems"]
+			left += [] if product.get("waits") else approve(frappe, name, opts)
+		except (frappe.ValidationError, frappe.PermissionError) as error:
+			frappe.db.rollback(save_point=f"words_{number}")
+			frappe.clear_messages()
+			run.differ(product["title"], f"left as it was: {plain(frappe, error)}")
+			continue
+		if run.apply:
+			frappe.db.commit()
+		run.change(f"{product['title']}: {', '.join(f'{code} = {value}' for code, value in better.items())}")
+		if left:
+			run.differ(product["title"], "; ".join(plain(frappe, one) for one in left))
 
 
 # ---------------------------------------------------------------- send and state
@@ -541,7 +608,7 @@ def main(argv):
 		if not frappe.conf.get(ALLOWED):
 			raise SystemExit(f"REFUSED: {site} does not hold {ALLOWED} in its site_config.json. Samples never go to production. Nothing done")
 		frappe.set_user("Administrator")
-		{"load": load, "send": send, "state": state, "retire": retire}[word](frappe, run, products, goods, opts)
+		{"load": load, "words": words, "send": send, "state": state, "retire": retire}[word](frappe, run, products, goods, opts)
 		if apply and word != "state":
 			frappe.db.commit()
 		else:

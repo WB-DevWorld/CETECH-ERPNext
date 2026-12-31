@@ -7,7 +7,7 @@ For **staging and practice sites only**. Every name starts with `SAMPLE`, every 
 
 | File | What it does |
 |---|---|
-| `load_samples.py` | `load` makes the families that are missing, the Items, prices and stock, and each product through the PIM's own functions and checks; `send` puts them on the send list of one WooCommerce shop; `state` says what stands where |
+| `load_samples.py` | `load` makes the families that are missing, the Items, prices and stock, and each product through the PIM's own functions and checks; `send` puts them on the send list of one WooCommerce shop; `words` puts right a code such as "6_months" that an older `load` wrote into a plain text; `state` says what stands where |
 | `publish_samples.php` | at the shop: `look`, `on` and `off` for the samples alone. The store app sends products as hidden drafts |
 | `sample-pictures.php` | for a test shop that may call no outside address (`WP_HTTP_BLOCK_EXTERNAL`): a must-use plugin that reads the samples' pictures from the shop's own uploads folder; how to switch it on stands in the file. Copy `pictures/` into `uploads/sample-products/` first, and take the plugin out afterwards |
 | `pictures/` | drawn pictures for families without a fitting photo (from Noto Emoji, Apache License 2.0, or drawn here) |
