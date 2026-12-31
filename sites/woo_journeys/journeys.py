@@ -673,6 +673,139 @@ def a_products_details_fill_the_shops_own_sections():
     check(shop.product(number)["cetech_details"]["details"] == before, "With the box unticked a sending leaves the shop's fields as they are")
 
 
+def follow_approvals(again=False):
+    """The minute's look at new approvals. ``again``: the hour until what waits is tried again is skipped."""
+    from cetech_commerce_bridge.woocommerce import auto_send
+
+    if again:
+        frappe.db.set_value(auto_send.RECORD, {"external_instance": STORE, "state": auto_send.WAITS}, "looked_on", "2026-01-01", update_modified=False)
+    counts = auto_send.follow_approvals(STORE)
+    keep()
+    send()
+    return counts
+
+
+def look_at_arrivals():
+    """The look of every five minutes at what the store app has just made at the shop."""
+    from cetech_commerce_bridge.woocommerce import arrivals
+
+    counts = arrivals.look(STORE)
+    keep()
+    send()
+    return counts
+
+
+def what_waits(doctype, product, field):
+    """What the store app wrote down about this product: [(state, words)], the main product first."""
+    rows = frappe.get_all(doctype, filters={"external_instance": STORE, "product_model": product}, fields=["state", field], order_by="creation")
+    return [(row.state, row[field]) for row in rows]
+
+
+@journey
+def an_approved_product_goes_on_sale_by_itself():
+    """Approved in the PIM, sent, and put on sale once it is complete, with nobody pressing anything in between."""
+    if not frappe.get_meta(CONNECTION).has_field("publish_arrivals"):
+        print("  --    skipped: this store app is older than Send Approved Products by Themselves", flush=True)
+        return
+    from cetech_commerce_bridge import delivery_setup
+    from cetech_commerce_bridge.woocommerce.publishing import send_missing_categories
+    from cetech_pim.services import simple
+    from prepare import stocked_item
+
+    approved, arrival = "Bridge Approved Product", "Bridge New Arrival"
+    switch(sending_allowed=1, send_prices=1, send_stock=1, send_approved=1, publish_arrivals=1, new_products_arrive_as="Pending Review")
+    stamp = int(time.time())
+    code, title = f"W-SELF-{stamp}", f"Practice saw {stamp}"
+    stocked_item(stamp, code, 33, 10, 0)
+    name = product_in_the_pim(title, "w_tool", "w_tools", {code: {}}, "A saw nobody sends by hand.")
+    follow_approvals()
+    found = what_waits(approved, name, "why")
+    if found and found[0][0] == "Waits":
+        check("Send missing categories" in found[0][1], "A category the shop lacks is not made by itself: the product waits and says so", found)
+        with as_user("manager"):
+            send_missing_categories(frappe.db.get_value(PROFILE, {"product_model": name}, "name"))
+        keep()
+        send()
+        follow_approvals(again=True)
+    number = number_at_shop("PIM Product Model", name)
+    if not check(number, "The approved product is at the shop: its store plan was made and sent with nobody pressing", what_waits(approved, name, "why")):
+        return
+    made = shop.product(number)
+    marks = {row["key"]: row["value"] for row in made["meta_data"]}
+    check((made["status"], made["catalog_visibility"], marks.get("_cetech_new_arrival")) == ("pending", "visible", "1"), "It arrived as Pending review, marked as new", (made["status"], made["catalog_visibility"]))
+    address = made["permalink"].replace(shop.ADDRESS, "")
+    check("single_add_to_cart_button" not in shop.page(address)[1], "A visitor does not get its page yet", shop.page(address)[0])
+    look_at_arrivals()
+    words = what_waits(arrival, name, "missing")[0]
+    check(words[0] == "Not Complete Yet" and "no price" in words[1] and "no stock figure" in words[1], "Without a price and stock it stays there, and what is missing is written down", words[1])
+    send_prices()
+    receive(code, 5)
+    send_stock()
+    for setup in delivery_setup.counting_setups(STORE):  # an earlier run's
+        frappe.db.set_value(delivery_setup.SETUP, setup, "enabled", 0)
+    keep()
+    look_at_arrivals()
+    words = what_waits(arrival, name, "missing")[0]
+    check(words == ("Not Complete Yet", "This shop has no delivery set-up that a person has checked."), "With a price and stock, only the delivery set-up is missing", words)
+    check(shop.product(number)["status"] == "pending", "And the shop still holds it as Pending review")
+    setup = frappe.db.get_value(delivery_setup.SETUP, {"external_instance": STORE, "country": "Ghana"})
+    if setup:
+        frappe.db.set_value(delivery_setup.SETUP, setup, "enabled", 1)
+    else:
+        choices = [{"title": "Delivery in Ghana", "kind": delivery_setup.DELIVERY}]
+        with as_user("manager"):
+            setup = frappe.get_doc({"doctype": delivery_setup.SETUP, "external_instance": STORE, "country": "Ghana", "choices": choices}).insert()
+            delivery_setup.confirm(setup.name)
+    keep()
+    look_at_arrivals()
+    now = shop.product(number)
+    status, html = shop.page(now["permalink"].replace(shop.ADDRESS, ""))
+    check(now["status"] == "publish" and status == 200 and shop.shown_price(html) == 33 and "single_add_to_cart_button" in html, "Once a person has checked the delivery set-up it goes on sale by itself, and a visitor can buy it", (now["status"], status, shop.shown_price(html)))
+    shop.api("PUT", f"products/{number}", {"status": "draft"})
+    look_at_arrivals()
+    look_at_arrivals()
+    check(shop.product(number)["status"] == "draft", "Shop staff take it off sale again, and the store app leaves it so")
+    shop.api("PUT", f"products/{number}", {"status": "publish"})
+    with as_user("manager"):
+        simple.make_changes(name)
+    with as_user("editor"):
+        simple.save(name, {"text": {"short_description": "Newer words for the saw."}})
+    keep()
+    follow_approvals()
+    check("Newer words" not in shop.product(number)["short_description"], "Words that nobody has approved do not go")
+    through_the_checks(name)
+    follow_approvals()
+    after = shop.product(number)
+    check("Newer words" in after["short_description"] and after["status"] == "publish" and after["stock_quantity"] == 5, "Approved again, the change goes by itself and the product stays on sale with its price and stock", (after["status"], after["stock_quantity"]))
+
+    items = {f"W-SELF-{colour}-{stamp}": {"w_colour": colour} for colour in ("Red", "Blue")}
+    for step, item in enumerate(items, 1):
+        stocked_item(stamp + step, item, 40, 10, 3 if step == 1 else 0)
+    paint = product_in_the_pim(f"Practice stain {stamp}", "w_paint", "w_paints", items, "A stain nobody sends by hand.")
+    follow_approvals()
+    if what_waits(approved, paint, "why")[0][0] == "Waits":
+        with as_user("manager"):
+            send_missing_categories(frappe.db.get_value(PROFILE, {"product_model": paint}, "name"))
+        keep()
+        send()
+        follow_approvals(again=True)
+    main = number_at_shop("PIM Product Model", paint)
+    if check(main, "A product with two colours goes by itself too", what_waits(approved, paint, "why")):
+        send_prices()
+        send_stock()
+        look_at_arrivals()
+        colours = {row["attributes"][0]["option"]: row["status"] for row in shop.variations(main)}
+        check(colours == {"Red": "publish", "Blue": "draft"} and shop.product(main)["status"] == "pending", "The colour that is in stock goes on sale first, the other one waits, and so does the main product", colours)
+        look_at_arrivals()
+        now = shop.product(main)
+        html = shop.page(now["permalink"].replace(shop.ADDRESS, ""))[1]
+        check(now["status"] == "publish" and "variations_form" in html and "Red" in html, "Then the main product, with a colour to choose", what_waits(arrival, paint, "missing"))
+    left = changes(status=("not in", ("Sent", "Replaced")))
+    check(not left, "Nothing is left on the send list", [(row.title, row.status, row.held_for, row.last_error) for row in left])
+    switch(send_approved=0, publish_arrivals=0, new_products_arrive_as="Draft")
+    check(not what_waits(arrival, paint, "missing") or all(state != "Not Complete Yet" for state, _words in what_waits(arrival, paint, "missing")), "Unticked, what had not gone on sale is left to a person", what_waits(arrival, paint, "missing"))
+
+
 @journey
 def a_guest_buys_and_the_order_reaches_erpnext():
     """Tests 7, 8 and 10: basket, checkout with a delivery charge, and a draft Sales Order of the same total."""
