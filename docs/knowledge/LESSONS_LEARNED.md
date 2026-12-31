@@ -347,6 +347,10 @@ The last preparations for selling through WooCommerce, 27 to 28 December, read i
 
 **L-133. When a screen changes on purpose, change its walk in the same piece of work.** Otherwise the next person reads the new button as a fault ([suite 297](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/297)). In the same way a line of a runbook is best written in the hour of the walk ([suite 289](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/289)).
 
+## Added on 31 December 2026
+
+**L-134. Set the speed you want before you build, and measure the steps where people pay.** We measured a shop late, one visitor at a time, while its server was busy, against a limit that only meant "usable". Quick product pages say little: they are stored, and a basket or a checkout can't be. **Do:** take the targets, the way to measure and the questions from [SPEED.md](../quality/SPEED.md). Give every press a sign at once, split the time by part before anybody repairs, and say what else ran.
+
 ## What worked well: keep doing it
 
 - Slices small enough that stopping at any point leaves something usable.
