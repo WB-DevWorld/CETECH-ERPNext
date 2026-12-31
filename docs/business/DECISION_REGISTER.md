@@ -88,6 +88,11 @@ BD-55, BD-56 and the part of BD-60 about the new CETECH web shop we know from wh
 | BD-64 | 23 Dec | The promised day at Matlao: same day when paid before 3 pm (before 1 pm when delivery is free), next day when paid by 5 pm, Monday to Saturday, without closed days | A promise that can be kept | Active for Matlao. Other shops have their own, set by the Delivery Engine | Built, `medusa/promise.py`; BD-36 lets a company or shop differ |
 | BD-65 | 26 Dec | Above the last bulk price a customer may still buy more, at the price of that last step; the shop says that wholesale prices begin there | Nobody pays more for buying more | Active | Built for Medusa and B2BKing (D80), off. ERPNext itself does otherwise until the Pricing Rule is opened upwards |
 | BD-66 | 31 Dec | Company SKUs are to be switched on at the Medusa shops | BD-30 | Active | Staging first, then production. The first step is in Bridge pull request 236; the shops' pages do not show the SKU yet (G-01) |
+| BD-67 | 25 Dec | Only goods that expire or can hurt somebody get a batch and a date. A person ticks it, before the first stock is booked; the PIM warns and lists | Proof when goods are called back, without work for every bolt | Active | Built, D70, off. [What is still open](../plans/BATCHES_AND_EXPIRY.md) stands below |
+| BD-68 | 11 Dec | "Yes to every default" of the 78 set-up questions for CETECH Ghana | The set-up need not wait for each answer | Active. Answers he gave later win | Scripted: [erpnext/pim](../../erpnext/pim/README.md); each step reaches production only on his word |
+| BD-69 | 22 Dec | A new product starts in the PIM, which makes the ERPNext item with its shop | One way in; no item without a shop | Active | Built, two switches; `erpnext/pim/pim_first.py` checks that a site is ready |
+| BD-70 | 24 Dec | A pack costs what the same number of single pieces costs, bulk price included | Nobody pays more for a box | Active | Built for Medusa (`medusa/packs.py`), off until Medusa adds up a pack and its pieces in one basket |
+| BD-71 | 28 Dec | Staff get ready-made Role Profiles and companies, never single roles by hand | Clear who may do what | Active. Who gets which is his to say, person by person | Scripts tried on a practice site: [erpnext/staff](../../erpnext/staff/README.md) |
 
 ## Chosen by us, not by the owner
 
@@ -107,3 +112,9 @@ He may change these with a word. They are easily taken for his decisions, so the
 | In which company's name, and on what paper, a web customer gets a receipt (G-11) | 19 Dec |
 | Whether returns within 7 days at one shop and 14 at another are meant (BD-60) | 28 Dec |
 | Whether Consolidated Businesses still gets a WooCommerce shop of its own (BD-52) | 14 Dec |
+| Batches: the table of groups, how many days before its date goods leave the shop, who may call a batch back; what the law asks (BD-67) | 25 Dec |
+| Which goods cannot be returned, and whether goods with a lowest age or a licence are sold ([product kinds](../contracts/PRODUCT_KINDS.md#still-open)) | 24 Dec |
+| Which goods may go by rider, such as flammable ones or those with a battery | 24 Dec |
+| Whether riders collect cash and up to what amount, and whether a customer is told that the rider is on the way | 27 Dec |
+| Whose the delivery money is when one company delivers another company's goods | 24 Dec |
+| Whether a new shop's own till sales become sales in ERPNext, shop by shop | 26 Dec |
