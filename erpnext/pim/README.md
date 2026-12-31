@@ -10,6 +10,7 @@ Set-up records and settings only. Nothing here makes an Item, a price, a stock e
 | --- | --- |
 | `setup_settings.py` | The settings, as 31 steps in the groups of the question sheet (A tax, B selling, C payments, E stock and buying, F people and access, G books, H technical). Dry run unless `--apply` |
 | `laptop_fixture.py` | Laptop only: makes a fresh site look like production in the parts the steps touch, so a fresh site can stand in for the copy. Refuses a site whose name does not end in `.localhost`, or one that holds an invoice or a ledger entry |
+| `shop_company_skus.py` | Gives every item in a shop the SKU of the company that sells it there, WooCommerce and Medusa alike (the PIM's own codes, for good). Changes no code that is there and sends nothing. Dry run unless `--apply`; `--store` for one shop. Its own section is at the end |
 | `pim_first.py` | Checks that a site is ready for the PIM to make the ERPNext Items, and switches it on with the shop cost centre rule. Dry run unless `--apply`. Its own section is at the end |
 | `launch_products.py` | Loads chosen products from a prepared content file into the PIM, on Items that exist: families, details, categories, text, picture links, one offer of one stock unit and a listing. Drafts only; `--send` puts complete ones up for review. Dry run unless `--apply`. Its own section is at the end |
 | `staging_picture_check.py` | Checks on staging, against the real staging Medusa, that pictures arrive as the PIM says: order, main picture, colours, a shop's own choice, Kept in the Shop, changed back. One practice product of its own (Items PICCHECK-RED and PICCHECK-BLUE), taken off sale at the end. Refuses a store not marked Staging. `--look` only reads; `--run <approver's login>` sends, on Frank's word each time. Passed 20 of 20 on 23 December 2026 |
@@ -215,3 +216,11 @@ Undo, in this order, each only as far as needed:
 2. The shops on Items may stay: they only say which shop earns a sale. A wrong one is corrected with `../companies/item_shops.py` and the `replaces` column. To take them all away, restore the backup, and only before anything else was recorded.
 3. The "Owning business" box: Customize Form, Item, delete the field Owning business. The PIM writes it only where it is there, but `item_shops.py`, `item_owners.py`, the by-business receipt and the supply between companies need it, so take it out only if none of them is used.
 4. The receipt designs: first check that no till (POS Profile, Print Format) names one, then delete or disable the Print Formats "Shop receipt", "Shop receipt, by business" and their "(POS Invoice)" twins.
+
+## A SKU for each company, for the products that are there already
+
+The owner, 31 Dec 2026: the PIM SKU tells apart the same item sold by different companies, on the same or on different storefronts. The PIM gives a company its SKU at the press General details are done, and then only to the owner of the goods. `shop_company_skus.py <site>` fills in the rest: for each shop, each version whose listing is on and was approved once gets the SKU of the company that sells there. Who sells is read from the store connections. A code that a person switched off stays off and is listed.
+
+A code is given for good, so read the dry run first: it names each shop, its company and the numbers. There is no undo, and none is needed, because a code that nobody sends changes nothing. A second run gives 0. Packs get none yet: the PIM has one code for a company and a version, which stands for one piece.
+
+Tried on a throwaway site with PIM 0.44.0 and store app 0.39.0, 31 Dec 2026: two companies on one store, 3 codes given, a second run 0. Tests: `python -m unittest erpnext/pim/test_shop_company_skus.py`.
