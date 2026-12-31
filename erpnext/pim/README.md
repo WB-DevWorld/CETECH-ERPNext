@@ -221,6 +221,6 @@ Undo, in this order, each only as far as needed:
 
 The owner, 31 Dec 2026: the PIM SKU tells apart the same item sold by different companies, on the same or on different storefronts. The PIM gives a company its SKU at the press General details are done, and then only to the owner of the goods. `shop_company_skus.py <site>` fills in the rest: for each shop, each version whose listing is on and was approved once gets the SKU of the company that sells there. Who sells is read from the store connections. A code that a person switched off stays off and is listed.
 
-A code is given for good, so read the dry run first: it names each shop, its company and the numbers. There is no undo, and none is needed, because a code that nobody sends changes nothing. A second run gives 0. Packs get none yet: the PIM has one code for a company and a version, which stands for one piece.
+A code is given for good, so read the dry run first: it names each shop, its company and the numbers. There is no undo, and none is needed, because a code that nobody sends changes nothing. A second run gives 0. With a PIM that keeps a code for each pack too (after 0.44.0) the packs of these versions get theirs in the same run, also where the version had its code already; with 0.44.0 and older only the single piece has one, so run it once more after the upgrade.
 
 Tried on a throwaway site with PIM 0.44.0 and store app 0.39.0, 31 Dec 2026: two companies on one store, 3 codes given, a second run 0. Tests: `python -m unittest erpnext/pim/test_shop_company_skus.py`.
