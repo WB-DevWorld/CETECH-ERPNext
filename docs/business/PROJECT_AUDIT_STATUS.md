@@ -29,7 +29,7 @@ CETECH-ERPNext `1c4f722`, cetech_pim `cd87f9d` (0.44.0), cetech_commerce_bridge 
 
 ## Looked at
 
-- The owner's 449 written messages since 15 December: all short ones in full; the long ones that describe the business in full or in their main part. His two requirement documents in full.
+- The owner's 449 written messages since 15 December: all short ones in full; the long ones that describe the business in full or in their main part. His two requirement documents and the handover paper of 17 December in full.
 - The index, architecture, connections, launch readiness, product cycle, known issues, and the ADRs and D numbers that touch companies, codes, sellers, prices, words and delivery.
 - In the code: how codes, sellers, companies, tax switches and payments work. Not every line.
 - The project's private notes and files, by list; those on companies, shops, staff and releases in full.
@@ -38,7 +38,7 @@ CETECH-ERPNext `1c4f722`, cetech_pim `cd87f9d` (0.44.0), cetech_commerce_bridge 
 
 - **Live systems.** The audit read none. The last full reading of both sites is of 27 December, with older versions.
 - **Other teams' code and shops:** Medusa, Matlao, the new storefront, the Delivery Engine, AccessLobby. Only what they wrote to us.
-- **Conversations before 15 December,** and the founding papers again.
+- **Conversations before 15 December.** Their main decisions are known second-hand, from the handover papers of 17 December (BD-50 to BD-53).
 - Tests were not run for this audit. The figures of the last release stand in its manifest.
 - Reports and books with several companies over a whole month: nobody has done this.
 

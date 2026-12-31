@@ -58,6 +58,17 @@ Never renumber. A decision that changes keeps its row, and its status names the 
 | BD-48 | 31 Dec | One living record of business, technique and decisions; every session reads it first | The project was recovered too often | Active | These pages |
 | BD-49 | 31 Dec | During the audit the planned launch steps and repairs go on, tested on staging. New features wait | Sell first, then widen | Active | In force until the owner lifts it |
 
+### Older decisions, found later
+
+From a handover paper that the owner uploaded on 17 December 2026; the conversations themselves were not read (HISTORICAL).
+
+| No. | Date | Decision | Why | Status | Where it stands |
+|---|---|---|---|---|---|
+| BD-50 | 14 Dec | Medusa carries the online selling of Matlao, and later of other shops. ERPNext and the PIM hold the master data; Medusa is never a second place where products, prices or stock are typed in | All of Medusa's functions, kept up by its own makers | Active. Matlao straight onto ERPNext was turned down the same day | Built; [Architecture](../ARCHITECTURE.md) section 4 |
+| BD-51 | 14 Dec | One Medusa holds the goods of several companies, each with its own stock location; a basket becomes one order for each company | One marketplace | Active; BD-25 adds one payment | Built |
+| BD-52 | 14 Dec | Each company gets a WooCommerce shop of its own | Their goods stay apart | **Open** for Consolidated Businesses: no such shop was named since. The requirements of 19 Dec let any shop sell goods of several companies | CETECH Ghana and FLAIROC have one |
+| BD-53 | 20 Nov | No payment records in ERPNext for web orders | Kept simple | **Replaced** by BD-04 on 17 Dec |  |
+
 ## Chosen by us, not by the owner
 
 He may change these with a word. They are easily taken for his decisions, so they are named: how company SKUs, words for a shop, delivery set-ups, unit pictures and handing over work in detail (D73, D74, D76, D77, D79, D80); the shape of several sellers in Medusa (ADR-0014, points 4 and 5); everything in ADR 0016 to 0044, which are proposals.
@@ -72,3 +83,4 @@ He may change these with a word. They are easily taken for his decisions, so the
 | What label and delivery later groups of products get at the shop | 31 Dec |
 | An AI service with a key and a monthly limit | 24 Dec |
 | A second person who can approve and hold the keys | 23 Dec |
+| Whether Consolidated Businesses still gets a WooCommerce shop of its own (BD-52) | 14 Dec |
