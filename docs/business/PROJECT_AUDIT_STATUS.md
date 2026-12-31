@@ -70,7 +70,11 @@ CETECH-ERPNext `3bed847`, cetech_pim `cd87f9d` (0.44.0), cetech_commerce_bridge 
 
 ## Next
 
+<<<<<<< HEAD
 1. Prove on staging what is built for G-01, G-16 and G-17 (Bridge 236 and 237, PIM 165), before codes on a live shop are replaced and before stock is ever sent to a WooCommerce shop.
+=======
+1. Repair G-01, on staging first; then G-16, G-17 and G-20 before stock or prices are ever sent to a WooCommerce shop.
+>>>>>>> origin/main
 2. Compare with production again after its update of 1 January, and correct the pages.
 3. In the full review every third day: take one item from *Sampled* or *Not read*, read it from top to bottom, and move it up here.
 4. Look at the switches again and give each an owner (G-08).
@@ -84,3 +88,4 @@ CETECH-ERPNext `3bed847`, cetech_pim `cd87f9d` (0.44.0), cetech_commerce_bridge 
 | 31 Dec 2026, second pass | Knowledge base thread | The rest of the above: the PIM's decisions to the end, more of the Bridge, other teams' public code, a reading of staging | *How far seen* for every requirement; G-16 to G-18; BD-54 to BD-66; who sells on the new CETECH shop corrected |
 | 31 Dec 2026, third pass | Knowledge base thread | 22 more pages of the Bridge, 14 of this repository, private working papers, the first reading of production | BD-67 to BD-71, G-19, six more open questions for the owner. No requirement changed its state |
 | 31 Dec 2026, fourth pass (goes on) | Knowledge base thread | The long-term design's 29 records, all runbooks, both long staff guides, the PIM's long manual, working papers, the aims and rules in the old logs, about 100 modules of code in full or in their main part, what about 55 more say of themselves, the shops' go-live papers and the staff's test sheets | No requirement changed. K-40, K-41; G-01 reaches Google's product file too; two more open questions for the owner in the register; outdated lines in ten pages of the three repositories |
+| 31 Dec 2026, evening | Knowledge base thread | The owner's decision on prices, against D71 and the Bridge's code that sends prices, quantity steps and group prices and books an order's charges | BD-72, G-20, two requirements |
