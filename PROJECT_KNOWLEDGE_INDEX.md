@@ -93,6 +93,7 @@ Product decisions (D numbers) are in the PIM's [DECISIONS.md](https://github.com
 | [Recommendations](docs/knowledge/RECOMMENDATIONS.md) | What to do next, in order (R numbers): roadmap and backlog |
 | [Risks](docs/knowledge/RISKS.md) | What could go wrong and what lowers it |
 | [Load test](sites/load_test/README.md) | Twenty staff at once on 10,000 products: how, and the figures |
+| [A test site made ready for staff](sites/staff_test/README.md) | Everything that is built switched on from a private list, after the site was checked for ways out to a real shop, mail or money, with a way back |
 | [Page check](sites/page_check/README.md) | The staff pages in a real browser, on every suite image |
 | [Journeys](sites/journeys/README.md) | Whole orders, a day at the till, buying, one product from a customer's request to the hand-over, an order the customer collects and more, with a real Medusa, into the books |
 | [WooCommerce journeys](sites/woo_journeys/README.md) | A product from the PIM to a real WooCommerce shop, a guest's order back into the books, payment references, cancel, refund, a changed order, the same order twice, a shop that is down |
