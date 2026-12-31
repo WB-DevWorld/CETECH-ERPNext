@@ -5,7 +5,7 @@ what ERPNext knows. -#}
 {%- set plain = namespace(order=None, record={}) -%}
 {%- set sales_orders = doc.get("items") | map(attribute="against_sales_order") | select | unique | list -%}
 {%- if sales_orders and frappe.db.exists("DocType", "Bridge Store Order") -%}
-	{%- set plain.order = frappe.db.get_value("Bridge Store Order", {"sales_order": ["in", sales_orders]}, ["name", "order_number", "customer_name", "customer_phone", "customer_note", "delivery_method", "de_delivery_option", "de_pickup_location", "payment_method", "date_paid", "store_record"], as_dict=True) -%}
+	{%- set plain.order = frappe.db.get_value("Bridge Store Order", {"sales_order": ["in", sales_orders]}, ["name", "order_number", "customer_name", "customer_phone", "customer_note", "delivery_method", "de_fulfilment", "de_delivery_option", "de_pickup_location", "payment_method", "date_paid", "store_record"], as_dict=True) -%}
 {%- endif -%}
 {%- set order = plain.order -%}
 {%- if order and order.store_record -%}{%- set plain.record = json.loads(order.store_record) or {} -%}{%- endif -%}
@@ -21,6 +21,24 @@ what ERPNext knows. -#}
 {%- set own_phone = (goes.get("phone") or "") | string | trim -%}
 {%- set phone = own_phone or (order.customer_phone if order else "") or "" -%}
 {%- set way = (order.de_delivery_option or order.delivery_method if order else "") or "" -%}
+{#- A customer may collect a part of an order and have the rest delivered. The store app then writes on each
+line of the Sales Order which it is, and makes a Delivery Note for each part. ``collected``: these goods are
+handed over at the shop. ``rest``: the other part, which is not in this parcel. A Delivery Note that somebody
+made of both parts, or from a Sales Order without those words, prints everything, as for any other order. -#}
+{%- set place = (order.de_pickup_location if order else "") or "" -%}
+{%- set part = namespace(ways=[]) -%}
+{%- if place and not doc.is_return -%}
+	{%- for item in doc.get("items") if item.so_detail -%}
+		{%- set said = frappe.db.get_value("Sales Order Item", item.so_detail, "additional_notes") or "" -%}
+		{%- set part.ways = part.ways + ["collect" if said.startswith("The customer collects it") else "deliver" if said.startswith("It is delivered to the customer") else ""] -%}
+	{%- endfor -%}
+{%- endif -%}
+{%- set ways = part.ways | unique | list -%}
+{%- set collected = place and (ways == ["collect"] or order.de_fulfilment == "Pickup") and not doc.is_return -%}
+{%- set rest = ways in (["collect"], ["deliver"]) -%}
+{%- if ways == ["deliver"] -%}
+	{%- set way = way | replace("Pickup at " ~ place.split(" (")[0], "") | replace(", , ", ", ") | trim(", ") -%}
+{%- endif -%}
 {#- A WooCommerce shop writes Ghana's regions as codes, which no driver knows. -#}
 {%- set regions = {"AA": "Greater Accra", "AF": "Ahafo", "AH": "Ashanti", "BA": "Brong-Ahafo", "BE": "Bono East", "BO": "Bono", "CP": "Central", "EP": "Eastern", "NE": "North East", "NP": "Northern", "OT": "Oti", "SV": "Savannah", "TV": "Volta", "UE": "Upper East", "UW": "Upper West", "WN": "Western North", "WP": "Western"} -%}
 {%- set in_ghana = (goes.get("country") or goes.get("country_code") or "") | upper == "GH" -%}
@@ -95,30 +113,36 @@ Sales Order, the second before it. -#}
 	</div>
 </div>
 <div class="pp-to">
-	<div class="pp-label">{% if doc.is_return %}{{ _("Goods that came back from") }}{% else %}{{ _("To") }}{% endif %}</div>
+	<div class="pp-label">{% if doc.is_return %}{{ _("Goods that came back from") }}{% elif collected %}{{ _("The customer collects this") }}{% else %}{{ _("To") }}{% endif %}</div>
 	<div class="pp-who">{{ (shown.who or "") | e }}</div>
 	{%- if not order and kept and kept.address_title and kept.address_title | lower != (doc.customer_name or "") | lower %}<div class="pp-place">{{ kept.address_title | e }}</div>{% endif %}
-	<div class="pp-place">{% for line in shown.lines %}{{ line | e }}<br>{% endfor %}</div>
+	<div class="pp-place">{% if collected %}{{ _("At {0}").format(place) | e }}{% else %}{% for line in shown.lines %}{{ line | e }}<br>{% endfor %}{% endif %}</div>
 	{%- if shown.phone %}
 	<div class="pp-phone">{{ _("Phone") }} {{ shown.phone | e }}</div>
 	{%- if shown.whose %}<div>{{ _("This is the number of {0}, who ordered.").format(shown.whose) | e }}</div>{% endif %}
 	{%- else %}<div class="pp-big">{{ _("No phone number: ask a manager.") }}</div>{% endif %}
 </div>
-{%- if changed_here %}
+{%- if rest %}
+<div class="pp-look"><b>{{ _("This is one part of the order.") }}</b> {% if collected %}{{ _("The rest of it is delivered and is not in this parcel.") }}{% else %}{{ _("The customer collects the rest at {0}. It is not in this parcel.").format(place) | e }}{% endif %}</div>
+{%- endif %}
+{%- if collected %}
+{%- elif changed_here %}
 <div class="pp-look"><b>{{ _("Changed after the order.") }}</b> {{ _("The shop's order says:") }} {{ ([who] + theirs.lines + [phone]) | select | join(", ") | e }}</div>
 {%- elif theirs.other %}
 <div class="pp-look"><b>{{ _("Look before it leaves.") }}</b> {{ _("The address above is the one on the shop's order. ERPNext has another one on this Delivery Note:") }} {{ ([kept.address_title if kept else ""] + ours.lines + [ours.phone]) | select | join(", ") | e }}. {{ _("Send it there only if the customer asked for that.") }}</div>
 {%- endif %}
-{%- if order and not doc.is_return and (way or order.customer_note or order.de_pickup_location) %}
+{%- set how = "" if collected else way -%}
+{%- set at = "" if collected or rest else place -%}
+{%- if order and not doc.is_return and (how or order.customer_note or at) %}
 <div class="pp-block">
-	{%- if way %}<div class="pp-label">{{ _("How it goes") }}</div><div class="pp-big">{{ way | e }}</div>{% endif %}
-	{%- if order.de_pickup_location %}<div class="pp-big">{{ order.de_pickup_location | e }}</div>{% endif %}
+	{%- if how %}<div class="pp-label">{{ _("How it goes") }}</div><div class="pp-big">{{ how | e }}</div>{% endif %}
+	{%- if at %}<div class="pp-big">{{ at | e }}</div>{% endif %}
 	{%- if order.customer_note %}<div class="pp-label" style="margin-top: 8px">{{ _("The customer wrote") }}</div><div class="pp-big">{{ order.customer_note | e }}</div>{% endif %}
-	{%- if "station" in way | lower and not order.customer_note and not order.de_pickup_location %}<div class="pp-big">{{ _("No station written: phone the customer before the parcel leaves.") }}</div>{% endif %}
+	{%- if "station" in how | lower and not order.customer_note and not at %}<div class="pp-big">{{ _("No station written: phone the customer before the parcel leaves.") }}</div>{% endif %}
 </div>
 {%- endif %}
 {%- if order and not doc.is_return and order.payment_method == "cod" and not order.date_paid %}
-<div class="pp-look"><b>{{ _("Not paid yet: cash on delivery.") }}</b> {{ _("Ask how much to collect before you leave.") }}</div>
+<div class="pp-look"><b>{{ _("Not paid yet: cash on delivery.") }}</b> {{ _("Ask how much to collect before you hand it over.") if collected else _("Ask how much to collect before you leave.") }}</div>
 {%- endif %}
 <table>
 	<tr><th class="pp-tick"></th><th>{{ _("Quantity") }}</th><th>{{ _("Goods in this parcel") }}</th><th>{{ _("Code") }}</th></tr>
@@ -126,7 +150,7 @@ Sales Order, the second before it. -#}
 	<tr><td class="pp-tick"><span class="pp-box"></span></td><td><b>{{ item.get_formatted("qty") }}</b> {{ _(item.uom) }}</td><td>{{ item.item_name | e }}</td><td>{{ item.item_code | e }}</td></tr>
 	{%- endfor %}
 </table>
-{%- if doc.is_return %}{% elif "bus" in way | lower or "station" in way | lower %}
+{%- if doc.is_return %}{% elif "bus" in how | lower or "station" in how | lower %}
 <div class="pp-label">{{ _("On the bus: phone or message these three to the customer") }}</div>
 <table class="pp-write"><tr>
 	<td>{{ _("Car number") }}<div class="pp-line"></div></td><td>{{ _("Driver's name") }}<div class="pp-line"></div></td><td>{{ _("Driver's phone") }}<div class="pp-line"></div></td>
