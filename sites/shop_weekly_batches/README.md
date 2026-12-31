@@ -2,7 +2,7 @@
 
 A WooCommerce shop starts with a first group of products in stock, and the next group follows every week, until a whole list has been on sale. `weekly_batches.php` does one step at a time, with `batches.php` beside it. It runs on the shop's own server with WordPress's command line tool, by somebody who may do that there. It deletes nothing and changes no name, price, picture, address, category or publishing state.
 
-The **plan** is a private file with one product on a line, `batch,product_id`. It never goes into a repository.
+The **plan** is a private file with one product on a line, `batch,product_id`. It never goes into a repository. A line `0,<number>` names a size, colour or product whose price is not right yet: `open` keeps it closed, and opens it when the line is gone and the batch is said again.
 
 | Word | What it does |
 |---|---|
