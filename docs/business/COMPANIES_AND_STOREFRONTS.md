@@ -6,7 +6,7 @@ Who sells, who supplies, through which shop, and what that means for a product's
 
 | Company | What it is for | Sells to customers | Supplies | State |
 |---|---|---|---|---|
-| **Consolidated Businesses** | The shop company. Sells in its own name at the shared till and online, in cedis. Fulfils and delivers | Yes: shared till, Matlao, the CETECH web shop | | Decided. Two businesses are cost centres of it: Matlao WareHouse Sorter and Waterhouse Company |
+| **Consolidated Businesses** | The shop company. Sells in its own name at the shared till and online, in cedis. Fulfils and delivers | Yes: shared till, Matlao | | Decided. Two businesses are cost centres of it: Matlao WareHouse Sorter and Waterhouse Company |
 | **CETECH Ghana** | Hardware, paint and more, with several shops as cost centres. Owns every item copied from the old production | Yes: its own till, its own WooCommerce shop, the CETECH web shop, and directly on Matlao | Consolidated Businesses, Intl Buyers Company | Decided and in use |
 | **FLAIROC** | A business with books of its own and a web shop of its own | Yes: its own WooCommerce shop | Consolidated Businesses | Decided. Shop being prepared |
 | **KingSales, Matlao Supplier, Majestic Mane, DesignJenius, Fullfix, Cosmic Electronics** | Businesses with books of their own | Not today. Each may get a shop of its own later | Consolidated Businesses, with a right of return | Decided. Their books start on 1 January 2027; see gap G-02 |
@@ -22,12 +22,12 @@ More companies will come. Nothing may be built for a fixed list.
 | Shared till in the shop | ERPNext's own till | Consolidated Businesses | Cedis | Us |
 | CETECH Ghana's till | ERPNext's own till | CETECH Ghana | Cedis | Us |
 | CETECH Ghana's web shop | WooCommerce | CETECH Ghana | Cedis | The shop's team; our Bridge connects it |
-| FLAIROC's web shop | WooCommerce | FLAIROC | Dollars | As above | |
+| FLAIROC's web shop | WooCommerce | FLAIROC | Dollars | As above |
 | Matlao | Medusa | Several companies in one basket with one payment | Cedis; dollars later | The Matlao and Medusa teams |
-| CETECH web shop (new) | Medusa | CETECH Ghana and Consolidated Businesses | Cedis | The storefront team and the Medusa team |
+| CETECH web shop (new), to open in January 2028 (BD-56) | Medusa | CETECH Ghana to customers in Ghana; Intl Buyers Company to the others (BD-54) | Cedis; US dollars | The storefront team and the Medusa team |
 | More WooCommerce and Medusa shops | Both | Any company | Any | Wanted. Shopify and Adobe Commerce are named as later kinds of shop; nothing is built for them |
 
-**A shop does not belong to one company's goods.** The owner's requirement of 19 December 2026: any storefront may sell goods of several connected companies or cost centres, and each product keeps the company it belongs to. Medusa can do this in our code, behind a switch that is off. A WooCommerce connection knows one company only (gap G-03).
+**A shop does not belong to one company's goods.** The owner's requirement of 19 December 2026: any storefront may sell goods of several connected companies or cost centres, and each product keeps the company it belongs to. Medusa can do this in our code, behind a switch that is off, and its own half has been in place since 28 December. A WooCommerce connection knows one company only (gap G-03).
 
 ## How they belong together
 
@@ -41,15 +41,15 @@ flowchart LR
   CB --> MAT["Matlao (Medusa)"]
   IB --> MAT
   CG --> MAT
-  CB --> NEXT["CETECH web shop (Medusa)"]
-  CG --> NEXT
+  CG --> NEXT["New CETECH web shop (Medusa)"]
+  IB --> NEXT
   CG --> OWNT["Its own till"]
   CG --> WOO1["CETECH Ghana's shop (WooCommerce)"]
   FL --> WOO2["FLAIROC's shop (WooCommerce)"]
 ```
 
 - **Owner and seller are two facts.** Each item has one owner (D31). Several companies may sell it (ADR-0014).
-- **The currency decides the seller** between Consolidated Businesses and Intl Buyers Company, never the customer's country.
+- **The currency decides the seller** between a company that sells in cedis and Intl Buyers Company. Our systems never look at the customer's country. Which currency a customer is shown is the shop's matter: Matlao and the new CETECH shop go by the customer's country (BD-55).
 - **Goods that pass between companies** pass through ERPNext's own inter-company documents, exact to the smallest coin.
 - **A basket with goods of two companies** is paid once. It becomes one order for each company, and the company that was paid owes the other its part.
 
