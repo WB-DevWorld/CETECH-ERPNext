@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 1 Jan 2027, 11:30 Ghana time (UTC).** Other teams' repositories last read: 1 Jan, 11:23.
+**Last update: 1 Jan 2027, 13:23 Ghana time (UTC).** Other teams' repositories last read: 1 Jan, 13:23.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed. Until the launch is over, the [launch status](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md) is renewed every 15 minutes and says more about the launch.
 
@@ -15,7 +15,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 The version for the next production update is released and stands on staging. Until the opening of the shops our main branches take only repairs of faults for it.
 
-| Work | State, 1 Jan, 11:30 |
+| Work | State, 1 Jan, 13:23 |
 |---|---|
 | Opening of the shops | **The hours of 28 December are void; neither WooCommerce shop is open for orders.** **The owner's aim for the CETECH shop, confirmed to us on 30 Dec, 22:31: Thursday 31 December, 15:00 UTC.** **Changed by the owner on 31 Dec, 12:44: customers can pay from Tuesday, 5 January 2027.** **CETECH Ghana: not ready yet,** the delivery choices and charges are on the live shop since 30 Dec; still to come: our first products, the two ways of delivery per product, payments, a trial order and the card check. **FLAIROC: not ready,** closed to customers. Turns are on [AccessLobby issue 413](https://github.com/WB-DevWorld/AccessLobby/issues/413). Matlao and the new CETECH shop are not part of it |
 | The version for production: PIM 0.43.0, Bridge 0.37.3 | Released; the image's full run on 27 Dec was green. It is 0.37.0 with the repairs a first sale needs, and stands on staging since 27 Dec, 21:20. **On our live system since 30 Dec, 22:54,** with the owner's yes. The update with this version was rehearsed on a copy of production; the till's own screen is still to be tried |
@@ -103,6 +103,7 @@ The version for the next production update is released and stands on staging. Un
 
 ## Updates
 
+- **1 Jan, 13:23.** AccessLobby and the Delivery Engine team both agree to keep the live CETECH shop on Monday 4 January, 09:30 to 14:00 UTC, for the last payment tests (AccessLobby issue 413); the owner's yes to the hours is still to come. Saturday from 11:15 UTC belongs to our price corrections on the live shop, one product first, and the stored pages of the changed products are refreshed afterwards.
 - **1 Jan, 11:30.** The live ERPNext stays on PIM 0.44.0 and store app 0.39.0 today. The next version (PIM 0.45.0, store app 0.40.0) goes live on Saturday 2 January, 10:00 UTC at the earliest, because it isn't on staging yet and must pass there first. We have asked to keep the live CETECH shop for the last payment tests on Monday 4 January, after the Delivery Engine's update; AccessLobby agrees (its issue 413). Payments for customers stay off until Tuesday 5 January.
 - **1 Jan, 01:24.** The opening stock is booked in the live ERPNext, dated 1 January, and read back right; the staff's corrected products are booked too. The rehearsal of Friday's version (PIM 0.45.0, store app 0.40.0) on a private copy was clean. On the shared staging server this version is not installed yet: our update there didn't start tonight, and the next place is Friday 11:00 UTC at the latest. The live update on Friday 16:00 UTC waits for staging's verdict; its reserve is Saturday 10:00. The Delivery Engine's next version comes to the live shop on Monday 4 January, 08:00 to about 09:30 UTC.
 - **31 Dec, 22:24.** The owner said yes to one shared place ID on orders and addresses, as three teams report. Work starts after the opening ([ADR-0045](../adr/0045-places-words-first-and-one-optional-id.md), BD-73). Our staging ERPNext read the three test orders of the Delivery Engine's next version without a fault: area, promised day and one delivery charge arrive. The image with PIM 0.45.0 and store app 0.40.0 is built and its tests passed at 22:09 UTC. It goes onto staging after midnight, once enough space is free.
