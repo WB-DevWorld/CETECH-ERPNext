@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **1 Jan, 01:02.** 01:02 UTC: The opening stock is booked in the live ERPNext, dated 1 January, and read back right. The staff's corrected products follow.
 - **1 Jan, 01:02.** 01:02 UTC: No change since the last entry.
 - **1 Jan, 00:49.** 00:49 UTC: No change since the last entry.
 - **1 Jan, 00:32.** 00:32 UTC: The computer is back; the opening stock booking has the word to start.
