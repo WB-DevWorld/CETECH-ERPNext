@@ -391,6 +391,48 @@ The last preparations for selling through WooCommerce, 27 to 28 December, read i
 
 **L-150. "Waits for another team" goes out of date by itself.** The other team had finished, and our page still waited ([suite 306](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/306)). **Do:** beside each such line write the day it was last asked, and look in their repository before you repeat it.
 
+## Added on 1 January 2027
+
+Numbers, prices and stock:
+
+**L-151. A code that two systems share names the product, not the amount.** A shop sold a box of 400 nails, ERPNext counted nails, and an order took one nail for a whole box ([Bridge 241](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/241), G-21). Both sides had the right code. **Do:** for each code that joins two systems, ask "one of what?", for the order, the stock and the price.
+
+**L-152. Before you switch something on, count how many of that shop's products it reaches.** The sending of prices was finished and tested, and reached only products that the PIM already knew. At a shop that sold before it was connected, the rest would have stayed as they were ([Bridge 237](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/237)). **Do:** put the switch on in a dry run, and write "reaches n of m" beside it.
+
+**L-153. Play a way back to its end, and then forward once more.** The first evening of prices and its way back were right. Going forward a second time, prices that nobody had looked at went by themselves, because "a price was sent before" did not ask from which list ([Bridge 243](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/243)). **Do:** a rehearsal has three parts: there, back, and there again.
+
+Two systems, one meaning:
+
+**L-154. Before two systems share a key, look at how it is made.** One shop made its key for a place at random, so the same town would have had another key in every shop ([suite 340](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/340)). **Do:** ask for the line of code that makes the key before you plan to store it.
+
+**L-155. A rule that holds for all systems is not finished until the odd one out has read it.** "The ID never joins two addresses" was agreed by every team. ERPNext uses one Address for several orders, and there the rule still left a case open ([suite 341](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/341)). **Do:** ask who built the part that does it differently, before a text is called final.
+
+**L-156. When another system ends something after a time, try being only late.** A shop cancels an order whose money does not come in time. The customer may have paid it a few minutes later. Our code took such an order up again, but nobody had tried it or written it down ([Bridge 244](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/244)). **Do:** for every time limit, test one second too late, with the money there.
+
+**L-157. What tells two records apart belongs in one place.** Two functions compared the same address, one with the region and one without it, and each looked right by itself. A wrong region came back on the next order ([Bridge 242](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/242), K-42). **Do:** write one function that says "these two are the same", and when a field is added to the record, decide there whether it counts.
+
+Repairs and releases:
+
+**L-158. A rule reaches everybody who holds the role, at once.** A repair meant for future staff profiles would also have widened what today's people may do ([suite 336](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/336)). **Do:** before you add a permission rule, print how many logins hold that role and how many get something new.
+
+**L-159. After a clash in the database there is nothing left to go back to.** Two people saved one record at the same moment. The database threw the second one's whole work away, its savepoints too; our code then went back to a savepoint that was gone, and that second error hid the first ([PIM 169](https://github.com/WB-DevWorld/cetech_pim/pull/169), K-43). **Do:** start the press again from its beginning, and keep the first error.
+
+**L-160. A gap is closed on staging, not at the merge.** Five gaps were built on one day. The record says "built, open until proven on staging" for each, and names what a person still has to do for each shop ([suite 337](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/337), [suite 338](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/338)). **Do:** let the one who proves it close the line, not the one who wrote the code.
+
+**L-161. A practice site made afresh never shows what an old site kept.** Staging held a detail as plain text from before it had a list, and customers read "6_months" ([Bridge 238](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/238)). **Do:** try a change of a list on a copy that is older than the list.
+
+**L-162. Cut the release on the last open pull request.** Its long tests then run once for the change and the release together, and not twice ([Bridge 240](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/240), [suite 339](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/339)). **Do:** name in the release which pull requests it stands on.
+
+**L-165. Try the row, not the address.** A product's page opened at the right step once its goods had come, while the list that leads to it still named another, so nobody was told ([PIM 168](https://github.com/WB-DevWorld/cetech_pim/pull/168)). **Do:** test a page by pressing what a person presses to get there.
+
+**L-166. Before you build what another team's note asks for, look at the open pull requests.** Two threads built the same promised day on one evening ([Bridge 239](https://github.com/WB-DevWorld/cetech_commerce_bridge/pull/239)). In the same place: a test with a fixed date needs whatever ERPNext asks for that date, a Fiscal Year above all. **Do:** search the open pull requests for the feature's name first, and say on the note who takes it.
+
+Tax and accounts:
+
+**L-163. An accounting setting is not ready until real documents went through it.** Our prepared withholding categories looked right and took tax from the first bill, far below their limit; the same category on a customer would have added tax ([suite 342](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/342), G-22). **Do:** on a throwaway ERPNext book a bill below the limit, one that passes it, and one in the next year, before anybody gets the category.
+
+**L-164. "No tax abroad" is two cases.** Goods that left the country are an export, with papers to prove it. Goods sent straight from a supplier abroad never were in the country, so they are no export ([suite 343](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/343), [ADR-0046](../adr/0046-the-tax-decision-of-a-sale.md), a proposal). And a tax category set by a program does not bring its tax template. **Do:** decide by who sells, where the goods start, where they end and who imports them, never by the currency.
+
 ## What worked well: keep doing it
 
 - Slices small enough that stopping at any point leaves something usable.
