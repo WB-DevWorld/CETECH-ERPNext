@@ -59,7 +59,7 @@ CETECH-ERPNext `3bed847`, cetech_pim `cd87f9d` (0.44.0), cetech_commerce_bridge 
 
 ## Not read
 
-- **Production after its update of 1 January.** It is to be read again then.
+- **Production after its updates around the turn of the year.** It is to be read again then.
 - **Most code, line by line**, in all three repositories, and the tests; what was read is named above. No test was run for this audit; the figures of the last release stand in its manifest.
 - CETECH-ERPNext: most README pages under `sites/`, `deploy/`, `scripts/`, `storage/`.
 - cetech_pim: the change log, most of `docs/history/`, `docs/WORDING.md`, `dev/`.
@@ -71,7 +71,7 @@ CETECH-ERPNext `3bed847`, cetech_pim `cd87f9d` (0.44.0), cetech_commerce_bridge 
 ## Next
 
 1. Prove on staging what is built for G-01, G-16, G-17, G-20 and G-21 (Bridge 237 and 241, PIM 165), before codes on a live shop are replaced and before stock or prices are ever sent to a WooCommerce shop.
-2. Compare with production again after its update of 1 January, and correct the pages.
+2. Compare with production again after its next update, and correct the pages.
 3. In the full review every third day: take one item from *Sampled* or *Not read*, read it from top to bottom, and move it up here.
 4. Look at the switches again and give each an owner (G-08).
 5. Ask the shops' teams about receipts (G-11) and to show the seller's SKU.
@@ -85,3 +85,4 @@ CETECH-ERPNext `3bed847`, cetech_pim `cd87f9d` (0.44.0), cetech_commerce_bridge 
 | 31 Dec 2026, third pass | Knowledge base thread | 22 more pages of the Bridge, 14 of this repository, private working papers, the first reading of production | BD-67 to BD-71, G-19, six more open questions for the owner. No requirement changed its state |
 | 31 Dec 2026, fourth pass (goes on) | Knowledge base thread | The long-term design's 29 records, all runbooks, both long staff guides, the PIM's long manual, working papers, the aims and rules in the old logs, about 100 modules of code in full or in their main part, what about 55 more say of themselves, the shops' go-live papers and the staff's test sheets | No requirement changed. K-40, K-41; G-01 reaches Google's product file too; two more open questions for the owner in the register; outdated lines in ten pages of the three repositories |
 | 31 Dec 2026, evening | Knowledge base thread | The owner's decision on prices, against D71 and the Bridge's code that sends prices, quantity steps and group prices and books an order's charges | BD-72, G-20, two requirements |
+| 1 Jan 2027, evening | Knowledge base thread | The owner's words and answers since the last row, and every pull request's text | BD-74; the versions that hold the repairs (PIM 0.45.0, Bridge 0.40.0). No gap closed: staging has not had them yet |
