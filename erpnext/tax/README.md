@@ -3,6 +3,8 @@
 Frank, 18 Dec 2026: every company charges VAT 15%, NHIL 2.5% and GETFund 2.5% (each on the net amount,
 the rule from 1 Jan 2026), and any company can switch its VAT off and on again.
 
+The law behind it, withholding, and what waits for the accountant: [Tax](../../docs/business/TAX.md).
+
 `company_tax.py <site> --company "<name>"` gives a company the right set-up. Dry run unless `--apply`; a
 second run changes nothing. Use it for CETECH Ghana, Consolidated Businesses and every company staff add
 later, because ERPNext's own "Ghana Tax" templates for a new company carry VAT only.

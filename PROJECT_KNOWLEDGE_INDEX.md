@@ -35,6 +35,7 @@ The way in to everything this project knows. Every decision, discovery, procedur
 | [Decision register](docs/business/DECISION_REGISTER.md) | Every decision of the owner, with reason and state (BD numbers); what is open |
 | [The nine workflows](docs/business/WORKFLOWS.md) | From a request to after the sale: who, for which company, by what rule, who is next |
 | [Wanted and real](docs/business/WANTED_AND_REAL.md) | What was asked for beside what exists; the gaps by urgency (G numbers) |
+| [Tax](docs/business/TAX.md) | Ghana's tax rules that touch these systems, and how ERPNext handles each; what waits for the accountant |
 | [Audit status](docs/business/PROJECT_AUDIT_STATUS.md) | What was looked at, against which version, and what was not |
 
 ## Architecture and design
