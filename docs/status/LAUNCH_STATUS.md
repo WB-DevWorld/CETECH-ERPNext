@@ -105,6 +105,7 @@ The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one u
 
 ## Updates
 
+- **1 Jan, 06:32.** 06:32 UTC: Staging's update waits for one access entry that the owner has been asked for; the 16:00 update depends on it.
 - **1 Jan, 06:32.** 06:32 UTC: No change since the last entry.
 - **1 Jan, 06:19.** 06:19 UTC: No change since the last entry.
 - **1 Jan, 06:02.** 06:02 UTC: No change since the last entry.
