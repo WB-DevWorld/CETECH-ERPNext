@@ -1,6 +1,6 @@
 # Architecture decision records
 
-One record for each decision that is dear to change. 0001 to 0015 are decided and in force. **0016 to 0044 came out of one debate between all teams on 24 December 2026** ([Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141)). They are *proposed*: the owner has not approved them, and nothing is built because of a record alone. **0045** came a week later and is accepted.
+One record for each decision that is dear to change. 0001 to 0015 are decided and in force. **0016 to 0044 came out of one debate between all teams on 24 December 2026** ([Complicated-Storefront issue 141](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141)). They are *proposed*: the owner has not approved them, and nothing is built because of a record alone. **0045** came a week later and is accepted. **0046** is proposed.
 
 The whole they describe, what our systems have of it today, and the way there: [Target architecture](../plans/TARGET_ARCHITECTURE.md).
 
@@ -49,6 +49,7 @@ The whole they describe, what our systems have of it today, and the way there: [
 | [0043 A product shown in a post, a video or a live sale](0043-a-product-shown-in-a-post.md) | Matlao | AGREED on points 1, 2, 7 and 8 by the teams that build it. NEEDS VALIDATION: points 3 and 4, in one real live sale. UNRESOLVED, for the owner: whether people who tag are paid, and the rules on it |
 | [0044 A batch can be stopped, followed and called back](0044-a-batch-can-be-called-back.md) | Tool Tracker | AGREED on the principle and on "batch not known" by the teams that build it. NEEDS VALIDATION: which kinds, one mock recall with a clock and with one parcel on the road, and how fast a cashier is with it. UNRESOLVED, for the owner: who starts a recall |
 | [0045 Places: the customer's words first, one optional ID](0045-places-words-first-and-one-optional-id.md) | ERPNext, PIM and Bridge | ACCEPTED, the owner's yes of 31 Dec 2026. Work starts after the opening; not built here yet |
+| [0046 Which tax a sale gets is decided by its route](0046-the-tax-decision-of-a-sale.md) | ERPNext, PIM and Bridge | PROPOSED, 1 Jan 2027. Waits for the owner and the accountant; not built |
 
 **Not yet records.** Two drafts of the shops' strategy thread are marked NEEDS VALIDATION. Neither gets a record before its trial ([its last text](https://github.com/WB-DevWorld/Complicated-Storefront/issues/141#issuecomment-8065454634), 25 December).
 
