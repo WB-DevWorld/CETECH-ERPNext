@@ -111,6 +111,7 @@ He may change these with a word. They are easily taken for his decisions, so the
 | An AI service with a key and a monthly limit | 24 Dec |
 | A second person who can approve and hold the keys | 23 Dec |
 | How two companies may ask different prices for one product in one shop (G-03) | 24 Dec |
+| How a sale to another country is taxed and booked ([ADR-0046](../adr/0046-the-tax-decision-of-a-sale.md)), and which countries open first | 1 Jan |
 | In which company's name, and on what paper, a web customer gets a receipt (G-11) | 19 Dec |
 | Whether returns within 7 days at one shop and 14 at another are meant (BD-60) | 28 Dec |
 | Whether Consolidated Businesses still gets a WooCommerce shop of its own (BD-52) | 14 Dec |
