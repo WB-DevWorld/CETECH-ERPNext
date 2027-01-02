@@ -4,14 +4,14 @@
   "base": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:043b0e7bc7356aadbf004a3808e7e4a231055c8289dce770ca57b435042ff751",
   "base_note": "full-base-frappe-16.60.2-0dc6c5ba, built 19 Nov 2026 from base/full/APPS",
   "apps": {
-    "cetech_pim": "v0.44.0",
-    "cetech_commerce_bridge": "v0.39.0"
+    "cetech_pim": "v0.45.0",
+    "cetech_commerce_bridge": "v0.40.0"
   },
-  "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:3773d19371d389b5deb61915447a7be37b4f126a03b3aec88421c52f58fd1207",
-  "image_note": "Built 31 Dec 2026 by Suite image run 52981210387 (tag suite-pim-0.44.0-bridge-0.39.0-on-043b0e7b-r8d7a42de); ran on staging first, then rehearsed on a copy of production. On production since 31 Dec 2026, 20:01 UTC, under the local tag launch-3773d193 (setting FRAPPE_SUITE_IMAGE).",
+  "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:1eb521fb833811a065369748f76ff39d9f3177e47197209cf6ea39fa892a61eb",
+  "image_note": "On staging since 2 Jan 2027, 11:10 UTC (passed 12:52); on production since 2 Jan 2027, 14:15 UTC, under the local tag launch-1eb521fb (setting FRAPPE_SUITE_IMAGE).",
   "rollback": {
-    "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:67f3b39eff68184b6dc7f782ad2ef88c1fa2d5d8509012e06fb4e0dd57b027eb",
-    "note": "Production's image before 31 Dec 2026 (cetech_pim v0.43.0, cetech_commerce_bridge v0.37.3; local tag launch-67f3b39e). An older image does not undo a migrated database: going back means this image together with the backup taken just before the deploy, and loses what was entered since."
+    "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:3773d19371d389b5deb61915447a7be37b4f126a03b3aec88421c52f58fd1207",
+    "note": "Production's image before 2 Jan 2027 (cetech_pim v0.44.0, cetech_commerce_bridge v0.39.0; local tag launch-3773d193). An older image does not undo a migrated database: going back means this image together with the backup taken just before the deploy, and loses what was entered since."
   },
   "frappe_apps": {
     "offsite_backups": {
