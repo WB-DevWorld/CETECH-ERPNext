@@ -17,7 +17,9 @@ added to both.
 
 `receipt_templates.py` installs them (dry run unless `--apply`; the docstring has the commands). It reads `shop_receipt.html` and `shop_receipt_by_business.html` from its own folder, so on a server copy all three files into the container together.
 
-1. the field **Owning business** on Item (the supplying company; the PIM is to fill it). Lines of an
+1. the field **Owning business** on Item (the supplying company; the PIM is to fill it). It limits nobody: a
+   login kept to one company still finds and sells the item, whoever owns it. A field made before 2 Jan 2027
+   hid such items; running the script with `--apply` puts it right, and a second run changes nothing. Lines of an
    item with none are grouped by their business cost centre (Matlao WareHouse Sorter, Waterhouse
    Company), else under the shop;
 2. the Print Formats "Shop receipt" and "Shop receipt, by business" for Sales Invoice (what the v16
