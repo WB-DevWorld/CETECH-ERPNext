@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from load_samples import chosen, in_words, parse, problems_of  # noqa: E402
+from load_samples import chosen, cost_of, in_words, parse, problems_of  # noqa: E402
 
 GOOD = {
 	"products": [
@@ -82,6 +82,9 @@ class CommandLine(unittest.TestCase):
 		for word in ("load", "send", "go"):
 			with self.subTest(word), self.assertRaises(SystemExit):
 				parse([word, "a.site", "--content", "x.json"])
+
+	def test_a_sample_may_say_its_own_cost(self):
+		self.assertEqual([cost_of({"price": 100}), cost_of({"price": 100, "cost": 54}), cost_of({})], [64, 54, 12.8])
 
 
 if __name__ == "__main__":
