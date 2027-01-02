@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 2 Jan 2027, 11:12 Ghana time (UTC).** Other teams' repositories last read: 2 Jan, 10:53.
+**Last update: 2 Jan 2027, 11:55 Ghana time (UTC).** Other teams' repositories last read: 2 Jan, 11:54.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed.
 
@@ -14,7 +14,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## The shops
 
-| Shop | State, 2 Jan, 11:12 |
+| Shop | State, 2 Jan, 11:55 |
 |---|---|
 | CETECH Ghana (WooCommerce) | First products on sale since 31 Dec. **Nobody can pay yet: the owner switches payments on for customers on Tuesday, 5 January, if cards work too.** Four sizes show sold out since 2 Jan, 01:57 |
 | FLAIROC (WooCommerce) | **Not ready,** closed to customers. Its prices and currencies are being tried on its staging copy |
@@ -27,7 +27,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | When (UTC) | What | Where it is agreed |
 |---|---|---|
 | 2 Jan in the afternoon or 3 Jan from 10:00, once staging has passed | Production update, then our prices on the live CETECH shop | [413](https://github.com/WB-DevWorld/AccessLobby/issues/413), [Medusa 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95) |
-| 4 Jan, 08:00 to about 09:30 | The Delivery Engine's update on the live CETECH shop, then the last payment tests until 14:00 if the owner agrees to the hours | [413](https://github.com/WB-DevWorld/AccessLobby/issues/413) |
+| 4 Jan, 08:00 to about 09:30 | The Delivery Engine's update on the live CETECH shop, then the last payment tests until 14:00 (hours confirmed by the owner). A first try on Sunday 3 January, 14:30 to 17:00, only if our update and prices are finished today | [413](https://github.com/WB-DevWorld/AccessLobby/issues/413) |
 | 5 Jan, from 05:00 | AccessLobby refills the stored pages; then the owner switches payments on | [413](https://github.com/WB-DevWorld/AccessLobby/issues/413) |
 | 7 Jan, 10:00 | Practice order with the storefront on staging | [206](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/206) |
 
@@ -65,6 +65,7 @@ Turns on the shared staging server: [AccessLobby 367](https://github.com/WB-DevW
 
 ## Updates
 
+- **2 Jan, 11:55.** The card test on the CETECH staging shop has passed: both test orders were paid, one of them with the browser closed, and our staging ERPNext read both right. Monday's hours for the last payment tests on the live shop are confirmed by the owner (4 January, 09:30 to 14:00); a first try on Sunday afternoon is possible if our update and prices are finished today. Our proof of the new version on staging is running; the word on today's production update comes by 15:00.
 - **2 Jan, 11:12.** Our staging ERPNext runs PIM 0.45.0 and store app 0.40.0 since 11:10. If its test passes by about 15:00, production follows today at 15:30 and the prices on the live CETECH shop from 17:00; otherwise Sunday 3 January from 10:00. The owner has decided that the CETECH shop opens only with working cards; the card test on the staging shop is being prepared now.
 - **2 Jan, 09:54.** The Delivery Engine's small plugin for unused accounts is on the live CETECH shop since 09:48; our products there can still be bought (looked at from outside). FLAIROC's second shop: the storefront team and Matlao have answered on issue 352; the storefront and Medusa wait for the owner's word in their own projects.
 - **2 Jan, 05:00.** Our update of production and the price step on the live CETECH shop do not run this morning: the new version hasn't been tested on staging yet. New hour: this afternoon at the earliest, otherwise Sunday 3 January from 10:00 UTC.
