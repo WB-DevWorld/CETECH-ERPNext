@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 2 Jan 2027, 13:05 Ghana time (UTC).** Other teams' repositories last read: 2 Jan, 12:53.
+**Last update: 2 Jan 2027, 14:15 Ghana time (UTC).** Other teams' repositories last read: 2 Jan, 13:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed.
 
@@ -8,13 +8,13 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 | Place | PIM | Bridge (store app) | State |
 |---|---|---|---|
-| Production | 0.44.0 | 0.39.0 | Since 31 Dec, 20:01; checks passed. It reads the CETECH shop's orders and sends nothing to that shop |
+| Production | 0.45.0 | 0.40.0 | Since 2 Jan, 14:15; checks passed. It reads the CETECH shop's orders and sends nothing to that shop |
 | Staging | 0.45.0 | 0.40.0 | Since 2 Jan, 11:10; **passed** at 12:52 |
-| Next version | 0.45.0 | 0.40.0 | Released, passed on staging. **Confirmed for 2 January, 14:00.** "Started" and "finished" on [AccessLobby 413](https://github.com/WB-DevWorld/AccessLobby/issues/413) |
+| Next version | not cut yet | not cut yet | After the opening |
 
 ## The shops
 
-| Shop | State, 2 Jan, 13:05 |
+| Shop | State, 2 Jan, 14:15 |
 |---|---|
 | CETECH Ghana (WooCommerce) | First products on sale since 31 Dec. **Nobody can pay yet: the owner switches payments on for customers on Tuesday, 5 January, if cards work too.** Four sizes show sold out since 2 Jan, 01:57 |
 | FLAIROC (WooCommerce) | **Not ready,** closed to customers. Its prices and currencies are being tried on its staging copy |
@@ -26,7 +26,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 | When (UTC) | What | Where it is agreed |
 |---|---|---|
-| 2 Jan, 14:00; prices from about 16:30 | Production update, then our prices on the live CETECH shop | [413](https://github.com/WB-DevWorld/AccessLobby/issues/413), [Medusa 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95) |
+| 2 Jan, from about 16:30 | Our prices on the live CETECH shop; the word on it follows at 15:30 | [413](https://github.com/WB-DevWorld/AccessLobby/issues/413), [Medusa 95](https://github.com/WB-DevWorld/CETECH_Medusa/issues/95) |
 | 4 Jan, 08:00 to about 09:30 | The Delivery Engine's update on the live CETECH shop, then the last payment tests until 14:00 (hours confirmed by the owner). A first try on Sunday 3 January, 14:30 to 17:00, only if our update and prices are finished today | [413](https://github.com/WB-DevWorld/AccessLobby/issues/413) |
 | 5 Jan, from 05:00 | AccessLobby refills the stored pages; then the owner switches payments on | [413](https://github.com/WB-DevWorld/AccessLobby/issues/413) |
 | 7 Jan, 10:00 | Practice order with the storefront on staging | [206](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/206) |
@@ -65,6 +65,7 @@ Turns on the shared staging server: [AccessLobby 367](https://github.com/WB-DevW
 
 ## Updates
 
+- **2 Jan, 14:15.** Our production ERPNext runs PIM 0.45.0 and store app 0.40.0 since 14:15; the checks passed and nothing was sent to a shop. The live CETECH shop is being read, and the word on the prices follows at about 15:30.
 - **2 Jan, 13:05.** All names for FLAIROC's shop on the shared Medusa are confirmed in our staging ERPNext; Medusa's three steps no longer wait for us (issue 352).
 - **2 Jan, 12:53.** Our new version (PIM 0.45.0, store app 0.40.0) passed on staging at 12:52. Production is updated today at 14:00; the prices on the live CETECH shop follow from about 16:30, one product first. The CETECH staging shop is with the Delivery Engine for its Mobile Money version.
 - **2 Jan, 11:55.** The card test on the CETECH staging shop has passed: both test orders were paid, one of them with the browser closed, and our staging ERPNext read both right. Monday's hours for the last payment tests on the live shop are confirmed by the owner (4 January, 09:30 to 14:00); a first try on Sunday afternoon is possible if our update and prices are finished today. Our proof of the new version on staging is running; the word on today's production update comes by 15:00.
