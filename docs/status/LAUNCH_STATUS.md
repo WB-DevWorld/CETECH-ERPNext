@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 2 Jan 2027, 14:15 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
+**Last update: 2 Jan 2027, 14:18 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
 
 ## Now
 
@@ -24,6 +24,7 @@ The new hour is said at least an hour before.
 
 ## Updates
 
+- **2 Jan, 14:18.** Production: after the update, suppliers' bills and the box or roll units are in; ERPNext has been reading the live shop since 14:16 (reading only).
 - **2 Jan, 14:15.** Production runs PIM 0.45.0 with Bridge 0.40.0 since 14:15; migration without an error, checks passed, nothing sent to a shop.
 - **2 Jan, 14:02.** Production update to PIM 0.45.0 with Bridge 0.40.0 started at 14:00; ERPNext is closed for about 20 minutes.
 - **2 Jan, 13:49.** Production update starts in about ten minutes; nobody should work in ERPNext until it is open again.
