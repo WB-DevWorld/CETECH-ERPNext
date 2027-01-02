@@ -129,7 +129,7 @@ What was found on a practice site (Frappe 16.60.2, ERPNext and Frappe HR 16.60.0
 For finding 15. It gives a standard role the rule that ERPNext delivers, without Export and Import, where the site's own rules do not name that role at all; what a person narrowed is listed and left. The dry run says for each rule how many logins hold the role today and how many of them could not do this before, because a rule reaches every holder at once. The way back is a file.
 
 - `--part bills`: only what whoever books suppliers' bills needs (Accounts User, Accounts Manager).
-- `--part profiles`: every role of the library. Before the first person is given a profile, not earlier: it widens what today's holders may do.
+- `--part profiles`: every role of the library, before the first person is given a profile. A rule that would let somebody who holds the role today change, book or delete more than before is listed and waits: `--agreed "Record:Role"` names the ones a person wants.
 
 Tried on a practice site whose own rules left the accounts roles out: a login with only Accounts User was refused, then booked and cancelled a bill, and was refused again after `--undo`. Undo the last run first; the other order is refused.
 

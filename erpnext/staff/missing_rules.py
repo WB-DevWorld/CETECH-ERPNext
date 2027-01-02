@@ -16,9 +16,14 @@ Nothing is ever taken away, and a kind of record without rules of the site's own
 desk logins hold the role, and how many of them could not do this before. Read those numbers first: a
 part that widens what people may do now is the owner's decision.
 
+With `--part profiles` a rule that lets somebody who holds the role today make, change, book, cancel or delete what
+they could not before is listed and NOT added. A person reads it; --agreed then names the ones that are wanted.
+Reading, choosing, reports and print are added as they are.
+
   (nothing)               dry run: reads only
   --only "Item,Bin"       these kinds of record only
   --leave "Item:Sales User,Bin:Stock User"    not these: somebody took the right away on purpose
+  --agreed "Asset:Accounts User"              add these too, though they widen what holders may change today
   --keep FILE --apply     writes the rules as they stood and as they stand after to FILE, then does it, all or nothing
   --undo FILE [--apply]   puts them back. What a person changed since is named, and then nothing is put back
 
@@ -45,12 +50,13 @@ BILLS_ROLES = ("Accounts User", "Accounts Manager")
 # The Purchase Invoice and what its form reads: the goods, what was received, how it is taxed and counted.
 BILLS_RECORDS = (
 	"Purchase Invoice", "Purchase Receipt", "Item", "Supplier", "Buying Settings", "Purchase Taxes and Charges Template",
-	"Price List", "Fiscal Year", "Account", "Cost Center",
+	"Price List", "Fiscal Year", "Account", "Cost Center", "Supplier Group",
 )  # fmt: skip
 PARTS = ("bills", "profiles")
 NEVER = ("export", "import")
-WITH_VALUE = ("--part", "--only", "--leave", "--keep", "--undo")
-HOW = "How to run: missing_rules.py <site> --part bills|profiles [--only KINDS] [--leave KIND:ROLE,...] [--keep FILE --apply] or --undo FILE [--apply]"
+CHANGES = ("write", "create", "delete", "submit", "cancel", "amend")
+WITH_VALUE = ("--part", "--only", "--leave", "--agreed", "--keep", "--undo")
+HOW = "How to run: missing_rules.py <site> --part bills|profiles [--only KINDS] [--leave KIND:ROLE,...] [--agreed KIND:ROLE,...] [--keep FILE --apply] or --undo FILE [--apply]"
 
 
 # ---------------------------------------------------------------- decisions (no database)
@@ -70,14 +76,20 @@ def read_words(argv):
 		return HOW
 	if apply and not undo and not keep:
 		return "--apply needs --keep FILE: the way back"
-	leave = {tuple(p.strip() for p in pair.split(":", 1)) for pair in split(given.get("--leave"))}
-	if any(len(pair) != 2 for pair in leave):
-		return "--leave needs KIND:ROLE, KIND:ROLE"
-	return {"site": sites[0], "part": part, "only": split(given.get("--only")), "leave": leave, "keep": keep, "undo": undo, "apply": apply}
+	leave, agreed = ({tuple(p.strip() for p in pair.split(":", 1)) for pair in split(given.get(word))} for word in ("--leave", "--agreed"))
+	if any(len(pair) != 2 for pair in leave | agreed):
+		return "--leave and --agreed need KIND:ROLE, KIND:ROLE"
+	return {"site": sites[0], "part": part, "only": split(given.get("--only")), "leave": leave, "agreed": agreed, "keep": keep, "undo": undo, "apply": apply}
 
 
 def key_of(rule):
 	return rule["role"], int(rule.get("permlevel") or 0), int(rule.get("if_owner") or 0)
+
+
+def needs_a_person(part, kind, rule, new, agreed):
+	"""Whether this rule waits for a person: holders could change something they could not before. `new`: the rights
+	that are new to somebody who holds the role today. The part `bills` is itself such a decision."""
+	return part == "profiles" and bool(set(new) & set(CHANGES)) and (kind, rule["role"]) not in agreed
 
 
 def missing(standard, own, roles):
@@ -124,16 +136,18 @@ def plan(frappe, words):
 
 
 def reach(frappe, kind, rule):
-	"""(enabled desk logins that hold the role, how many of them get something they could not do before)."""
+	"""(enabled desk logins that hold the role, how many get something they could not do before, which rights)."""
 	logins = set(frappe.get_all("User", filters={"enabled": 1, "user_type": "System User", "name": ["!=", "Administrator"]}, pluck="name"))
 	holders = logins & set(frappe.get_all("Has Role", filters={"parenttype": "User", "role": rule["role"]}, pluck="parent"))
-	level, gains = int(rule.get("permlevel") or 0), 0
+	level, gains, new = int(rule.get("permlevel") or 0), 0, set()
 	rules = [p for p in frappe.get_meta(kind).permissions if int(p.permlevel or 0) == level and (rule.get("if_owner") or not p.if_owner)]
 	for login in holders:
 		roles = set(frappe.get_roles(login))
 		can = {right for p in rules if p.role in roles for right, _ in RIGHTS if p.get(right)}
-		gains += bool({right for right, _ in RIGHTS if rule.get(right)} - can)
-	return len(holders), gains
+		more = {right for right, _ in RIGHTS if rule.get(right)} - can
+		gains += bool(more)
+		new |= more
+	return len(holders), gains, new
 
 
 def add_rules(frappe, adds):
@@ -179,25 +193,29 @@ def undo(frappe, words):
 
 
 def give(frappe, words):
-	adds, narrowed = plan(frappe, words)
-	number = 0
-	for kind, rules in adds.items():
+	found, narrowed = plan(frappe, words)
+	adds, waiting = {}, 0
+	for kind, rules in found.items():
 		say(f"  {kind}")
 		for rule in rules:
-			number += 1
-			holders, gains = reach(frappe, kind, rule)
+			holders, gains, new = reach(frappe, kind, rule)
+			wait = needs_a_person(words["part"], kind, rule, new, words["agreed"])
+			waiting += wait
+			if not wait:
+				adds.setdefault(kind, []).append(rule)
 			level = f" level {rule['permlevel']}" if rule.get("permlevel") else ""
-			say(f"    add  {rule['role']}{level}: {letters(rule)}. {holders} logins hold the role, {gains} get something new")
+			say(f"    {'WAITS FOR A PERSON' if wait else 'add'}  {rule['role']}{level}: {letters(rule)}. {holders} logins hold the role, {gains} get something new")
+	number = sum(len(rules) for rules in adds.values())
 	for kind, those in narrowed.items():
 		for role, level, less in those:
 			say(f"  left  {kind}, {role} level {level}: a rule of the site gives less than ERPNext ({less}); a person decides")
 	listed = sum(len(those) for those in narrowed.values())
-	say(f"{number} rules {'to add' if not words['apply'] else 'added'} on {len(adds)} kinds of record, {listed} listed for a person. " + " ".join(f"{s}={r}" for r, s in RIGHTS))
+	say(f"{number} rules {'to add' if not words['apply'] else 'added'} on {len(adds)} kinds of record, {waiting} wait for a person (--agreed), {listed} narrowed by a person. " + " ".join(f"{s}={r}" for r, s in RIGHTS))
 	if words["apply"] and adds:
 		before = standing(frappe, adds)
 		add_rules(frappe, adds)
 		frappe.clear_cache()
-		if plan(frappe, words)[0]:
+		if sum(len(rules) for rules in plan(frappe, words)[0].values()) != waiting:
 			raise ValueError("a rule is still missing after adding it")
 		after = standing(frappe, adds)
 		for kind, rules in adds.items():
@@ -207,7 +225,7 @@ def give(frappe, words):
 			json.dump({"part": words["part"], "before": before, "after": after}, f, indent=1)
 		frappe.db.commit()
 		say(f"Done. The way back: --undo {words['keep']} --apply")
-	return 2 if listed else 0
+	return 2 if listed or waiting else 0
 
 
 def main(argv):
