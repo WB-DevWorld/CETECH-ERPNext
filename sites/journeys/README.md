@@ -23,6 +23,13 @@ The till's own screen, in a browser: a bulb, and a pack of toothbrushes scanned 
 node sites/journeys/till_screen.js "$(docker inspect journeys-bench --format '{{.NetworkSettings.Networks.journeys.IPAddress}}')"
 ```
 
+A company's own shop on the same Medusa (`company_shop.py`): follow steps 1 to 5 of "A company's own shop on a shared Medusa store" in [`erpnext/bridge/README.md`](../../erpnext/bridge/README.md) on the practice system (Medusa's scripts need `. /tmp/journeys/medusa.env` first, and its restart needs the command in `start.sh`), then walk a sample product to the company's books. Walk it after the other journeys: it leaves Who Sells in Each Shop filled in and its boxes ticked.
+
+```bash
+docker exec -w /home/frappe/frappe-bench/sites journeys-bench ../env/bin/python -W ignore \
+  /suite/sites/journeys/company_shop.py journeys.localhost --company "<Company>" --channel sc_... --key pk_...
+```
+
 Repairs of the apps count at once, because the bench uses your folders. Only the web server, which takes Medusa's messages and what the shops send, keeps the code it started with. After the apps changed, migrate the site and have the web server read the code again:
 
 ```bash
