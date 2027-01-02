@@ -1,12 +1,12 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 2 Jan 2027, 14:02 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
+**Last update: 2 Jan 2027, 14:15 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
 
 ## Now
 
 | Part | State |
 |---|---|
-| Production ERPNext | PIM 0.44.0 with Bridge 0.39.0 since 31 Dec, 20:01 |
+| Production ERPNext | PIM 0.45.0 with Bridge 0.40.0 since 2 Jan, 14:15 |
 | CETECH Ghana's WooCommerce shop | The first products are on sale since 31 Dec. Nobody can pay yet: the owner switches payments on for customers on Tuesday 5 January (his words of 31 Dec) |
 | Orders of that shop | Production ERPNext reads the shop since 31 Dec, and takes orders placed from 2 January on (for the payment tests). Nothing is sent to the shop yet |
 | Opening stock in production ERPNext | Booked on 1 January and read back. Planned numbers, not a count |
@@ -17,14 +17,14 @@
 
 | Step | When (UTC) | Depends on |
 |---|---|---|
-| Update of production ERPNext to PIM 0.45.0 with Bridge 0.40.0 | Today, 2 January, 14:00 | Nothing more: the same version passed its tests on staging at 12:52 |
-| ERPNext's prices to CETECH Ghana's shop, prices only: one product, then ten, then the rest | Today from about 16:30 | The update. The owner said yes on 2 January |
+| ERPNext's prices to CETECH Ghana's shop, prices only: one product, then ten, then the rest | Today from about 16:30 | The reading of the shop (until about 16:00) and the prices the owner still decides. The owner said yes to sending on 2 January |
 | Payments on for customers | Tuesday 5 January | The owner |
 
 The new hour is said at least an hour before.
 
 ## Updates
 
+- **2 Jan, 14:15.** Production runs PIM 0.45.0 with Bridge 0.40.0 since 14:15; migration without an error, checks passed, nothing sent to a shop.
 - **2 Jan, 14:02.** Production update to PIM 0.45.0 with Bridge 0.40.0 started at 14:00; ERPNext is closed for about 20 minutes.
 - **2 Jan, 13:49.** Production update starts in about ten minutes; nobody should work in ERPNext until it is open again.
 - **2 Jan, 13:32.** All teams agreed to the hours of today's production update (14:00) and the prices after it.
