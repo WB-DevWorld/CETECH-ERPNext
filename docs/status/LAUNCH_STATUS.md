@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 2 Jan 2027, 04:49 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
+**Last update: 2 Jan 2027, 05:00 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
 
 ## Now
 
@@ -17,14 +17,15 @@
 
 | Step | When (UTC) | Depends on |
 |---|---|---|
-| Update of production ERPNext to PIM 0.45.0 with Bridge 0.40.0 | Today, 2 January, 10:00 | The same version passing its tests on staging first. It is **not on staging yet** |
-| ERPNext's prices to CETECH Ghana's shop, prices only: one product, then ten, then the rest | Today from 11:15, first price 11:30 | The update. The owner said yes on 2 January |
+| Update of production ERPNext to PIM 0.45.0 with Bridge 0.40.0 | Not at 10:00 today. This afternoon at the earliest, otherwise Sunday 3 January, 10:00 | The same version passing its tests on staging first. It is **not on staging yet** |
+| ERPNext's prices to CETECH Ghana's shop, prices only: one product, then ten, then the rest | About an hour after the update | The update. The owner said yes on 2 January |
 | Payments on for customers | Tuesday 5 January | The owner |
 
-Whether today's two steps go ahead is said by 09:00.
+The new hour is said at least an hour before.
 
 ## Updates
 
+- **2 Jan, 05:00.** The production update and the price step do not run at the announced hours today: the new version could not be tested on staging yet. Nothing on production changes.
 - **2 Jan, 04:49.** No change since the last entry.
 - **2 Jan, 04:32.** No change since the last entry.
 - **2 Jan, 04:19.** No change since the last entry.
