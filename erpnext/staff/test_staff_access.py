@@ -34,6 +34,15 @@ class List(unittest.TestCase):
 		self.assertTrue(wrong(line(), line()))
 
 
+class Goods(unittest.TestCase):
+	def test_nobody_is_kept_to_a_company_while_that_hides_the_goods_it_sells(self):
+		one, every = {"companies": ["One"]}, {"companies": [access.ALL]}
+		hides, shows = {"ignore_user_permissions": 0}, {"ignore_user_permissions": 1}
+		self.assertIn("receipt_templates.py", access.hides_items([every, one], hides)[0])
+		for plan, field in (([every], hides), ([one], shows), ([one], None)):
+			self.assertEqual(access.hides_items(plan, field), [])
+
+
 class Target(unittest.TestCase):
 	def test_an_employee_gets_the_profile_of_everybody_and_sees_only_their_own_record(self):
 		goal = access.target(line(companies="Two;One"), "E1", ROLES)

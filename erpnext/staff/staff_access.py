@@ -116,6 +116,13 @@ def administrators_left(now, plan_roles):
 	return sorted(login for login, roles in after.items() if ADMIN in roles and login not in UNTOUCHED)
 
 
+def hides_items(plan, owner_field):
+	"""What is wrong when a list keeps somebody to a company while the owner named on an Item hides it from them."""
+	if not owner_field or owner_field["ignore_user_permissions"] or all(ALL in line["companies"] for line in plan):
+		return []
+	return ["the box Owning business on Item hides another company's goods from whoever is kept to one company, also where that company sells them. First run receipts/receipt_templates.py <site> --apply"]
+
+
 # ---------------------------------------------------------------- the site
 
 
@@ -198,6 +205,7 @@ def main(argv):
 			users = {u.name.lower(): u for u in frappe.get_all("User", fields=["name", "enabled", "api_key", "user_type"], limit=0)}
 			site_profiles = {p: [r.role for r in frappe.get_doc("Role Profile", p).roles] for p in PROFILES if frappe.db.exists("Role Profile", p)}
 			wrong = problems(plan, users, site_profiles, frappe.get_all("Company", pluck="name"))
+			wrong += hides_items(plan, frappe.db.get_value("Custom Field", {"dt": "Item", "fieldname": "owning_company"}, ["ignore_user_permissions"], as_dict=True))
 			employees = {e.user_id.lower(): e.name for e in frappe.get_all("Employee", filters={"status": "Active", "user_id": ("is", "set")}, fields=["name", "user_id"], limit=0)}
 			if plan and EVERYBODY not in site_profiles:
 				wrong.append(f"the site has no Role Profile {EVERYBODY}: run role_profiles.py first")

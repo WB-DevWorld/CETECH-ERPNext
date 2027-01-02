@@ -22,7 +22,9 @@ Run from the bench's `sites` folder, as plain Python (never with bench console):
 
 What it makes, when missing:
   1. the field "Owning business" (Link to Company) on Item: the company that supplies the item to the
-     shop. The PIM is to fill it; staff can too;
+     shop. The PIM is to fill it; staff can too. A login kept to one company (a User Permission on
+     Company) still finds the item, whoever owns it, because a shop sells goods of several companies;
+     a field made before 2 Jan 2027 hides them, and --apply puts that right;
   2. the Print Formats above, for Sales Invoice (what the v16 till makes) and, named "... (POS
      Invoice)", for POS Invoice; each Jinja, not standard, kept in this folder as .html;
   3. with --till and --use: that till's (POS Profile's) print format.
@@ -88,8 +90,18 @@ class Run:
 
 
 def ensure_owner_field(frappe, run):
-	if frappe.db.exists("Custom Field", {"dt": "Item", "fieldname": OWNER_FIELD}):
+	"""The field names who supplies the goods. It is no limit on who may sell them: without "Ignore User
+	Permissions" a cashier kept to the shop's company sees the item at the till and is refused it."""
+	have = frappe.db.get_value("Custom Field", {"dt": "Item", "fieldname": OWNER_FIELD}, ["name", "ignore_user_permissions"], as_dict=True)
+	if have and have.ignore_user_permissions:
 		run.ok("field Owning business on Item")
+		return
+	if have:
+		run.change("field Owning business on Item: no longer hides another company's items from a login kept to one company")
+		if run.apply:
+			doc = frappe.get_doc("Custom Field", have.name)
+			doc.ignore_user_permissions = 1
+			doc.save()
 		return
 	run.change("field Owning business on Item (Link to Company)")
 	if run.apply:
@@ -103,6 +115,7 @@ def ensure_owner_field(frappe, run):
 				"fieldtype": "Link",
 				"options": "Company",
 				"insert_after": "item_group",
+				"ignore_user_permissions": 1,
 				"description": "The company that owns this item and supplies it to the shop (ADR-0011). Empty: the shop's own.",
 			},
 		)
