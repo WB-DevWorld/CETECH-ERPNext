@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 2 Jan 2027, 09:54 Ghana time (UTC).** Other teams' repositories last read: 2 Jan, 09:53.
+**Last update: 2 Jan 2027, 11:12 Ghana time (UTC).** Other teams' repositories last read: 2 Jan, 10:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed.
 
@@ -9,14 +9,14 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 | Place | PIM | Bridge (store app) | State |
 |---|---|---|---|
 | Production | 0.44.0 | 0.39.0 | Since 31 Dec, 20:01; checks passed. It reads the CETECH shop's orders and sends nothing to that shop |
-| Staging | 0.44.0 | 0.39.0 | Since 31 Dec, 15:08; passed there at 17:52 |
-| Next version | 0.45.0 | 0.40.0 | Released; the rehearsal on a copy was clean. **Not on staging yet.** **Not on 2 January at 10:00.** It follows about four hours after the test on staging can begin: that afternoon at the earliest, otherwise Sunday 3 January from 10:00. The hour comes on [AccessLobby 413](https://github.com/WB-DevWorld/AccessLobby/issues/413) at least one hour before |
+| Staging | 0.45.0 | 0.40.0 | Since 2 Jan, 11:10; being tested |
+| Next version | 0.45.0 | 0.40.0 | Released; the rehearsal on a copy was clean. **Provisional: 2 January, 15:30,** if the test on staging passes by about 15:00; otherwise Sunday 3 January, 10:00. Confirmed or cancelled on [AccessLobby 413](https://github.com/WB-DevWorld/AccessLobby/issues/413) |
 
 ## The shops
 
-| Shop | State, 2 Jan, 09:54 |
+| Shop | State, 2 Jan, 11:12 |
 |---|---|
-| CETECH Ghana (WooCommerce) | First products on sale since 31 Dec. **Nobody can pay yet: the owner switches payments on for customers on Tuesday, 5 January.** Four sizes show sold out since 2 Jan, 01:57 |
+| CETECH Ghana (WooCommerce) | First products on sale since 31 Dec. **Nobody can pay yet: the owner switches payments on for customers on Tuesday, 5 January, if cards work too.** Four sizes show sold out since 2 Jan, 01:57 |
 | FLAIROC (WooCommerce) | **Not ready,** closed to customers. Its prices and currencies are being tried on its staging copy |
 | FLAIROC (Next.js, on the shared Medusa) | New, asked by the owner on 2 Jan; staging first, Ghana first. Everybody's part is in [issue 352](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/352). Our part is built and passed on a practice system ([353](https://github.com/WB-DevWorld/CETECH-ERPNext/pull/353)); it isn't on staging |
 | The new CETECH shop (Next.js) | Opens in January 2028 (the storefront team's word) |
@@ -65,6 +65,7 @@ Turns on the shared staging server: [AccessLobby 367](https://github.com/WB-DevW
 
 ## Updates
 
+- **2 Jan, 11:12.** Our staging ERPNext runs PIM 0.45.0 and store app 0.40.0 since 11:10. If its test passes by about 15:00, production follows today at 15:30 and the prices on the live CETECH shop from 17:00; otherwise Sunday 3 January from 10:00. The owner has decided that the CETECH shop opens only with working cards; the card test on the staging shop is being prepared now.
 - **2 Jan, 09:54.** The Delivery Engine's small plugin for unused accounts is on the live CETECH shop since 09:48; our products there can still be bought (looked at from outside). FLAIROC's second shop: the storefront team and Matlao have answered on issue 352; the storefront and Medusa wait for the owner's word in their own projects.
 - **2 Jan, 05:00.** Our update of production and the price step on the live CETECH shop do not run this morning: the new version hasn't been tested on staging yet. New hour: this afternoon at the earliest, otherwise Sunday 3 January from 10:00 UTC.
 - **2 Jan, 02:58.** This page is rewritten: its table of versions was two days old. FLAIROC gets a second shop on the shared Medusa; Medusa, the Delivery Engine and AccessLobby have answered on issue 352. On the live CETECH shop four sizes show sold out since 01:57, checked from outside. AccessLobby repairs its currency file for FLAIROC.
