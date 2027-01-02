@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 2 Jan 2027, 14:49 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
+**Last update: 2 Jan 2027, 15:02 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
 
 ## Now
 
@@ -24,6 +24,7 @@ The new hour is said at least an hour before.
 
 ## Updates
 
+- **2 Jan, 15:02.** Production: the prices the owner corrected are in ERPNext and read back; the reading of the shop goes on, first price to the shop at about 16:25.
 - **2 Jan, 14:49.** The owner has decided the open prices; the first price goes to CETECH Ghana's shop once ERPNext has finished reading it.
 - **2 Jan, 14:32.** Production: four more products are in ERPNext with stock; the reading of the live shop goes on without an error. No price has been sent.
 - **2 Jan, 14:18.** Production: after the update, suppliers' bills and the box or roll units are in; ERPNext has been reading the live shop since 14:16 (reading only).
