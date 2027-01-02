@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 2 Jan 2027, 16:41 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
+**Last update: 2 Jan 2027, 16:49 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
 
 ## Now
 
@@ -24,6 +24,7 @@ The new hour is said at least an hour before.
 
 ## Updates
 
+- **2 Jan, 16:49.** Production: prices done for today. The next small update with repairs is prepared for Sunday evening; it waits for its verdict on staging and the owner's yes.
 - **2 Jan, 16:41.** Production: the approved prices went from ERPNext to the live shop between 16:26 and 16:39, every one read back right, nothing else written; sending is off again. The stored pages are being refreshed.
 - **2 Jan, 16:32.** Production: the first price went from ERPNext to the live shop at 16:26 and shows on its pages; the other approved ones follow after the second look. Staging: Bridge 0.40.1 installed, orders are read while products are brought in.
 - **2 Jan, 16:26.** Production: the prices are listed (71 differ, 31 of them approved); web orders are read again; the first price is being sent.
