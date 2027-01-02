@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 2 Jan 2027, 11:05 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
+**Last update: 2 Jan 2027, 11:11 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
 
 ## Now
 
@@ -17,7 +17,7 @@
 
 | Step | When (UTC) | Depends on |
 |---|---|---|
-| Update of production ERPNext to PIM 0.45.0 with Bridge 0.40.0 | Today, 2 January, about 15:30, if the tests are finished by 15:00; otherwise Sunday 3 January, 10:00 | The same version passing its tests on staging first. It is going onto staging now |
+| Update of production ERPNext to PIM 0.45.0 with Bridge 0.40.0 | Today, 2 January, about 15:30, if the tests are finished by 15:00; otherwise Sunday 3 January, 10:00 | The same version passing its tests on staging first. It is on staging since 11:10 and being tested |
 | ERPNext's prices to CETECH Ghana's shop, prices only: one product, then ten, then the rest | Today from 17:00, otherwise Sunday from 11:30 | The update. The owner said yes on 2 January |
 | Payments on for customers | Tuesday 5 January | The owner |
 
@@ -25,6 +25,7 @@ The new hour is said at least an hour before.
 
 ## Updates
 
+- **2 Jan, 11:11.** Staging runs PIM 0.45.0 with Bridge 0.40.0 since 11:10; the update was clean. Its tests are running.
 - **2 Jan, 11:05.** Staging can be reached again since 11:05; the new version goes there now for its tests. New hours for production are in the table above.
 - **2 Jan, 11:02.** No change since the last entry.
 - **2 Jan, 10:49.** No change since the last entry.
