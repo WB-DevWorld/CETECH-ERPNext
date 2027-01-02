@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 2 Jan 2027, 12:57 Ghana time (UTC).** Other teams' repositories last read: 2 Jan, 12:53.
+**Last update: 2 Jan 2027, 13:05 Ghana time (UTC).** Other teams' repositories last read: 2 Jan, 12:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed.
 
@@ -14,7 +14,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## The shops
 
-| Shop | State, 2 Jan, 12:57 |
+| Shop | State, 2 Jan, 13:05 |
 |---|---|
 | CETECH Ghana (WooCommerce) | First products on sale since 31 Dec. **Nobody can pay yet: the owner switches payments on for customers on Tuesday, 5 January, if cards work too.** Four sizes show sold out since 2 Jan, 01:57 |
 | FLAIROC (WooCommerce) | **Not ready,** closed to customers. Its prices and currencies are being tried on its staging copy |
@@ -55,7 +55,7 @@ Turns on the shared staging server: [AccessLobby 367](https://github.com/WB-DevW
 
 | Team | What | Our answer |
 |---|---|---|
-| Medusa | FLAIROC's names in staging ERPNext | Company, warehouse and cost centre confirmed on 2 Jan; the delivery account is being made ([352](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/352)) |
+| Medusa | FLAIROC's names in staging ERPNext | All confirmed on 2 Jan ([352](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/352)) |
 | Delivery Engine, AccessLobby, Medusa | The new hour of our production update and the price step | At least one hour before |
 
 ## Decisions and history
@@ -65,6 +65,7 @@ Turns on the shared staging server: [AccessLobby 367](https://github.com/WB-DevW
 
 ## Updates
 
+- **2 Jan, 13:05.** All names for FLAIROC's shop on the shared Medusa are confirmed in our staging ERPNext; Medusa's three steps no longer wait for us (issue 352).
 - **2 Jan, 12:53.** Our new version (PIM 0.45.0, store app 0.40.0) passed on staging at 12:52. Production is updated today at 14:00; the prices on the live CETECH shop follow from about 16:30, one product first. The CETECH staging shop is with the Delivery Engine for its Mobile Money version.
 - **2 Jan, 11:55.** The card test on the CETECH staging shop has passed: both test orders were paid, one of them with the browser closed, and our staging ERPNext read both right. Monday's hours for the last payment tests on the live shop are confirmed by the owner (4 January, 09:30 to 14:00); a first try on Sunday afternoon is possible if our update and prices are finished today. Our proof of the new version on staging is running; the word on today's production update comes by 15:00.
 - **2 Jan, 11:12.** Our staging ERPNext runs PIM 0.45.0 and store app 0.40.0 since 11:10. If its test passes by about 15:00, production follows today at 15:30 and the prices on the live CETECH shop from 17:00; otherwise Sunday 3 January from 10:00. The owner has decided that the CETECH shop opens only with working cards; the card test on the staging shop is being prepared now.
