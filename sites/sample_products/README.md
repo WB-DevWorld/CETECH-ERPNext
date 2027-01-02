@@ -35,7 +35,9 @@ JSON, not kept here: `{"products": [ ... ]}`, each with `family` (a code of the 
 `{"value": 2, "uom": "Kg"}`) and `versions` (`[{"item": "SAMPLE-...", "price": 65, "values": {code: value}}]`).
 `goods` beside `products` are Items without a product in the PIM, for the till, the store and buying: a pack with a
 barcode of its own (`pack`), a bulk price (`bulk`: from, to, price), serial numbers (`serial`), other `pieces`.
-`waits` leaves a product with whoever checks. A second sample of a family needs a `key`.
+`waits` leaves a product with whoever checks. A second sample of a family needs a `key`. A version may name its `cost` for one piece; without it the
+cost is 64% of the price, which can be under the lowest price of a company's pricing policy.
+`load` also serves a shop at Medusa: the store app then sends the samples by itself, and `send` is not needed.
 A detail that the family does not ask for on that site is left out and said.
 
 ## The way back

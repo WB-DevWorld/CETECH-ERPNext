@@ -200,6 +200,10 @@ def pieces_of(row, opts):
 	return float(row.get("pieces", opts["--pieces"]))
 
 
+def cost_of(row):
+	return row.get("cost") or round((row.get("price") or COST_WITHOUT_PRICE) * 0.64, 2)
+
+
 def make_good(frappe, good, opts):
 	"""An Item that is no product in the PIM: for what staff try at the till, in the store and in buying."""
 	pack = good.get("pack") or {}
@@ -226,13 +230,13 @@ def make_good(frappe, good, opts):
 
 
 def receive(frappe, items, opts):
-	"""One receipt for the stock of all new samples, at a made-up cost of about two thirds of the price."""
+	"""One receipt for the stock of all new samples, at its own made-up cost, or about two thirds of the price."""
 	rows = [
 		{
 			"item_code": version["item"],
 			"qty": pieces_of(version, opts),
 			"t_warehouse": opts["--warehouse"],
-			"basic_rate": round((version.get("price") or COST_WITHOUT_PRICE) * 0.64, 2),
+			"basic_rate": cost_of(version),
 			**({"cost_center": opts["--cost-center"]} if opts["--cost-center"] else {}),
 		}
 		for version in items
