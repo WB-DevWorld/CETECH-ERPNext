@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 2 Jan 2027, 13:01 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
+**Last update: 2 Jan 2027, 13:19 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
 
 ## Now
 
@@ -8,7 +8,7 @@
 |---|---|
 | Production ERPNext | PIM 0.44.0 with Bridge 0.39.0 since 31 Dec, 20:01 |
 | CETECH Ghana's WooCommerce shop | The first products are on sale since 31 Dec. Nobody can pay yet: the owner switches payments on for customers on Tuesday 5 January (his words of 31 Dec) |
-| Orders of that shop | Production ERPNext reads the shop since 31 Dec, and takes orders placed from 3 January on (for the payment tests). Nothing is sent to the shop yet |
+| Orders of that shop | Production ERPNext reads the shop since 31 Dec, and takes orders placed from 2 January on (for the payment tests). Nothing is sent to the shop yet |
 | Opening stock in production ERPNext | Booked on 1 January and read back. Planned numbers, not a count |
 | FLAIROC's shops | No date from us |
 | Medusa shops (Matlao) | No launch date from us. Orders are not read on production |
@@ -25,7 +25,8 @@ The new hour is said at least an hour before.
 
 ## Updates
 
-- **2 Jan, 13:01.** Production: the shop's connection test works with its new right, orders are read from 3 January on. The update starts at 14:00.
+- **2 Jan, 13:19.** Production: orders of the shop are read from 2 January on; image and steps of the 14:00 update are ready.
+- **2 Jan, 13:01.** Production: the shop's connection test works with its new right, orders are read from 2 January on. The update starts at 14:00.
 - **2 Jan, 12:53.** PIM 0.45.0 with Bridge 0.40.0 passed its tests on staging (12:52). The production update starts at 14:00.
 - **2 Jan, 12:49.** Staging: update, till, buying, card orders and price sending are right; sale prices, bulk prices, stored pages and company SKUs still open. Production unchanged.
 - **2 Jan, 12:32.** Staging: the steps for sending prices to the test shop are right so far; bulk prices and stored pages still being checked. Production unchanged.
