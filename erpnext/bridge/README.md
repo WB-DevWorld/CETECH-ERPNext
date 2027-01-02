@@ -213,3 +213,29 @@ The storefront is the Sales Channel (`sales_channels.py`, above): one per storef
 On the three buying documents the two fields show only where the goods are for an order of an online shop (since 27 Dec 2026). Before, a buyer met two empty boxes between the supplier and the goods on every Purchase Order, with nothing to write in them. They are still filled in, so lists and reports find them as before. A site that has the fields gets this by running the script once more.
 
 Tried on the throwaway ERPNext 16 site, 20 Dec 2026: dry run 17 changes, `--apply`, a second dry run 0 changes and 17 right. Tests: `python -m unittest erpnext/bridge/test_order_tags.py`.
+
+# A company's own shop on a shared Medusa store (2 Jan 2027)
+
+`medusa_shop.py <site>` (dry run unless `--apply`; a second run changes nothing) makes our side of one more shop on a Medusa server that other shops use already, for a company that sells there alone: its Sales Channel, its PIM Sales Surface, and its three lines on the Store Connection. It reads Medusa first and refuses, before it writes anything, when the shop there is not ready or the company and its price list are not there. It switches nothing on, sends nothing and touches no product, price or stock.
+
+In this order:
+
+| Step | Who | What |
+| --- | --- | --- |
+| 1 | We | The company with its accounts and tax: `companies/business_companies.py`, `tax/company_tax.py`, `companies/fiscal_year.py`; its price list, with tax inside; `companies/delivery_income.py --company`; its warehouse and cost centre by name |
+| 2 | Medusa's team | `add-company` with the company's short word, warehouse and cost centre. **The short word is for good.** Then `set-location-erpnext` for it with the delivery account, or every order with a delivery charge waits for a person |
+| 3 | Medusa's team | `new-shop` for that company. It prints the sales channel's `sc_...` id, for us, and the shop's public key, for the storefront. Then the shop's entry in `PAYSTACK_SHOPS` and a restart: without it Medusa refuses every payment with "Paystack is not set up for this shop yet" |
+| 4 | We | `medusa_shop.py` with that id; then `companies/shop_payments.py` with the company under `--paystack-for`, and once with `--shop` for Mobile Money that another company collects for it |
+| 5 | We | `medusa_shop.py` once more: 0 changes, and nothing for a person. Exit code 2 means that something is listed for a person |
+| 6 | Staff | Products in the PIM, with this shop ticked |
+
+```bash
+../env/bin/python /tmp/medusa_shop.py <site> --connection <Store Connection> --channel sc_... --company "<Company>" \
+    --sales-channel "<name on orders>" --surface <code> --surface-name "<name for staff>" --price-list "<price list>"
+```
+
+The sales channel's id differs between staging and production. `add-company` also makes a choice to collect at the company's store: Medusa's team takes it off where there is no such place.
+
+Limits: one price in each currency for a product, whichever of the shops of that store it stands in; and a price list in the currency of the company's books, because an order in another currency waits for a person.
+
+Tried on the practice system on 2 Jan 2027 with a real Medusa: made, a second run 0 changes, then a sample product, an order paid with Paystack and one with Mobile Money through `sites/journeys/company_shop.py`, 12 of 12 checks. Seen in a browser as an Editor: the shop stands among the others on the product's page. Tests: `python -m unittest erpnext/bridge/test_medusa_shop.py`.

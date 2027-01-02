@@ -1,6 +1,6 @@
 # Companies and storefronts
 
-Who sells, who supplies, through which shop, and what that means for a product's codes. State of the decisions on 31 December 2026; what is set up on a live system is not said here. Decided in [ADR-0011](../adr/0011-shop-company-sells.md) and [ADR-0014](../adr/0014-several-sellers-of-one-product.md); BD numbers are in the [register](DECISION_REGISTER.md).
+Who sells, who supplies, through which shop, and what that means for a product's codes. State of the decisions on 2 January 2027; what is set up on a live system is not said here. Decided in [ADR-0011](../adr/0011-shop-company-sells.md) and [ADR-0014](../adr/0014-several-sellers-of-one-product.md); BD numbers are in the [register](DECISION_REGISTER.md).
 
 ## The companies
 
@@ -8,7 +8,7 @@ Who sells, who supplies, through which shop, and what that means for a product's
 |---|---|---|---|---|
 | **Consolidated Businesses** | The shop company. Sells in its own name at the shared till and online, in cedis. Fulfils and delivers | Yes: shared till, Matlao | | Decided. Two businesses are cost centres of it: Matlao WareHouse Sorter and Waterhouse Company |
 | **CETECH Ghana** | Hardware, paint and more, with several shops as cost centres. Owns every item copied from the old production | Yes: its own till, its own WooCommerce shop, the CETECH web shop, and directly on Matlao | Consolidated Businesses, Intl Buyers Company | Decided and in use |
-| **FLAIROC** | A business with books of its own and a web shop of its own | Yes: its own WooCommerce shop | Consolidated Businesses | Decided. Shop being prepared |
+| **FLAIROC** | A business with books of its own and a web shop of its own | Yes: its own WooCommerce shop and its own shop at Medusa (BD-75) | Consolidated Businesses | Decided. Both shops being prepared |
 | **KingSales, Matlao Supplier, Majestic Mane, DesignJenius, Fullfix, Cosmic Electronics** | Businesses with books of their own | Not today. Each may get a shop of its own later | Consolidated Businesses, with a right of return | Decided. Their books start on 1 January 2027; see gap G-02 |
 | **Intl Buyers Company** | The same as Consolidated Businesses, in US dollars | Yes, on Matlao and online | | Decided. Not set up |
 | **BPA CETECH GLOBAL LTD** | Sells the plans of the Matlao app | Yes, plans only | | Decided |
@@ -25,6 +25,7 @@ More companies will come. Nothing may be built for a fixed list.
 | FLAIROC's web shop | WooCommerce | FLAIROC | Dollars | As above |
 | Matlao | Medusa | Several companies in one basket with one payment | Cedis; dollars later | The Matlao and Medusa teams |
 | CETECH web shop (new), to open in January 2028 (BD-56) | Medusa | CETECH Ghana to customers in Ghana; Intl Buyers Company to the others (BD-54) | Cedis; US dollars | The storefront team and the Medusa team |
+| FLAIROC's second web shop (new, BD-75) | Medusa, on the same storefront platform as the new CETECH web shop | FLAIROC | Cedis, to Ghana first; other currencies later | The storefront team and the Medusa team |
 | More WooCommerce and Medusa shops | Both | Any company | Any | Wanted. Shopify and Adobe Commerce are named as later kinds of shop; nothing is built for them |
 
 **A shop does not belong to one company's goods.** The owner's requirement of 19 December 2026: any storefront may sell goods of several connected companies or cost centres, and each product keeps the company it belongs to. Medusa can do this in our code, behind a switch that is off, and its own half has been in place since 28 December. A WooCommerce connection knows one company only (gap G-03).
@@ -46,6 +47,7 @@ flowchart LR
   CG --> OWNT["Its own till"]
   CG --> WOO1["CETECH Ghana's shop (WooCommerce)"]
   FL --> WOO2["FLAIROC's shop (WooCommerce)"]
+  FL --> NEXTF["FLAIROC's second shop (Medusa)"]
 ```
 
 - **Owner and seller are two facts.** Each item has one owner (D31). Several companies may sell it (ADR-0014).

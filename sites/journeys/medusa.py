@@ -142,7 +142,8 @@ def prices_put_in_by_hand(name, prices, customers):
         staff(f"customer-groups/{group}", "DELETE")
 
 
-def basket(lines, delivery="Pick up", at="matlao", who=None):
+def basket(lines, delivery="Pick up", at="matlao", who=None, seller="Consolidated"):
+    """``seller``: a word of the company whose delivery choice is taken; each company at Medusa has its own."""
     region = shop("regions", at=at)["regions"][0]["id"]
     cart = shop("carts", "POST", {"region_id": region}, at=at, who=who)["cart"]
     for sku, quantity in lines:
@@ -157,7 +158,7 @@ def basket(lines, delivery="Pick up", at="matlao", who=None):
     }
     shop(f"carts/{cart['id']}", "POST", {"email": SHOPPER, "shipping_address": address}, at=at)
     options = shop("shipping-options", params={"cart_id": cart["id"]}, at=at)["shipping_options"]
-    option = next(o for o in options if re.search(delivery, o["name"]) and "Consolidated" in o["name"])
+    option = next(o for o in options if re.search(delivery, o["name"]) and seller in o["name"])
     return shop(f"carts/{cart['id']}/shipping-methods", "POST", {"option_id": option["id"]}, at=at)["cart"]
 
 
@@ -193,11 +194,11 @@ def refund(order_id, amount):
 # --------------------------
 
 
-def send_mobile_money_proof(order_id):
+def send_mobile_money_proof(order_id, at="matlao"):
     """The shopper types the transaction's number. The proof, as staff see it, comes back."""
-    shop(f"momo/{order_id}", params={"email": SHOPPER})
+    shop(f"momo/{order_id}", params={"email": SHOPPER}, at=at)
     proof = {"email": SHOPPER, "transaction_id": f"T{time.time_ns() % 10**12}", "screenshot": PICTURE}
-    shop(f"momo/{order_id}/proof", "POST", proof)
+    shop(f"momo/{order_id}/proof", "POST", proof, at=at)
     return next(row for row in staff("momo", status="submitted")["momo_payments"] if row["order_id"] == order_id)
 
 
@@ -217,7 +218,7 @@ def paystack_says_paid(reference, times=1):
 def paid_by_paystack(lines, times=1, **how):
     """A shopper pays with Paystack, which tells Medusa so `times` times at one moment."""
     cart = basket(lines, **how)
-    start_payment(cart, "pp_matlao-paystack_paystack", {"email": SHOPPER})
+    start_payment(cart, "pp_matlao-paystack_paystack", {"email": SHOPPER}, at=how.get("at", "matlao"))
     asked = outside()["payments"][-1]
     paystack_says_paid(asked["reference"], times)
 
