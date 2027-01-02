@@ -1,110 +1,31 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 2 Jan 2027, 02:49 Ghana time (UTC).** Other teams' repositories are read every half hour. Launch (the owner, 31 Dec 12:44): payments at CETECH Ghana's WooCommerce shop go on for tests only and off again; the owner switches them on for customers on Tuesday 5 January 2027. Its first products are on sale since 31 Dec. Production ERPNext has PIM 0.43.0 and Bridge 0.37.3 since 30 Dec; it will read that shop's orders and sends nothing to it (not reading yet). FLAIROC's shop has no new date from us; its orders are read on staging only. The Medusa shops (Matlao) have no launch date from us.
+**Last update: 2 Jan 2027, 02:55 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
 
-Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md), renewed about every 15 minutes; `main` gets a copy when something important changes. Other teams' repositories are read about every 30 minutes. "Done" here means built and checked; where it was checked is said each time.
+## Now
 
-## Ready or not
+| Part | State |
+|---|---|
+| Production ERPNext | PIM 0.44.0 with Bridge 0.39.0 since 31 Dec, 20:01 |
+| CETECH Ghana's WooCommerce shop | The first products are on sale since 31 Dec. Nobody can pay yet: the owner switches payments on for customers on Tuesday 5 January (his words of 31 Dec) |
+| Orders of that shop | Production ERPNext reads the shop since 31 Dec, and takes orders placed from 5 January on. Nothing is sent to the shop yet |
+| Opening stock in production ERPNext | Booked on 1 January and read back. Planned numbers, not a count |
+| FLAIROC's shops | No date from us |
+| Medusa shops (Matlao) | No launch date from us. Orders are not read on production |
 
-| Part | State | What is missing |
+## Next
+
+| Step | When (UTC) | Depends on |
 |---|---|---|
-| Goods on Matlao | **Not ready** | Launch stock not booked; 29 launch products are in the production PIM (24 Dec, 11:17) but not reviewed or approved, so not at Medusa yet; practice order not finished. The production update is done (24 Dec, 10:44) |
-| Manual Mobile Money | **Not ready** | Two test orders are on staging, in Medusa and in ERPNext, and wait for the money check. Then the draft order and the payment are checked |
-| Plan payments | **Not ready** | Channel and tax are connected on staging. No plan order yet |
+| Update of production ERPNext to PIM 0.45.0 with Bridge 0.40.0 | Today, 2 January, 10:00 | The same version passing its tests on staging first. It is **not on staging yet** |
+| ERPNext's prices to CETECH Ghana's shop, prices only: one product, then ten, then the rest | Today from 11:15, first price 11:30 | The update. The owner said yes on 2 January |
+| Payments on for customers | Tuesday 5 January | The owner |
 
-## What we own
-
-ERPNext and its set-up scripts, the PIM (products and approvals), the Commerce Bridge (products, prices, stock and tax to Medusa; orders and payments back), and the images and manifests for staging and production.
-
-## Done
-
-| What | Where it was checked |
-|---|---|
-| An order paid by manual Mobile Money waits until staff confirm the money; an order with nothing to deliver waits for no Delivery Note (Bridge PR 65) | Tests; on staging, two real test orders wait as they should. The Delivery Note part has had no order yet |
-| **The opening version: PIM 0.34.0 with Bridge 0.28.1** (25 Dec) | Full test run on GitHub on its own image: 2,604 tests ran, none failed, 16 skipped. Rehearsed on a throwaway copy of production's data: no errors, counts, prices and stock the same, the set-up shows 0 changes the second time. **Not on staging yet** (draft pull request 185): it waits for the sign-in to the shared staging server. Production stays on 0.30.0 and 0.23.0 |
-| Both apps' full tests, together on the launch image (PIM 0.30.0, Bridge 0.23.0) | GitHub, 24 Dec, 03:55: 2,153 tests ran, none failed, 16 skipped |
-| PIM 0.30.0 and Bridge 0.23.0 on staging since 24 Dec, 03:35 (PRs 123, 124) | Staging: updated, no new errors; data, prices, stock and listings unchanged. Two lines of the send list check failed: one expected the old first page (the check is corrected, PR 125), the other found three tax changes from 23 Dec that wait without a reason. The picture check was last run on 0.29.1 and 0.22.0 (20 of 20) |
-| PIM 0.31.0 on **staging** since 24 Dec, 13:43, with Bridge 0.26.0, and Bridge 0.26.1 since 16:36. Everything new is switched off. Production stays on 0.30.0 and 0.23.0 | 0.26.1: full test run on GitHub, 24 Dec: 2,347 tests ran, none failed, 16 skipped. Checked on staging 16:51, counts and switches the same, no new errors. The order fix was tried on a copy of staging: the refused order waits for a person with the reason, the next one gets its draft, a second round makes nothing twice. One known check still fails: three tax changes from 23 Dec wait without a reason. 0.26.0: updated, no new errors; full test run on GitHub, 24 Dec, 15:07: 2,337 tests ran, none failed, 16 skipped. Two earlier runs had 4 errors because of how they started the image (corrected in PR 147) |
-| BPA CETECH GLOBAL LTD, its five plan Items, its Sales Channel "Matlao plans"; tax set up as agreed (PR 85) | Staging; a second run changes nothing |
-| Mobile Money mapped, and a payment line for each selling company (PR 88) | Staging; a second run changes nothing. No order yet |
-| Runbook for the production update (PRs 89, 125): `docs/runbooks/PRODUCTION_UPDATE_2026-12.md` | Rehearsed 24 Dec with PIM 0.30.0 and Bridge 0.23.0, straight from the old versions, on a throwaway copy of production's data: 77 seconds, no errors, counts, prices and stock the same, set-up shows 0 changes the second time. Not rehearsed: the Dokploy deploy, real sending, scheduled jobs, a till sale |
-| Script that books the counted launch stock, as drafts: `erpnext/companies/launch_stock.py` (PRs 90, 91, 96) | Throwaway site and staging: stock, tax and both companies' books agree |
-| Plans channel and tax lines on staging Medusa: set as agreed | Read back from staging Medusa, 21:42. The line for CETECH Ghana was refused there |
-
-## In progress
-
-| What | State |
-|---|---|
-| **Production update** to PIM 0.30.0 and Bridge 0.23.0, with the set-up of runbook part B, rows 1 to 6 | **Done 24 Dec, 10:44.** Every check passed; the set-up shows 0 changes the second time (6b was only read). Not proved yet on production: sending to Medusa, an order, a till sale |
-| Practice orders on staging (Paystack, manual Mobile Money, plan) | **Paystack: order 25 from Matlao's staging is in ERPNext staging as a draft Sales Order (24 Dec): right company, item, delivery line, taxes, channel and payment, total the same as at Medusa.** Submitting it made the right draft payment at once. Two Mobile Money orders read and waiting. Plan orders: none yet |
-
-## Outstanding, in order
-
-**Production:** the update of Monday 28 December, 06:00, takes only what a first web order needs (tried from start to end on a copy of production, 27 Dec). The rest of the new version's settings follow after the launch, staging first.
-
-1. Practice orders on staging: ~~Paystack~~ (done 24 Dec), Mobile Money confirmed and refused, a plan.
-2. The stock booking of the counted launch goods.
-3. ~~Production update and set-up (runbook parts A and B)~~ Done 24 Dec, 10:44.
-4. Launch products in the production PIM: 29 loaded 24 Dec, 11:17. Still to do: reviewed and approved by a person.
-5. Products, prices, stock and tax lines sent to production Medusa, and checked there.
-6. One practice order on production, then order reading on.
-
-**Launch rule:** no promotions on production Medusa until Medusa's team writes that its issue 78 is repaired. The CETECH shop's team reports that when a promotion runs out or is switched off after the customer has a payment page, the customer pays and no order is made. The Bridge makes no promotions.
-
-## Waiting on the owner
-
-- One answer about the counted list, so that the stock can be booked.
-- The word for each production step, and pressing Deploy.
-
-## What we need from other teams
-
-| Team | Need |
-|---|---|
-| Medusa | Confirm the money for test order 20, and later refuse another one, then tell us |
-| Matlao | A signed-in checkout on its staging with the real Medusa, then the same version on production (it also allows product pictures from the shop's website) |
-
-## Answers to the other teams
-
-For Complicated-Storefront: answered 24 Dec in issue 116 (sellers, fields, dates), cetech_commerce_bridge issue 84 and cetech_pim issue 97. The CETECH shop is not ready from our side by 26 December.
-
-For Medusa (PR 51) and Matlao (PR 280), several sellers and US dollars: read; answers follow on those pull requests. Nothing changes for the opening.
-
-For Tool Tracker: please install only after our comment on issue 117 that our updates are finished; there is no clock time yet.
-
-For Medusa, MATLAO-PLAN-PAYMENTS.md section 5:
-
-1. Company `BPA CETECH GLOBAL LTD`, warehouse `Stores - BPA`, cost centre `Main - BPA`. On staging now; on production after its update.
-2. The five Items `MATLAO-PLAN-BASIC`, `-PLUS`, `-PRO`, `-MAX`, `-ULTRA` exist on staging, not kept in stock.
-3. The tax setting for `bpa` was sent to staging on 23 Dec, 21:42. Production follows after its update.
-4. "Matlao plans" has its own line on staging, with no sales surface.
-5. A draft Sales Order needs neither street nor town, and a plan order never waits for a Delivery Note.
-
-For Medusa, manual Mobile Money: `pp_momo_momo` is mapped on staging to the Mode of Payment "MoMo (manual)" in the shop's books.
-
-The production runbook's part B was renumbered on 23 Dec: prices and tax lines are now **step 11** (the Medusa documents call it step 10).
-
-## Read in the other repositories, 24 Dec, 10:32
-
-- **[Medusa](https://github.com/WB-DevWorld/CETECH_Medusa/blob/claude/project-thread-vemhgr/docs/handover/LAUNCH-STATUS.md)** (`main` a3e17d2): its staging runs the launch version, with the new delivery choices, manual Mobile Money and the plan company. Mobile Money test order 20 waits for the money check; 21 ran out of time and is cancelled. The shop opens on three new production servers, created this evening and not set up yet, and waits for them even past 26 December (the owner). From us: one pause in sending during that move, then a connection test. Our production update does not wait for it.
-- **[Matlao](https://github.com/WB-DevWorld/ContentDomains/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)** (`main` 4c40f91, release commit 517dcdc): its production release is on hold until the Dokploy update and a sign-in change are finished or moved. No fixed clock times any more. Product pictures from our website and from Matlao addresses are allowed there (read in its code).
-- **[Delivery Engine](https://github.com/WB-DevWorld/cetech-woocommerce-delivery-engine/blob/status/launch-2026-12-26/LAUNCH-STATUS.md)**: not part of this launch.
-- **AccessLobby**: nothing found that changes our work.
-
-## Risks
-
-1. **Stock.** The launch stock must be booked before the shop can sell.
-2. **Time.** Nothing has yet been ordered from end to end on the launch versions.
-3. **Pictures.** Launch pictures are on the shop's website, and Matlao can load them only once its new version (PR 263, on its staging) is on production.
-4. **Second approver.** Each product is approved by a second person.
-5. **Staging disk.** 14.0 GB free of 75 GB at 13:55 (measured by Matlao), after we and Matlao each cleared our own files. It fills quickly; each team should clear its own old images.
-6. **New versions, short test time.** PIM 0.30.0 and Bridge 0.23.0 passed their tests and rehearsal in one night. The way back is the backup and the old version.
-
-## Frozen for the launch
-
-The launch versions are PIM 0.30.0 and Bridge 0.23.0, put on production in one update. They hold the picture work and the better pages for staff that the owner asked for on 23 Dec. Every new function starts switched off, the shared picture store too. With it off, Medusa still sees some change: the main picture comes first, and a product's videos and public documents are named in its metadata. Since 03:56 on 24 Dec other work is merged again, also switched off; it is released as PIM 0.31.0 and Bridge 0.24.0, for staging after the production update, and is not part of the launch.
+Whether today's two steps go ahead is said by 09:00.
 
 ## Updates
 
+- **2 Jan, 02:55.** This page is rewritten: its first lines and tables were from 24 to 30 December and wrong by now.
 - **2 Jan, 02:49.** No change since the last entry.
 - **2 Jan, 02:32.** No change since the last entry.
 - **2 Jan, 02:19.** No change since the last entry.
