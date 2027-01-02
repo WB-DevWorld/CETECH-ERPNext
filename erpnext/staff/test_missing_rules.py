@@ -15,6 +15,9 @@ class Words(unittest.TestCase):
 		got = rules.read_words(["s", "--part", "bills", "--leave", "Item:Sales User, Bin:Stock User", "--keep", "f", "--apply"])
 		self.assertEqual((got["part"], got["leave"], got["apply"]), ("bills", {("Item", "Sales User"), ("Bin", "Stock User")}, True))
 
+	def test_what_was_agreed(self):
+		self.assertEqual(rules.read_words(["s", "--part", "profiles", "--agreed", "Asset:Accounts User"])["agreed"], {("Asset", "Accounts User")})
+
 	def test_no_change_without_a_way_back(self):
 		self.assertIn("--keep", rules.read_words(["s", "--part", "bills", "--apply"]))
 		self.assertEqual(rules.read_words(["s", "--undo", "f", "--apply"])["undo"], "f")
@@ -22,6 +25,17 @@ class Words(unittest.TestCase):
 	def test_words_that_are_refused(self):
 		for words in ([], ["s"], ["s", "--part", "all"], ["s", "--part", "bills", "--undo", "f"], ["s", "--part", "bills", "--aply"], ["s", "--part", "bills", "--leave", "Item"]):
 			self.assertIsInstance(rules.read_words(words), str, words)
+
+
+class Person(unittest.TestCase):
+	def test_what_waits_for_a_person(self):
+		asset = rule("Accounts User", "read", "delete")
+		wait = lambda part, new, agreed=(): rules.needs_a_person(part, "Asset", asset, new, agreed)  # noqa: E731
+		self.assertTrue(wait("profiles", {"read", "delete"}))
+		self.assertFalse(wait("profiles", {"read", "delete"}, {("Asset", "Accounts User")}))
+		self.assertFalse(wait("profiles", {"read", "report"}))
+		self.assertFalse(wait("profiles", set()))
+		self.assertFalse(wait("bills", {"delete"}))
 
 
 class Missing(unittest.TestCase):
