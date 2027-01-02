@@ -4,14 +4,14 @@
   "base": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:043b0e7bc7356aadbf004a3808e7e4a231055c8289dce770ca57b435042ff751",
   "base_note": "full-base-frappe-16.60.2-0dc6c5ba, built 19 Nov 2026 from base/full/APPS",
   "apps": {
-    "cetech_pim": "v0.30.0",
-    "cetech_commerce_bridge": "v0.23.0"
+    "cetech_pim": "v0.45.0",
+    "cetech_commerce_bridge": "v0.40.0"
   },
-  "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:6e2e3179584ed5c2f36bfb7e906e3faf54ca229a876a80163f5678ed9ee3bd02",
-  "image_note": "Built 24 Dec 2026 by Suite image run 51498983692 (tag suite-pim-0.30.0-bridge-0.23.0-on-043b0e7b-rf162ff68); ran on staging first, then rehearsed on a copy of production. On production since 24 Dec 2026, 10:44 UTC. The production servers cannot pull from the registry, so the image was copied to them by hand and runs under the local tag launch-6e2e3179 (Dokploy setting FRAPPE_SUITE_IMAGE). Its image id was checked on both servers before the deploy.",
+  "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:1eb521fb833811a065369748f76ff39d9f3177e47197209cf6ea39fa892a61eb",
+  "image_note": "On staging since 2 Jan 2027, 11:10 UTC (passed 12:52); on production since 2 Jan 2027, 14:15 UTC, under the local tag launch-1eb521fb (setting FRAPPE_SUITE_IMAGE).",
   "rollback": {
-    "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:943de49fdeddb14ace0a75c0811b143aa0fd97e5c1283ec6b48aec2649973764",
-    "note": "Production's image before 24 Dec 2026 (cetech_pim v0.21.0, cetech_commerce_bridge v0.15.2; local tag launch-943de49f). An older image does not undo a migrated database: going back means this image together with the backup taken just before the deploy (24 Dec 2026, 10:25 UTC), and loses what was entered since. Dokploy removes unused images from the servers at night, so it may have to be copied there again first (runbooks/FROM_CETECH_PLATFORM.md section 1)."
+    "image": "ghcr.io/wb-devworld/cetech-frappe-suite-pim@sha256:3773d19371d389b5deb61915447a7be37b4f126a03b3aec88421c52f58fd1207",
+    "note": "Production's image before 2 Jan 2027 (cetech_pim v0.44.0, cetech_commerce_bridge v0.39.0; local tag launch-3773d193). An older image does not undo a migrated database: going back means this image together with the backup taken just before the deploy, and loses what was entered since."
   },
   "frappe_apps": {
     "offsite_backups": {
