@@ -1,6 +1,6 @@
 # Launch status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 2 Jan 2027, 11:32 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
+**Last update: 2 Jan 2027, 11:49 Ghana time (UTC).** Covers `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. Renewed about every 15 minutes on the branch [`claude/launch-status`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/launch-status/docs/status/LAUNCH_STATUS.md). What every project is doing and who waits for whom is in [PROJECT_STATUS.md](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). The long page of 24 and 25 December is in this file's history.
 
 ## Now
 
@@ -25,6 +25,7 @@ The new hour is said at least an hour before.
 
 ## Updates
 
+- **2 Jan, 11:49.** Staging tests are running, now with the test shop as well; go or no-go for the production update by 15:00. Production unchanged.
 - **2 Jan, 11:32.** Staging tests are running; go or no-go for the production update by 15:00. Production unchanged.
 - **2 Jan, 11:19.** Staging tests of PIM 0.45.0 with Bridge 0.40.0 are running; the production steps are prepared and tried on a copy. Production unchanged.
 - **2 Jan, 11:11.** Staging runs PIM 0.45.0 with Bridge 0.40.0 since 11:10; the update was clean. Its tests are running.
