@@ -1,6 +1,6 @@
 # Project status: ERPNext, PIM and Commerce Bridge team
 
-**Last update: 2 Jan 2027, 12:53 Ghana time (UTC).** Other teams' repositories last read: 2 Jan, 12:23.
+**Last update: 2 Jan 2027, 12:57 Ghana time (UTC).** Other teams' repositories last read: 2 Jan, 12:53.
 
 This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_commerce_bridge`. The newest copy is on the branch [`claude/project-thread-fnelpr`](https://github.com/WB-DevWorld/CETECH-ERPNext/blob/claude/project-thread-fnelpr/docs/status/PROJECT_STATUS.md). It changes only when something changed.
 
@@ -14,7 +14,7 @@ This page covers the whole project: `CETECH-ERPNext`, `cetech_pim` and `cetech_c
 
 ## The shops
 
-| Shop | State, 2 Jan, 12:53 |
+| Shop | State, 2 Jan, 12:57 |
 |---|---|
 | CETECH Ghana (WooCommerce) | First products on sale since 31 Dec. **Nobody can pay yet: the owner switches payments on for customers on Tuesday, 5 January, if cards work too.** Four sizes show sold out since 2 Jan, 01:57 |
 | FLAIROC (WooCommerce) | **Not ready,** closed to customers. Its prices and currencies are being tried on its staging copy |
@@ -55,7 +55,7 @@ Turns on the shared staging server: [AccessLobby 367](https://github.com/WB-DevW
 
 | Team | What | Our answer |
 |---|---|---|
-| Medusa | FLAIROC's two names, confirmed in staging ERPNext | After our staging update, no hour yet ([352](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/352)) |
+| Medusa | FLAIROC's names in staging ERPNext | Company, warehouse and cost centre confirmed on 2 Jan; the delivery account is being made ([352](https://github.com/WB-DevWorld/CETECH-ERPNext/issues/352)) |
 | Delivery Engine, AccessLobby, Medusa | The new hour of our production update and the price step | At least one hour before |
 
 ## Decisions and history
